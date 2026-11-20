@@ -3,20 +3,20 @@
   "ticker_user": "EQIX",
   "name": "Equinix, Inc.",
   "data_source": "yfinance",
-  "data_range": "2026-01-30 → 2026-11-13 (200 daily bars)",
+  "data_range": "2026-02-05 → 2026-11-19 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-13",
-    "O": 1072.0,
-    "H": 1079.0,
-    "L": 1041.28,
-    "C": 1053.79,
-    "prev_close": 1072.77,
-    "chg_pct": -1.77
+    "date": "2026-11-19",
+    "O": 1046.72,
+    "H": 1048.99,
+    "L": 1019.15,
+    "C": 1027.58,
+    "prev_close": 1036.5,
+    "chg_pct": -0.86
   },
-  "phase": "range",
-  "adx": 19.54,
-  "plus_di": 26.13,
-  "minus_di": 18.26,
+  "phase": "downtrend_active",
+  "adx": 16.91,
+  "plus_di": 22.64,
+  "minus_di": 18.79,
   "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 1128.68 (2026-04-24), trough 931.2 (2026-10-22), box top 1079.13 (2026-11-11)",
@@ -32,28 +32,28 @@
     "top": 1079.13,
     "top_date": "2026-11-11",
     "bottom": 931.2,
-    "period": "2026-10-22 to 2026-11-13"
+    "period": "2026-10-22 to 2026-11-19"
   },
-  "drop_from_peak_pct": 6.6,
-  "recovery_from_crash_pct": 13.2,
+  "drop_from_peak_pct": 9.0,
+  "recovery_from_crash_pct": 10.4,
   "supports": [
     {
-      "level": 1028.0,
+      "level": 1000.0,
       "label": "S1 KEY",
-      "touches": 3,
-      "evidence": "tested 3x in base period; 2.4% below current"
+      "touches": 4,
+      "evidence": "tested 4x in base period; 2.7% below current"
     },
     {
-      "level": 1000.0,
+      "level": 996.0,
       "label": "S2",
       "touches": 4,
       "evidence": "mid-base support, tested 4x"
     },
     {
-      "level": 996.0,
+      "level": 992.0,
       "label": "S3",
-      "touches": 5,
-      "evidence": "mid-base support, tested 5x"
+      "touches": 3,
+      "evidence": "mid-base support, tested 3x"
     },
     {
       "level": 931.2,
@@ -64,29 +64,34 @@
   ],
   "resistances": [
     {
-      "level": 1079.0,
+      "level": 1048.99,
       "label": "R1 today high",
-      "evidence": "today's high 1079.0"
+      "evidence": "today's high 1048.989990234375"
+    },
+    {
+      "level": 1079.13,
+      "label": "R3 Nov high",
+      "evidence": "box top 1079.13, base period high"
     }
   ],
   "position": {
-    "current": 1053.79,
-    "in_box_pct": 82.9,
-    "nearest_support": "S1 KEY (1028.0)",
-    "nearest_resistance": "R1 today high (1079.0)"
+    "current": 1027.58,
+    "in_box_pct": 65.2,
+    "nearest_support": "S1 KEY (1000.0)",
+    "nearest_resistance": "R1 today high (1048.99)"
   },
   "kline_today": {
     "type": "bearish_pullback",
     "touched_R1": true,
     "touched_S1": false,
     "close_position": "lower_half",
-    "O": 1072.0,
-    "H": 1079.0,
-    "L": 1041.28,
-    "C": 1053.79,
-    "body_pct": 48.3,
-    "upper_wick_pct": 18.6,
-    "lower_wick_pct": 33.2
+    "O": 1046.72,
+    "H": 1048.99,
+    "L": 1019.15,
+    "C": 1027.58,
+    "body_pct": 64.1,
+    "upper_wick_pct": 7.6,
+    "lower_wick_pct": 28.3
   },
   "bias": {
     "short": {
@@ -94,8 +99,8 @@
       "reason": "mid-box, no clear signal"
     },
     "mid": {
-      "bias": "neutral",
-      "reason": "no clear direction"
+      "bias": "bearish_continuation",
+      "reason": "making new lows"
     },
     "long": {
       "bias": "below_peak_recovery",
@@ -104,20 +109,24 @@
   },
   "scenarios": [
     {
-      "if": "hold 1028.0 (KEY support)",
-      "then": "still range; watch 1079.0 for next test"
+      "if": "hold 1000.0 (KEY support)",
+      "then": "still range; watch 1048.99 for next test"
     },
     {
-      "if": "break 1028.0 on close",
-      "then": "target 1000.0 → 996.0 (short-term bearish)"
+      "if": "break 1000.0 on close",
+      "then": "target 996.0 → 992.0 (short-term bearish)"
     },
     {
       "if": "break 931.2 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 1079.0 on close",
-      "then": "short-term bullish; next test next R"
+      "if": "reclaim 1048.99 on close",
+      "then": "short-term bullish; next test 1079.13"
+    },
+    {
+      "if": "break 1079.13 (box top)",
+      "then": "leave consolidation; mid-term recovery, watch next R"
     }
   ],
   "common_misjudgments": [
@@ -142,21 +151,21 @@
     "verdict": "SELL",
     "strategy": "SELL_R1",
     "trigger_price": 1079.13,
-    "target_price": 1005.17,
-    "stop_price": 1139.48,
-    "risk_pct": 5.59,
-    "reward_pct": 6.85,
-    "rr_ratio": 1.23,
+    "target_price": 1007.49,
+    "stop_price": 1136.05,
+    "risk_pct": 5.27,
+    "reward_pct": 6.64,
+    "rr_ratio": 1.26,
     "phase_match": true,
     "r1": 1079.13,
-    "s1": 931.2,
-    "s2": 961.93,
+    "s1": 935.84,
+    "s2": 931.2,
     "r2": 1100.66,
     "r3": 1124.0,
     "s3": 993.81,
-    "s4": 791.54,
-    "current_position_pct": 82.9,
-    "notes": "SELL_R1: in box (931-1079), entry at R1 1079, target mid 1005, stop 1139 ｜ 52.2 條規則（SELL plan，resistance 1079.13）：① 跌到 1079.13、收市守住喺 1079.13 上面 → 照 BUY 條 plan 做（入場 1079.13，止蝕 1139.48，目標 1005.17）。② 收市跌穿 1079.13 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 1079.13 上面』。"
+    "s4": 792.85,
+    "current_position_pct": 64.0,
+    "notes": "SELL_R1: in box (936-1079), entry at R1 1079, target mid 1007, stop 1136 ｜ 52.2 條規則（SELL plan，resistance 1079.13）：① 跌到 1079.13、收市守住喺 1079.13 上面 → 照 BUY 條 plan 做（入場 1079.13，止蝕 1136.05，目標 1007.49）。② 收市跌穿 1079.13 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 1079.13 上面』。"
   },
   "patterns": [
     {
@@ -165,7 +174,7 @@
       "date": "2026-10-26",
       "low": 950.0700073242188,
       "high": 971.739990234375,
-      "i": 185
+      "i": 181
     },
     {
       "name": "刺穿線",
@@ -173,7 +182,7 @@
       "date": "2026-10-06",
       "low": 1034.239990234375,
       "high": 1052.3199462890625,
-      "i": 171
+      "i": 167
     },
     {
       "name": "利淡反擊線",
@@ -181,7 +190,7 @@
       "date": "2026-08-28",
       "low": 1035.2900390625,
       "high": 1087.5,
-      "i": 145
+      "i": 141
     },
     {
       "name": "烏雲蓋頂",
@@ -189,7 +198,7 @@
       "date": "2026-08-21",
       "low": 1058.5899658203125,
       "high": 1098.3499755859375,
-      "i": 140
+      "i": 136
     }
   ]
 }

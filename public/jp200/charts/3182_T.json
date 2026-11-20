@@ -3,51 +3,51 @@
   "ticker_user": "3182.T",
   "name": "Oisix Inc.",
   "data_source": "yfinance",
-  "data_range": "2026-01-20 → 2026-11-13 (200 daily bars)",
+  "data_range": "2026-01-26 → 2026-11-19 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-13",
-    "O": 1749.0,
-    "H": 1882.0,
-    "L": 1703.0,
-    "C": 1866.0,
-    "prev_close": 1632.0,
-    "chg_pct": 14.338235294117641
+    "date": "2026-11-19",
+    "O": 1800.0,
+    "H": 1813.0,
+    "L": 1777.0,
+    "C": 1798.0,
+    "prev_close": 1808.0,
+    "chg_pct": -0.553097345132747
   },
-  "phase": "uptrend",
-  "adx": 16.77,
-  "plus_di": 42.23,
-  "minus_di": 12.45,
-  "regime": "range",
+  "phase": "range",
+  "adx": 24.76,
+  "plus_di": 38.73,
+  "minus_di": 19.39,
+  "regime": "dead",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
-  "phase_evidence": "Peak 1882.0 (2026-11-13), trough 1591.0 (2026-10-29), box top 1882.0 (2026-11-13)",
+  "phase_evidence": "Peak 1953.0 (2026-11-16), trough 1591.0 (2026-10-29), box top 1953.0 (2026-11-16)",
   "peak": {
-    "date": "2026-11-13",
-    "price": 1882.0
+    "date": "2026-11-16",
+    "price": 1953.0
   },
   "trough": {
     "date": "2026-10-29",
     "price": 1591.0
   },
   "box": {
-    "top": 1882.0,
-    "top_date": "2026-11-13",
+    "top": 1953.0,
+    "top_date": "2026-11-16",
     "bottom": 1591.0,
-    "period": "2026-10-29 to 2026-11-13"
+    "period": "2026-10-29 to 2026-11-19"
   },
-  "drop_from_peak_pct": 0.9,
-  "recovery_from_crash_pct": 17.3,
+  "drop_from_peak_pct": 7.9,
+  "recovery_from_crash_pct": 13.0,
   "supports": [
     {
       "level": 1664.0,
       "label": "S1 KEY",
       "touches": 3,
-      "evidence": "tested 3x in base period; 10.8% below current"
+      "evidence": "tested 3x in base period; 7.5% below current"
     },
     {
       "level": 1624.0,
       "label": "S2",
-      "touches": 7,
-      "evidence": "mid-base support, tested 7x"
+      "touches": 6,
+      "evidence": "mid-base support, tested 6x"
     },
     {
       "level": 1620.0,
@@ -58,48 +58,53 @@
   ],
   "resistances": [
     {
-      "level": 1882.0,
+      "level": 1813.0,
       "label": "R1 today high",
-      "evidence": "today's high 1882.0"
+      "evidence": "today's high 1813.0"
+    },
+    {
+      "level": 1953.0,
+      "label": "R3 Nov high",
+      "evidence": "box top 1953.0, base period high"
     }
   ],
   "position": {
-    "current": 1866.0,
-    "in_box_pct": 93.9,
+    "current": 1798.0,
+    "in_box_pct": 53.5,
     "nearest_support": "S1 KEY (1664.0)",
-    "nearest_resistance": "R1 today high (1882.0)"
+    "nearest_resistance": "R1 today high (1813.0)"
   },
   "kline_today": {
-    "type": "bullish_reclaim",
+    "type": "bearish_rejection",
     "touched_R1": true,
     "touched_S1": false,
     "close_position": "upper_half",
-    "O": 1749.0,
-    "H": 1882.0,
-    "L": 1703.0,
-    "C": 1866.0,
-    "body_pct": 65.4,
-    "upper_wick_pct": 8.9,
-    "lower_wick_pct": 25.7
+    "O": 1800.0,
+    "H": 1813.0,
+    "L": 1777.0,
+    "C": 1798.0,
+    "body_pct": 5.6,
+    "upper_wick_pct": 36.1,
+    "lower_wick_pct": 58.3
   },
   "bias": {
     "short": {
-      "bias": "bullish_trying",
-      "reason": "reclaim above mid-box"
+      "bias": "neutral",
+      "reason": "mid-box, no clear signal"
     },
     "mid": {
-      "bias": "bullish_continuation",
-      "reason": "higher highs / higher lows"
+      "bias": "neutral",
+      "reason": "no clear direction"
     },
     "long": {
-      "bias": "near_peak",
-      "reason": "near all-time peak"
+      "bias": "below_peak_recovery",
+      "reason": "still well below all-time peak"
     }
   },
   "scenarios": [
     {
       "if": "hold 1664.0 (KEY support)",
-      "then": "still range; watch 1882.0 for next test"
+      "then": "still range; watch 1813.0 for next test"
     },
     {
       "if": "break 1664.0 on close",
@@ -110,8 +115,12 @@
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 1882.0 on close",
-      "then": "short-term bullish; next test next R"
+      "if": "reclaim 1813.0 on close",
+      "then": "short-term bullish; next test 1953.0"
+    },
+    {
+      "if": "break 1953.0 (box top)",
+      "then": "leave consolidation; mid-term recovery, watch next R"
     }
   ],
   "common_misjudgments": [
@@ -141,25 +150,33 @@
     "risk_pct": 0.0,
     "reward_pct": 0.0,
     "rr_ratio": 0.0,
-    "phase_match": false,
-    "r1": 1882.0,
+    "phase_match": true,
+    "r1": 1953.0,
     "s1": 1591.0,
     "s2": 1527.0,
     "r2": 1798.0,
-    "r3": 1705.0,
-    "s3": 1380.0,
+    "r3": 1787.0,
+    "s3": 1381.0,
     "s4": 1291.0,
-    "current_position_pct": 94.5,
-    "notes": "WAIT_RANGE: in box (1591-1882), pos 95%, no clear setup"
+    "current_position_pct": 57.2,
+    "notes": "WAIT_RANGE: in box (1591-1953), pos 57%, no clear setup"
   },
   "patterns": [
+    {
+      "name": "黃昏之星",
+      "bias": "bearish",
+      "date": "2026-11-18",
+      "low": 1808.0,
+      "high": 1849.0,
+      "i": 198
+    },
     {
       "name": "烏雲蓋頂",
       "bias": "bearish",
       "date": "2026-10-23",
       "low": 1671.0,
       "high": 1728.0,
-      "i": 185
+      "i": 181
     },
     {
       "name": "利淡吞噬",
@@ -167,7 +184,7 @@
       "date": "2026-10-16",
       "low": 1642.0,
       "high": 1683.0,
-      "i": 180
+      "i": 176
     },
     {
       "name": "利好反擊線",
@@ -175,7 +192,7 @@
       "date": "2026-10-07",
       "low": 1601.0,
       "high": 1622.0,
-      "i": 174
+      "i": 170
     },
     {
       "name": "平頭底",
@@ -183,31 +200,23 @@
       "date": "2026-09-29",
       "low": 1594.0,
       "high": 1635.0,
-      "i": 168
-    },
-    {
-      "name": "利好吞噬",
-      "bias": "bullish",
-      "date": "2026-09-16",
-      "low": 1606.0,
-      "high": 1632.0,
-      "i": 162
+      "i": 164
     }
   ],
-  "asof": "2026-11-13",
-  "close": 1866.0,
-  "chg_pct": 14.338235294117641,
+  "asof": "2026-11-19",
+  "close": 1798.0,
+  "chg_pct": -0.553097345132747,
   "kline": {
-    "type": "bullish_reclaim",
+    "type": "bearish_rejection",
     "touched_R1": true,
     "touched_S1": false,
     "close_position": "upper_half",
-    "O": 1749.0,
-    "H": 1882.0,
-    "L": 1703.0,
-    "C": 1866.0,
-    "body_pct": 65.4,
-    "upper_wick_pct": 8.9,
-    "lower_wick_pct": 25.7
+    "O": 1800.0,
+    "H": 1813.0,
+    "L": 1777.0,
+    "C": 1798.0,
+    "body_pct": 5.6,
+    "upper_wick_pct": 36.1,
+    "lower_wick_pct": 58.3
   }
 }

@@ -3,115 +3,112 @@
   "ticker_user": "HUM",
   "name": "Humana Inc.",
   "data_source": "yfinance",
-  "data_range": "2026-01-30 → 2026-11-13 (200 daily bars)",
+  "data_range": "2026-02-05 → 2026-11-19 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-13",
-    "O": 445.69,
-    "H": 450.98,
-    "L": 435.4,
-    "C": 450.0,
-    "prev_close": 443.68,
-    "chg_pct": 1.42
+    "date": "2026-11-19",
+    "O": 392.72,
+    "H": 393.32,
+    "L": 374.26,
+    "C": 380.2,
+    "prev_close": 385.78,
+    "chg_pct": -1.45
   },
-  "phase": "uptrend",
-  "adx": 19.05,
-  "plus_di": 21.42,
-  "minus_di": 11.93,
-  "regime": "range",
+  "phase": "downtrend_active",
+  "adx": 21.03,
+  "plus_di": 16.58,
+  "minus_di": 31.12,
+  "regime": "dead",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
-  "phase_evidence": "Peak 456.5 (2026-10-09), trough 399.35 (2026-11-02), box top 451.0 (2026-11-11)",
+  "phase_evidence": "Peak 462.87 (2026-11-16), trough 374.26 (2026-11-19), box top 462.87 (2026-11-16)",
   "peak": {
-    "date": "2026-10-09",
-    "price": 456.5
+    "date": "2026-11-16",
+    "price": 462.87
   },
   "trough": {
-    "date": "2026-11-02",
-    "price": 399.35
+    "date": "2026-11-19",
+    "price": 374.26
   },
   "box": {
-    "top": 451.0,
-    "top_date": "2026-11-11",
-    "bottom": 399.35,
-    "period": "2026-11-02 to 2026-11-13"
+    "top": 462.87,
+    "top_date": "2026-11-16",
+    "bottom": 374.26,
+    "period": "2026-11-19 to 2026-11-19"
   },
-  "drop_from_peak_pct": 1.4,
-  "recovery_from_crash_pct": 12.7,
+  "drop_from_peak_pct": 17.9,
+  "recovery_from_crash_pct": 1.6,
   "supports": [
     {
-      "level": 436.0,
-      "label": "S1 KEY",
-      "touches": 4,
-      "evidence": "tested 4x in base period; 3.1% below current"
-    },
-    {
-      "level": 424.0,
-      "label": "S2",
-      "touches": 6,
-      "evidence": "mid-base support, tested 6x"
-    },
-    {
-      "level": 416.0,
-      "label": "S3 bottom",
-      "touches": 4,
-      "evidence": "structural bottom, near crash low 399.35"
+      "level": 368.0,
+      "label": "S1 bottom",
+      "touches": 0,
+      "evidence": "structural bottom, near crash low 374.26"
     }
   ],
   "resistances": [
     {
-      "level": 450.98,
+      "level": 393.32,
       "label": "R1 today high",
-      "evidence": "today's high 450.9800109863281"
+      "evidence": "today's high 393.32000732421875"
+    },
+    {
+      "level": 462.87,
+      "label": "R3 Nov high",
+      "evidence": "box top 462.87, base period high"
     }
   ],
   "position": {
-    "current": 450.0,
-    "in_box_pct": 97.2,
-    "nearest_support": "S1 KEY (436.0)",
-    "nearest_resistance": "R1 today high (450.98)"
+    "current": 380.2,
+    "in_box_pct": 12.9,
+    "nearest_support": "S1 bottom (368.0)",
+    "nearest_resistance": "R1 today high (393.32)"
   },
   "kline_today": {
-    "type": "bullish_hold",
+    "type": "bearish_pullback",
     "touched_R1": true,
-    "touched_S1": true,
-    "close_position": "upper_half",
-    "O": 445.69,
-    "H": 450.98,
-    "L": 435.4,
-    "C": 450.0,
-    "body_pct": 27.7,
-    "upper_wick_pct": 6.3,
-    "lower_wick_pct": 66.0
+    "touched_S1": false,
+    "close_position": "lower_half",
+    "O": 392.72,
+    "H": 393.32,
+    "L": 374.26,
+    "C": 380.2,
+    "body_pct": 65.7,
+    "upper_wick_pct": 3.1,
+    "lower_wick_pct": 31.2
   },
   "bias": {
     "short": {
-      "bias": "neutral",
-      "reason": "mid-box, no clear signal"
+      "bias": "bearish_cautious",
+      "reason": "rejection at R1 + near support (13% of box)"
     },
     "mid": {
-      "bias": "bullish_continuation",
-      "reason": "higher highs / higher lows"
+      "bias": "bearish_continuation",
+      "reason": "making new lows"
     },
     "long": {
-      "bias": "near_peak",
-      "reason": "near all-time peak"
+      "bias": "below_peak_recovery",
+      "reason": "still well below all-time peak"
     }
   },
   "scenarios": [
     {
-      "if": "hold 436.0 (KEY support)",
-      "then": "still range; watch 450.98 for next test"
+      "if": "hold 368.0 (KEY support)",
+      "then": "still range; watch 393.32 for next test"
     },
     {
-      "if": "break 436.0 on close",
-      "then": "target 424.0 → 416.0 (short-term bearish)"
+      "if": "break 368.0 on close",
+      "then": "target next S → lower (short-term bearish)"
     },
     {
-      "if": "break 416.0 (crash low)",
+      "if": "break 368.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 450.98 on close",
-      "then": "short-term bullish; next test next R"
+      "if": "reclaim 393.32 on close",
+      "then": "short-term bullish; next test 462.87"
+    },
+    {
+      "if": "break 462.87 (box top)",
+      "then": "leave consolidation; mid-term recovery, watch next R"
     }
   ],
   "common_misjudgments": [
@@ -142,15 +139,15 @@
     "reward_pct": 0.0,
     "rr_ratio": 0.0,
     "phase_match": false,
-    "r1": 451.0,
-    "s1": 399.35,
+    "r1": 462.87,
+    "s1": 374.26,
     "s2": 369.13,
     "r2": 456.5,
     "r3": 428.88,
-    "s3": 302.04,
+    "s3": 318.13,
     "s4": 163.11,
-    "current_position_pct": 98.1,
-    "notes": "WAIT_RANGE: in box (399-451), pos 98%, no clear setup"
+    "current_position_pct": 6.7,
+    "notes": "WAIT_RANGE: in box (374-463), pos 7%, no clear setup"
   },
   "patterns": [
     {
@@ -159,7 +156,7 @@
       "date": "2026-10-26",
       "low": 415.260009765625,
       "high": 430.1499938964844,
-      "i": 185
+      "i": 181
     },
     {
       "name": "利淡反擊線",
@@ -167,7 +164,7 @@
       "date": "2026-10-07",
       "low": 394.80999755859375,
       "high": 410.010009765625,
-      "i": 172
+      "i": 168
     },
     {
       "name": "烏雲蓋頂",
@@ -175,7 +172,7 @@
       "date": "2026-08-17",
       "low": 380.05999755859375,
       "high": 387.0899963378906,
-      "i": 136
+      "i": 132
     },
     {
       "name": "刺穿線",
@@ -183,7 +180,7 @@
       "date": "2026-08-05",
       "low": 353.69000244140625,
       "high": 367.9200134277344,
-      "i": 128
+      "i": 124
     },
     {
       "name": "利淡吞噬",
@@ -191,7 +188,7 @@
       "date": "2026-07-20",
       "low": 396.44000244140625,
       "high": 406.5400085449219,
-      "i": 116
+      "i": 112
     }
   ]
 }

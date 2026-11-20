@@ -3,23 +3,23 @@
   "ticker_user": "1376.T",
   "name": "Kaneko Seeds Co., Ltd.",
   "data_source": "yfinance",
-  "data_range": "2026-01-20 → 2026-11-13 (200 daily bars)",
+  "data_range": "2026-01-26 → 2026-11-19 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-13",
-    "O": 1461.0,
-    "H": 1470.0,
-    "L": 1452.0,
-    "C": 1470.0,
-    "prev_close": 1461.0,
-    "chg_pct": 0.6160164271047153
+    "date": "2026-11-19",
+    "O": 1431.0,
+    "H": 1434.0,
+    "L": 1416.0,
+    "C": 1429.0,
+    "prev_close": 1431.0,
+    "chg_pct": -0.13976240391334604
   },
   "phase": "downtrend_active",
-  "adx": 29.78,
-  "plus_di": 24.09,
-  "minus_di": 25.63,
+  "adx": 25.77,
+  "plus_di": 20.03,
+  "minus_di": 33.95,
   "regime": "trend",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
-  "phase_evidence": "Peak 1664.0 (2026-08-24), trough 1401.0 (2026-10-28), box top 1470.0 (2026-11-13)",
+  "phase_evidence": "Peak 1664.0 (2026-08-24), trough 1401.0 (2026-10-28), box top 1473.0 (2026-11-16)",
   "peak": {
     "date": "2026-08-24",
     "price": 1664.0
@@ -29,83 +29,86 @@
     "price": 1401.0
   },
   "box": {
-    "top": 1470.0,
-    "top_date": "2026-11-13",
+    "top": 1473.0,
+    "top_date": "2026-11-16",
     "bottom": 1401.0,
-    "period": "2026-10-28 to 2026-11-13"
+    "period": "2026-10-28 to 2026-11-19"
   },
-  "drop_from_peak_pct": 11.7,
-  "recovery_from_crash_pct": 4.9,
+  "drop_from_peak_pct": 14.1,
+  "recovery_from_crash_pct": 2.0,
   "supports": [
     {
-      "level": 1408.0,
-      "label": "S1 KEY",
-      "touches": 4,
-      "evidence": "tested 4x in base period; 4.2% below current"
-    },
-    {
-      "level": 1400.0,
-      "label": "S2 bottom",
-      "touches": 6,
+      "level": 1388.0,
+      "label": "S1 bottom",
+      "touches": 0,
       "evidence": "structural bottom, near crash low 1401.0"
     }
   ],
   "resistances": [
     {
-      "level": 1470.0,
+      "level": 1434.0,
       "label": "R1 today high",
-      "evidence": "today's high 1470.0"
+      "evidence": "today's high 1434.0"
+    },
+    {
+      "level": 1473.0,
+      "label": "R3 Nov high",
+      "evidence": "box top 1473.0, base period high"
     }
   ],
   "position": {
-    "current": 1470.0,
-    "in_box_pct": 100.0,
-    "nearest_support": "S1 KEY (1408.0)",
-    "nearest_resistance": null
+    "current": 1429.0,
+    "in_box_pct": 48.2,
+    "nearest_support": "S1 bottom (1388.0)",
+    "nearest_resistance": "R1 today high (1434.0)"
   },
   "kline_today": {
-    "type": "neutral",
+    "type": "bearish_pullback",
     "touched_R1": true,
     "touched_S1": false,
     "close_position": "upper_half",
-    "O": 1461.0,
-    "H": 1470.0,
-    "L": 1452.0,
-    "C": 1470.0,
-    "body_pct": 50.0,
-    "upper_wick_pct": 0.0,
-    "lower_wick_pct": 50.0
+    "O": 1431.0,
+    "H": 1434.0,
+    "L": 1416.0,
+    "C": 1429.0,
+    "body_pct": 11.1,
+    "upper_wick_pct": 16.7,
+    "lower_wick_pct": 72.2
   },
   "bias": {
     "short": {
-      "bias": "neutral",
-      "reason": "mid-box, no clear signal"
+      "bias": "bearish_cautious",
+      "reason": "rejection at R1 + near support (48% of box)"
     },
     "mid": {
       "bias": "bearish_continuation",
       "reason": "making new lows"
     },
     "long": {
-      "bias": "near_peak",
-      "reason": "near all-time peak"
+      "bias": "below_peak_recovery",
+      "reason": "still well below all-time peak"
     }
   },
   "scenarios": [
     {
-      "if": "hold 1408.0 (KEY support)",
-      "then": "still range; watch 1470.0 for next test"
+      "if": "hold 1388.0 (KEY support)",
+      "then": "still range; watch 1434.0 for next test"
     },
     {
-      "if": "break 1408.0 on close",
-      "then": "target 1400.0 → lower (short-term bearish)"
+      "if": "break 1388.0 on close",
+      "then": "target next S → lower (short-term bearish)"
     },
     {
-      "if": "break 1400.0 (crash low)",
+      "if": "break 1388.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 1470.0 on close",
-      "then": "short-term bullish; next test next R"
+      "if": "reclaim 1434.0 on close",
+      "then": "short-term bullish; next test 1473.0"
+    },
+    {
+      "if": "break 1473.0 (box top)",
+      "then": "leave consolidation; mid-term recovery, watch next R"
     }
   ],
   "common_misjudgments": [
@@ -128,7 +131,7 @@
   ],
   "action_plan": {
     "verdict": "WAIT",
-    "strategy": "WAIT_REGIME",
+    "strategy": "WAIT_RANGE",
     "trigger_price": null,
     "target_price": null,
     "stop_price": null,
@@ -136,15 +139,15 @@
     "reward_pct": 0.0,
     "rr_ratio": 0.0,
     "phase_match": false,
-    "r1": 1497.0,
+    "r1": 1477.0,
     "s1": 1401.0,
-    "s2": 1478.0,
+    "s2": 1450.0,
     "r2": 1664.0,
-    "r3": 1632.0,
+    "r3": 1643.0,
     "s3": 1364.0,
     "s4": 1388.0,
-    "current_position_pct": 71.9,
-    "notes": "WAIT_RANGE: in box (1401-1497), pos 72%, no clear setup"
+    "current_position_pct": 36.8,
+    "notes": "WAIT_RANGE: in box (1401-1477), pos 37%, no clear setup"
   },
   "patterns": [
     {
@@ -153,7 +156,7 @@
       "date": "2026-10-16",
       "low": 1476.0,
       "high": 1497.0,
-      "i": 180
+      "i": 176
     },
     {
       "name": "吊頸",
@@ -161,7 +164,7 @@
       "date": "2026-09-25",
       "low": 1590.0,
       "high": 1625.0,
-      "i": 166
+      "i": 162
     },
     {
       "name": "倒錘頭",
@@ -169,7 +172,7 @@
       "date": "2026-09-15",
       "low": 1563.0,
       "high": 1588.0,
-      "i": 161
+      "i": 157
     },
     {
       "name": "黃昏之星",
@@ -177,7 +180,7 @@
       "date": "2026-09-08",
       "low": 1594.0,
       "high": 1609.0,
-      "i": 156
+      "i": 152
     },
     {
       "name": "利淡反擊線",
@@ -185,23 +188,23 @@
       "date": "2026-08-25",
       "low": 1620.0,
       "high": 1647.0,
-      "i": 146
+      "i": 142
     }
   ],
-  "asof": "2026-11-13",
-  "close": 1470.0,
-  "chg_pct": 0.6160164271047153,
+  "asof": "2026-11-19",
+  "close": 1429.0,
+  "chg_pct": -0.13976240391334604,
   "kline": {
-    "type": "neutral",
+    "type": "bearish_pullback",
     "touched_R1": true,
     "touched_S1": false,
     "close_position": "upper_half",
-    "O": 1461.0,
-    "H": 1470.0,
-    "L": 1452.0,
-    "C": 1470.0,
-    "body_pct": 50.0,
-    "upper_wick_pct": 0.0,
-    "lower_wick_pct": 50.0
+    "O": 1431.0,
+    "H": 1434.0,
+    "L": 1416.0,
+    "C": 1429.0,
+    "body_pct": 11.1,
+    "upper_wick_pct": 16.7,
+    "lower_wick_pct": 72.2
   }
 }

@@ -3,23 +3,23 @@
   "ticker_user": "3187.T",
   "name": "miratap inc.",
   "data_source": "yfinance",
-  "data_range": "2026-01-20 → 2026-11-13 (200 daily bars)",
+  "data_range": "2026-01-26 → 2026-11-19 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-13",
-    "O": 386.0,
-    "H": 387.0,
-    "L": 369.0,
-    "C": 387.0,
-    "prev_close": 386.0,
-    "chg_pct": 0.2590673575129543
+    "date": "2026-11-19",
+    "O": 369.0,
+    "H": 377.0,
+    "L": 361.0,
+    "C": 370.0,
+    "prev_close": 369.0,
+    "chg_pct": 0.27100271002709064
   },
   "phase": "downtrend_active",
-  "adx": 18.32,
-  "plus_di": 20.75,
-  "minus_di": 21.69,
+  "adx": 15.49,
+  "plus_di": 18.63,
+  "minus_di": 21.84,
   "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
-  "phase_evidence": "Peak 471.0 (2026-09-14), trough 334.0 (2026-11-06), box top 387.0 (2026-11-13)",
+  "phase_evidence": "Peak 471.0 (2026-09-14), trough 334.0 (2026-11-06), box top 401.0 (2026-11-16)",
   "peak": {
     "date": "2026-09-14",
     "price": 471.0
@@ -29,31 +29,25 @@
     "price": 334.0
   },
   "box": {
-    "top": 387.0,
-    "top_date": "2026-11-13",
+    "top": 401.0,
+    "top_date": "2026-11-16",
     "bottom": 334.0,
-    "period": "2026-11-06 to 2026-11-13"
+    "period": "2026-11-06 to 2026-11-19"
   },
-  "drop_from_peak_pct": 17.8,
-  "recovery_from_crash_pct": 15.9,
+  "drop_from_peak_pct": 21.4,
+  "recovery_from_crash_pct": 10.8,
   "supports": [
     {
-      "level": 376.0,
+      "level": 360.0,
       "label": "S1 KEY",
-      "touches": 9,
-      "evidence": "tested 9x in base period; 2.8% below current"
+      "touches": 5,
+      "evidence": "tested 5x in base period; 2.7% below current"
     },
     {
-      "level": 372.0,
+      "level": 356.0,
       "label": "S2",
-      "touches": 7,
-      "evidence": "mid-base support, tested 7x"
-    },
-    {
-      "level": 368.0,
-      "label": "S3",
-      "touches": 15,
-      "evidence": "mid-base support, tested 15x"
+      "touches": 3,
+      "evidence": "mid-base support, tested 3x"
     },
     {
       "level": 334.0,
@@ -64,29 +58,34 @@
   ],
   "resistances": [
     {
-      "level": 387.0,
+      "level": 377.0,
       "label": "R1 today high",
-      "evidence": "today's high 387.0"
+      "evidence": "today's high 377.0"
+    },
+    {
+      "level": 401.0,
+      "label": "R3 Nov high",
+      "evidence": "box top 401.0, base period high"
     }
   ],
   "position": {
-    "current": 387.0,
-    "in_box_pct": 100.0,
-    "nearest_support": "S1 KEY (376.0)",
-    "nearest_resistance": null
+    "current": 370.0,
+    "in_box_pct": 53.7,
+    "nearest_support": "S1 KEY (360.0)",
+    "nearest_resistance": "R1 today high (377.0)"
   },
   "kline_today": {
     "type": "bullish_hold",
     "touched_R1": true,
-    "touched_S1": true,
+    "touched_S1": false,
     "close_position": "upper_half",
-    "O": 386.0,
-    "H": 387.0,
-    "L": 369.0,
-    "C": 387.0,
-    "body_pct": 5.6,
-    "upper_wick_pct": 0.0,
-    "lower_wick_pct": 94.4
+    "O": 369.0,
+    "H": 377.0,
+    "L": 361.0,
+    "C": 370.0,
+    "body_pct": 6.2,
+    "upper_wick_pct": 43.8,
+    "lower_wick_pct": 50.0
   },
   "bias": {
     "short": {
@@ -98,26 +97,30 @@
       "reason": "making new lows"
     },
     "long": {
-      "bias": "near_peak",
-      "reason": "near all-time peak"
+      "bias": "below_peak_recovery",
+      "reason": "still well below all-time peak"
     }
   },
   "scenarios": [
     {
-      "if": "hold 376.0 (KEY support)",
-      "then": "still range; watch 387.0 for next test"
+      "if": "hold 360.0 (KEY support)",
+      "then": "still range; watch 377.0 for next test"
     },
     {
-      "if": "break 376.0 on close",
-      "then": "target 372.0 → 368.0 (short-term bearish)"
+      "if": "break 360.0 on close",
+      "then": "target 356.0 → 334.0 (short-term bearish)"
     },
     {
       "if": "break 334.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 387.0 on close",
-      "then": "short-term bullish; next test next R"
+      "if": "reclaim 377.0 on close",
+      "then": "short-term bullish; next test 401.0"
+    },
+    {
+      "if": "break 401.0 (box top)",
+      "then": "leave consolidation; mid-term recovery, watch next R"
     }
   ],
   "common_misjudgments": [
@@ -140,7 +143,7 @@
   ],
   "action_plan": {
     "verdict": "WAIT",
-    "strategy": "WAIT_RR_TOO_THIN",
+    "strategy": "WAIT_RANGE",
     "trigger_price": null,
     "target_price": null,
     "stop_price": null,
@@ -148,24 +151,32 @@
     "reward_pct": 0.0,
     "rr_ratio": 0.0,
     "phase_match": false,
-    "r1": 387.0,
+    "r1": 401.0,
     "s1": 334.0,
-    "s2": 318.0,
+    "s2": 346.0,
     "r2": 471.0,
-    "r3": 360.0,
+    "r3": 419.0,
     "s3": 222.0,
     "s4": 223.0,
-    "current_position_pct": 100.0,
-    "notes": "WAIT_RR_TOO_THIN: stop 已加闊到 1.5×ATR 但 R:R 唔夠 — 等更好嘅位置先入場。 ｜ 52.2 條規則（SELL plan，resistance 387.00）：① 跌到 387.00、收市守住喺 387.00 上面 → 照 BUY 條 plan 做（入場 387.00，止蝕 410.25，目標 360.50）。② 收市跌穿 387.00 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 387.00 上面』。 ｜ rr_floor: stop 加闊到 1.5×ATR 後 R:R < 1.2，賠率唔夠，降級 WAIT。等價格更近 trigger 或者波動收窄先再睇。"
+    "current_position_pct": 53.7,
+    "notes": "WAIT_RANGE: in box (334-401), pos 54%, no clear setup"
   },
   "patterns": [
+    {
+      "name": "吊頸",
+      "bias": "bearish",
+      "date": "2026-11-16",
+      "low": 380.0,
+      "high": 401.0,
+      "i": 196
+    },
     {
       "name": "刺穿線",
       "bias": "bullish",
       "date": "2026-11-09",
       "low": 350.0,
       "high": 368.0,
-      "i": 195
+      "i": 191
     },
     {
       "name": "平頭底",
@@ -173,7 +184,7 @@
       "date": "2026-10-21",
       "low": 366.0,
       "high": 377.0,
-      "i": 183
+      "i": 179
     },
     {
       "name": "射擊之星",
@@ -181,7 +192,7 @@
       "date": "2026-10-06",
       "low": 400.0,
       "high": 409.0,
-      "i": 173
+      "i": 169
     },
     {
       "name": "烏雲蓋頂",
@@ -189,31 +200,23 @@
       "date": "2026-09-24",
       "low": 405.0,
       "high": 431.0,
-      "i": 165
-    },
-    {
-      "name": "平頭頂",
-      "bias": "bearish",
-      "date": "2026-08-31",
-      "low": 356.0,
-      "high": 367.0,
-      "i": 150
+      "i": 161
     }
   ],
-  "asof": "2026-11-13",
-  "close": 387.0,
-  "chg_pct": 0.2590673575129543,
+  "asof": "2026-11-19",
+  "close": 370.0,
+  "chg_pct": 0.27100271002709064,
   "kline": {
     "type": "bullish_hold",
     "touched_R1": true,
-    "touched_S1": true,
+    "touched_S1": false,
     "close_position": "upper_half",
-    "O": 386.0,
-    "H": 387.0,
-    "L": 369.0,
-    "C": 387.0,
-    "body_pct": 5.6,
-    "upper_wick_pct": 0.0,
-    "lower_wick_pct": 94.4
+    "O": 369.0,
+    "H": 377.0,
+    "L": 361.0,
+    "C": 370.0,
+    "body_pct": 6.2,
+    "upper_wick_pct": 43.8,
+    "lower_wick_pct": 50.0
   }
 }

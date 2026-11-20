@@ -3,26 +3,26 @@
   "ticker_user": "01177.HK",
   "name": "SBP GROUP",
   "data_source": "yfinance",
-  "data_range": "2026-01-22 → 2026-11-13 (200 daily bars)",
+  "data_range": "2026-01-28 → 2026-11-19 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-13",
-    "O": 5.57,
-    "H": 5.65,
-    "L": 5.47,
-    "C": 5.56,
-    "prev_close": 5.57,
-    "chg_pct": -0.18
+    "date": "2026-11-19",
+    "O": 5.31,
+    "H": 5.41,
+    "L": 5.31,
+    "C": 5.36,
+    "prev_close": 5.41,
+    "chg_pct": -0.92
   },
   "phase": "base_building",
-  "adx": 21.81,
-  "plus_di": 25.83,
-  "minus_di": 14.92,
-  "regime": "dead",
+  "adx": 19.82,
+  "plus_di": 21.02,
+  "minus_di": 17.08,
+  "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
-  "phase_evidence": "Peak 6.97 (2026-02-10), trough 4.19 (2026-06-26), box top 5.97 (2026-09-21)",
+  "phase_evidence": "Peak 6.58 (2026-04-08), trough 4.19 (2026-06-26), box top 5.97 (2026-09-21)",
   "peak": {
-    "date": "2026-02-10",
-    "price": 6.97
+    "date": "2026-04-08",
+    "price": 6.58
   },
   "trough": {
     "date": "2026-06-26",
@@ -32,23 +32,23 @@
     "top": 5.97,
     "top_date": "2026-09-21",
     "bottom": 4.19,
-    "period": "2026-06-26 to 2026-11-13"
+    "period": "2026-06-26 to 2026-11-19"
   },
-  "drop_from_peak_pct": 20.2,
-  "recovery_from_crash_pct": 32.7,
+  "drop_from_peak_pct": 18.5,
+  "recovery_from_crash_pct": 28.0,
   "supports": [
     {
       "level": 4.0,
       "label": "S1 bottom",
-      "touches": 100,
+      "touches": 73,
       "evidence": "structural bottom, near crash low 4.19"
     }
   ],
   "resistances": [
     {
-      "level": 5.65,
+      "level": 5.41,
       "label": "R1 today high",
-      "evidence": "today's high 5.650000095367432"
+      "evidence": "today's high 5.40500020980835"
     },
     {
       "level": 5.97,
@@ -57,23 +57,23 @@
     }
   ],
   "position": {
-    "current": 5.56,
-    "in_box_pct": 79.2,
+    "current": 5.36,
+    "in_box_pct": 69.3,
     "nearest_support": "S1 bottom (4.0)",
-    "nearest_resistance": "R1 today high (5.65)"
+    "nearest_resistance": "R1 today high (5.41)"
   },
   "kline_today": {
-    "type": "bearish_rejection",
+    "type": "neutral",
     "touched_R1": true,
     "touched_S1": false,
     "close_position": "upper_half",
-    "O": 5.57,
-    "H": 5.65,
-    "L": 5.47,
-    "C": 5.56,
-    "body_pct": 5.4,
-    "upper_wick_pct": 43.2,
-    "lower_wick_pct": 51.4
+    "O": 5.31,
+    "H": 5.41,
+    "L": 5.31,
+    "C": 5.36,
+    "body_pct": 57.9,
+    "upper_wick_pct": 42.1,
+    "lower_wick_pct": 0.0
   },
   "bias": {
     "short": {
@@ -92,7 +92,7 @@
   "scenarios": [
     {
       "if": "hold 4.0 (KEY support)",
-      "then": "still range; watch 5.65 for next test"
+      "then": "still range; watch 5.41 for next test"
     },
     {
       "if": "break 4.0 on close",
@@ -103,7 +103,7 @@
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 5.65 on close",
+      "if": "reclaim 5.41 on close",
       "then": "short-term bullish; next test 5.97"
     },
     {
@@ -134,29 +134,37 @@
     "strategy": "SELL_R1",
     "trigger_price": 5.74,
     "target_price": 5.23,
-    "stop_price": 6.12,
-    "risk_pct": 6.47,
+    "stop_price": 6.11,
+    "risk_pct": 6.38,
     "reward_pct": 9.01,
-    "rr_ratio": 1.39,
+    "rr_ratio": 1.41,
     "phase_match": true,
     "r1": 5.74,
     "s1": 4.71,
-    "s2": 5.07,
+    "s2": 4.9,
     "r2": 5.97,
-    "r3": 5.47,
+    "r3": 5.8,
     "s3": 4.19,
-    "s4": 5.13,
-    "current_position_pct": 82.1,
-    "notes": "SELL_R1: in box (5-6), entry at R1 6, target mid 5, stop 6 ｜ 52.2 條規則（SELL plan，resistance 5.74）：① 跌到 5.74、收市守住喺 5.74 上面 → 照 BUY 條 plan 做（入場 5.74，止蝕 6.12，目標 5.23）。② 收市跌穿 5.74 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 5.74 上面』。"
+    "s4": 4.77,
+    "current_position_pct": 63.3,
+    "notes": "SELL_R1: in box (5-6), entry at R1 6, target mid 5, stop 6 ｜ 52.2 條規則（SELL plan，resistance 5.74）：① 跌到 5.74、收市守住喺 5.74 上面 → 照 BUY 條 plan 做（入場 5.74，止蝕 6.11，目標 5.23）。② 收市跌穿 5.74 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 5.74 上面』。"
   },
   "patterns": [
+    {
+      "name": "利淡反擊線",
+      "bias": "bearish",
+      "date": "2026-11-16",
+      "low": 5.409999847412109,
+      "high": 5.559999942779541,
+      "i": 196
+    },
     {
       "name": "平頭頂",
       "bias": "bearish",
       "date": "2026-11-10",
       "low": 5.510000228881836,
       "high": 5.635000228881836,
-      "i": 196
+      "i": 192
     },
     {
       "name": "平頭底",
@@ -164,7 +172,7 @@
       "date": "2026-11-03",
       "low": 4.78000020980835,
       "high": 4.945000171661377,
-      "i": 191
+      "i": 187
     },
     {
       "name": "烏雲蓋頂",
@@ -172,7 +180,7 @@
       "date": "2026-10-02",
       "low": 5.440000057220459,
       "high": 5.630000114440918,
-      "i": 170
+      "i": 166
     },
     {
       "name": "黃昏之星",
@@ -180,15 +188,7 @@
       "date": "2026-09-24",
       "low": 5.539999961853027,
       "high": 5.670000076293945,
-      "i": 165
-    },
-    {
-      "name": "吊頸",
-      "bias": "bearish",
-      "date": "2026-09-04",
-      "low": 5.534999847412109,
-      "high": 5.739999771118164,
-      "i": 151
+      "i": 161
     }
   ]
 }

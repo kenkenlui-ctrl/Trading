@@ -3,20 +3,20 @@
   "ticker_user": "09880.HK",
   "name": "UBTECH ROBOTICS",
   "data_source": "yfinance",
-  "data_range": "2026-01-22 → 2026-11-13 (200 daily bars)",
+  "data_range": "2026-01-28 → 2026-11-19 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-13",
-    "O": 75.55,
-    "H": 76.4,
-    "L": 71.7,
-    "C": 72.35,
-    "prev_close": 74.5,
-    "chg_pct": -2.89
+    "date": "2026-11-19",
+    "O": 67.8,
+    "H": 69.5,
+    "L": 65.35,
+    "C": 66.8,
+    "prev_close": 67.8,
+    "chg_pct": -1.47
   },
   "phase": "downtrend_active",
-  "adx": 23.64,
-  "plus_di": 28.25,
-  "minus_di": 15.3,
+  "adx": 20.33,
+  "plus_di": 24.06,
+  "minus_di": 19.76,
   "regime": "dead",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 156.4 (2026-02-20), trough 60.2 (2026-11-04), box top 80.3 (2026-11-12)",
@@ -32,35 +32,29 @@
     "top": 80.3,
     "top_date": "2026-11-12",
     "bottom": 60.2,
-    "period": "2026-11-04 to 2026-11-13"
+    "period": "2026-11-04 to 2026-11-19"
   },
-  "drop_from_peak_pct": 53.7,
-  "recovery_from_crash_pct": 20.2,
+  "drop_from_peak_pct": 57.3,
+  "recovery_from_crash_pct": 11.0,
   "supports": [
     {
-      "level": 68.0,
-      "label": "S1 KEY",
-      "touches": 10,
-      "evidence": "tested 10x in base period; 6.0% below current"
-    },
-    {
       "level": 64.0,
-      "label": "S2",
-      "touches": 26,
-      "evidence": "mid-base support, tested 26x"
+      "label": "S1 KEY",
+      "touches": 15,
+      "evidence": "tested 15x in base period; 4.2% below current"
     },
     {
       "level": 60.0,
-      "label": "S3 bottom",
-      "touches": 8,
+      "label": "S2 bottom",
+      "touches": 5,
       "evidence": "structural bottom, near crash low 60.2"
     }
   ],
   "resistances": [
     {
-      "level": 76.4,
+      "level": 69.5,
       "label": "R1 today high",
-      "evidence": "today's high 76.4000015258789"
+      "evidence": "today's high 69.5"
     },
     {
       "level": 80.3,
@@ -74,28 +68,28 @@
     }
   ],
   "position": {
-    "current": 72.35,
-    "in_box_pct": 60.8,
-    "nearest_support": "S1 KEY (68.0)",
-    "nearest_resistance": "R1 today high (76.4)"
+    "current": 66.8,
+    "in_box_pct": 33.5,
+    "nearest_support": "S1 KEY (64.0)",
+    "nearest_resistance": "R1 today high (69.5)"
   },
   "kline_today": {
-    "type": "bearish_pullback",
+    "type": "bearish_rejection",
     "touched_R1": true,
     "touched_S1": false,
     "close_position": "lower_half",
-    "O": 75.55,
-    "H": 76.4,
-    "L": 71.7,
-    "C": 72.35,
-    "body_pct": 68.1,
-    "upper_wick_pct": 18.1,
-    "lower_wick_pct": 13.8
+    "O": 67.8,
+    "H": 69.5,
+    "L": 65.35,
+    "C": 66.8,
+    "body_pct": 24.1,
+    "upper_wick_pct": 41.0,
+    "lower_wick_pct": 34.9
   },
   "bias": {
     "short": {
-      "bias": "neutral",
-      "reason": "mid-box, no clear signal"
+      "bias": "bearish_cautious",
+      "reason": "rejection at R1 + near support (34% of box)"
     },
     "mid": {
       "bias": "bearish_continuation",
@@ -108,19 +102,19 @@
   },
   "scenarios": [
     {
-      "if": "hold 68.0 (KEY support)",
-      "then": "still range; watch 76.4 for next test"
+      "if": "hold 64.0 (KEY support)",
+      "then": "still range; watch 69.5 for next test"
     },
     {
-      "if": "break 68.0 on close",
-      "then": "target 64.0 → 60.0 (short-term bearish)"
+      "if": "break 64.0 on close",
+      "then": "target 60.0 → lower (short-term bearish)"
     },
     {
       "if": "break 60.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 76.4 on close",
+      "if": "reclaim 69.5 on close",
       "then": "short-term bullish; next test 80.3"
     },
     {
@@ -148,7 +142,7 @@
   ],
   "action_plan": {
     "verdict": "WAIT",
-    "strategy": "WAIT_VOLATILE",
+    "strategy": "WAIT_RANGE",
     "trigger_price": null,
     "target_price": null,
     "stop_price": null,
@@ -160,11 +154,11 @@
     "s1": 60.2,
     "s2": 62.6,
     "r2": 89.0,
-    "r3": 125.0,
+    "r3": 121.3,
     "s3": 74.4,
     "s4": 84.6,
-    "current_position_pct": 60.4,
-    "notes": "WAIT_VOLATILE: ATR14 7.3% / box width 28% — 波動太大（thresholds: ATR≥6% 或 box≥35%），range mean-reversion 暫停，等波動收窄先再睇。"
+    "current_position_pct": 32.8,
+    "notes": "WAIT_RANGE: in box (60-80), pos 33%, no clear setup"
   },
   "patterns": [
     {
@@ -173,7 +167,7 @@
       "date": "2026-11-13",
       "low": 71.69999694824219,
       "high": 76.4000015258789,
-      "i": 199
+      "i": 195
     },
     {
       "name": "早晨之星",
@@ -181,7 +175,7 @@
       "date": "2026-11-06",
       "low": 62.95000076293945,
       "high": 65.6500015258789,
-      "i": 194
+      "i": 190
     },
     {
       "name": "利好吞噬",
@@ -189,7 +183,7 @@
       "date": "2026-10-30",
       "low": 62.70000076293945,
       "high": 65.9000015258789,
-      "i": 189
+      "i": 185
     },
     {
       "name": "刺穿線",
@@ -197,7 +191,7 @@
       "date": "2026-10-16",
       "low": 63.849998474121094,
       "high": 65.9000015258789,
-      "i": 180
+      "i": 176
     },
     {
       "name": "錘頭",
@@ -205,7 +199,7 @@
       "date": "2026-10-09",
       "low": 69.05000305175781,
       "high": 72.25,
-      "i": 175
+      "i": 171
     }
   ]
 }

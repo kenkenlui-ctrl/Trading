@@ -3,21 +3,21 @@
   "ticker_user": "BX",
   "name": "Blackstone Inc.",
   "data_source": "yfinance",
-  "data_range": "2026-01-30 → 2026-11-13 (200 daily bars)",
+  "data_range": "2026-02-05 → 2026-11-19 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-13",
-    "O": 119.96,
-    "H": 120.21,
-    "L": 117.75,
-    "C": 120.19,
-    "prev_close": 118.54,
+    "date": "2026-11-19",
+    "O": 116.52,
+    "H": 119.39,
+    "L": 114.9,
+    "C": 117.32,
+    "prev_close": 115.71,
     "chg_pct": 1.39
   },
   "phase": "downtrend_active",
-  "adx": 29.37,
-  "plus_di": 26.53,
-  "minus_di": 18.63,
-  "regime": "trend",
+  "adx": 24.01,
+  "plus_di": 25.22,
+  "minus_di": 18.83,
+  "regime": "dead",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 150.24 (2026-08-13), trough 105.44 (2026-10-14), box top 127.67 (2026-11-05)",
   "peak": {
@@ -32,25 +32,25 @@
     "top": 127.67,
     "top_date": "2026-11-05",
     "bottom": 105.44,
-    "period": "2026-10-14 to 2026-11-13"
+    "period": "2026-10-14 to 2026-11-19"
   },
-  "drop_from_peak_pct": 20.0,
-  "recovery_from_crash_pct": 14.0,
+  "drop_from_peak_pct": 21.9,
+  "recovery_from_crash_pct": 11.3,
   "supports": [
     {
       "level": 116.0,
       "label": "S1 KEY",
-      "touches": 16,
-      "evidence": "tested 16x in base period; 3.5% below current"
-    },
-    {
-      "level": 112.0,
-      "label": "S2",
-      "touches": 5,
-      "evidence": "mid-base support, tested 5x"
+      "touches": 6,
+      "evidence": "tested 6x in base period; 1.1% below current"
     },
     {
       "level": 108.0,
+      "label": "S2",
+      "touches": 7,
+      "evidence": "mid-base support, tested 7x"
+    },
+    {
+      "level": 104.0,
       "label": "S3 bottom",
       "touches": 8,
       "evidence": "structural bottom, near crash low 105.44"
@@ -58,9 +58,14 @@
   ],
   "resistances": [
     {
-      "level": 120.21,
+      "level": 119.39,
       "label": "R1 today high",
-      "evidence": "today's high 120.20999908447266"
+      "evidence": "today's high 119.38999938964844"
+    },
+    {
+      "level": 120.0,
+      "label": "R2",
+      "evidence": "mid-box supply, round number 120"
     },
     {
       "level": 127.67,
@@ -69,23 +74,23 @@
     }
   ],
   "position": {
-    "current": 120.19,
-    "in_box_pct": 62.0,
+    "current": 117.32,
+    "in_box_pct": 56.3,
     "nearest_support": "S1 KEY (116.0)",
-    "nearest_resistance": "R1 today high (120.21)"
+    "nearest_resistance": "R1 today high (119.39)"
   },
   "kline_today": {
     "type": "bullish_hold",
     "touched_R1": true,
-    "touched_S1": false,
+    "touched_S1": true,
     "close_position": "upper_half",
-    "O": 119.96,
-    "H": 120.21,
-    "L": 117.75,
-    "C": 120.19,
-    "body_pct": 9.3,
-    "upper_wick_pct": 0.8,
-    "lower_wick_pct": 89.8
+    "O": 116.52,
+    "H": 119.39,
+    "L": 114.9,
+    "C": 117.32,
+    "body_pct": 17.7,
+    "upper_wick_pct": 46.2,
+    "lower_wick_pct": 36.1
   },
   "bias": {
     "short": {
@@ -104,19 +109,19 @@
   "scenarios": [
     {
       "if": "hold 116.0 (KEY support)",
-      "then": "still range; watch 120.21 for next test"
+      "then": "still range; watch 119.39 for next test"
     },
     {
       "if": "break 116.0 on close",
-      "then": "target 112.0 → 108.0 (short-term bearish)"
+      "then": "target 108.0 → 104.0 (short-term bearish)"
     },
     {
-      "if": "break 108.0 (crash low)",
+      "if": "break 104.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 120.21 on close",
-      "then": "short-term bullish; next test 127.67"
+      "if": "reclaim 119.39 on close",
+      "then": "short-term bullish; next test 120.0"
     },
     {
       "if": "break 127.67 (box top)",
@@ -143,7 +148,7 @@
   ],
   "action_plan": {
     "verdict": "WAIT",
-    "strategy": "WAIT_REGIME",
+    "strategy": "WAIT_RANGE",
     "trigger_price": null,
     "target_price": null,
     "stop_price": null,
@@ -152,23 +157,31 @@
     "rr_ratio": 0.0,
     "phase_match": false,
     "r1": 127.67,
-    "s1": 105.5,
+    "s1": 114.83,
     "s2": 105.44,
     "r2": 145.77,
     "r3": 150.24,
     "s3": 107.03,
     "s4": 101.73,
-    "current_position_pct": 66.3,
-    "notes": "WAIT_RANGE: in box (106-128), pos 66%, no clear setup"
+    "current_position_pct": 19.4,
+    "notes": "WAIT_RANGE: in box (115-128), pos 19%, no clear setup"
   },
   "patterns": [
+    {
+      "name": "平頭頂",
+      "bias": "bearish",
+      "date": "2026-11-17",
+      "low": 114.87999725341797,
+      "high": 117.9800033569336,
+      "i": 197
+    },
     {
       "name": "烏雲蓋頂",
       "bias": "bearish",
       "date": "2026-11-05",
       "low": 119.0,
       "high": 127.66999816894531,
-      "i": 193
+      "i": 189
     },
     {
       "name": "利好反擊線",
@@ -176,7 +189,7 @@
       "date": "2026-10-06",
       "low": 112.08999633789062,
       "high": 113.86000061035156,
-      "i": 171
+      "i": 167
     },
     {
       "name": "烏雲蓋頂",
@@ -184,7 +197,7 @@
       "date": "2026-09-01",
       "low": 136.0399932861328,
       "high": 140.82000732421875,
-      "i": 147
+      "i": 143
     },
     {
       "name": "利淡吞噬",
@@ -192,7 +205,7 @@
       "date": "2026-07-22",
       "low": 122.25,
       "high": 125.33999633789062,
-      "i": 118
+      "i": 114
     }
   ]
 }

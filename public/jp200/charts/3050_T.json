@@ -3,23 +3,23 @@
   "ticker_user": "3050.T",
   "name": "DCM Holdings Co., Ltd.",
   "data_source": "yfinance",
-  "data_range": "2026-01-20 → 2026-11-13 (200 daily bars)",
+  "data_range": "2026-01-26 → 2026-11-19 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-13",
-    "O": 1686.0,
-    "H": 1703.0,
-    "L": 1671.0,
-    "C": 1694.0,
-    "prev_close": 1690.0,
-    "chg_pct": 0.2366863905325367
+    "date": "2026-11-19",
+    "O": 1679.0,
+    "H": 1696.0,
+    "L": 1672.0,
+    "C": 1689.0,
+    "prev_close": 1677.0,
+    "chg_pct": 0.7155635062611854
   },
   "phase": "base_building",
-  "adx": 24.01,
-  "plus_di": 32.63,
-  "minus_di": 13.98,
-  "regime": "dead",
+  "adx": 27.72,
+  "plus_di": 30.5,
+  "minus_di": 16.24,
+  "regime": "trend",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
-  "phase_evidence": "Peak 1746.0 (2026-02-24), trough 1404.0 (2026-06-01), box top 1707.0 (2026-11-05)",
+  "phase_evidence": "Peak 1746.0 (2026-02-24), trough 1404.0 (2026-06-01), box top 1733.0 (2026-11-17)",
   "peak": {
     "date": "2026-02-24",
     "price": 1746.0
@@ -29,31 +29,31 @@
     "price": 1404.0
   },
   "box": {
-    "top": 1707.0,
-    "top_date": "2026-11-05",
+    "top": 1733.0,
+    "top_date": "2026-11-17",
     "bottom": 1404.0,
-    "period": "2026-06-01 to 2026-11-13"
+    "period": "2026-06-01 to 2026-11-19"
   },
-  "drop_from_peak_pct": 3.0,
-  "recovery_from_crash_pct": 20.7,
+  "drop_from_peak_pct": 3.3,
+  "recovery_from_crash_pct": 20.3,
   "supports": [
     {
       "level": 1612.0,
       "label": "S1 KEY",
       "touches": 7,
-      "evidence": "tested 7x in base period; 4.8% below current"
+      "evidence": "tested 7x in base period; 4.6% below current"
+    },
+    {
+      "level": 1584.0,
+      "label": "S2",
+      "touches": 7,
+      "evidence": "mid-base support, tested 7x"
     },
     {
       "level": 1512.0,
-      "label": "S2",
-      "touches": 9,
-      "evidence": "mid-base support, tested 9x"
-    },
-    {
-      "level": 1504.0,
       "label": "S3",
-      "touches": 10,
-      "evidence": "mid-base support, tested 10x"
+      "touches": 8,
+      "evidence": "mid-base support, tested 8x"
     },
     {
       "level": 1404.0,
@@ -64,29 +64,34 @@
   ],
   "resistances": [
     {
-      "level": 1703.0,
+      "level": 1696.0,
       "label": "R1 today high",
-      "evidence": "today's high 1703.0"
+      "evidence": "today's high 1696.0"
+    },
+    {
+      "level": 1733.0,
+      "label": "R3 Nov high",
+      "evidence": "box top 1733.0, base period high"
     }
   ],
   "position": {
-    "current": 1694.0,
-    "in_box_pct": 97.0,
+    "current": 1689.0,
+    "in_box_pct": 86.6,
     "nearest_support": "S1 KEY (1612.0)",
-    "nearest_resistance": "R1 today high (1703.0)"
+    "nearest_resistance": "R1 today high (1696.0)"
   },
   "kline_today": {
-    "type": "bullish_hold",
+    "type": "neutral",
     "touched_R1": true,
     "touched_S1": false,
     "close_position": "upper_half",
-    "O": 1686.0,
-    "H": 1703.0,
-    "L": 1671.0,
-    "C": 1694.0,
-    "body_pct": 25.0,
-    "upper_wick_pct": 28.1,
-    "lower_wick_pct": 46.9
+    "O": 1679.0,
+    "H": 1696.0,
+    "L": 1672.0,
+    "C": 1689.0,
+    "body_pct": 41.7,
+    "upper_wick_pct": 29.2,
+    "lower_wick_pct": 29.2
   },
   "bias": {
     "short": {
@@ -98,26 +103,30 @@
       "reason": "consolidating after big move"
     },
     "long": {
-      "bias": "near_peak",
-      "reason": "near all-time peak"
+      "bias": "below_peak_recovery",
+      "reason": "still well below all-time peak"
     }
   },
   "scenarios": [
     {
       "if": "hold 1612.0 (KEY support)",
-      "then": "still range; watch 1703.0 for next test"
+      "then": "still range; watch 1696.0 for next test"
     },
     {
       "if": "break 1612.0 on close",
-      "then": "target 1512.0 → 1504.0 (short-term bearish)"
+      "then": "target 1584.0 → 1512.0 (short-term bearish)"
     },
     {
       "if": "break 1404.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 1703.0 on close",
-      "then": "short-term bullish; next test next R"
+      "if": "reclaim 1696.0 on close",
+      "then": "short-term bullish; next test 1733.0"
+    },
+    {
+      "if": "break 1733.0 (box top)",
+      "then": "leave consolidation; mid-term recovery, watch next R"
     }
   ],
   "common_misjudgments": [
@@ -139,24 +148,24 @@
     }
   ],
   "action_plan": {
-    "verdict": "SELL",
-    "strategy": "SELL_R1",
-    "trigger_price": 1707.0,
-    "target_price": 1627.5,
-    "stop_price": 1771.24,
-    "risk_pct": 3.76,
-    "reward_pct": 4.66,
-    "rr_ratio": 1.24,
-    "phase_match": true,
-    "r1": 1707.0,
-    "s1": 1548.0,
+    "verdict": "WAIT",
+    "strategy": "WAIT_REGIME",
+    "trigger_price": null,
+    "target_price": null,
+    "stop_price": null,
+    "risk_pct": 0.0,
+    "reward_pct": 0.0,
+    "rr_ratio": 0.0,
+    "phase_match": false,
+    "r1": 1733.0,
+    "s1": 1552.0,
     "s2": 1494.0,
     "r2": 1636.0,
     "r3": 1624.0,
     "s3": 1404.0,
-    "s4": 1451.0,
-    "current_position_pct": 91.8,
-    "notes": "SELL_R1: in box (1548-1707), entry at R1 1707, target mid 1628, stop 1771 ｜ 52.2 條規則（SELL plan，resistance 1707.00）：① 跌到 1707.00、收市守住喺 1707.00 上面 → 照 BUY 條 plan 做（入場 1707.00，止蝕 1771.24，目標 1627.50）。② 收市跌穿 1707.00 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 1707.00 上面』。"
+    "s4": 1444.0,
+    "current_position_pct": 75.7,
+    "notes": "WAIT_RANGE: in box (1552-1733), pos 76%, no clear setup"
   },
   "patterns": [
     {
@@ -165,7 +174,7 @@
       "date": "2026-11-06",
       "low": 1604.0,
       "high": 1699.0,
-      "i": 194
+      "i": 190
     },
     {
       "name": "烏雲蓋頂",
@@ -173,7 +182,7 @@
       "date": "2026-10-27",
       "low": 1589.0,
       "high": 1624.0,
-      "i": 187
+      "i": 183
     },
     {
       "name": "利淡吞噬",
@@ -181,7 +190,7 @@
       "date": "2026-10-21",
       "low": 1567.0,
       "high": 1587.0,
-      "i": 183
+      "i": 179
     },
     {
       "name": "刺穿線",
@@ -189,7 +198,7 @@
       "date": "2026-10-15",
       "low": 1527.0,
       "high": 1559.0,
-      "i": 179
+      "i": 175
     },
     {
       "name": "利淡吞噬",
@@ -197,23 +206,23 @@
       "date": "2026-08-27",
       "low": 1614.0,
       "high": 1633.0,
-      "i": 148
+      "i": 144
     }
   ],
-  "asof": "2026-11-13",
-  "close": 1694.0,
-  "chg_pct": 0.2366863905325367,
+  "asof": "2026-11-19",
+  "close": 1689.0,
+  "chg_pct": 0.7155635062611854,
   "kline": {
-    "type": "bullish_hold",
+    "type": "neutral",
     "touched_R1": true,
     "touched_S1": false,
     "close_position": "upper_half",
-    "O": 1686.0,
-    "H": 1703.0,
-    "L": 1671.0,
-    "C": 1694.0,
-    "body_pct": 25.0,
-    "upper_wick_pct": 28.1,
-    "lower_wick_pct": 46.9
+    "O": 1679.0,
+    "H": 1696.0,
+    "L": 1672.0,
+    "C": 1689.0,
+    "body_pct": 41.7,
+    "upper_wick_pct": 29.2,
+    "lower_wick_pct": 29.2
   }
 }

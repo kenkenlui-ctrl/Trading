@@ -3,20 +3,20 @@
   "ticker_user": "3023.T",
   "name": "Rasa Corporation",
   "data_source": "yfinance",
-  "data_range": "2026-01-20 → 2026-11-13 (200 daily bars)",
+  "data_range": "2026-01-26 → 2026-11-19 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-13",
-    "O": 2230.0,
-    "H": 2289.0,
-    "L": 2121.0,
-    "C": 2182.0,
-    "prev_close": 2260.0,
-    "chg_pct": -3.451327433628315
+    "date": "2026-11-19",
+    "O": 2220.0,
+    "H": 2220.0,
+    "L": 2175.0,
+    "C": 2215.0,
+    "prev_close": 2215.0,
+    "chg_pct": 0.0
   },
   "phase": "base_building",
-  "adx": 11.84,
-  "plus_di": 28.58,
-  "minus_di": 31.8,
+  "adx": 9.44,
+  "plus_di": 25.84,
+  "minus_di": 25.14,
   "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 2450.0 (2026-02-18), trough 1675.0 (2026-06-02), box top 2360.0 (2026-11-11)",
@@ -32,28 +32,28 @@
     "top": 2360.0,
     "top_date": "2026-11-11",
     "bottom": 1675.0,
-    "period": "2026-06-02 to 2026-11-13"
+    "period": "2026-06-02 to 2026-11-19"
   },
-  "drop_from_peak_pct": 10.9,
-  "recovery_from_crash_pct": 30.3,
+  "drop_from_peak_pct": 9.6,
+  "recovery_from_crash_pct": 32.2,
   "supports": [
     {
       "level": 2072.0,
       "label": "S1 KEY",
-      "touches": 8,
-      "evidence": "tested 8x in base period; 5.0% below current"
-    },
-    {
-      "level": 2064.0,
-      "label": "S2",
-      "touches": 4,
-      "evidence": "mid-base support, tested 4x"
+      "touches": 7,
+      "evidence": "tested 7x in base period; 6.5% below current"
     },
     {
       "level": 2052.0,
+      "label": "S2",
+      "touches": 6,
+      "evidence": "mid-base support, tested 6x"
+    },
+    {
+      "level": 2048.0,
       "label": "S3",
-      "touches": 7,
-      "evidence": "mid-base support, tested 7x"
+      "touches": 5,
+      "evidence": "mid-base support, tested 5x"
     },
     {
       "level": 1675.0,
@@ -64,9 +64,9 @@
   ],
   "resistances": [
     {
-      "level": 2289.0,
+      "level": 2220.0,
       "label": "R1 today high",
-      "evidence": "today's high 2289.0"
+      "evidence": "today's high 2220.0"
     },
     {
       "level": 2360.0,
@@ -75,23 +75,23 @@
     }
   ],
   "position": {
-    "current": 2182.0,
-    "in_box_pct": 74.0,
+    "current": 2215.0,
+    "in_box_pct": 78.8,
     "nearest_support": "S1 KEY (2072.0)",
-    "nearest_resistance": "R1 today high (2289.0)"
+    "nearest_resistance": "R1 today high (2220.0)"
   },
   "kline_today": {
     "type": "bearish_pullback",
     "touched_R1": true,
     "touched_S1": false,
-    "close_position": "lower_half",
-    "O": 2230.0,
-    "H": 2289.0,
-    "L": 2121.0,
-    "C": 2182.0,
-    "body_pct": 28.6,
-    "upper_wick_pct": 35.1,
-    "lower_wick_pct": 36.3
+    "close_position": "upper_half",
+    "O": 2220.0,
+    "H": 2220.0,
+    "L": 2175.0,
+    "C": 2215.0,
+    "body_pct": 11.1,
+    "upper_wick_pct": 0.0,
+    "lower_wick_pct": 88.9
   },
   "bias": {
     "short": {
@@ -110,18 +110,18 @@
   "scenarios": [
     {
       "if": "hold 2072.0 (KEY support)",
-      "then": "still range; watch 2289.0 for next test"
+      "then": "still range; watch 2220.0 for next test"
     },
     {
       "if": "break 2072.0 on close",
-      "then": "target 2064.0 → 2052.0 (short-term bearish)"
+      "then": "target 2052.0 → 2048.0 (short-term bearish)"
     },
     {
       "if": "break 1675.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 2289.0 on close",
+      "if": "reclaim 2220.0 on close",
       "then": "short-term bullish; next test 2360.0"
     },
     {
@@ -148,33 +148,41 @@
     }
   ],
   "action_plan": {
-    "verdict": "WAIT",
-    "strategy": "WAIT_RANGE",
-    "trigger_price": null,
-    "target_price": null,
-    "stop_price": null,
-    "risk_pct": 0.0,
-    "reward_pct": 0.0,
-    "rr_ratio": 0.0,
+    "verdict": "SELL",
+    "strategy": "SELL_R1",
+    "trigger_price": 2360.0,
+    "target_price": 2174.5,
+    "stop_price": 2488.43,
+    "risk_pct": 5.44,
+    "reward_pct": 7.86,
+    "rr_ratio": 1.44,
     "phase_match": true,
     "r1": 2360.0,
     "s1": 1989.0,
     "s2": 1967.0,
     "r2": 2145.0,
-    "r3": 2130.0,
+    "r3": 2139.0,
     "s3": 1675.0,
     "s4": 1679.0,
-    "current_position_pct": 52.0,
-    "notes": "WAIT_RANGE: in box (1989-2360), pos 52%, no clear setup"
+    "current_position_pct": 60.9,
+    "notes": "SELL_R1: in box (1989-2360), entry at R1 2360, target mid 2174, stop 2488 ｜ 52.2 條規則（SELL plan，resistance 2360.00）：① 跌到 2360.00、收市守住喺 2360.00 上面 → 照 BUY 條 plan 做（入場 2360.00，止蝕 2488.43，目標 2174.50）。② 收市跌穿 2360.00 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 2360.00 上面』。"
   },
   "patterns": [
+    {
+      "name": "利淡吞噬",
+      "bias": "bearish",
+      "date": "2026-11-19",
+      "low": 2175.0,
+      "high": 2220.0,
+      "i": 199
+    },
     {
       "name": "刺穿線",
       "bias": "bullish",
       "date": "2026-10-16",
       "low": 2014.0,
       "high": 2085.0,
-      "i": 180
+      "i": 176
     },
     {
       "name": "烏雲蓋頂",
@@ -182,7 +190,7 @@
       "date": "2026-10-07",
       "low": 2053.0,
       "high": 2097.0,
-      "i": 174
+      "i": 170
     },
     {
       "name": "三個白武士",
@@ -190,7 +198,7 @@
       "date": "2026-09-14",
       "low": 2008.0,
       "high": 2038.0,
-      "i": 160
+      "i": 156
     },
     {
       "name": "利好反擊線",
@@ -198,31 +206,23 @@
       "date": "2026-09-07",
       "low": 2023.0,
       "high": 2040.0,
-      "i": 155
-    },
-    {
-      "name": "吊頸",
-      "bias": "bearish",
-      "date": "2026-08-27",
-      "low": 2083.0,
-      "high": 2140.0,
-      "i": 148
+      "i": 151
     }
   ],
-  "asof": "2026-11-13",
-  "close": 2182.0,
-  "chg_pct": -3.451327433628315,
+  "asof": "2026-11-19",
+  "close": 2215.0,
+  "chg_pct": 0.0,
   "kline": {
     "type": "bearish_pullback",
     "touched_R1": true,
     "touched_S1": false,
-    "close_position": "lower_half",
-    "O": 2230.0,
-    "H": 2289.0,
-    "L": 2121.0,
-    "C": 2182.0,
-    "body_pct": 28.6,
-    "upper_wick_pct": 35.1,
-    "lower_wick_pct": 36.3
+    "close_position": "upper_half",
+    "O": 2220.0,
+    "H": 2220.0,
+    "L": 2175.0,
+    "C": 2215.0,
+    "body_pct": 11.1,
+    "upper_wick_pct": 0.0,
+    "lower_wick_pct": 88.9
   }
 }

@@ -3,21 +3,21 @@
   "ticker_user": "6905.T",
   "name": "Cosel Co., Ltd.",
   "data_source": "yfinance",
-  "data_range": "2026-01-20 → 2026-11-13 (200 daily bars)",
+  "data_range": "2026-01-26 → 2026-11-19 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-13",
-    "O": 1264.0,
-    "H": 1279.0,
-    "L": 1236.0,
-    "C": 1236.0,
-    "prev_close": 1223.0,
-    "chg_pct": 1.062959934587071
+    "date": "2026-11-19",
+    "O": 1169.0,
+    "H": 1174.0,
+    "L": 1146.0,
+    "C": 1167.0,
+    "prev_close": 1201.0,
+    "chg_pct": -2.830974188176516
   },
   "phase": "downtrend_active",
-  "adx": 26.08,
-  "plus_di": 24.22,
-  "minus_di": 28.77,
-  "regime": "trend",
+  "adx": 24.38,
+  "plus_di": 21.31,
+  "minus_di": 34.93,
+  "regime": "dead",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 1657.0 (2026-06-19), trough 1119.0 (2026-11-06), box top 1279.0 (2026-11-13)",
   "peak": {
@@ -32,54 +32,53 @@
     "top": 1279.0,
     "top_date": "2026-11-13",
     "bottom": 1119.0,
-    "period": "2026-11-06 to 2026-11-13"
+    "period": "2026-11-06 to 2026-11-19"
   },
-  "drop_from_peak_pct": 25.4,
-  "recovery_from_crash_pct": 10.5,
+  "drop_from_peak_pct": 29.6,
+  "recovery_from_crash_pct": 4.3,
   "supports": [
     {
-      "level": 1196.0,
-      "label": "S1 KEY",
-      "touches": 6,
-      "evidence": "tested 6x in base period; 3.2% below current"
-    },
-    {
-      "level": 1119.0,
-      "label": "S4 crash low",
-      "touches": 1,
-      "evidence": "crash low 2026-11-06, structural bottom"
+      "level": 1132.0,
+      "label": "S1 bottom",
+      "touches": 0,
+      "evidence": "structural bottom, near crash low 1119.0"
     }
   ],
   "resistances": [
     {
-      "level": 1279.0,
+      "level": 1174.0,
       "label": "R1 today high",
-      "evidence": "today's high 1279.0"
+      "evidence": "today's high 1174.0"
+    },
+    {
+      "level": 1279.0,
+      "label": "R3 Nov high",
+      "evidence": "box top 1279.0, base period high"
     }
   ],
   "position": {
-    "current": 1236.0,
-    "in_box_pct": 73.1,
-    "nearest_support": "S1 KEY (1196.0)",
-    "nearest_resistance": "R1 today high (1279.0)"
+    "current": 1167.0,
+    "in_box_pct": 23.8,
+    "nearest_support": "S1 bottom (1132.0)",
+    "nearest_resistance": "R1 today high (1174.0)"
   },
   "kline_today": {
-    "type": "bearish_pullback",
+    "type": "bearish_rejection",
     "touched_R1": true,
     "touched_S1": false,
-    "close_position": "lower_half",
-    "O": 1264.0,
-    "H": 1279.0,
-    "L": 1236.0,
-    "C": 1236.0,
-    "body_pct": 65.1,
-    "upper_wick_pct": 34.9,
-    "lower_wick_pct": 0.0
+    "close_position": "upper_half",
+    "O": 1169.0,
+    "H": 1174.0,
+    "L": 1146.0,
+    "C": 1167.0,
+    "body_pct": 7.1,
+    "upper_wick_pct": 17.9,
+    "lower_wick_pct": 75.0
   },
   "bias": {
     "short": {
-      "bias": "neutral",
-      "reason": "mid-box, no clear signal"
+      "bias": "bearish_cautious",
+      "reason": "rejection at R1 + near support (24% of box)"
     },
     "mid": {
       "bias": "bearish_continuation",
@@ -92,20 +91,24 @@
   },
   "scenarios": [
     {
-      "if": "hold 1196.0 (KEY support)",
-      "then": "still range; watch 1279.0 for next test"
+      "if": "hold 1132.0 (KEY support)",
+      "then": "still range; watch 1174.0 for next test"
     },
     {
-      "if": "break 1196.0 on close",
-      "then": "target 1119.0 → lower (short-term bearish)"
+      "if": "break 1132.0 on close",
+      "then": "target next S → lower (short-term bearish)"
     },
     {
-      "if": "break 1119.0 (crash low)",
+      "if": "break 1132.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 1279.0 on close",
-      "then": "short-term bullish; next test next R"
+      "if": "reclaim 1174.0 on close",
+      "then": "short-term bullish; next test 1279.0"
+    },
+    {
+      "if": "break 1279.0 (box top)",
+      "then": "leave consolidation; mid-term recovery, watch next R"
     }
   ],
   "common_misjudgments": [
@@ -136,15 +139,15 @@
     "reward_pct": 0.0,
     "rr_ratio": 0.0,
     "phase_match": false,
-    "r1": 1403.0,
+    "r1": 1345.0,
     "s1": 1119.0,
     "s2": 1252.0,
     "r2": 1546.0,
     "r3": 1657.0,
     "s3": 1188.0,
     "s4": 1118.0,
-    "current_position_pct": 41.2,
-    "notes": "WAIT_RANGE: in box (1119-1403), pos 41%, no clear setup"
+    "current_position_pct": 21.2,
+    "notes": "WAIT_RANGE: in box (1119-1345), pos 21%, no clear setup"
   },
   "patterns": [
     {
@@ -153,7 +156,7 @@
       "date": "2026-10-23",
       "low": 1248.0,
       "high": 1291.0,
-      "i": 185
+      "i": 181
     },
     {
       "name": "利淡反擊線",
@@ -161,7 +164,7 @@
       "date": "2026-10-07",
       "low": 1459.0,
       "high": 1520.0,
-      "i": 174
+      "i": 170
     },
     {
       "name": "三個白武士",
@@ -169,7 +172,7 @@
       "date": "2026-09-15",
       "low": 1274.0,
       "high": 1296.0,
-      "i": 161
+      "i": 157
     },
     {
       "name": "平頭頂",
@@ -177,7 +180,7 @@
       "date": "2026-08-18",
       "low": 1363.0,
       "high": 1393.0,
-      "i": 141
+      "i": 137
     },
     {
       "name": "烏雲蓋頂",
@@ -185,23 +188,23 @@
       "date": "2026-08-12",
       "low": 1318.0,
       "high": 1344.0,
-      "i": 137
+      "i": 133
     }
   ],
-  "asof": "2026-11-13",
-  "close": 1236.0,
-  "chg_pct": 1.062959934587071,
+  "asof": "2026-11-19",
+  "close": 1167.0,
+  "chg_pct": -2.830974188176516,
   "kline": {
-    "type": "bearish_pullback",
+    "type": "bearish_rejection",
     "touched_R1": true,
     "touched_S1": false,
-    "close_position": "lower_half",
-    "O": 1264.0,
-    "H": 1279.0,
-    "L": 1236.0,
-    "C": 1236.0,
-    "body_pct": 65.1,
-    "upper_wick_pct": 34.9,
-    "lower_wick_pct": 0.0
+    "close_position": "upper_half",
+    "O": 1169.0,
+    "H": 1174.0,
+    "L": 1146.0,
+    "C": 1167.0,
+    "body_pct": 7.1,
+    "upper_wick_pct": 17.9,
+    "lower_wick_pct": 75.0
   }
 }

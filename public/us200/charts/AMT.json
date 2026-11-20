@@ -3,20 +3,20 @@
   "ticker_user": "AMT",
   "name": "American Tower Corporation (REI",
   "data_source": "yfinance",
-  "data_range": "2026-01-30 → 2026-11-13 (200 daily bars)",
+  "data_range": "2026-02-05 → 2026-11-19 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-13",
-    "O": 190.1,
-    "H": 191.88,
-    "L": 189.27,
-    "C": 191.64,
-    "prev_close": 189.79,
-    "chg_pct": 0.97
+    "date": "2026-11-19",
+    "O": 182.89,
+    "H": 184.15,
+    "L": 179.98,
+    "C": 182.72,
+    "prev_close": 184.82,
+    "chg_pct": -1.14
   },
-  "phase": "range",
-  "adx": 24.41,
-  "plus_di": 30.92,
-  "minus_di": 21.57,
+  "phase": "downtrend_active",
+  "adx": 20.42,
+  "plus_di": 24.09,
+  "minus_di": 27.89,
   "regime": "dead",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 202.5 (2026-10-23), trough 175.78 (2026-10-28), box top 197.01 (2026-11-05)",
@@ -32,40 +32,28 @@
     "top": 197.01,
     "top_date": "2026-11-05",
     "bottom": 175.78,
-    "period": "2026-10-28 to 2026-11-13"
+    "period": "2026-10-28 to 2026-11-19"
   },
-  "drop_from_peak_pct": 5.4,
-  "recovery_from_crash_pct": 9.0,
+  "drop_from_peak_pct": 9.8,
+  "recovery_from_crash_pct": 3.9,
   "supports": [
     {
-      "level": 188.0,
-      "label": "S1 KEY",
-      "touches": 5,
-      "evidence": "tested 5x in base period; 1.9% below current"
-    },
-    {
-      "level": 184.0,
-      "label": "S2",
-      "touches": 9,
-      "evidence": "mid-base support, tested 9x"
-    },
-    {
-      "level": 180.0,
-      "label": "S3 bottom",
-      "touches": 5,
+      "level": 176.0,
+      "label": "S1 bottom",
+      "touches": 6,
       "evidence": "structural bottom, near crash low 175.78"
     }
   ],
   "resistances": [
     {
-      "level": 191.88,
+      "level": 184.15,
       "label": "R1 today high",
-      "evidence": "today's high 191.875"
+      "evidence": "today's high 184.14500427246094"
     },
     {
-      "level": 195.0,
+      "level": 190.0,
       "label": "R2",
-      "evidence": "mid-box supply, round number 195"
+      "evidence": "mid-box supply, round number 190"
     },
     {
       "level": 197.01,
@@ -74,32 +62,32 @@
     }
   ],
   "position": {
-    "current": 191.64,
-    "in_box_pct": 68.4,
-    "nearest_support": "S1 KEY (188.0)",
-    "nearest_resistance": "R1 today high (191.88)"
+    "current": 182.72,
+    "in_box_pct": 32.0,
+    "nearest_support": "S1 bottom (176.0)",
+    "nearest_resistance": "R1 today high (184.15)"
   },
   "kline_today": {
-    "type": "neutral",
+    "type": "bearish_rejection",
     "touched_R1": true,
     "touched_S1": false,
     "close_position": "upper_half",
-    "O": 190.1,
-    "H": 191.88,
-    "L": 189.27,
-    "C": 191.64,
-    "body_pct": 59.1,
-    "upper_wick_pct": 9.0,
-    "lower_wick_pct": 31.9
+    "O": 182.89,
+    "H": 184.15,
+    "L": 179.98,
+    "C": 182.72,
+    "body_pct": 4.1,
+    "upper_wick_pct": 30.1,
+    "lower_wick_pct": 65.8
   },
   "bias": {
     "short": {
-      "bias": "neutral",
-      "reason": "mid-box, no clear signal"
+      "bias": "bearish_cautious",
+      "reason": "rejection at R1 + near support (32% of box)"
     },
     "mid": {
-      "bias": "neutral",
-      "reason": "no clear direction"
+      "bias": "bearish_continuation",
+      "reason": "making new lows"
     },
     "long": {
       "bias": "below_peak_recovery",
@@ -108,20 +96,20 @@
   },
   "scenarios": [
     {
-      "if": "hold 188.0 (KEY support)",
-      "then": "still range; watch 191.88 for next test"
+      "if": "hold 176.0 (KEY support)",
+      "then": "still range; watch 184.15 for next test"
     },
     {
-      "if": "break 188.0 on close",
-      "then": "target 184.0 → 180.0 (short-term bearish)"
+      "if": "break 176.0 on close",
+      "then": "target next S → lower (short-term bearish)"
     },
     {
-      "if": "break 180.0 (crash low)",
+      "if": "break 176.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 191.88 on close",
-      "then": "short-term bullish; next test 195.0"
+      "if": "reclaim 184.15 on close",
+      "then": "short-term bullish; next test 190.0"
     },
     {
       "if": "break 197.01 (box top)",
@@ -155,25 +143,33 @@
     "risk_pct": 0.0,
     "reward_pct": 0.0,
     "rr_ratio": 0.0,
-    "phase_match": true,
+    "phase_match": false,
     "r1": 202.5,
     "s1": 175.78,
     "s2": 160.3,
-    "r2": 185.88,
+    "r2": 186.0,
     "r3": 196.08,
     "s3": 160.06,
     "s4": 165.08,
-    "current_position_pct": 59.4,
-    "notes": "WAIT_RANGE: in box (176-202), pos 59%, no clear setup"
+    "current_position_pct": 26.0,
+    "notes": "WAIT_RANGE: in box (176-202), pos 26%, no clear setup"
   },
   "patterns": [
+    {
+      "name": "烏雲蓋頂",
+      "bias": "bearish",
+      "date": "2026-11-16",
+      "low": 190.1300048828125,
+      "high": 193.74000549316406,
+      "i": 196
+    },
     {
       "name": "利淡吞噬",
       "bias": "bearish",
       "date": "2026-10-23",
       "low": 185.44000244140625,
       "high": 202.5,
-      "i": 184
+      "i": 180
     },
     {
       "name": "利好反擊線",
@@ -181,7 +177,7 @@
       "date": "2026-10-06",
       "low": 162.4199981689453,
       "high": 165.24000549316406,
-      "i": 171
+      "i": 167
     },
     {
       "name": "利好吞噬",
@@ -189,7 +185,7 @@
       "date": "2026-09-29",
       "low": 166.07000732421875,
       "high": 169.22000122070312,
-      "i": 166
+      "i": 162
     },
     {
       "name": "上升三法",
@@ -197,15 +193,7 @@
       "date": "2026-09-11",
       "low": 174.33999633789062,
       "high": 178.5399932861328,
-      "i": 154
-    },
-    {
-      "name": "烏雲蓋頂",
-      "bias": "bearish",
-      "date": "2026-09-02",
-      "low": 171.72999572753906,
-      "high": 176.38999938964844,
-      "i": 148
+      "i": 150
     }
   ]
 }

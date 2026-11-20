@@ -3,20 +3,20 @@
   "ticker_user": "02382.HK",
   "name": "SUNNY OPTICAL",
   "data_source": "yfinance",
-  "data_range": "2026-01-22 → 2026-11-13 (200 daily bars)",
+  "data_range": "2026-01-28 → 2026-11-19 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-13",
-    "O": 64.3,
-    "H": 66.85,
-    "L": 63.8,
-    "C": 65.85,
-    "prev_close": 64.3,
-    "chg_pct": 2.41
+    "date": "2026-11-19",
+    "O": 60.7,
+    "H": 61.0,
+    "L": 59.0,
+    "C": 60.15,
+    "prev_close": 61.2,
+    "chg_pct": -1.72
   },
   "phase": "base_building",
-  "adx": 16.89,
-  "plus_di": 21.9,
-  "minus_di": 15.09,
+  "adx": 15.51,
+  "plus_di": 16.67,
+  "minus_di": 23.24,
   "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 87.6 (2026-06-01), trough 53.45 (2026-07-17), box top 74.1 (2026-09-01)",
@@ -32,35 +32,29 @@
     "top": 74.1,
     "top_date": "2026-09-01",
     "bottom": 53.45,
-    "period": "2026-07-17 to 2026-11-13"
+    "period": "2026-07-17 to 2026-11-19"
   },
-  "drop_from_peak_pct": 24.8,
-  "recovery_from_crash_pct": 23.2,
+  "drop_from_peak_pct": 31.3,
+  "recovery_from_crash_pct": 12.5,
   "supports": [
     {
-      "level": 64.0,
-      "label": "S1 KEY",
-      "touches": 31,
-      "evidence": "tested 31x in base period; 2.8% below current"
-    },
-    {
       "level": 60.0,
-      "label": "S2",
-      "touches": 38,
-      "evidence": "mid-base support, tested 38x"
+      "label": "S1 KEY",
+      "touches": 13,
+      "evidence": "tested 13x in base period; 0.2% below current"
     },
     {
       "level": 56.0,
-      "label": "S3 bottom",
+      "label": "S2 bottom",
       "touches": 25,
       "evidence": "structural bottom, near crash low 53.45"
     }
   ],
   "resistances": [
     {
-      "level": 66.85,
+      "level": 61.0,
       "label": "R1 today high",
-      "evidence": "today's high 66.8499984741211"
+      "evidence": "today's high 61.0"
     },
     {
       "level": 74.1,
@@ -69,28 +63,28 @@
     }
   ],
   "position": {
-    "current": 65.85,
-    "in_box_pct": 54.4,
-    "nearest_support": "S1 KEY (64.0)",
-    "nearest_resistance": "R1 today high (66.85)"
+    "current": 60.15,
+    "in_box_pct": 22.9,
+    "nearest_support": "S1 KEY (60.0)",
+    "nearest_resistance": "R1 today high (61.0)"
   },
   "kline_today": {
     "type": "neutral",
     "touched_R1": true,
     "touched_S1": true,
     "close_position": "upper_half",
-    "O": 64.3,
-    "H": 66.85,
-    "L": 63.8,
-    "C": 65.85,
-    "body_pct": 50.8,
-    "upper_wick_pct": 32.8,
-    "lower_wick_pct": 16.4
+    "O": 60.7,
+    "H": 61.0,
+    "L": 59.0,
+    "C": 60.15,
+    "body_pct": 27.5,
+    "upper_wick_pct": 15.0,
+    "lower_wick_pct": 57.5
   },
   "bias": {
     "short": {
-      "bias": "neutral",
-      "reason": "mid-box, no clear signal"
+      "bias": "defensive",
+      "reason": "near box bottom (23% of box)"
     },
     "mid": {
       "bias": "neutral_consolidation",
@@ -103,19 +97,19 @@
   },
   "scenarios": [
     {
-      "if": "hold 64.0 (KEY support)",
-      "then": "still range; watch 66.85 for next test"
+      "if": "hold 60.0 (KEY support)",
+      "then": "still range; watch 61.0 for next test"
     },
     {
-      "if": "break 64.0 on close",
-      "then": "target 60.0 → 56.0 (short-term bearish)"
+      "if": "break 60.0 on close",
+      "then": "target 56.0 → lower (short-term bearish)"
     },
     {
       "if": "break 56.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 66.85 on close",
+      "if": "reclaim 61.0 on close",
       "then": "short-term bullish; next test 74.1"
     },
     {
@@ -142,33 +136,41 @@
     }
   ],
   "action_plan": {
-    "verdict": "SELL",
-    "strategy": "SELL_R1",
-    "trigger_price": 67.4,
-    "target_price": 62.08,
-    "stop_price": 71.57,
-    "risk_pct": 6.19,
-    "reward_pct": 7.9,
-    "rr_ratio": 1.28,
-    "phase_match": true,
+    "verdict": "WAIT",
+    "strategy": "WAIT_RR_TOO_THIN",
+    "trigger_price": null,
+    "target_price": null,
+    "stop_price": null,
+    "risk_pct": 0.0,
+    "reward_pct": 0.0,
+    "rr_ratio": 0.0,
+    "phase_match": false,
     "r1": 67.4,
-    "s1": 56.75,
+    "s1": 59.0,
     "s2": 56.6,
     "r2": 74.1,
     "r3": 87.6,
     "s3": 53.45,
     "s4": 51.5,
-    "current_position_pct": 85.4,
-    "notes": "SELL_R1: in box (57-67), entry at R1 67, target mid 62, stop 72 ｜ 52.2 條規則（SELL plan，resistance 67.40）：① 跌到 67.40、收市守住喺 67.40 上面 → 照 BUY 條 plan 做（入場 67.40，止蝕 71.57，目標 62.08）。② 收市跌穿 67.40 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 67.40 上面』。"
+    "current_position_pct": 13.7,
+    "notes": "WAIT_RR_TOO_THIN: stop 已加闊到 1.5×ATR 但 R:R 唔夠 — 等更好嘅位置先入場。 ｜ 52.2 條規則（BUY plan，support 59.00）：① 跌到 59.00、收市守住喺 59.00 上面 → 照 BUY 條 plan 做（入場 59.00，止蝕 55.05，目標 63.20）。② 收市跌穿 59.00 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 59.00 上面』。 ｜ rr_floor: stop 加闊到 1.5×ATR 後 R:R < 1.2，賠率唔夠，降級 WAIT。等價格更近 trigger 或者波動收窄先再睇。"
   },
   "patterns": [
     {
       "name": "利淡吞噬",
       "bias": "bearish",
+      "date": "2026-11-16",
+      "low": 63.20000076293945,
+      "high": 65.69999694824219,
+      "i": 196
+    },
+    {
+      "name": "烏雲蓋頂",
+      "bias": "bearish",
       "date": "2026-11-03",
       "low": 61.5,
       "high": 63.75,
-      "i": 191
+      "i": 187
     },
     {
       "name": "刺穿線",
@@ -176,7 +178,7 @@
       "date": "2026-10-13",
       "low": 56.79999923706055,
       "high": 58.95000076293945,
-      "i": 177
+      "i": 173
     },
     {
       "name": "利好反擊線",
@@ -184,7 +186,7 @@
       "date": "2026-10-06",
       "low": 62.75,
       "high": 64.69999694824219,
-      "i": 172
+      "i": 168
     },
     {
       "name": "錘頭",
@@ -192,15 +194,7 @@
       "date": "2026-09-29",
       "low": 61.400001525878906,
       "high": 63.20000076293945,
-      "i": 168
-    },
-    {
-      "name": "三隻烏鴉",
-      "bias": "bearish",
-      "date": "2026-09-17",
-      "low": 67.05000305175781,
-      "high": 68.80000305175781,
-      "i": 160
+      "i": 164
     }
   ]
 }

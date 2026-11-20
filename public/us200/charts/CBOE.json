@@ -3,23 +3,23 @@
   "ticker_user": "CBOE",
   "name": "Cboe Global Markets, Inc.",
   "data_source": "yfinance",
-  "data_range": "2026-01-30 → 2026-11-13 (200 daily bars)",
+  "data_range": "2026-02-05 → 2026-11-19 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-13",
-    "O": 371.03,
-    "H": 378.18,
-    "L": 369.65,
-    "C": 375.42,
-    "prev_close": 368.89,
-    "chg_pct": 1.77
+    "date": "2026-11-19",
+    "O": 355.8,
+    "H": 360.05,
+    "L": 354.08,
+    "C": 359.13,
+    "prev_close": 359.91,
+    "chg_pct": -0.22
   },
   "phase": "uptrend",
-  "adx": 40.01,
-  "plus_di": 32.44,
-  "minus_di": 8.55,
+  "adx": 39.8,
+  "plus_di": 27.06,
+  "minus_di": 17.53,
   "regime": "trend",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
-  "phase_evidence": "Peak 371.18 (2026-05-19), trough 227.15 (2026-06-29), box top 378.35 (2026-11-12)",
+  "phase_evidence": "Peak 371.18 (2026-05-19), trough 227.15 (2026-06-29), box top 379.76 (2026-11-16)",
   "peak": {
     "date": "2026-05-19",
     "price": 371.18
@@ -29,19 +29,19 @@
     "price": 227.15
   },
   "box": {
-    "top": 378.35,
-    "top_date": "2026-11-12",
+    "top": 379.76,
+    "top_date": "2026-11-16",
     "bottom": 227.15,
-    "period": "2026-06-29 to 2026-11-13"
+    "period": "2026-06-29 to 2026-11-19"
   },
-  "drop_from_peak_pct": -1.1,
-  "recovery_from_crash_pct": 65.3,
+  "drop_from_peak_pct": 3.2,
+  "recovery_from_crash_pct": 58.1,
   "supports": [
     {
       "level": 308.0,
       "label": "S1 KEY",
       "touches": 8,
-      "evidence": "tested 8x in base period; 18.0% below current"
+      "evidence": "tested 8x in base period; 14.2% below current"
     },
     {
       "level": 292.0,
@@ -52,8 +52,8 @@
     {
       "level": 280.0,
       "label": "S3",
-      "touches": 8,
-      "evidence": "mid-base support, tested 8x"
+      "touches": 7,
+      "evidence": "mid-base support, tested 7x"
     },
     {
       "level": 227.15,
@@ -64,29 +64,34 @@
   ],
   "resistances": [
     {
-      "level": 378.18,
+      "level": 360.05,
       "label": "R1 today high",
-      "evidence": "today's high 378.17999267578125"
+      "evidence": "today's high 360.05499267578125"
+    },
+    {
+      "level": 379.76,
+      "label": "R3 Nov high",
+      "evidence": "box top 379.76, base period high"
     }
   ],
   "position": {
-    "current": 375.42,
-    "in_box_pct": 98.2,
+    "current": 359.13,
+    "in_box_pct": 86.5,
     "nearest_support": "S1 KEY (308.0)",
-    "nearest_resistance": "R1 today high (378.18)"
+    "nearest_resistance": "R1 today high (360.05)"
   },
   "kline_today": {
     "type": "neutral",
     "touched_R1": true,
     "touched_S1": false,
     "close_position": "upper_half",
-    "O": 371.03,
-    "H": 378.18,
-    "L": 369.65,
-    "C": 375.42,
-    "body_pct": 51.5,
-    "upper_wick_pct": 32.4,
-    "lower_wick_pct": 16.2
+    "O": 355.8,
+    "H": 360.05,
+    "L": 354.08,
+    "C": 359.13,
+    "body_pct": 55.7,
+    "upper_wick_pct": 15.5,
+    "lower_wick_pct": 28.8
   },
   "bias": {
     "short": {
@@ -98,14 +103,14 @@
       "reason": "higher highs / higher lows"
     },
     "long": {
-      "bias": "near_peak",
-      "reason": "near all-time peak"
+      "bias": "below_peak_recovery",
+      "reason": "still well below all-time peak"
     }
   },
   "scenarios": [
     {
       "if": "hold 308.0 (KEY support)",
-      "then": "still range; watch 378.18 for next test"
+      "then": "still range; watch 360.05 for next test"
     },
     {
       "if": "break 308.0 on close",
@@ -116,8 +121,12 @@
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 378.18 on close",
-      "then": "short-term bullish; next test next R"
+      "if": "reclaim 360.05 on close",
+      "then": "short-term bullish; next test 379.76"
+    },
+    {
+      "if": "break 379.76 (box top)",
+      "then": "leave consolidation; mid-term recovery, watch next R"
     }
   ],
   "common_misjudgments": [
@@ -148,24 +157,32 @@
     "reward_pct": 0.0,
     "rr_ratio": 0.0,
     "phase_match": false,
-    "r1": 378.35,
-    "s1": 303.54,
+    "r1": 379.76,
+    "s1": 309.72,
     "s2": 252.82,
-    "r2": 317.74,
-    "r3": 356.0,
+    "r2": 330.56,
+    "r3": 313.49,
     "s3": 227.15,
     "s4": 255.77,
-    "current_position_pct": 96.1,
-    "notes": "WAIT_RANGE: in box (304-378), pos 96%, no clear setup"
+    "current_position_pct": 70.5,
+    "notes": "WAIT_RANGE: in box (310-380), pos 71%, no clear setup"
   },
   "patterns": [
+    {
+      "name": "烏雲蓋頂",
+      "bias": "bearish",
+      "date": "2026-11-16",
+      "low": 372.04998779296875,
+      "high": 379.760009765625,
+      "i": 196
+    },
     {
       "name": "黃昏之星",
       "bias": "bearish",
       "date": "2026-10-13",
       "low": 292.25,
       "high": 301.4700012207031,
-      "i": 176
+      "i": 172
     },
     {
       "name": "刺穿線",
@@ -173,15 +190,7 @@
       "date": "2026-09-23",
       "low": 265.25,
       "high": 273.3399963378906,
-      "i": 162
-    },
-    {
-      "name": "烏雲蓋頂",
-      "bias": "bearish",
-      "date": "2026-09-02",
-      "low": 288.30999755859375,
-      "high": 306.2900085449219,
-      "i": 148
+      "i": 158
     },
     {
       "name": "上升三法",
@@ -189,7 +198,7 @@
       "date": "2026-08-07",
       "low": 284.4200134277344,
       "high": 290.760009765625,
-      "i": 130
+      "i": 126
     },
     {
       "name": "利淡吞噬",
@@ -197,7 +206,7 @@
       "date": "2026-07-21",
       "low": 272.8999938964844,
       "high": 280.32000732421875,
-      "i": 117
+      "i": 113
     }
   ]
 }

@@ -3,20 +3,20 @@
   "ticker_user": "2938.T",
   "name": "Okamura Foods Co., Ltd.",
   "data_source": "yfinance",
-  "data_range": "2026-01-20 → 2026-11-13 (200 daily bars)",
+  "data_range": "2026-01-26 → 2026-11-19 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-13",
-    "O": 1183.0,
-    "H": 1258.0,
-    "L": 1154.0,
-    "C": 1228.0,
-    "prev_close": 1194.0,
-    "chg_pct": 2.8475711892797406
+    "date": "2026-11-19",
+    "O": 1200.0,
+    "H": 1207.0,
+    "L": 1195.0,
+    "C": 1207.0,
+    "prev_close": 1199.0,
+    "chg_pct": 0.6672226855713115
   },
   "phase": "downtrend_active",
-  "adx": 33.98,
-  "plus_di": 24.62,
-  "minus_di": 20.83,
+  "adx": 26.69,
+  "plus_di": 18.75,
+  "minus_di": 17.61,
   "regime": "trend",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 1682.0 (2026-05-29), trough 1154.0 (2026-11-09), box top 1258.0 (2026-11-13)",
@@ -32,55 +32,54 @@
     "top": 1258.0,
     "top_date": "2026-11-13",
     "bottom": 1154.0,
-    "period": "2026-11-09 to 2026-11-13"
+    "period": "2026-11-09 to 2026-11-19"
   },
-  "drop_from_peak_pct": 27.0,
-  "recovery_from_crash_pct": 6.4,
+  "drop_from_peak_pct": 28.2,
+  "recovery_from_crash_pct": 4.6,
   "supports": [
     {
-      "level": 1200.0,
-      "label": "S1 KEY",
-      "touches": 8,
-      "evidence": "tested 8x in base period; 2.3% below current"
-    },
-    {
       "level": 1176.0,
-      "label": "S2",
+      "label": "S1 KEY",
       "touches": 4,
-      "evidence": "mid-base support, tested 4x"
+      "evidence": "tested 4x in base period; 2.6% below current"
     },
     {
       "level": 1152.0,
-      "label": "S3 bottom",
+      "label": "S2 bottom",
       "touches": 4,
       "evidence": "structural bottom, near crash low 1154.0"
     }
   ],
   "resistances": [
     {
-      "level": 1258.0,
+      "level": 1207.0,
       "label": "R1 today high",
-      "evidence": "today's high 1258.0"
+      "evidence": "today's high 1207.0"
+    },
+    {
+      "level": 1258.0,
+      "label": "R3 Nov high",
+      "evidence": "box top 1258.0, base period high"
     }
   ],
   "position": {
-    "current": 1228.0,
-    "in_box_pct": 71.7,
-    "nearest_support": "S1 KEY (1200.0)",
-    "nearest_resistance": "R1 today high (1258.0)"
+    "current": 1207.0,
+    "in_box_pct": 51.9,
+    "nearest_support": "S1 KEY (1176.0)",
+    "nearest_resistance": "R3 Nov high (1258.0)"
   },
   "kline_today": {
     "type": "neutral",
     "touched_R1": true,
-    "touched_S1": true,
+    "touched_S1": false,
     "close_position": "upper_half",
-    "O": 1183.0,
-    "H": 1258.0,
-    "L": 1154.0,
-    "C": 1228.0,
-    "body_pct": 43.3,
-    "upper_wick_pct": 28.8,
-    "lower_wick_pct": 27.9
+    "O": 1200.0,
+    "H": 1207.0,
+    "L": 1195.0,
+    "C": 1207.0,
+    "body_pct": 58.3,
+    "upper_wick_pct": 0.0,
+    "lower_wick_pct": 41.7
   },
   "bias": {
     "short": {
@@ -98,20 +97,24 @@
   },
   "scenarios": [
     {
-      "if": "hold 1200.0 (KEY support)",
-      "then": "still range; watch 1258.0 for next test"
+      "if": "hold 1176.0 (KEY support)",
+      "then": "still range; watch 1207.0 for next test"
     },
     {
-      "if": "break 1200.0 on close",
-      "then": "target 1176.0 → 1152.0 (short-term bearish)"
+      "if": "break 1176.0 on close",
+      "then": "target 1152.0 → lower (short-term bearish)"
     },
     {
       "if": "break 1152.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 1258.0 on close",
-      "then": "short-term bullish; next test next R"
+      "if": "reclaim 1207.0 on close",
+      "then": "short-term bullish; next test 1258.0"
+    },
+    {
+      "if": "break 1258.0 (box top)",
+      "then": "leave consolidation; mid-term recovery, watch next R"
     }
   ],
   "common_misjudgments": [
@@ -134,7 +137,7 @@
   ],
   "action_plan": {
     "verdict": "WAIT",
-    "strategy": "WAIT_REGIME",
+    "strategy": "WAIT_RANGE",
     "trigger_price": null,
     "target_price": null,
     "stop_price": null,
@@ -145,12 +148,12 @@
     "r1": 1258.0,
     "s1": 1154.0,
     "s2": 1197.0,
-    "r2": 1330.0,
+    "r2": 1313.0,
     "r3": 1682.0,
     "s3": 1193.0,
     "s4": 1095.0,
-    "current_position_pct": 71.2,
-    "notes": "WAIT_RANGE: in box (1154-1258), pos 71%, no clear setup"
+    "current_position_pct": 51.0,
+    "notes": "WAIT_RANGE: in box (1154-1258), pos 51%, no clear setup"
   },
   "patterns": [
     {
@@ -159,7 +162,7 @@
       "date": "2026-11-12",
       "low": 1184.0,
       "high": 1194.0,
-      "i": 198
+      "i": 194
     },
     {
       "name": "刺穿線",
@@ -167,7 +170,7 @@
       "date": "2026-10-29",
       "low": 1201.0,
       "high": 1218.0,
-      "i": 189
+      "i": 185
     },
     {
       "name": "上升三法",
@@ -175,7 +178,7 @@
       "date": "2026-09-30",
       "low": 1232.0,
       "high": 1258.0,
-      "i": 169
+      "i": 165
     },
     {
       "name": "烏雲蓋頂",
@@ -183,7 +186,7 @@
       "date": "2026-09-24",
       "low": 1289.0,
       "high": 1306.0,
-      "i": 165
+      "i": 161
     },
     {
       "name": "早晨之星",
@@ -191,23 +194,23 @@
       "date": "2026-09-16",
       "low": 1283.0,
       "high": 1295.0,
-      "i": 162
+      "i": 158
     }
   ],
-  "asof": "2026-11-13",
-  "close": 1228.0,
-  "chg_pct": 2.8475711892797406,
+  "asof": "2026-11-19",
+  "close": 1207.0,
+  "chg_pct": 0.6672226855713115,
   "kline": {
     "type": "neutral",
     "touched_R1": true,
-    "touched_S1": true,
+    "touched_S1": false,
     "close_position": "upper_half",
-    "O": 1183.0,
-    "H": 1258.0,
-    "L": 1154.0,
-    "C": 1228.0,
-    "body_pct": 43.3,
-    "upper_wick_pct": 28.8,
-    "lower_wick_pct": 27.9
+    "O": 1200.0,
+    "H": 1207.0,
+    "L": 1195.0,
+    "C": 1207.0,
+    "body_pct": 58.3,
+    "upper_wick_pct": 0.0,
+    "lower_wick_pct": 41.7
   }
 }

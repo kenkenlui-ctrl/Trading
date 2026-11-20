@@ -3,23 +3,23 @@
   "ticker_user": "3002.T",
   "name": "Gunze Limited",
   "data_source": "yfinance",
-  "data_range": "2026-01-20 → 2026-11-13 (200 daily bars)",
+  "data_range": "2026-01-26 → 2026-11-19 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-13",
-    "O": 4345.0,
-    "H": 4405.0,
-    "L": 4330.0,
-    "C": 4390.0,
-    "prev_close": 4340.0,
-    "chg_pct": 1.1520737327188835
+    "date": "2026-11-19",
+    "O": 4310.0,
+    "H": 4345.0,
+    "L": 4305.0,
+    "C": 4335.0,
+    "prev_close": 4315.0,
+    "chg_pct": 0.4634994206257348
   },
   "phase": "base_building",
-  "adx": 21.89,
-  "plus_di": 33.48,
-  "minus_di": 13.41,
+  "adx": 23.83,
+  "plus_di": 28.57,
+  "minus_di": 18.98,
   "regime": "dead",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
-  "phase_evidence": "Peak 4765.0 (2026-03-02), trough 3545.0 (2026-05-14), box top 4420.0 (2026-11-10)",
+  "phase_evidence": "Peak 4765.0 (2026-03-02), trough 3545.0 (2026-05-14), box top 4430.0 (2026-11-16)",
   "peak": {
     "date": "2026-03-02",
     "price": 4765.0
@@ -29,31 +29,31 @@
     "price": 3545.0
   },
   "box": {
-    "top": 4420.0,
-    "top_date": "2026-11-10",
+    "top": 4430.0,
+    "top_date": "2026-11-16",
     "bottom": 3545.0,
-    "period": "2026-05-14 to 2026-11-13"
+    "period": "2026-05-14 to 2026-11-19"
   },
-  "drop_from_peak_pct": 7.9,
-  "recovery_from_crash_pct": 23.8,
+  "drop_from_peak_pct": 9.0,
+  "recovery_from_crash_pct": 22.3,
   "supports": [
     {
-      "level": 4116.0,
+      "level": 4152.0,
       "label": "S1 KEY",
-      "touches": 6,
-      "evidence": "tested 6x in base period; 6.2% below current"
+      "touches": 4,
+      "evidence": "tested 4x in base period; 4.2% below current"
     },
     {
-      "level": 4112.0,
+      "level": 4144.0,
       "label": "S2",
+      "touches": 4,
+      "evidence": "mid-base support, tested 4x"
+    },
+    {
+      "level": 4116.0,
+      "label": "S3",
       "touches": 6,
       "evidence": "mid-base support, tested 6x"
-    },
-    {
-      "level": 4016.0,
-      "label": "S3",
-      "touches": 5,
-      "evidence": "mid-base support, tested 5x"
     },
     {
       "level": 3545.0,
@@ -64,60 +64,69 @@
   ],
   "resistances": [
     {
-      "level": 4405.0,
+      "level": 4345.0,
       "label": "R1 today high",
-      "evidence": "today's high 4405.0"
+      "evidence": "today's high 4345.0"
+    },
+    {
+      "level": 4430.0,
+      "label": "R3 Nov high",
+      "evidence": "box top 4430.0, base period high"
     }
   ],
   "position": {
-    "current": 4390.0,
-    "in_box_pct": 98.3,
-    "nearest_support": "S1 KEY (4116.0)",
-    "nearest_resistance": "R1 today high (4405.0)"
+    "current": 4335.0,
+    "in_box_pct": 89.3,
+    "nearest_support": "S1 KEY (4152.0)",
+    "nearest_resistance": "R1 today high (4345.0)"
   },
   "kline_today": {
-    "type": "neutral",
+    "type": "bullish_reclaim",
     "touched_R1": true,
     "touched_S1": false,
     "close_position": "upper_half",
-    "O": 4345.0,
-    "H": 4405.0,
-    "L": 4330.0,
-    "C": 4390.0,
-    "body_pct": 60.0,
-    "upper_wick_pct": 20.0,
-    "lower_wick_pct": 20.0
+    "O": 4310.0,
+    "H": 4345.0,
+    "L": 4305.0,
+    "C": 4335.0,
+    "body_pct": 62.5,
+    "upper_wick_pct": 25.0,
+    "lower_wick_pct": 12.5
   },
   "bias": {
     "short": {
-      "bias": "neutral",
-      "reason": "mid-box, no clear signal"
+      "bias": "bullish_trying",
+      "reason": "reclaim above mid-box"
     },
     "mid": {
       "bias": "neutral_consolidation",
       "reason": "consolidating after big move"
     },
     "long": {
-      "bias": "near_peak",
-      "reason": "near all-time peak"
+      "bias": "below_peak_recovery",
+      "reason": "still well below all-time peak"
     }
   },
   "scenarios": [
     {
-      "if": "hold 4116.0 (KEY support)",
-      "then": "still range; watch 4405.0 for next test"
+      "if": "hold 4152.0 (KEY support)",
+      "then": "still range; watch 4345.0 for next test"
     },
     {
-      "if": "break 4116.0 on close",
-      "then": "target 4112.0 → 4016.0 (short-term bearish)"
+      "if": "break 4152.0 on close",
+      "then": "target 4144.0 → 4116.0 (short-term bearish)"
     },
     {
       "if": "break 3545.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 4405.0 on close",
-      "then": "short-term bullish; next test next R"
+      "if": "reclaim 4345.0 on close",
+      "then": "short-term bullish; next test 4430.0"
+    },
+    {
+      "if": "break 4430.0 (box top)",
+      "then": "leave consolidation; mid-term recovery, watch next R"
     }
   ],
   "common_misjudgments": [
@@ -141,31 +150,39 @@
   "action_plan": {
     "verdict": "SELL",
     "strategy": "SELL_R1",
-    "trigger_price": 4420.0,
-    "target_price": 4212.5,
-    "stop_price": 4549.45,
-    "risk_pct": 2.93,
-    "reward_pct": 4.69,
-    "rr_ratio": 1.6,
+    "trigger_price": 4430.0,
+    "target_price": 4217.5,
+    "stop_price": 4556.46,
+    "risk_pct": 2.85,
+    "reward_pct": 4.8,
+    "rr_ratio": 1.68,
     "phase_match": true,
-    "r1": 4420.0,
+    "r1": 4430.0,
     "s1": 4005.0,
     "s2": 3980.0,
-    "r2": 4270.0,
-    "r3": 4240.0,
-    "s3": 3625.0,
+    "r2": 4250.0,
+    "r3": 4270.0,
+    "s3": 3630.0,
     "s4": 3545.0,
-    "current_position_pct": 92.8,
-    "notes": "SELL_R1: in box (4005-4420), entry at R1 4420, target mid 4212, stop 4549 ｜ 52.2 條規則（SELL plan，resistance 4420.00）：① 跌到 4420.00、收市守住喺 4420.00 上面 → 照 BUY 條 plan 做（入場 4420.00，止蝕 4549.45，目標 4212.50）。② 收市跌穿 4420.00 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 4420.00 上面』。"
+    "current_position_pct": 77.6,
+    "notes": "SELL_R1: in box (4005-4430), entry at R1 4430, target mid 4218, stop 4556 ｜ 52.2 條規則（SELL plan，resistance 4430.00）：① 跌到 4430.00、收市守住喺 4430.00 上面 → 照 BUY 條 plan 做（入場 4430.00，止蝕 4556.46，目標 4217.50）。② 收市跌穿 4430.00 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 4430.00 上面』。"
   },
   "patterns": [
+    {
+      "name": "射擊之星",
+      "bias": "bearish",
+      "date": "2026-11-18",
+      "low": 4295.0,
+      "high": 4380.0,
+      "i": 198
+    },
     {
       "name": "上升三法",
       "bias": "bullish",
       "date": "2026-10-23",
       "low": 4090.0,
       "high": 4145.0,
-      "i": 185
+      "i": 181
     },
     {
       "name": "利好吞噬",
@@ -173,7 +190,7 @@
       "date": "2026-10-13",
       "low": 4060.0,
       "high": 4100.0,
-      "i": 177
+      "i": 173
     },
     {
       "name": "平頭底",
@@ -181,7 +198,7 @@
       "date": "2026-10-07",
       "low": 4030.0,
       "high": 4085.0,
-      "i": 174
+      "i": 170
     },
     {
       "name": "利好反擊線",
@@ -189,31 +206,23 @@
       "date": "2026-09-17",
       "low": 4075.0,
       "high": 4110.0,
-      "i": 163
-    },
-    {
-      "name": "烏雲蓋頂",
-      "bias": "bearish",
-      "date": "2026-08-27",
-      "low": 4170.0,
-      "high": 4215.0,
-      "i": 148
+      "i": 159
     }
   ],
-  "asof": "2026-11-13",
-  "close": 4390.0,
-  "chg_pct": 1.1520737327188835,
+  "asof": "2026-11-19",
+  "close": 4335.0,
+  "chg_pct": 0.4634994206257348,
   "kline": {
-    "type": "neutral",
+    "type": "bullish_reclaim",
     "touched_R1": true,
     "touched_S1": false,
     "close_position": "upper_half",
-    "O": 4345.0,
-    "H": 4405.0,
-    "L": 4330.0,
-    "C": 4390.0,
-    "body_pct": 60.0,
-    "upper_wick_pct": 20.0,
-    "lower_wick_pct": 20.0
+    "O": 4310.0,
+    "H": 4345.0,
+    "L": 4305.0,
+    "C": 4335.0,
+    "body_pct": 62.5,
+    "upper_wick_pct": 25.0,
+    "lower_wick_pct": 12.5
   }
 }

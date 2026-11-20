@@ -3,21 +3,21 @@
   "ticker_user": "7167.T",
   "name": "Mebuki Financial Group,Inc.",
   "data_source": "yfinance",
-  "data_range": "2026-01-20 → 2026-11-13 (200 daily bars)",
+  "data_range": "2026-01-26 → 2026-11-18 (199 daily bars)",
   "last_bar": {
-    "date": "2026-11-13",
-    "O": 1551.0,
-    "H": 1559.0,
-    "L": 1507.5,
-    "C": 1513.0,
-    "prev_close": 1525.5,
-    "chg_pct": -0.8194034742707301
+    "date": "2026-11-19",
+    "O": 1409.5,
+    "H": 1438.5,
+    "L": 1397.5,
+    "C": NaN,
+    "prev_close": 1439.5,
+    "chg_pct": NaN
   },
   "phase": "downtrend_active",
-  "adx": 26.15,
-  "plus_di": 27.04,
-  "minus_di": 30.05,
-  "regime": "trend",
+  "adx": 24.08,
+  "plus_di": 22.85,
+  "minus_di": 35.69,
+  "regime": "dead",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 1743.5 (2026-10-07), trough 1326.5 (2026-11-06), box top 1559.0 (2026-11-13)",
   "peak": {
@@ -32,54 +32,53 @@
     "top": 1559.0,
     "top_date": "2026-11-13",
     "bottom": 1326.5,
-    "period": "2026-11-06 to 2026-11-13"
+    "period": "2026-11-06 to 2026-11-18"
   },
-  "drop_from_peak_pct": 13.2,
-  "recovery_from_crash_pct": 14.1,
+  "drop_from_peak_pct": 17.4,
+  "recovery_from_crash_pct": 8.5,
   "supports": [
     {
-      "level": 1452.0,
-      "label": "S1 KEY",
-      "touches": 4,
-      "evidence": "tested 4x in base period; 4.0% below current"
-    },
-    {
-      "level": 1326.5,
-      "label": "S4 crash low",
-      "touches": 1,
-      "evidence": "crash low 2026-11-06, structural bottom"
+      "level": 1396.0,
+      "label": "S1 bottom",
+      "touches": 0,
+      "evidence": "structural bottom, near crash low 1326.5"
     }
   ],
   "resistances": [
     {
-      "level": 1559.0,
+      "level": 1472.0,
       "label": "R1 today high",
-      "evidence": "today's high 1559.0"
+      "evidence": "today's high 1472.0"
+    },
+    {
+      "level": 1559.0,
+      "label": "R3 Nov high",
+      "evidence": "box top 1559.0, base period high"
     }
   ],
   "position": {
-    "current": 1513.0,
-    "in_box_pct": 80.2,
-    "nearest_support": "S1 KEY (1452.0)",
-    "nearest_resistance": "R1 today high (1559.0)"
+    "current": 1439.5,
+    "in_box_pct": 26.7,
+    "nearest_support": "S1 bottom (1396.0)",
+    "nearest_resistance": "R1 today high (1472.0)"
   },
   "kline_today": {
     "type": "bearish_pullback",
     "touched_R1": true,
     "touched_S1": false,
     "close_position": "lower_half",
-    "O": 1551.0,
-    "H": 1559.0,
-    "L": 1507.5,
-    "C": 1513.0,
-    "body_pct": 73.8,
-    "upper_wick_pct": 15.5,
-    "lower_wick_pct": 10.7
+    "O": 1465.0,
+    "H": 1472.0,
+    "L": 1422.5,
+    "C": 1439.5,
+    "body_pct": 51.5,
+    "upper_wick_pct": 14.1,
+    "lower_wick_pct": 34.3
   },
   "bias": {
     "short": {
-      "bias": "neutral",
-      "reason": "mid-box, no clear signal"
+      "bias": "bearish_cautious",
+      "reason": "rejection at R1 + near support (27% of box)"
     },
     "mid": {
       "bias": "bearish_continuation",
@@ -92,20 +91,24 @@
   },
   "scenarios": [
     {
-      "if": "hold 1452.0 (KEY support)",
-      "then": "still range; watch 1559.0 for next test"
+      "if": "hold 1396.0 (KEY support)",
+      "then": "still range; watch 1472.0 for next test"
     },
     {
-      "if": "break 1452.0 on close",
-      "then": "target 1326.5 → lower (short-term bearish)"
+      "if": "break 1396.0 on close",
+      "then": "target next S → lower (short-term bearish)"
     },
     {
-      "if": "break 1326.5 (crash low)",
+      "if": "break 1396.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 1559.0 on close",
-      "then": "short-term bullish; next test next R"
+      "if": "reclaim 1472.0 on close",
+      "then": "short-term bullish; next test 1559.0"
+    },
+    {
+      "if": "break 1559.0 (box top)",
+      "then": "leave consolidation; mid-term recovery, watch next R"
     }
   ],
   "common_misjudgments": [
@@ -128,7 +131,7 @@
   ],
   "action_plan": {
     "verdict": "WAIT",
-    "strategy": "WAIT_REGIME",
+    "strategy": "WAIT_RANGE",
     "trigger_price": null,
     "target_price": null,
     "stop_price": null,
@@ -136,15 +139,15 @@
     "reward_pct": 0.0,
     "rr_ratio": 0.0,
     "phase_match": false,
-    "r1": 1594.0,
+    "r1": 1559.0,
     "s1": 1326.5,
-    "s2": 1548.5,
+    "s2": 1500.5,
     "r2": 1743.5,
-    "r3": 1685.0,
+    "r3": 1711.0,
     "s3": 1255.0,
-    "s4": 1100.0,
-    "current_position_pct": 69.7,
-    "notes": "WAIT_RANGE: in box (1326-1594), pos 70%, no clear setup"
+    "s4": 1107.5,
+    "current_position_pct": 48.6,
+    "notes": "WAIT_RANGE: in box (1326-1559), pos 49%, no clear setup"
   },
   "patterns": [
     {
@@ -153,7 +156,7 @@
       "date": "2026-10-23",
       "low": 1383.5,
       "high": 1447.5,
-      "i": 185
+      "i": 181
     },
     {
       "name": "黃昏之星",
@@ -161,7 +164,7 @@
       "date": "2026-10-09",
       "low": 1625.0,
       "high": 1680.0,
-      "i": 176
+      "i": 172
     },
     {
       "name": "烏雲蓋頂",
@@ -169,7 +172,7 @@
       "date": "2026-09-04",
       "low": 1663.0,
       "high": 1715.0,
-      "i": 154
+      "i": 150
     },
     {
       "name": "錘頭",
@@ -177,23 +180,23 @@
       "date": "2026-08-04",
       "low": 1470.0,
       "high": 1496.5,
-      "i": 132
+      "i": 128
     }
   ],
-  "asof": "2026-11-13",
-  "close": 1513.0,
-  "chg_pct": -0.8194034742707301,
+  "asof": "2026-11-19",
+  "close": NaN,
+  "chg_pct": NaN,
   "kline": {
     "type": "bearish_pullback",
     "touched_R1": true,
     "touched_S1": false,
     "close_position": "lower_half",
-    "O": 1551.0,
-    "H": 1559.0,
-    "L": 1507.5,
-    "C": 1513.0,
-    "body_pct": 73.8,
-    "upper_wick_pct": 15.5,
-    "lower_wick_pct": 10.7
+    "O": 1465.0,
+    "H": 1472.0,
+    "L": 1422.5,
+    "C": 1439.5,
+    "body_pct": 51.5,
+    "upper_wick_pct": 14.1,
+    "lower_wick_pct": 34.3
   }
 }

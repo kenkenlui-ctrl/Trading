@@ -3,20 +3,20 @@
   "ticker_user": "FOXA",
   "name": "Fox Corporation",
   "data_source": "yfinance",
-  "data_range": "2026-01-30 → 2026-11-13 (200 daily bars)",
+  "data_range": "2026-02-05 → 2026-11-19 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-13",
-    "O": 66.36,
-    "H": 68.51,
-    "L": 66.33,
-    "C": 68.42,
-    "prev_close": 65.71,
-    "chg_pct": 4.12
+    "date": "2026-11-19",
+    "O": 65.02,
+    "H": 65.25,
+    "L": 63.58,
+    "C": 64.39,
+    "prev_close": 65.63,
+    "chg_pct": -1.89
   },
-  "phase": "uptrend",
-  "adx": 15.11,
-  "plus_di": 21.31,
-  "minus_di": 17.0,
+  "phase": "base_building",
+  "adx": 13.75,
+  "plus_di": 18.39,
+  "minus_di": 23.92,
   "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 69.18 (2026-06-11), trough 48.34 (2026-06-25), box top 70.95 (2026-08-18)",
@@ -32,28 +32,28 @@
     "top": 70.95,
     "top_date": "2026-08-18",
     "bottom": 48.34,
-    "period": "2026-06-25 to 2026-11-13"
+    "period": "2026-06-25 to 2026-11-19"
   },
-  "drop_from_peak_pct": 1.1,
-  "recovery_from_crash_pct": 41.5,
+  "drop_from_peak_pct": 6.9,
+  "recovery_from_crash_pct": 33.2,
   "supports": [
     {
       "level": 64.0,
       "label": "S1 KEY",
-      "touches": 58,
-      "evidence": "tested 58x in base period; 6.5% below current"
+      "touches": 24,
+      "evidence": "tested 24x in base period; 0.6% below current"
+    },
+    {
+      "level": 60.0,
+      "label": "S2",
+      "touches": 13,
+      "evidence": "mid-base support, tested 13x"
     },
     {
       "level": 56.0,
-      "label": "S2",
+      "label": "S3",
       "touches": 19,
       "evidence": "mid-base support, tested 19x"
-    },
-    {
-      "level": 52.0,
-      "label": "S3",
-      "touches": 6,
-      "evidence": "mid-base support, tested 6x"
     },
     {
       "level": 48.34,
@@ -64,9 +64,9 @@
   ],
   "resistances": [
     {
-      "level": 68.51,
+      "level": 65.25,
       "label": "R1 today high",
-      "evidence": "today's high 68.51000213623047"
+      "evidence": "today's high 65.25"
     },
     {
       "level": 70.95,
@@ -75,32 +75,32 @@
     }
   ],
   "position": {
-    "current": 68.42,
-    "in_box_pct": 88.8,
+    "current": 64.39,
+    "in_box_pct": 71.0,
     "nearest_support": "S1 KEY (64.0)",
-    "nearest_resistance": "R1 today high (68.51)"
+    "nearest_resistance": "R1 today high (65.25)"
   },
   "kline_today": {
-    "type": "bullish_reclaim",
+    "type": "neutral",
     "touched_R1": true,
-    "touched_S1": false,
-    "close_position": "upper_half",
-    "O": 66.36,
-    "H": 68.51,
-    "L": 66.33,
-    "C": 68.42,
-    "body_pct": 94.3,
-    "upper_wick_pct": 4.1,
-    "lower_wick_pct": 1.6
+    "touched_S1": true,
+    "close_position": "lower_half",
+    "O": 65.02,
+    "H": 65.25,
+    "L": 63.58,
+    "C": 64.39,
+    "body_pct": 37.7,
+    "upper_wick_pct": 13.8,
+    "lower_wick_pct": 48.5
   },
   "bias": {
     "short": {
-      "bias": "bullish_trying",
-      "reason": "reclaim above mid-box"
+      "bias": "neutral",
+      "reason": "mid-box, no clear signal"
     },
     "mid": {
-      "bias": "bullish_continuation",
-      "reason": "higher highs / higher lows"
+      "bias": "neutral_consolidation",
+      "reason": "consolidating after big move"
     },
     "long": {
       "bias": "below_peak_recovery",
@@ -110,18 +110,18 @@
   "scenarios": [
     {
       "if": "hold 64.0 (KEY support)",
-      "then": "still range; watch 68.51 for next test"
+      "then": "still range; watch 65.25 for next test"
     },
     {
       "if": "break 64.0 on close",
-      "then": "target 56.0 → 52.0 (short-term bearish)"
+      "then": "target 60.0 → 56.0 (short-term bearish)"
     },
     {
       "if": "break 48.34 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 68.51 on close",
+      "if": "reclaim 65.25 on close",
       "then": "short-term bullish; next test 70.95"
     },
     {
@@ -149,7 +149,7 @@
   ],
   "action_plan": {
     "verdict": "WAIT",
-    "strategy": "WAIT_RANGE",
+    "strategy": "WAIT_RR_TOO_THIN",
     "trigger_price": null,
     "target_price": null,
     "stop_price": null,
@@ -160,21 +160,21 @@
     "r1": 70.47,
     "s1": 62.1,
     "s2": 60.26,
-    "r2": 70.43,
+    "r2": 69.6,
     "r3": 70.95,
     "s3": 48.34,
     "s4": 53.03,
-    "current_position_pct": 75.5,
-    "notes": "WAIT_RANGE: in box (62-70), pos 76%, no clear setup"
+    "current_position_pct": 27.4,
+    "notes": "WAIT_RR_TOO_THIN: stop 已加闊到 1.5×ATR 但 R:R 唔夠 — 等更好嘅位置先入場。 ｜ 52.2 條規則（BUY plan，support 62.10）：① 跌到 62.10、收市守住喺 62.10 上面 → 照 BUY 條 plan 做（入場 62.10，止蝕 57.99，目標 66.28）。② 收市跌穿 62.10 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 62.10 上面』。 ｜ rr_floor: stop 加闊到 1.5×ATR 後 R:R < 1.2，賠率唔夠，降級 WAIT。等價格更近 trigger 或者波動收窄先再睇。"
   },
   "patterns": [
     {
       "name": "上升三法",
       "bias": "bullish",
-      "date": "2026-10-29",
-      "low": 63.310001373291016,
-      "high": 64.63500213623047,
-      "i": 188
+      "date": "2026-11-19",
+      "low": 63.58000183105469,
+      "high": 65.25,
+      "i": 199
     },
     {
       "name": "烏雲蓋頂",
@@ -182,7 +182,7 @@
       "date": "2026-10-23",
       "low": 66.58000183105469,
       "high": 68.25,
-      "i": 184
+      "i": 180
     },
     {
       "name": "利好吞噬",
@@ -190,7 +190,7 @@
       "date": "2026-10-07",
       "low": 61.540000915527344,
       "high": 63.279998779296875,
-      "i": 172
+      "i": 168
     },
     {
       "name": "刺穿線",
@@ -198,7 +198,7 @@
       "date": "2026-09-30",
       "low": 62.47999954223633,
       "high": 63.59000015258789,
-      "i": 167
+      "i": 163
     },
     {
       "name": "利淡反擊線",
@@ -206,7 +206,7 @@
       "date": "2026-09-04",
       "low": 65.16999816894531,
       "high": 67.5199966430664,
-      "i": 150
+      "i": 146
     }
   ]
 }
