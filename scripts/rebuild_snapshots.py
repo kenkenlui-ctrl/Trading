@@ -183,6 +183,12 @@ def main() -> int:
                 for k, v in old.items():
                     if k not in snap:
                         snap[k] = v
+                # 2026-11-22: JP's snapshot carries a flat "kline" that its own
+                # writer copied out of daily_sr's "kline_today". The rebuilt
+                # snapshot has the fresh "kline_today", and without this the
+                # OLD "kline" survives as a stale copy of it.
+                if "kline_today" in snap and isinstance(snap.get("kline"), dict):
+                    snap["kline"] = snap["kline_today"]
                 if "asof" in snap:
                     snap["asof"] = snap["last_bar"]["date"]
                 snap_path.write_text(json.dumps(snap, ensure_ascii=False, indent=2),

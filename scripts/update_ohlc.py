@@ -76,6 +76,21 @@ def universe(upath, out_dir: Path):
 
 def one(tk: str, safe: str, out_dir: Path, asof: str, days: int, source: str):
     from daily_sr import fetch_ohlc
+    # 2026-11-22: a series that already carries the target session needs no
+    # fetch. The refresh used to ask the vendor for every ticker on every
+    # run, which is what exhausted the rate limit: a build that had already
+    # half succeeded spent the rest of its budget re-asking for data it was
+    # already holding, and the part it had not got never got asked for.
+    _path = out_dir / f"{safe}_ohlc.json"
+    if asof:
+        try:
+            _old = json.loads(_path.read_text(encoding="utf-8"))
+        except Exception:
+            _old = None
+        if isinstance(_old, list) and _old:
+            _last = _old[-1].get("date") if isinstance(_old[-1], dict) else None
+            if _last and str(_last)[:10] >= asof:
+                return True, f"{tk}: already at {str(_last)[:10]} (no fetch needed)"
     # 2026-11-22: when Yahoo throttles us, the honest answer is "ask again
     # later", not "this ticker has no data". vendor_pace holds the shared
     # cooldown, so four workers cannot keep hammering a blocked endpoint.

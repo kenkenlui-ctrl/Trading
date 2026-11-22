@@ -138,26 +138,25 @@ python3 /Users/kenken/dev/dsa-hk/charts/hk200/batch_hk200_fresh.py --asof "$ASOF
 # defect as the single --asof that stamped one date onto three markets.
 python3 /Users/kenken/dev/dsa-hk/charts/us200/batch_us200.py --asof "$ASOF_US" 2>&1 | tail -3 || echo "  US200 batch (continue anyway)"
 
-# --- Step 1a: JP charts + snapshots ------------------------------------------
-# 2026-10-13. JP was never in this pipeline. Step 1 refreshes the HK and US
-# universes, Step 1b refreshes <market>/ohlc/*.json for all three, but the file
-# every JP reader actually consumes — data/jp200/<TICKER>.json, the snapshot
-# build_dashboard.load_ticker_json() and data_asof() read — was only ever
-# written by fetch_jp_charts.py, which nothing called. So JP drifted silently:
-# on 2026-10-13 HK was one session stale, US two, and JP four (2026-10-09),
-# with no error anywhere and every page still rendering.
+# --- Step 1a: JP charts + snapshots -- REMOVED 2026-11-22 --------------------
+# This step used to fetch every JP ticker a SECOND time, on top of the OHLC
+# refresh below, and it wrote the JP analysis snapshot from that second fetch.
+# Two fetches of the same ticker do not agree: on 2026-11-19 the first fetch
+# came back with an unsettled close for 92 JP names and wrote a snapshot whose
+# last_bar was a nan, while the second fetch wrote a valid series for the same
+# session. The chart and the analysis were then computed from different frames.
 #
-# It stayed invisible because a real SyntaxError (wrong indentation in
-# process_one, shipped 2026-10-10) meant the script could not even parse — so
-# even the one manual escape hatch was dead. Fixed in that file; wiring it here
-# is the other half, because a step nobody calls cannot be a step.
+# The JP snapshot is now DERIVED FROM THE STORED SERIES, like HK's (step 2,
+# rebuild_snapshots.py --markets hk,jp), so the two are the same session by
+# construction and there is no second fetch to disagree.
 #
-# Runs BEFORE Step 1b on purpose: update_ohlc.py carries the --asof-jp cap and
-# the fail-closed "never overwrite a longer series" rule, so it must be the
-# LAST writer of the JP OHLC files, not the first.
-echo
-echo "[1a] JP charts + snapshots (yfinance, was never in this pipeline)..."
-python3 scripts/fetch_jp_charts.py --asof "$ASOF_JP" 2>&1 | tail -3 || echo "  JP fetch (continue anyway)"
+# The fetch this step made was also the single biggest consumer of the
+# vendor's rate limit - about 400 requests for 210 tickers - and it is the
+# reason two builds in a row failed closed on 2026-11-22. Removing it makes
+# the build cheaper AND more honest; it is not a loss of coverage.
+#
+# fetch_jp_charts.py still exists and still works for a one-off refresh; it is
+# simply no longer part of the daily pipeline.
 
 # --- Step 1b: Refresh the raw OHLC series that the interactive charts AND v2 read ---
 # 2026-10-07. This step was MISSING, and its absence had two consequences that
