@@ -7069,6 +7069,257 @@ def t_the_site_states_its_own_directional_coverage() -> None:
            "方向覆蓋" not in no_cov, "")
 
 
+# ---------------------------------------------------------------- 2026-11-23
+# The UI/UX + SEO/GEO improvements (docs/ui-ux-seo-geo-spec-2026-11-23.md).
+#
+# Three ideas run through these tests:
+#
+#  1. The rule is written ONCE. Four surfaces used to spell it out by hand
+#     and they drifted into saying something false, so every surface now
+#     renders the rule source and a test compares them against it.
+#
+#  2. A flag the OPERATOR decides must not be asserted by a test. What a
+#     test may check is the BEHAVIOUR behind the flag, in both branches,
+#     without touching the operator's config. So these tests render the
+#     homepage twice — once with the feature forced on, once forced off —
+#     and check what each branch does.
+#
+#  3. The expectations are derived from the PUBLISHED PAYLOAD and the
+#     PUBLISHED PAGES, never from the config file, so the check holds
+#     whichever way the operator set the flag.
+
+
+def _home_with_feature(key: str, on: bool) -> str:
+    """The homepage rendered with one feature forced on or off."""
+    import build_home as BH
+
+    orig = BH._feature_on
+    BH._feature_on = lambda k: on if k == key else orig(k)
+    try:
+        return BH.build_home_page()
+    finally:
+        BH._feature_on = orig
+
+
+def _internal_screen_keys(payload: dict) -> list:
+    """The screen keys a reader could not possibly understand.
+
+    "ok" is excluded on purpose: a two-letter token appears inside ordinary
+    words, so searching a page for it proves nothing.
+    """
+    screen = (payload or {}).get("screen") or {}
+    return [k for k in screen if ":" in k or " " in k]
+
+
+def t_the_rule_is_written_once_and_every_surface_renders_it() -> None:
+    """The rule must be written in ONE place, and every surface renders it.
+
+    2026-11-23. The rule was spelled out by hand in four places (the
+    homepage lede, the JSON-LD description, llms.txt, the methodology page)
+    and they drifted: three of them still described the market filter as a
+    hard publication switch while the product had been RECORDING it without
+    gating since 2026-11-23. A site that misdescribes its own rule is worse
+    than one that says nothing.
+
+    The expectation comes from the PUBLISHED PAYLOAD's own bypass state, not
+    from the operator's config, so the check holds whichever way the flag is
+    set — and it fails loudly when the pages are stale relative to the data.
+    """
+    import json as _json
+
+    import rule_source as RS
+
+    p = PUBLIC / "v2-signals.json"
+    if not p.exists():
+        record_skip("the rule has one source", "no published payload")
+        return
+    payload = _json.loads(p.read_text(encoding="utf-8"))
+    bypass = bool(payload.get("market_filter_bypass"))
+
+    h = PUBLIC / "index.html"
+    if not h.exists():
+        record_skip("the rule has one source", "no published homepage")
+        return
+    htxt = h.read_text(encoding="utf-8")
+
+    record("the homepage lede renders the rule source's rule",
+           RS.render_html("zh", bypassed=bypass) in htxt,
+           "the lede's rule text is not the rule source's")
+    record("the homepage's structured data states the rule source's rule",
+           RS.render_plain("en", bypassed=bypass) in htxt,
+           "the SoftwareApplication description is not the rule source's")
+    record("the homepage's regime card states what the filter does now",
+           RS.market_filter_statement("zh", bypassed=bypass) in htxt,
+           "the regime card states a rule the product does not follow")
+
+
+def t_the_homepage_hierarchy_is_one_flag_away() -> None:
+    """The signal rows must come before a thousand characters of lede.
+
+    2026-11-23. The lede (rule text, cost caveats, the correction log) sat
+    ABOVE the "latest actionable" rows, so a visitor had to scroll past all
+    of it before seeing a plan. The change moves the rows up and folds the
+    lede into a collapsible block. Nothing is deleted.
+
+    Both branches are driven here: the operator decides whether the feature
+    is on, so the test may not assert that it IS — but it can check what
+    each branch does.
+    """
+    off = _home_with_feature("hierarchy", False)
+    on = _home_with_feature("hierarchy", True)
+
+    record("hierarchy/off: the lede is still in the hero",
+           '<p class="lede">' in off and "lede-details" not in off,
+           "the hero's lede moved while the feature was off")
+    record("hierarchy/off: the signal rows still come after the lede",
+           0 < off.find('<p class="lede">') < off.find("signal-card"),
+           "the order changed while the feature was off")
+
+    record("hierarchy/on: the signal rows come before the lede",
+           0 < on.find("signal-card") < on.find('<p class="lede">'),
+           "the lede still sits above the signal rows")
+    record("hierarchy/on: the lede is folded, not deleted",
+           "lede-details" in on and '<p class="lede">' in on,
+           "the lede is missing from the page")
+
+    m_off = re.search(r'<p class="lede">(.*?)</p>', off, re.S)
+    m_on = re.search(r'<p class="lede">(.*?)</p>', on, re.S)
+    record("hierarchy/on: the folded text is the same text",
+           bool(m_off) and bool(m_on) and m_off.group(1) == m_on.group(1),
+           "folding the lede changed its content")
+
+
+def t_the_regime_card_speaks_plain_words_and_splits_the_funnel() -> None:
+    """The regime card must say what the filter did, in words a reader has.
+
+    2026-11-23. The card printed "向下 / 未知" for two very different
+    situations (the index really below its 200-day average, and the index
+    unreadable), and printed the producer's internal screen keys straight
+    into the page. The funnel also merged both markets into one counter set,
+    so the US looked like it had four rows and Japan one.
+    """
+    import json as _json
+
+    off = _home_with_feature("regime_card", False)
+    on = _home_with_feature("regime_card", True)
+
+    p = PUBLIC / "v2-signals.json"
+    payload = {}
+    if p.exists():
+        payload = _json.loads(p.read_text(encoding="utf-8"))
+    internal = _internal_screen_keys(payload)
+
+    record("regime/off: the verdict keeps the wording it has today",
+           "向下 / 未知" in off,
+           "the card's verdict changed while the feature was off")
+    record("regime/off: the internal screen keys are still printed as they were",
+           all(k in off for k in internal),
+           "the screen keys changed while the feature was off")
+
+    record("regime/on: the verdict is in plain words",
+           "向下 / 未知" not in on and "喺 200 天線之下" in on,
+           "the card still says '向下 / 未知'")
+    record("regime/on: no internal screen key reaches the reader",
+           not any(k in on for k in internal),
+           "an internal screen key is still printed on the page")
+
+
+def t_the_per_market_funnel_agrees_with_the_flat_funnel() -> None:
+    """Splitting the funnel per market must not change any number.
+
+    The flat counters and the per-market counters are the same counts; the
+    page showed the flat ones and lost the market they belonged to. This
+    checks that the split is a split and not a re-count.
+    """
+    import json as _json
+
+    p = PUBLIC / "v2-signals.json"
+    if not p.exists():
+        record_skip("the per-market funnel agrees with the flat funnel",
+                    "no published payload")
+        return
+    payload = _json.loads(p.read_text(encoding="utf-8"))
+    screen = payload.get("screen") or {}
+    per = payload.get("screen_by_market") or {}
+    if not per:
+        record_skip("the per-market funnel agrees with the flat funnel",
+                    "the published payload carries no per-market counters")
+        return
+
+    bad = []
+    for key in set(screen) | {k for c in per.values() for k in c}:
+        total = sum(c.get(key, 0) for c in per.values())
+        if screen.get(key) != total:
+            bad.append((key, screen.get(key), total))
+    record("the flat funnel counters equal the sum over the markets",
+           not bad, f"mismatches: {bad[:3]}")
+
+
+def t_the_seo_head_feature_is_one_flag_away() -> None:
+    """One canonical version per URL, and no link to a retired language.
+
+    2026-11-23. The English tree was retired on 2026-10-08, but the nav
+    still carried an "EN" switch whose href 301s back to the Chinese page,
+    and the nav linked the .html form of three pages whose canonical URL is
+    the extensionless one — a redirect hop on every click.
+    """
+    off = _home_with_feature("seo_head", False)
+    on = _home_with_feature("seo_head", True)
+
+    record("seo/off: the retired language switch is still on the page",
+           'href="/en/"' in off,
+           "the switch disappeared while the feature was off")
+    record("seo/off: the nav still uses the redirecting .html forms",
+           'href="/methodology.html"' in off,
+           "the nav changed while the feature was off")
+
+    record("seo/on: the retired language switch is gone",
+           'href="/en/"' not in on,
+           "the page still links to the retired /en/ tree")
+    _nav_on = on.split('<div class="nav-links">', 1)[-1].split("</div>", 1)[0]
+    record("seo/on: the nav points at each page's canonical URL",
+           'href="/methodology"' in _nav_on and 'href="/methodology.html"' not in _nav_on
+           and 'href="/backtest"' in _nav_on and 'href="/backtest.html"' not in _nav_on
+           and 'href="/privacy"' in _nav_on and 'href="/privacy.html"' not in _nav_on,
+           "the nav still pays a redirect hop")
+    record("seo/on: hreflang names the language the site is written in",
+           'hreflang="zh-Hant-HK"' in on,
+           "no zh-Hant-HK hreflang on the homepage")
+    record("seo/on: no hreflang names a language the site does not publish",
+           'hreflang="en"' not in on,
+           "the page points Google at an English version that does not exist")
+
+
+def t_every_indexable_page_declares_one_canonical() -> None:
+    """One canonical per page, and it must be the URL that is actually served.
+
+    A page that declares no canonical, or two, or a canonical that points at
+    a form which redirects, leaves the crawler guessing which of the site's
+    URLs is the real one. The noindex pages are excluded: they are not
+    candidates for indexing, so a canonical on them changes nothing.
+    """
+    multi, missing, dotted = [], [], []
+    for p in sorted(PUBLIC.rglob("*.html")):
+        rel = str(p.relative_to(PUBLIC))
+        t = p.read_text(encoding="utf-8", errors="replace")[:8000]
+        if re.search(r'name=["\']robots["\'][^>]*noindex', t):
+            continue
+        if rel == "404.html":
+            continue
+        c = re.findall(r'<link rel="canonical" href="([^"]+)"', t)
+        if len(c) == 0:
+            missing.append(rel)
+        elif len(c) > 1:
+            multi.append(rel)
+        elif c[0].endswith(".html"):
+            dotted.append((rel, c[0]))
+    record("every indexable page declares exactly one canonical",
+           not multi and not missing,
+           f"multiple={multi[:3]} missing={missing[:3]}")
+    record("no canonical points at a URL that redirects",
+           not dotted, f"{dotted[:3]}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--json", action="store_true")
@@ -7105,6 +7356,12 @@ def main() -> int:
                t_v2_signals_are_gated_by_the_market_filter,
                t_market_filter_is_a_flag,
                t_the_published_rule_description_matches_the_filter_state,
+               t_the_rule_is_written_once_and_every_surface_renders_it,
+               t_the_homepage_hierarchy_is_one_flag_away,
+               t_the_regime_card_speaks_plain_words_and_splits_the_funnel,
+               t_the_per_market_funnel_agrees_with_the_flat_funnel,
+               t_the_seo_head_feature_is_one_flag_away,
+               t_every_indexable_page_declares_one_canonical,
                t_the_frozen_engine_requires_a_market_gate,
                t_methodology_provenance_names_every_source,
                t_staleness_states_are_derived_and_fail_loud,

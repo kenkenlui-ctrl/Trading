@@ -364,6 +364,19 @@ def market_filter_bypassed() -> bool:
         return False
 
 
+def _feature_on(key: str) -> bool:
+    """Is a production feature switched on?
+
+    The build path asks for a FEATURE, never for a flag: a flag name in a
+    build script is exactly what the needle scan exists to prevent.
+    """
+    try:
+        import feature_gate as _FG
+        return bool(_FG.on(key))
+    except Exception:
+        return False
+
+
 def market_filter_gate(mkt: str, up: bool | None, err: str | None,
                        bypass: bool) -> tuple[bool, str | None, str | None]:
     """Does the market filter withhold this market's plans?
@@ -1205,6 +1218,18 @@ def main() -> None:
     out_rows, screen = [], {}
     market_state = {}
 
+    # 2026-11-23 — the screening funnel, per market.
+    #
+    # The homepage printed ONE flat counter set for two markets, so "ok 127"
+    # read as one market's result: the US appeared to have four rows and JP
+    # one, and it looked like a build bug. The counters were right; the
+    # REPORTING merged them. So the producer publishes the same counters
+    # split by market, and the page asks for a market.
+    #
+    # OFF means byte-identical: no new payload key at all.
+    regime_on = _feature_on("regime_card")
+    screen_by_market: dict[str, dict[str, int]] = {}
+
     # 2026-11-14 — the context labels are a product decision, gated by a
     # production flag like every other sprint2 feature. OFF means the payload
     # carries no label field at all: a flag in a file is not evidence that OFF
@@ -1235,6 +1260,8 @@ def main() -> None:
         publish, gate_key, note = market_filter_gate(mkt, up, err, bypass)
         if gate_key:
             screen[gate_key] = 1
+            if regime_on:
+                screen_by_market.setdefault(mkt, {})[gate_key] = 1
         if note:
             print(f"  !! {mkt}: {note}")
         if not publish:
@@ -1262,6 +1289,8 @@ def main() -> None:
         # (Golden Week, Easter) does not silently suppress a market.
         if not bar_date or (stale_days is not None and stale_days > 4):
             screen[f"{mkt}:BARS_STALE"] = 1
+            if regime_on:
+                screen_by_market.setdefault(mkt, {})[f"{mkt}:BARS_STALE"] = 1
             print(f"  !! {mkt}: bars end {bar_date} ({at_modal}/{total}) but index is "
                   f"{idx_date} — {stale_days}d behind, refusing to publish stale signals")
             continue
@@ -1289,10 +1318,16 @@ def main() -> None:
         for sym, df in bars.items():
             if _uni is not None and sym not in _uni:
                 screen["dropped from universe"] = screen.get("dropped from universe", 0) + 1
+                if regime_on:
+                    _ms = screen_by_market.setdefault(mkt, {})
+                    _ms["dropped from universe"] = _ms.get("dropped from universe", 0) + 1
                 continue
             p, why = plan(mkt, sym, df, equity_basis(mkt),
                           labels_on=labels_on, idx_roc250=idx_roc250)
             screen[why] = screen.get(why, 0) + 1
+            if regime_on:
+                _ms = screen_by_market.setdefault(mkt, {})
+                _ms[why] = _ms.get(why, 0) + 1
             if p:
                 out_rows.append(p)
 
@@ -1328,6 +1363,10 @@ def main() -> None:
         "count": len(out_rows),
         "signals": out_rows,
     }
+    if regime_on:
+        # The per-market funnel. Added AFTER the dict, so that with the
+        # feature off the published payload is byte-identical: no new key.
+        payload["screen_by_market"] = screen_by_market
     if bypass:
         # The published rule text must tell the truth about what gated the
         # plans. With the bypass on, the filter was read but did not gate,

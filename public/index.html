@@ -54,7 +54,7 @@
       "applicationSubCategory": "Trading Signal Dashboard",
       "operatingSystem": "Web",
       "inLanguage": ["zh-Hant-HK", "en"],
-      "description": "Rule-based signal engine for US and Japanese stocks. Signals are computed deterministically in Python from T-1 daily OHLC bars (long-only; stock above a rising 200-day average; market index above its own 200-day average; limit entry at the 20-day support with a close-hold confirmation; 3xATR stop; 10-session time exit). No language model produces any number, price level or verdict. Hong Kong is not covered by this engine: an internal study found roughly zero edge after HK round-trip costs, so /hk200/ still serves the older (v1) engine and must not be read as a v2 signal.",
+      "description": "Rule-based signal engine for US and Japanese stocks. Signals are computed deterministically in Python from T-1 daily OHLC bars. Rule: Direction — Long only; Stock filter — T-1 close above its own 200-day moving average, and that 200-day average rising over the previous 20 sessions; Market filter — the market index's T-1 close vs its own 200-day average is RECORDED but does NOT gate publication (bypass on since 2026-11-23); Guard rails — ATR% below 6%, 20-day box width below 35%; Entry — limit buy at S1 (the 20-day low through T-1). The session must open above S1, trade down to it, and close at or above S1. A touch that closes below S1 is treated as a failed level and is not filled. This close-hold rule was added on 2026-10-05 after an A/B test showed it roughly doubled the per-trade result in all four windows; Stop — S1 x (1 - 3 x ATR%), fixed at entry and never widened; Exit — no price target; time exit at the close of the 10th session after entry; Sizing — 1% of equity risked per trade, 10% notional per name, max 10 concurrent positions. Share counts are floored to whole trading units (100 shares for Japan); a name that cannot be sized within those limits at the stated capital is published as 'no order today', not as a fraction of a share. The capital basis travels with the data in rules.sizing_equity. No language model produces any number, price level or verdict. Hong Kong is not covered by this engine: an internal study found roughly zero edge after HK round-trip costs, so /hk200/ still serves the older (v1) engine and must not be read as a v2 signal.",
       "offers": {
         "@type": "Offer",
         "price": "0",
@@ -167,12 +167,12 @@ function toggleTheme(){
   <div class="container">
     <div class="kicker">Leeks Terminal · <span class="w9-fresh-claim" data-w9-fresh="數據截至 2026-11-20">數據截至 2026-11-20</span></div>
     <h1>Leeks Terminal · <em class="italic">多週期交易決策儀表板</em></h1>
-    <p class="lede">每晚收市後，對 <b>244 隻美股、201 隻日股</b>計一次行動計劃：入場價、止損位、離場規則。<b>全部數字由 Python 對 T-1 收市 OHLC 確定性計出，零 LLM 幻覺</b>。<br><br>現行規則（v2）：<b>只做多</b>；股價喺自己嘅 200 天線之上兼且 200 天線向上；大市過濾只記錄、不攔截（2026-11-23 起）；跌到 20 日低位 S1 掛限價單，<b>而且收市要企穩 S1 先算成交</b>；止損 S1 下方 3 倍 ATR；冇目標價，第 10 個交易日收市離場。<br><br><b style="color: var(--amber);">港股未納入 v2。</b>實測之後港股喺 v2 之下係負數：按 <b>0.25%</b> 來回成本（本頁三個市場統一用呢個口徑，係現有數據入面最苛刻嗰個），2016–26 年化 v2 <b>+11.0%</b>、同一批股票等權持有 <b>+15.4%</b>，即係落後 <b>4.4 個百分點/年</b>；成本收到零（v2 +12.9%）都仲係落後 <b>2.5 點</b>。唔係成本問題，係規則本身喺港股冇效，所以引擎目前只行美股同日股；<a href="/hk200/">/hk200/</a> 顯示嘅仍然係舊版引擎。<br><br><b style="color: var(--amber);">呢個係一個規則，唔係一個保證。</b>每單表現係實測，但<b>每單有優勢 ≠ 跑贏大市</b>。同一批股票純粹等權持有，2016–26 年化：美股 v2 <b>+25.6%</b> vs 等權 <b>+24.6%</b>（跑贏 <b>1.0</b> 點/年）；日股 v2 <b>+15.6%</b> vs 等權 <b>+16.0%</b>（落後 <b>0.3</b> 點/年）。差距喺單一十年窗口內量度，唔係預測。<br><b>而且呢啲差距唔穩定</b> —— 分兩段睇（點/年）：美股 2016–20 <b>+3.7</b>、2021–26 <b>-2.4</b>；日股 <b>-9.0</b>、<b>+5.1</b>；港股 <b>-8.9</b>、<b>+0.5</b>。<b>三個市場全期數字都會變號</b>，代表差額主要由單一大市 regime 決定，<b>唔應該當成一個可持續 alpha 去引用</b>。<br>同一批數字如果用 <b>0.10%</b> 成本：美股跑贏 <b>3.9</b> 點、日股跑贏 <b>2.1</b> 點、港股落後 <b>3.2</b> 點。上面 0.25% 係三個市場之中現有數據最苛刻嗰個口徑，兩個成本一齊列，唔想畀人一句「揀咗個对自己有利嘅成本」。<br>每個市場嘅差距喺邊個來回成本會變號（美股／日股／港股 × 兩個窗口）：<a href="/methodology.html#cost-flip"><b>成本敏感度表 →</b></a><br><br><b style="color: var(--amber);">2026-10-17 修正記錄：以上等權數字之前係錯嘅。</b>舊基準將每隻股票「當月平均日收益」廣播落嗰個月嘅每一個交易日，等於用算術平均代替真實價格路徑，令等權年化虛高 <b>2.0 至 3.7 個百分點</b>（美股 +2.6、日股 +2.0、港股 +3.7），亦即係令規則睇落比實際差。三個市場全部受影響，已改為真實月度再平衡並重跑。<a href="/methodology">完整方法論同修正記錄 →</a></p>
+    <p class="lede">每晚收市後，對 <b>244 隻美股、201 隻日股</b>計一次行動計劃：入場價、止損位、離場規則。<b>全部數字由 Python 對 T-1 收市 OHLC 確定性計出，零 LLM 幻覺</b>。<br><br>現行規則（v2）：<b>只做多</b>，冇做空訊號；股價喺自己嘅 200 天線之上兼且 200 天線向上；大市過濾只記錄、不攔截（2026-11-23 起）；跌到 20 日低位 S1 掛限價單，<b>而且收市要企穩 S1 先算成交</b>；止損 S1 下方 3 倍 ATR；冇目標價，第 10 個交易日收市離場。<br><br><b style="color: var(--amber);">港股未納入 v2。</b>實測之後港股喺 v2 之下係負數：按 <b>0.25%</b> 來回成本（本頁三個市場統一用呢個口徑，係現有數據入面最苛刻嗰個），2016–26 年化 v2 <b>+11.0%</b>、同一批股票等權持有 <b>+15.4%</b>，即係落後 <b>4.4 個百分點/年</b>；成本收到零（v2 +12.9%）都仲係落後 <b>2.5 點</b>。唔係成本問題，係規則本身喺港股冇效，所以引擎目前只行美股同日股；<a href="/hk200/">/hk200/</a> 顯示嘅仍然係舊版引擎。<br><br><b style="color: var(--amber);">呢個係一個規則，唔係一個保證。</b>每單表現係實測，但<b>每單有優勢 ≠ 跑贏大市</b>。同一批股票純粹等權持有，2016–26 年化：美股 v2 <b>+25.6%</b> vs 等權 <b>+24.6%</b>（跑贏 <b>1.0</b> 點/年）；日股 v2 <b>+15.6%</b> vs 等權 <b>+16.0%</b>（落後 <b>0.3</b> 點/年）。差距喺單一十年窗口內量度，唔係預測。<br><b>而且呢啲差距唔穩定</b> —— 分兩段睇（點/年）：美股 2016–20 <b>+3.7</b>、2021–26 <b>-2.4</b>；日股 <b>-9.0</b>、<b>+5.1</b>；港股 <b>-8.9</b>、<b>+0.5</b>。<b>三個市場全期數字都會變號</b>，代表差額主要由單一大市 regime 決定，<b>唔應該當成一個可持續 alpha 去引用</b>。<br>同一批數字如果用 <b>0.10%</b> 成本：美股跑贏 <b>3.9</b> 點、日股跑贏 <b>2.1</b> 點、港股落後 <b>3.2</b> 點。上面 0.25% 係三個市場之中現有數據最苛刻嗰個口徑，兩個成本一齊列，唔想畀人一句「揀咗個对自己有利嘅成本」。<br>每個市場嘅差距喺邊個來回成本會變號（美股／日股／港股 × 兩個窗口）：<a href="/methodology.html#cost-flip"><b>成本敏感度表 →</b></a><br><br><b style="color: var(--amber);">2026-10-17 修正記錄：以上等權數字之前係錯嘅。</b>舊基準將每隻股票「當月平均日收益」廣播落嗰個月嘅每一個交易日，等於用算術平均代替真實價格路徑，令等權年化虛高 <b>2.0 至 3.7 個百分點</b>（美股 +2.6、日股 +2.0、港股 +3.7），亦即係令規則睇落比實際差。三個市場全部受影響，已改為真實月度再平衡並重跑。<a href="/methodology">完整方法論同修正記錄 →</a></p>
     <div class="hero-meta">
       <span>T-1 數據 · 2026-11-20</span>
       <span>244 US + 201 JP 行 v2</span>
       <span>127 個 v2 訊號 · 全部只做多 · 無目標價</span>
-      <span>Updated 00:50 HKT</span>
+      <span>Updated 02:08 HKT</span>
       
     </div>
   </div>
@@ -181,7 +181,7 @@ function toggleTheme(){
   <div class="container">
     <div class="section-head">
       <h2>今日 <em>actionable</em><span class="w9-fresh-note">（數據截至 2026-11-20）</span></h2>
-      <span class="section-meta">55 JP200 + 72 US200 · 全部只做多 · 入場價 = 20 日低位 S1，要收市企穩先算成交 · <b>冇目標價</b>，第 10 個交易日收市離場 · Updated 00:50 HKT</span>
+      <span class="section-meta">55 JP200 + 72 US200 · 全部只做多 · 入場價 = 20 日低位 S1，要收市企穩先算成交 · <b>冇目標價</b>，第 10 個交易日收市離場 · Updated 02:08 HKT</span>
     </div>
     <div class="card-grid" style="grid-template-columns: 1fr;">
             <a href="/jp200/ticker/3077_T" class="signal-card bull">
@@ -250,7 +250,7 @@ function toggleTheme(){
         <div style="margin-top: var(--sp-4); display: grid; gap: var(--sp-3);">
           <div class="flex justify-between"><span class="text-dim">JP200 指數 1306.T</span><span class="mono text-bear">向下 / 未知</span></div><div class="flex justify-between"><span class="text-dim">US200 指數 SPY</span><span class="mono text-bear">向下 / 未知</span></div>
         </div>
-        <p class="text-dim" style="margin-top: var(--sp-3); font-size: var(--text-xs);">大市唔喺自己嘅 200 天線之上，就唔出訊號。</p>
+        <p class="text-dim" style="margin-top: var(--sp-3); font-size: var(--text-xs);">大市過濾只記錄、不攔截（2026-11-23 起）：指數喺自己嘅 200 天線之下，照樣出訊號。</p>
       </div>
 
       <div class="card fade-in fade-in-2">
@@ -269,11 +269,11 @@ function toggleTheme(){
     <div class="card fade-in fade-in-3">
       <h3 class="card-label">How it works（現行 v2 規則）</h3>
       <div style="margin-top: var(--sp-3); display: grid; gap: var(--sp-3); font-size: var(--text-sm); color: var(--fg-2);">
-        <div>① <b>只做多</b> — 冇做空訊號</div>
-        <div>② 股價喺自己嘅 <b>200 天線之上</b>，而且條 200 天線<b>向上</b></div>
+        <div>① <b>只做多</b>，冇做空訊號</div>
+        <div>② 股價喺自己嘅 200 天線之上兼且 200 天線向上</div>
         <div>③ 大市過濾只記錄、不攔截（2026-11-23 起）</div>
-        <div>④ 跌到 <b>20 日低位 S1</b> 掛入場單，<b>而且收市要企穩 S1 先算成交</b></div>
-        <div>⑤ 止損 = S1 下方 <b>3 倍 ATR</b>；<b>冇目標價</b>，買入後第 10 個交易日收市離場</div>
+        <div>④ 跌到 20 日低位 S1 掛限價單，<b>而且收市要企穩 S1 先算成交</b></div>
+        <div>⑤ 止損 S1 下方 3 倍 ATR；冇目標價，第 10 個交易日收市離場</div>
       </div>
       <p class="text-dim" style="margin-top: var(--sp-3); font-size: var(--text-xs);"><a href="/methodology">完整方法論、限制同修正記錄 →</a></p>
     </div>

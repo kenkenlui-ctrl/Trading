@@ -7,18 +7,7 @@ MOBILE_BOTTOM_NAV = '''
   <details class="mob-more">
     <summary aria-label="更多頁面"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>More</summary>
     <div class="mob-more-panel">
-      <a href="/backtest.html">Backtest · 回測</a>
-      <a href="/insights.html">Insights · 研究</a>
-      <a href="/compare/">Compare · 對比</a>
-      <a href="/methodology">Methodology · 方法論</a>
-      <a href="/methodology.html">Methodology</a>
-      <a href="/track-record/">Track record</a>
-      <a href="/research/negative-results/">Negative results</a>
-      <a href="/research/selection-dead/">Selection test</a>
-      <a href="/about/">About</a>
-      <a href="/disclaimer/">Disclaimer</a>
-      <a href="/privacy/">Privacy</a>
-      <a href="{langhref}" lang="{langattr}">{lang} · {langname}</a>
+      {more_links}
     </div>
   </details>
 </nav>
@@ -28,6 +17,19 @@ MOBILE_BOTTOM_NAV = '''
 # ticker pages, so its figures come from perf_figures (the retest summary) and
 # never from a literal — a stale number there repeats hundreds of times.
 import perf_figures  # noqa: E402
+
+
+def _seo_head() -> bool:
+    """Is the SEO head feature switched on?
+
+    The build path asks for a FEATURE, never for a flag: a flag name in a
+    build script is exactly what the needle scan exists to prevent.
+    """
+    try:
+        import feature_gate as _FG
+        return bool(_FG.on("seo_head"))
+    except Exception:
+        return False
 
 
 def mobile_bottom_nav(active: str = "", en: bool = False) -> str:
@@ -45,12 +47,51 @@ def mobile_bottom_nav(active: str = "", en: bool = False) -> str:
     lang, langhref = ("中", "/") if not en else ("EN", "/en/")
     langattr = "zh-Hant-HK" if not en else "en"
     langname = "繁體中文" if not en else "English"
+
+    # 2026-11-23 — B2. The More panel listed /methodology AND
+    # /methodology.html — the same page twice — pointed /backtest.html and
+    # /insights.html at the redirect forms of the canonical URLs, carried an
+    # /about/ entry for a page deleted on 2026-08-30, and ended with a
+    # language link for a language that no longer exists (the /en/ tree was
+    # retired on 2026-10-08; every such link 301s back here).
+    #
+    # OFF keeps the panel exactly as it is today.
+    if _seo_head():
+        _more = [
+            '<a href="/backtest">Backtest · 回測</a>',
+            '<a href="/insights">Insights · 研究</a>',
+            '<a href="/compare/">Compare · 對比</a>',
+            '<a href="/methodology">Methodology · 方法論</a>',
+            '<a href="/track-record/">Track record</a>',
+            '<a href="/research/negative-results/">Negative results</a>',
+            '<a href="/research/selection-dead/">Selection test</a>',
+            '<a href="/disclaimer">Disclaimer</a>',
+            '<a href="/privacy">Privacy</a>',
+        ]
+    else:
+        _more = [
+            '<a href="/backtest.html">Backtest · 回測</a>',
+            '<a href="/insights.html">Insights · 研究</a>',
+            '<a href="/compare/">Compare · 對比</a>',
+            '<a href="/methodology">Methodology · 方法論</a>',
+            '<a href="/methodology.html">Methodology</a>',
+            '<a href="/track-record/">Track record</a>',
+            '<a href="/research/negative-results/">Negative results</a>',
+            '<a href="/research/selection-dead/">Selection test</a>',
+            '<a href="/about/">About</a>',
+            '<a href="/disclaimer/">Disclaimer</a>',
+            '<a href="/privacy/">Privacy</a>',
+            '<a href="{langhref}" lang="{langattr}">{lang} · {langname}</a>',
+        ]
+    more_links = "\n      ".join(_more)
+
     return (
         MOBILE_BOTTOM_NAV
         .replace("{a_home}", a("home"))
         .replace("{a_hk}", a("hk"))
         .replace("{a_us}", a("us"))
         .replace("{a_jp}", a("jp"))
+        .replace("{more_links}", more_links)
         .replace("{langhref}", langhref)
         .replace("{langattr}", langattr)
         .replace("{langname}", langname)

@@ -53,7 +53,7 @@
           "name": "Leeks Terminal 嘅信號係點計出嚟嘅？",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "全部由 Python 對 T-1 日線 OHLC 確定性計算。先疊 20/60/120/200 日 S/R ladder，再要求股價喺 200 天線之上且 200 天線 20 日內向上，並要求大市指數喺自己嘅 200 天線之上，然後喺 S1 掛限價買入、3×ATR 止損、第 10 個交易日收市離場。LLM 只負責解釋文字，唔會產生任何數字。"
+            "text": "全部由 Python 對 T-1 日線 OHLC 確定性計算。先疊 20/60/120/200 日 S/R ladder。現行規則：只做多，冇做空訊號；股價喺自己嘅 200 天線之上兼且 200 天線向上；大市過濾只記錄、不攔截（2026-11-23 起）；跌到 20 日低位 S1 掛限價單，而且收市要企穩 S1 先算成交；止損 S1 下方 3 倍 ATR；冇目標價，第 10 個交易日收市離場。LLM 只負責解釋文字，唔會產生任何數字。"
           }
         },
         {
@@ -221,7 +221,7 @@ function toggleTheme(){
       <span>Engine: <b>rule-based (Python)</b></span>
       <span>規則版本: <b>v2（只做多）</b></span>
       <span>數據: <b>Yahoo Finance · T-1 OHLC</b></span>
-      <span>最後更新: <b><span id="meth-updated" data-w9-built="2026-11-23T00:50:14+08:00">2026-11-23</span></b></span>
+      <span>最後更新: <b><span id="meth-updated" data-w9-built="2026-11-23T02:07:36+08:00">2026-11-23</span></b></span>
     </div>
   </div>
 
@@ -442,13 +442,13 @@ function toggleTheme(){
   <h2>2. 現行規則：v2</h2>
   <table class="data-table method-prose">
     <tbody>
-      <tr><td><b>方向</b></td><td>只做多（no short）</td></tr>
-      <tr><td><b>個股篩選</b></td><td>T-1 收市價 &gt; 200 天線，且 200 天線喺 20 個交易日內向上</td></tr>
-      <!--w9:market-filter-bypass:on--><tr><td><b>大市過濾</b></td><td>指數 T-1 收市價對其 200 天線（美股 SPY／日股 1306.T）<b>—— 判斷照樣記錄落每個市場，但唔再攔住出訊號</b></td></tr>
-      <tr><td><b>入場</b></td><td>下一個交易日以 S1 掛限價買入；開市價低過或等於 S1 就跳過（唔追）</td></tr>
-      <tr><td><b>止損</b></td><td>S1 × (1 − 3 × ATR%)</td></tr>
+      <tr><td><b>方向</b></td><td><b>只做多</b>，冇做空訊號（no short）</td></tr>
+      <tr><td><b>個股篩選</b></td><td>股價喺自己嘅 200 天線之上兼且 200 天線向上（T-1 收市價；200 天線喺 20 個交易日內向上）</td></tr>
+      <!--w9:market-filter-bypass:on--><tr><td><b>大市過濾</b></td><td>大市過濾只記錄、不攔截（2026-11-23 起）；指數 T-1 收市價對其 200 天線（美股 SPY／日股 1306.T）</td></tr>
+      <tr><td><b>入場</b></td><td>跌到 20 日低位 S1 掛限價單，<b>而且收市要企穩 S1 先算成交</b>；下一個交易日掛單，開市價低過或等於 S1 就跳過（唔追）</td></tr>
+      <tr><td><b>止損</b></td><td>止損 S1 下方 3 倍 ATR（S1 × (1 − 3 × ATR%)）</td></tr>
       <tr><td><b>目標價</b></td><td>無</td></tr>
-      <tr><td><b>離場</b></td><td>入場後第 10 個交易日收市（時間離場）</td></tr>
+      <tr><td><b>離場</b></td><td>入場後第 10 個交易日收市離場（時間離場）</td></tr>
       <tr><td><b>倉位</b></td><td>每單 1% 權益風險、單一名義上限 10%、最多 10 倉（gross ≤ 100%）</td></tr>
       <tr><td><b>名額競爭</b></td><td>超賣優先排序（5 日回報最低者先入）</td></tr>
       <tr><td><b>Guard rails</b></td><td>ATR% ≥ 6% 或 20 日 box 寬度 ≥ 35% → 不出訊號</td></tr>
@@ -1141,7 +1141,7 @@ function toggleTheme(){
 
   <h2>常見問題</h2>
     <h3>Leeks Terminal 嘅信號係點計出嚟嘅？</h3>
-    <p>全部由 Python 對 T-1 日線 OHLC 確定性計算。先疊 20/60/120/200 日 S/R ladder，再要求股價喺 200 天線之上且 200 天線 20 日內向上，並要求大市指數喺自己嘅 200 天線之上，然後喺 S1 掛限價買入、3×ATR 止損、第 10 個交易日收市離場。LLM 只負責解釋文字，唔會產生任何數字。</p>
+    <p>全部由 Python 對 T-1 日線 OHLC 確定性計算。先疊 20/60/120/200 日 S/R ladder。現行規則：只做多，冇做空訊號；股價喺自己嘅 200 天線之上兼且 200 天線向上；大市過濾只記錄、不攔截（2026-11-23 起）；跌到 20 日低位 S1 掛限價單，而且收市要企穩 S1 先算成交；止損 S1 下方 3 倍 ATR；冇目標價，第 10 個交易日收市離場。LLM 只負責解釋文字，唔會產生任何數字。</p>
     <h3>點解淨係做多？之前唔係有做空嘅策略嗎？</h3>
     <p>有。舊版有 SELL_R1 同 BREAK_SHORT。2026-10-01 嘅第三方 10 年審計顯示，SELL_R1 喺 T+5 每單淨蝕 0.57%，而且喺 30 個 market × horizon × period 組合全部為負；BREAK_LONG / BREAK_SHORT 嘅止損觸發率達 67–69%。呢兩類訊號已全部停用。港股因為沽空涉及借券資格同額外成本，扣約 0.45% round-trip 後樣本外淨收益係 +0.02%，等於零，所以只作資訊參考。</p>
     <h3>你哋頁面以前嘅 win% 係咩？而家點變？</h3>

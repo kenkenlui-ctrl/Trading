@@ -870,6 +870,31 @@ def _en_url_for(zh_path: str) -> str:
     return "/en/"
 
 
+# 2026-11-23 (SEO head): one canonical URL per page. The .html forms
+# 308 to the clean ones, so every nav click was paying a redirect hop.
+# Only the href changes; the active-page test still compares the ORIGINAL
+# path, so the highlighted entry does not move.
+_CANONICAL_NAV = {
+    "/backtest.html": "/backtest",
+    "/insights.html": "/insights",
+    "/methodology.html": "/methodology",
+}
+
+
+def _seo_head_on() -> bool:
+    """Is the SEO-head feature switched on?
+
+    Read through the sanctioned feature key, so no build path ever has to
+    name a flag. Fail-closed: an unreadable registry reads as OFF, and the
+    head then stays exactly as it is today.
+    """
+    try:
+        import feature_gate as _FG
+        return bool(_FG.on("seo_head"))
+    except Exception:
+        return False
+
+
 def _mnav_key(active_path: str) -> str:
     """Map a page path to the mobile bottom-nav active key."""
     p = (active_path or "/").rstrip("/") or "/"
@@ -1274,12 +1299,25 @@ def nav_html(active_path: str) -> str:
         ("/disclaimer/", "Disclaimer", "Disclaimer"),
         ("/privacy.html", "Privacy", "Privacy"),
     ]
+    # 2026-11-23 (SEO head): link the canonical URL of each page, so a
+    # nav click does not pay a redirect hop for the .html -> clean form.
+    # The ACTIVE test still compares the original path, so the highlighted
+    # entry does not move.
+    seo_head = _seo_head_on()
     items = []
     for path, label, _ in links:
         cls = ' class="active"' if active_path.rstrip("/").endswith(path.rstrip("/")) else ""
-        items.append(f'<a href="{path}"{cls}>{label}</a>')
+        href = _CANONICAL_NAV.get(path, path) if seo_head else path
+        items.append(f'<a href="{href}"{cls}>{label}</a>')
     # 2026-08-29: i18n language switcher. Detects current page lang and shows
     # the alternate locale's URL (subpath /en/ mapping).
+    #
+    # 2026-11-23 (SEO head): the /en/ tree was RETIRED on 2026-10-08. There
+    # is no English page left to switch to, and every /en/ URL 301s back to
+    # its Chinese counterpart, so the switch promised English that does not
+    # exist. With the feature on it is dropped from the nav. The 301s in
+    # public/_redirects STAY: a link anyone ever pasted still has to land on
+    # the Chinese page instead of 404ing.
     en_url = _en_url_for(active_path)
     is_zh = not active_path.startswith("/en")
     if is_zh:
@@ -1289,6 +1327,11 @@ def nav_html(active_path: str) -> str:
         zh_url = active_path.replace("/en", "", 1) or "/"
         lang_label, lang_href, lang_title = "中", zh_url, "切換至繁體中文"
     lang_switch = f'<a class="lang-switch" href="{lang_href}" title="{lang_title}" aria-label="{lang_title}">{lang_label}</a>'
+    if seo_head and is_zh:
+        lang_switch = ""
+    # The switch had a line of its own in the nav. With it gone the line
+    # goes too, rather than leaving a blank one behind.
+    lang_block = f'  {lang_switch}\n' if lang_switch else ""
     # 2026-08-30: nav unified to match build_home.py / build_dashboard.py.
     # Use <header class="site-header"> + <nav class="nav"> + nav-brand/nav-links/
     # nav-meta structure so all 9 pages render identical uppercase + monospace
@@ -1311,7 +1354,7 @@ def nav_html(active_path: str) -> str:
         f'  <div class="nav-links">\n    '
         + "".join(items)
         + f'\n  </div>\n'
-        f'  {lang_switch}\n'
+        f'{lang_block}'
         f'  <div class="nav-meta">\n'
         f'    <span class="live-dot"></span>\n'
         f'    T-1 · {t1}\n'
@@ -1454,6 +1497,13 @@ def shell(title: str, body_html: str, active_path: str = "/",
         ld_block = f'<script type="application/ld+json">{json.dumps(json_ld, ensure_ascii=False)}</script>'
     # 2026-08-02 SEO: opt-out via noindex meta for thin/duplicate pages
     noindex_meta = '<meta name="robots" content="noindex,follow">' if noindex else ""
+    # 2026-11-23 (SEO head): the pages' own <html lang> is zh-Hant-HK, so
+    # "zh-Hant" named the wrong region while pointing at the same URL — a
+    # self-referential alternate. There is no English version to point at
+    # (/en/ was retired on 2026-10-08), so NO hreflang="en" is declared:
+    # claiming an alternate that does not exist is a lie to a crawler.
+    # x-default stays on the canonical URL.
+    hreflang = "zh-Hant-HK" if _seo_head_on() else "zh-Hant"
     html = f"""<!doctype html>
 <html lang="zh-Hant-HK">
 <head>
@@ -1475,7 +1525,7 @@ def shell(title: str, body_html: str, active_path: str = "/",
 <meta name="twitter:title" content="{_html.escape(title)}">
 <meta name="twitter:description" content="{_html.escape(description)}">
 <link rel="canonical" href="{_html.escape(canonical)}">
-<link rel="alternate" hreflang="zh-Hant" href="{_html.escape(canonical)}">
+<link rel="alternate" hreflang="{hreflang}" href="{_html.escape(canonical)}">
 <link rel="alternate" hreflang="x-default" href="{_html.escape(canonical)}">
 <link rel="preload" as="style" href="/static/fonts-local.css" onload="this.onload=null;this.rel='stylesheet'">
 <noscript><link href="/static/fonts-local.css" rel="stylesheet"></noscript>

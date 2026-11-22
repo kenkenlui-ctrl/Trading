@@ -51,6 +51,15 @@ _PRODUCTION = {
     # on" would have to default ON to preserve behaviour, and that would
     # break the rule that a missing or corrupt config reads as OFF.
     "market_bypass": "market_filter_bypass_flag",
+    # 2026-11-23: the UI/UX + SEO/GEO improvements Kenneth specified in
+    # docs/ui-ux-seo-geo-spec-2026-11-23.md. One key per group of changes so
+    # he can approve them one card at a time; the keys stay short and stay
+    # free of flag names, because a build path that says
+    # feature_gate.on("hierarchy") cannot be accused of naming a flag.
+    "hierarchy": "homepage_hierarchy_flag",
+    "regime_card": "market_regime_card_flag",
+    "seo_head": "seo_head_flag",
+    "geo_llms": "geo_llms_flag",
 }
 
 _RESEARCH = {

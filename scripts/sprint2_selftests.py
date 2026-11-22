@@ -520,7 +520,12 @@ KIT_NEEDLES = ("integrity", "sprint2", "deploy_gate_flag",
                "signal_presentation_flag", "forward_record_flag",
                # 2026-11-22: the market filter bypass. The scan that keeps
                # flag names out of the build paths must know its name too.
-               "market_filter_bypass_flag")
+               "market_filter_bypass_flag",
+               # 2026-11-23: the UI/UX + SEO/GEO flags. Same reason — the scan
+               # that keeps flag names out of the build paths has to know
+               # their names too.
+               "homepage_hierarchy_flag", "market_regime_card_flag",
+               "seo_head_flag", "geo_llms_flag")
 
 
 def _module_level_kit_imports(path: Path) -> list[str]:
@@ -595,7 +600,17 @@ def test_a2_flag_posture_and_production_wiring():
     # an operator turning it back off does not break this guardrail, while
     # the two properties the guardrail actually protects stay protected: no
     # unapproved flag is on, and the mandatory ones are on.
-    APPROVED_OPTIONAL = sorted(["market_filter_bypass_flag"])
+    APPROVED_OPTIONAL = sorted(["market_filter_bypass_flag",
+                                 # 2026-11-23: the UI/UX + SEO/GEO flags.
+                                 # Kenneth approved the SPEC and this
+                                 # implementation; the on/off state stays an
+                                 # operator decision, exactly like the market
+                                 # filter bypass above — so these go in the
+                                 # optional group, never in the must-be-on one.
+                                 "homepage_hierarchy_flag",
+                                 "market_regime_card_flag",
+                                 "seo_head_flag",
+                                 "geo_llms_flag"])
     APPROVED = sorted(APPROVED_ON + APPROVED_OPTIONAL)
     record("the only flags on are the ones Kenneth approved",
            set(on) <= set(APPROVED), json.dumps(cfg))

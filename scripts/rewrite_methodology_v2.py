@@ -516,16 +516,113 @@ def _market_filter_bypassed() -> bool:
         return False
 
 
+def _seo_head_on() -> bool:
+    """Is the SEO-head feature switched on?
+
+    Read through the sanctioned feature key, so no build path ever has to
+    name a flag. Fail-closed: an unreadable registry reads as OFF, and the
+    head then stays exactly as it is today.
+    """
+    try:
+        import feature_gate as _FG
+        return bool(_FG.on("seo_head"))
+    except Exception:
+        return False
+
+
+def _rule_clauses() -> dict:
+    """The published rule, one clause per row, from the single source.
+
+    scripts/rule_source.py is the one place the rule is written down, and
+    its market-filter wording is derived from the LIVE flag — so a page can
+    never describe a gate the product is not applying.
+    """
+    from rule_source import rule_clauses
+    return {t: x for t, x in rule_clauses("zh")}
+
+
+def _clause_html(text: str) -> str:
+    """One clause as HTML — the source owns how ** markers become <b>."""
+    from rule_source import clause_html
+    return clause_html(text)
+
+
+def _rule_plain() -> str:
+    """The published rule as one line of plain text — from the single source."""
+    from rule_source import render_plain
+    return render_plain("zh")
+
+
+def _stop_and_exit(clause: str) -> tuple:
+    """The stop part and the exit part of the stop/exit clause.
+
+    The source writes them as one clause ("stop ... ; no target, exit at the
+    close of session 10"); the page keeps them in two rows, so the clause is
+    split on the same punctuation. If the source ever stops reading that
+    way, the page falls back to its own wording rather than printing half a
+    clause.
+    """
+    parts = [p.strip() for p in clause.split("；") if p.strip()]
+    stop = exit_ = ""
+    if len(parts) >= 2:
+        stop = parts[0]
+        rest = parts[1]
+        exit_ = rest.split("，", 1)[1].strip() if "，" in rest else rest
+    if not stop or not exit_:
+        return "止損 S1 下方 3 倍 ATR", "第 10 個交易日收市"
+    return stop, exit_
+
+
 def _market_filter_row() -> str:
-    """The 'market filter' row of the current-rule table."""
+    """The 'market filter' row of the current-rule table.
+
+    2026-11-23: the wording comes from the single rule source, so this row
+    cannot describe a gate the product is not applying — the source
+    derives its sentence from the live flag. The marker comment stays
+    because the self-test reads it.
+    """
+    clause = _clause_html(_rule_clauses().get("大市過濾", ""))
     if _market_filter_bypassed():
-        return ("<!--w9:market-filter-bypass:on-->"
-                "<tr><td><b>大市過濾</b></td><td>指數 T-1 收市價對其 200 天線"
-                "（美股 SPY／日股 1306.T）<b>—— 判斷照樣記錄落每個市場，"
-                "但唔再攔住出訊號</b></td></tr>")
-    return ("<!--w9:market-filter-bypass:off-->"
-            "<tr><td><b>大市過濾</b></td><td>指數 T-1 收市價 &gt; 佢自己嘅 200 天線"
-            "（美股 SPY／日股 1306.T）</td></tr>")
+        detail = "；指數 T-1 收市價對其 200 天線（美股 SPY／日股 1306.T）"
+        marker = "<!--w9:market-filter-bypass:on-->"
+    else:
+        detail = "；指數基準：美股 SPY／日股 1306.T"
+        marker = "<!--w9:market-filter-bypass:off-->"
+    return (f"{marker}<tr><td><b>大市過濾</b></td><td>{clause}{detail}</td></tr>")
+
+
+def _rule_rows() -> str:
+    """§2's rule table, rendered from the single rule source.
+
+    2026-11-23. The rule used to be written out by hand here, and the copy
+    drifted: the FAQ answer under the table said a plan was only published
+    while the index sat above its own 200-day MA — a gate the product
+    stopped applying on 2026-11-23. A page that describes a rule the
+    product is not following is worse than a page that says nothing.
+
+    What does NOT change: the table's shape, its row labels, its row order,
+    and every number the page has always published. The source's clause is
+    the short form, so the page's own detail (the T-1 basis, the 20-session
+    window, the stop formula, the index names) is kept after it.
+    """
+    cl = _rule_clauses()
+    stop, exit_ = _stop_and_exit(cl.get("止損同離場", ""))
+    rows = [
+        f"<tr><td><b>方向</b></td><td>{_clause_html(cl.get('方向', ''))}（no short）</td></tr>",
+        f"<tr><td><b>個股篩選</b></td><td>{_clause_html(cl.get('個股篩選', ''))}"
+        f"（T-1 收市價；200 天線喺 20 個交易日內向上）</td></tr>",
+        _market_filter_row(),
+        f"<tr><td><b>入場</b></td><td>{_clause_html(cl.get('入場', ''))}"
+        f"；下一個交易日掛單，開市價低過或等於 S1 就跳過（唔追）</td></tr>",
+        f"<tr><td><b>止損</b></td><td>{stop}（S1 × (1 − 3 × ATR%)）</td></tr>",
+        "<tr><td><b>目標價</b></td><td>無</td></tr>",
+        f"<tr><td><b>離場</b></td><td>入場後{exit_}（時間離場）</td></tr>",
+        "<tr><td><b>倉位</b></td><td>每單 1% 權益風險、單一名義上限 10%、"
+        "最多 10 倉（gross ≤ 100%）</td></tr>",
+        "<tr><td><b>名額競爭</b></td><td>超賣優先排序（5 日回報最低者先入）</td></tr>",
+        "<tr><td><b>Guard rails</b></td><td>ATR% ≥ 6% 或 20 日 box 寬度 ≥ 35% → 不出訊號</td></tr>",
+    ]
+    return "\n".join("      " + r for r in rows)
 
 
 def _market_filter_note() -> str:
@@ -578,9 +675,8 @@ DESC = (
 FAQ = [
     (
         "Leeks Terminal 嘅信號係點計出嚟嘅？",
-        "全部由 Python 對 T-1 日線 OHLC 確定性計算。先疊 20/60/120/200 日 S/R ladder，"
-        "再要求股價喺 200 天線之上且 200 天線 20 日內向上，並要求大市指數喺自己嘅 200 天線之上，"
-        "然後喺 S1 掛限價買入、3×ATR 止損、第 10 個交易日收市離場。"
+        "全部由 Python 對 T-1 日線 OHLC 確定性計算。先疊 20/60/120/200 日 S/R ladder。"
+        "現行規則：" + _rule_plain() +
         "LLM 只負責解釋文字，唔會產生任何數字。",
     ),
     (
@@ -668,6 +764,81 @@ FAQ = [
 
 def esc(s: str) -> str:
     return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+
+# 2026-11-23 (SEO head): the og:image block.
+#
+# The page carried FOUR og:image meta lines, with og:image:width and
+# og:image:height written TWICE — duplicate OG meta is invalid — and it
+# pointed at /og-image.svg. Most social and AI crawlers will not render an
+# SVG og:image, while public/og-image.png is a real 1200x630 PNG (measured
+# from the IHDR chunk). The block is normalised to one of each.
+#
+# With the feature off the block is left exactly as it is.
+_OG_IMAGE_BLOCK = (
+    '<meta property="og:image" content="https://www.win9you.com/og-image.png">\n'
+    '<meta property="og:image:type" content="image/png">\n'
+    '<meta property="og:image:width" content="1200">\n'
+    '<meta property="og:image:height" content="630">'
+)
+_OG_IMAGE_RE = re.compile(
+    r'<meta\s+property="og:image(?::type|:width|:height)?"\s+content="[^"]*"\s*/?>',
+    re.I,
+)
+
+
+def _normalise_og_image(html: str) -> str:
+    """One og:image, one type, one width, one height — in the head only.
+
+    The run of og:image tags is replaced as a block, so a tag that happens
+    to sit between them (og:locale, say) is not swallowed with them.
+    """
+    m = re.search(r"<head\b[^>]*>.*?</head>", html, flags=re.S | re.I)
+    if not m:
+        return html
+    head = m.group(0)
+    tags = list(_OG_IMAGE_RE.finditer(head))
+    if not tags:
+        return html
+    out = []
+    last = 0
+    i = 0
+    while i < len(tags):
+        j = i
+        while (j + 1 < len(tags)
+               and not head[tags[j].end():tags[j + 1].start()].strip()):
+            j += 1
+        out.append(head[last:tags[i].start()])
+        out.append(_OG_IMAGE_BLOCK)
+        last = tags[j].end()
+        i = j + 1
+    out.append(head[last:])
+    return html[:m.start()] + "".join(out) + html[m.end():]
+
+
+def _faq_answer_text(answer: str) -> str:
+    """The answer as the schema states it: the page's text, HTML stripped.
+
+    The visible answer carries <b> and <code>; schema.org answer text is
+    plain text, and a reader (or a crawler) must see the same words the
+    page shows. With the SEO-head feature off the answer is emitted exactly
+    as it always was.
+    """
+    if not _seo_head_on():
+        return answer
+    text = re.sub(r"<br\s*/?>", "\n", answer)
+    text = re.sub(r"</p>\s*", "\n", text)
+    text = re.sub(r"<[^>]+>", "", text)
+    return text.strip()
+
+
+def _faq_entities() -> list:
+    """The FAQPage mainEntity list, built from the SAME Q&A the page shows."""
+    return [
+        {"@type": "Question", "name": q,
+         "acceptedAnswer": {"@type": "Answer", "text": _faq_answer_text(a)}}
+        for q, a in FAQ
+    ]
 
 
 def build_faq_json() -> str:
@@ -1455,16 +1626,7 @@ def build_body() -> str:
   <h2>2. 現行規則：v2</h2>
   <table class="data-table method-prose">
     <tbody>
-      <tr><td><b>方向</b></td><td>只做多（no short）</td></tr>
-      <tr><td><b>個股篩選</b></td><td>T-1 收市價 &gt; 200 天線，且 200 天線喺 20 個交易日內向上</td></tr>
-      {_market_filter_row()}
-      <tr><td><b>入場</b></td><td>下一個交易日以 S1 掛限價買入；開市價低過或等於 S1 就跳過（唔追）</td></tr>
-      <tr><td><b>止損</b></td><td>S1 × (1 − 3 × ATR%)</td></tr>
-      <tr><td><b>目標價</b></td><td>無</td></tr>
-      <tr><td><b>離場</b></td><td>入場後第 10 個交易日收市（時間離場）</td></tr>
-      <tr><td><b>倉位</b></td><td>每單 1% 權益風險、單一名義上限 10%、最多 10 倉（gross ≤ 100%）</td></tr>
-      <tr><td><b>名額競爭</b></td><td>超賣優先排序（5 日回報最低者先入）</td></tr>
-      <tr><td><b>Guard rails</b></td><td>ATR% ≥ 6% 或 20 日 box 寬度 ≥ 35% → 不出訊號</td></tr>
+{_rule_rows()}
     </tbody>
   </table>
 {_market_filter_note()}  <p>
@@ -1901,6 +2063,15 @@ def main() -> None:
     html = re.sub(r'(<meta property="og:description" content=").*?(")',
                   lambda mm: mm.group(1) + esc(DESC) + mm.group(2), html, count=1, flags=re.S)
 
+    # 2a. og:image block. The page shipped FOUR og:image meta lines, with
+    #     the dimensions written twice, pointing at an SVG that most social
+    #     and AI crawlers will not render; public/og-image.png is a real
+    #     1200x630 PNG. Behind the SEO-head feature the block is normalised
+    #     to one og:image, one type, one width and one height. With the
+    #     feature off the block is left exactly as it is.
+    if _seo_head_on():
+        html = _normalise_og_image(html)
+
     # 2b. Scoped table style. .data-table is built for the hub's compact numeric
     #     grids (table-layout:fixed + nowrap + text-overflow:ellipsis), which
     #     truncates prose cells mid-word on this page. Scoped to .method-prose so
@@ -1941,11 +2112,16 @@ def main() -> None:
                 node["datePublished"] = "2026-08-24"
                 node["dateModified"] = _build_date()
             if node.get("@type") == "FAQPage":
-                node["mainEntity"] = [
-                    {"@type": "Question", "name": q,
-                     "acceptedAnswer": {"@type": "Answer", "text": a}}
-                    for q, a in FAQ
-                ]
+                node["mainEntity"] = _faq_entities()
+        # A FAQPage node is added only when the page really carries
+        # question/answer pairs. The pairs come from the SAME list the
+        # visible questions are rendered from, so the schema cannot claim a
+        # question the page does not show — and no answer is ever invented.
+        if (_seo_head_on() and FAQ
+                and not any(n.get("@type") == "FAQPage"
+                            for n in doc.get("@graph", []))):
+            doc.setdefault("@graph", []).append(
+                {"@type": "FAQPage", "mainEntity": _faq_entities()})
         return '<script type="application/ld+json">\n' + json.dumps(
             doc, ensure_ascii=False, indent=2) + "\n</script>"
 

@@ -50,6 +50,27 @@ FLAG_MEANING = {
         "B4: do not let the market filter (index T-1 close vs its 200d MA) "
         "gate publication — the market publishes plans even when the index is "
         "below its MA. OFF keeps today's behaviour: the filter still gates."),
+    "homepage_hierarchy_flag": (
+        "U1: put the actionable signals ABOVE the explanatory lede on the "
+        "homepage and fold the lede into a collapsible block — the rule and "
+        "every figure are unchanged, only the order and the folding are"),
+    "market_regime_card_flag": (
+        "U2: the homepage regime card speaks the live rule (the market "
+        "filter records but does not gate), explains the index verdict in "
+        "plain words, and shows the screening funnel per market with "
+        "human-readable labels instead of internal keys"),
+    "seo_head_flag": (
+        "S1: head changes on the static pages — one canonical version per "
+        "URL (the nav and the mobile More panel stop linking the redirecting "
+        ".html forms), hreflang for the single live language, the retired "
+        "/en/ switch removed, the duplicated og:image meta collapsed onto the "
+        "real PNG, and FAQPage structured data from the Q&A the methodology "
+        "page already carries"),
+    "geo_llms_flag": (
+        "G1: publish llms-full.txt (the methodology, condensed) for AI "
+        "answer engines. The rule list inside llms.txt is NOT behind this "
+        "flag: that half is a fact correction, because the file used to "
+        "describe a market filter the product no longer applies"),
 }
 
 ALL_FLAGS = tuple(FLAG_MEANING)

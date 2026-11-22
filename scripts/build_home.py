@@ -42,10 +42,7 @@ _STRINGS = {
             "計一次行動計劃：入場價、止損位、離場規則。"
             "<b>全部數字由 Python 對 T-1 收市 OHLC 確定性計出，零 LLM 幻覺</b>。"
             "<br><br>"
-            "現行規則（v2）：<b>只做多</b>；股價喺自己嘅 200 天線之上兼且 200 天線向上；"
-            "{MF}；跌到 20 日低位 S1 掛限價單，"
-            "<b>而且收市要企穩 S1 先算成交</b>；止損 S1 下方 3 倍 ATR；"
-            "冇目標價，第 10 個交易日收市離場。"
+            "{RULE}"
             "<br><br>"
             "<b style=\"color: var(--amber);\">港股未納入 v2。</b>"
             "實測之後港股喺 v2 之下係負數：按 <b>0.25%</b> 來回成本"
@@ -91,10 +88,7 @@ _STRINGS = {
             "entry price, stop level, exit rule. "
             "<b>Every number is computed deterministically in Python from T-1 close OHLC — zero LLM hallucination.</b>"
             "<br><br>"
-            "Current rule (v2): <b>long only</b>; the stock sits above its own rising 200-day average and "
-            "the market index is above its own; a limit order rests at the 20-day low (S1) and "
-            "<b>only fills if the session closes back at or above S1</b>; stop at 3x ATR below S1; "
-            "no target, time exit at the close of the 10th session."
+            "{RULE}"
             "<br><br>"
             "<b style=\"color: var(--amber);\">This is a rule, not a promise.</b> The per-trade result is measured, "
             "but <b>a per-trade edge is not the same as beating the market</b>. Holding the same names "
@@ -161,6 +155,30 @@ def _universe_counts() -> dict:
     return out
 
 
+def _rule_source():
+    """The ONE place the published rule is written down.
+
+    Imported lazily: the module reaches the flag registry, and a build
+    script must not carry that import at module level.
+    """
+    import rule_source
+    return rule_source
+
+
+def _feature_on(key: str) -> bool:
+    """Is a presentation feature switched on?
+
+    The build path asks for a FEATURE, never for a flag: a flag name in a
+    build script is exactly what the needle scan exists to prevent, and an
+    unknown key must read as OFF rather than raising into a build.
+    """
+    try:
+        import feature_gate as _FG
+        return bool(_FG.on(key))
+    except Exception:
+        return False
+
+
 def _mf_phrase() -> str:
     """How the market filter is described in the homepage lede.
 
@@ -168,14 +186,99 @@ def _mf_phrase() -> str:
     live product publishes plans even while the index is below its 200-day
     MA, so the lede has to say THAT. A page that describes a rule the
     product does not follow is worse than no description at all.
+
+    The wording now comes from the rule source, so this card and the lede
+    cannot disagree about the same filter.
     """
     try:
-        import feature_gate as _FG
-        if _FG.market_filter_bypassed():
-            return "大市過濾只記錄、不攔截（2026-11-23 起）"
+        clauses = dict(_rule_source().rule_clauses("zh"))
     except Exception:
-        pass
-    return "大市指數都要喺自己嘅 200 天線之上"
+        return "大市指數都要喺自己嘅 200 天線之上"
+    return clauses.get("大市過濾", "大市指數都要喺自己嘅 200 天線之上")
+
+
+def _regime_rows(mstate: dict) -> str:
+    """The market-filter card's rows, in words a reader can use.
+
+    2026-11-23. The card printed one word for two very different
+    situations: "向下 / 未知" appeared both when the index really was
+    below its 200-day average AND when the index could not be read at all.
+    A reader cannot tell those apart, and the second one is a data problem
+    the site should name rather than hide behind a slash.
+    """
+    rows = []
+    for k, v in sorted((mstate or {}).items()):
+        if v.get("error"):
+            verdict, cls = "指數數據讀唔到", "text-dim"
+        elif v.get("up"):
+            verdict, cls = "喺 200 天線之上", "text-bull"
+        else:
+            verdict, cls = "喺 200 天線之下", "text-bear"
+        rows.append(
+            f'<div class="flex justify-between"><span class="text-dim">'
+            f'{k.upper()} 指數 {v.get("index", "?")}</span>'
+            f'<span class="mono {cls}">{verdict}</span></div>')
+    return "".join(rows) or '<div class="text-dim">—</div>'
+
+
+# The order the funnel rows are shown in: the survivors first, then the
+# rejects in the order a reader meets them, and the market-level notes
+# last (they are notes, not counts).
+_FUNNEL_ORDER = ["ok", "not in uptrend", "guard rail (ATR/box)",
+                 "insufficient history", "degenerate risk",
+                 "dropped from universe"]
+
+
+def _funnel_block(payload: dict) -> str:
+    """The screening funnel, as a reader can follow it.
+
+    2026-11-23. The page printed ONE flat counter set for two markets, so
+    "ok 127" read as one market's result: the US appeared to have four
+    rows and Japan one, which looked like a build bug. The counters were
+    right; the REPORTING merged them. So the funnel is shown per market,
+    and every internal key is written in words.
+    """
+    rs = _rule_source()
+    screen = (payload or {}).get("screen", {}) or {}
+    per = (payload or {}).get("screen_by_market") or {}
+
+    def _row(label: str, value) -> str:
+        if value is None:
+            return (f'<div class="text-dim" style="font-size: var(--text-xs);">'
+                    f'{label}</div>')
+        return (f'<div class="flex justify-between"><span class="text-dim">{label}</span>'
+                f'<span class="mono">{value}</span></div>')
+
+    if not per:
+        # The payload predates the per-market counters (the producer adds
+        # them only when the feature is on). Fall back to the flat list —
+        # still in words, never in internal keys.
+        return ("".join(_row(rs.funnel_label(k, "zh"), v)
+                        for k, v in screen.items())
+                or '<div class="text-dim">—</div>')
+
+    def _rank(reason: str) -> int:
+        return _FUNNEL_ORDER.index(reason) if reason in _FUNNEL_ORDER \
+            else len(_FUNNEL_ORDER)
+
+    out = []
+    for mkt, counts in sorted(per.items(), key=lambda kv: rs.market_sort_key(kv[0])):
+        ordered = sorted(
+            counts.items(),
+            key=lambda kv: (rs.funnel_is_note(rs.funnel_reason(kv[0])),
+                            _rank(rs.funnel_reason(kv[0]))))
+        rows = []
+        for k, v in ordered:
+            reason = rs.funnel_reason(k)
+            rows.append(_row(rs.funnel_label(reason, "zh"),
+                             None if rs.funnel_is_note(reason) else v))
+        out.append(
+            f'<div style="margin-top: var(--sp-3);">'
+            f'<div class="text-dim" style="font-size: var(--text-xs); '
+            f'font-weight:600;">{rs.market_name(mkt)}</div>'
+            f'<div style="display:grid; gap: var(--sp-2); margin-top: var(--sp-2);">'
+            + "".join(rows) + '</div></div>')
+    return "".join(out) or '<div class="text-dim">—</div>'
 
 
 def T_strict(key: str, **kw) -> str:
@@ -711,8 +814,104 @@ def build_home_page():
     # never from a literal. T_strict so a missing placeholder fails the build.
     perf = _perf()
     perf_f = _perf_fmt(perf)
-    lede = T_strict("home_lede_zh", HK=counts.get("HK", "?"), US=counts.get("US", "?"),
+    # 2026-11-23 — the rule on this page comes from the rule source, so the
+    # lede, the JSON-LD, llms.txt and the methodology page cannot drift apart
+    # again. The market-filter clause inside it is derived from the LIVE
+    # flag, so the page always states the rule the product actually follows.
+    _rs = _rule_source()
+    _rule_lang = "en" if _SITE_LANG == "en" else "zh"
+    _rule_prefix = ("現行規則（v2）：" if _rule_lang == "zh"
+                    else "Current rule (v2): ")
+    lede = T_strict("home_lede_zh",
+                    RULE=_rule_prefix + _rs.render_html(_rule_lang),
+                    HK=counts.get("HK", "?"), US=counts.get("US", "?"),
                     JP=counts.get("JP", "?"), **_perf_fmt(perf))
+
+    # 2026-11-23 — the three presentation flags behind this page.
+    _hierarchy = _feature_on("hierarchy")
+    _regime_card = _feature_on("regime_card")
+    _seo_head = _feature_on("seo_head")
+    if _seo_head:
+        # The lede's cost-sensitivity link pointed at /methodology.html, which
+        # redirects to /methodology — the page's own canonical URL. A link to
+        # a redirect costs a hop on every click.
+        lede = lede.replace("/methodology.html#cost-flip",
+                            "/methodology#cost-flip")
+
+    # A1 — the hierarchy. The lede is a thousand characters of rule text,
+    # cost caveats and the correction log, and it sat ABOVE the signal rows:
+    # a visitor had to scroll past all of it before seeing a plan. The flag
+    # puts the plan rows first and folds the lede into a collapsible block.
+    # Nothing is deleted — the text is still there, one click away.
+    if _hierarchy:
+        _lede_in_head = ""
+        _notes_section = (
+            '<section>\n  <div class="container">\n'
+            '    <details class="lede-details">\n'
+            '      <summary><b>現行規則、限制同修正記錄</b>（點擊展開）</summary>\n'
+            f'      <p class="lede">{lede}</p>\n'
+            '    </details>\n  </div>\n</section>\n')
+    else:
+        _lede_in_head = f'<p class="lede">{lede}</p>'
+        _notes_section = ""
+
+    # A2/A3/A4/A5 — the regime card. The market-filter statement is a FACT
+    # and is not behind a flag: with the bypass on, the old sentence ("no
+    # plan while the index is below its 200-day MA") states a rule the
+    # product does not follow. The wording comes from the rule source,
+    # which derives it from the live flag, so a product with the filter
+    # gating says exactly what it says today.
+    _mf_statement = _rs.market_filter_statement("zh")
+    if _regime_card:
+        _regime_rows_html = _regime_rows(mstate)
+        _funnel_html = _funnel_block(v2_payload or {})
+    else:
+        _rows = []
+        for _k, _v in sorted(mstate.items()):
+            _cls = "text-bull" if _v.get("up") else "text-bear"
+            _word = "向上" if _v.get("up") else "向下 / 未知"
+            _rows.append(
+                '<div class="flex justify-between">'
+                f'<span class="text-dim">{_k.upper()} 指數 {_v.get("index", "?")}</span>'
+                f'<span class="mono {_cls}">{_word}</span></div>')
+        _regime_rows_html = "".join(_rows) or '<div class="text-dim">—</div>'
+        _funnel_html = "".join(
+            f'<div class="flex justify-between"><span class="text-dim">{_k}</span>'
+            f'<span class="mono">{_v}</span></div>'
+            for _k, _v in screen.items()) or '<div class="text-dim">—</div>'
+
+    # B5 — the page's rule list, from the same source as everything else.
+    _how_rows_html = "\n        ".join(
+        f'<div>{_m} {_rs.clause_html(_txt)}</div>'
+        for _m, (_title, _txt) in zip(
+            ["①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧"],
+            _rs.rule_clauses("zh")))
+    _jsonld_rule = _rs.render_plain("en")
+
+    # B1/B2 — the head and the nav. The English tree was retired on
+    # 2026-10-08, so the "EN" switch was a link to a 301 back to this page.
+    # And the .html nav targets sat one redirect hop away from the
+    # canonical URL of the very same page.
+    if _seo_head:
+        _nav_backtest = "/backtest"
+        _nav_insights = "/insights"
+        _nav_methodology = "/methodology"
+        _nav_privacy = "/privacy"
+        _nav_disclaimer = "/disclaimer"
+        _lang_switch = ""
+        _hreflang = ('\n<link rel="alternate" hreflang="zh-Hant-HK" '
+                     'href="https://www.win9you.com/">'
+                     '\n<link rel="alternate" hreflang="x-default" '
+                     'href="https://www.win9you.com/">')
+    else:
+        _nav_backtest = "/backtest.html"
+        _nav_insights = "/insights.html"
+        _nav_methodology = "/methodology.html"
+        _nav_privacy = "/privacy.html"
+        _nav_disclaimer = "/disclaimer/"
+        _lang_switch = ('<a class="lang-switch" href="/en/" title="View in English" '
+                        'aria-label="View in English">EN</a>')
+        _hreflang = ""
     # Sprint 2 A1: cross-market freshness banner. Empty when every market is
     # fresh (or when the banner flag is off).
     _stale_banner = staleness.banner_html_all()
@@ -771,7 +970,7 @@ def build_home_page():
 <meta property="og:title" content="Leeks Terminal · {T('home_subtitle_zh')}">
 <meta property="og:description" content="{T('home_meta_desc')}">
 <meta name="theme-color" content="#0a0e1a">
-<link rel="canonical" href="https://www.win9you.com/">
+<link rel="canonical" href="https://www.win9you.com/">{_hreflang}
 <meta property="og:site_name" content="Leeks Terminal">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Leeks Terminal · {T('home_subtitle_zh')}">
@@ -812,7 +1011,7 @@ def build_home_page():
       "applicationSubCategory": "Trading Signal Dashboard",
       "operatingSystem": "Web",
       "inLanguage": ["zh-Hant-HK", "en"],
-      "description": "Rule-based signal engine for US and Japanese stocks. Signals are computed deterministically in Python from T-1 daily OHLC bars (long-only; stock above a rising 200-day average; market index above its own 200-day average; limit entry at the 20-day support with a close-hold confirmation; 3xATR stop; 10-session time exit). No language model produces any number, price level or verdict. Hong Kong is not covered by this engine: an internal study found roughly zero edge after HK round-trip costs, so /hk200/ still serves the older (v1) engine and must not be read as a v2 signal.",
+      "description": "Rule-based signal engine for US and Japanese stocks. Signals are computed deterministically in Python from T-1 daily OHLC bars. Rule: {_jsonld_rule}. No language model produces any number, price level or verdict. Hong Kong is not covered by this engine: an internal study found roughly zero edge after HK round-trip costs, so /hk200/ still serves the older (v1) engine and must not be read as a v2 signal.",
       "offers": {{
         "@type": "Offer",
         "price": "0",
@@ -854,14 +1053,14 @@ def build_home_page():
       <a href="/us200/"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="vertical-align:-2px" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.6 3 14.4 0 18M12 3c-3 3.6-3 14.4 0 18"/></svg> US Signals</a>
       <a href="/jp200/"><span style="display: inline-block; width: 16px; height: 12px; background: radial-gradient(circle at 50% 50%, #bc002d 30%, #fff 30%); border-radius: 50%; vertical-align: -1px; margin-right: 4px;" title="Japan"></span>JP Signals</a>
       <a href="/compare/">Compare</a>
-      <a href="/backtest.html">Backtest</a>
-      <a href="/insights.html">Insights</a>
-      <a href="/methodology.html">Methodology</a>
+      <a href="{_nav_backtest}">Backtest</a>
+      <a href="{_nav_insights}">Insights</a>
+      <a href="{_nav_methodology}">Methodology</a>
       <a href="/track-record/">Track record</a>
-      <a href="/disclaimer/">Disclaimer</a>
-      <a href="/privacy.html">Privacy</a>
+      <a href="{_nav_disclaimer}">Disclaimer</a>
+      <a href="{_nav_privacy}">Privacy</a>
     </div>
-    <a class="lang-switch" href="/en/" title="View in English" aria-label="View in English">EN</a>
+    {_lang_switch}
     <div class="nav-meta">
       <span class="live-dot"></span>
       T-1 · {t1_label}
@@ -901,7 +1100,7 @@ function toggleTheme(){{
   <div class="container">
     <div class="kicker">Leeks Terminal · <span class="w9-fresh-claim" data-w9-fresh="數據截至 {t1_label}">{_claim_text}</span></div>
     <h1>Leeks Terminal · <em class="italic">{subtitle}</em></h1>
-    <p class="lede">{lede}</p>
+    {_lede_in_head}
     <div class="hero-meta">
       <span>T-1 數據 · {t1_label}</span>
       <span>{counts.get("US", "?")} US + {counts.get("JP", "?")} JP 行 v2</span>
@@ -924,7 +1123,7 @@ function toggleTheme(){{
     {f'<p class="text-dim" style="margin-top: var(--sp-3); font-size: var(--text-sm);"><b style="color: var(--amber);">港股未包含喺呢版。</b>v2 引擎目前只行 US 同 JP（{mkt_bits}）—— 實測港股喺 0.25% 實際成本下 v2 年化 <b>{perf_f['HK_V2']}</b>、等權持有 <b>{perf_f['HK_EW']}</b>，落後 <b>{perf_f['HK_GAP']} 個百分點/年</b>；零成本都仲係落後 {perf_f['HK_GAP_FREE']} 點，所以 <code>INCLUDE_HK=False</code>。<a href="/hk200/">/hk200/</a> 只列價格行為分析，冇行動計劃，亦唔應該當成 v2 訊號用。</p>' if hk_in_v2 == 0 else ''}
   </div>
 </section>
-
+{_notes_section}
 <section>
   <div class="container">
     <div class="section-head">
@@ -935,15 +1134,15 @@ function toggleTheme(){{
       <div class="card fade-in fade-in-1">
         <h3 class="card-label">市場過濾（大市 200 日線）</h3>
         <div style="margin-top: var(--sp-4); display: grid; gap: var(--sp-3);">
-          {''.join(f'<div class="flex justify-between"><span class="text-dim">{k.upper()} 指數 {v.get("index", "?")}</span><span class="mono {"text-bull" if v.get("up") else "text-bear"}">{"向上" if v.get("up") else "向下 / 未知"}</span></div>' for k, v in sorted(mstate.items())) or '<div class="text-dim">—</div>'}
+          {_regime_rows_html}
         </div>
-        <p class="text-dim" style="margin-top: var(--sp-3); font-size: var(--text-xs);">大市唔喺自己嘅 200 天線之上，就唔出訊號。</p>
+        <p class="text-dim" style="margin-top: var(--sp-3); font-size: var(--text-xs);">{_mf_statement}</p>
       </div>
 
       <div class="card fade-in fade-in-2">
         <h3 class="card-label">{_funnel_txt}</h3>
         <div style="margin-top: var(--sp-4); display: grid; gap: var(--sp-3);">
-          {''.join(f'<div class="flex justify-between"><span class="text-dim">{k}</span><span class="mono">{v}</span></div>' for k, v in screen.items()) or '<div class="text-dim">—</div>'}
+          {_funnel_html}
         </div>
         <p class="text-dim" style="margin-top: var(--sp-3); font-size: var(--text-xs);">入到 <b>ok</b> 先會成為訊號：股價喺 200 日線之上兼且 200 日線向上，再過 ATR / box 護欄。</p>
       </div>
@@ -956,11 +1155,7 @@ function toggleTheme(){{
     <div class="card fade-in fade-in-3">
       <h3 class="card-label">How it works（現行 v2 規則）</h3>
       <div style="margin-top: var(--sp-3); display: grid; gap: var(--sp-3); font-size: var(--text-sm); color: var(--fg-2);">
-        <div>① <b>只做多</b> — 冇做空訊號</div>
-        <div>② 股價喺自己嘅 <b>200 天線之上</b>，而且條 200 天線<b>向上</b></div>
-        <div>③ {_mf_phrase()}</div>
-        <div>④ 跌到 <b>20 日低位 S1</b> 掛入場單，<b>而且收市要企穩 S1 先算成交</b></div>
-        <div>⑤ 止損 = S1 下方 <b>3 倍 ATR</b>；<b>冇目標價</b>，買入後第 10 個交易日收市離場</div>
+        {_how_rows_html}
       </div>
       <p class="text-dim" style="margin-top: var(--sp-3); font-size: var(--text-xs);"><a href="/methodology">完整方法論、限制同修正記錄 →</a></p>
     </div>
