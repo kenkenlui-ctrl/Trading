@@ -1,0 +1,1262 @@
+{
+  "meta": {
+    "generated_at": "2026-11-23T05:37:40+08:00",
+    "question": "how many signals actually fill at S1, and is the fill assumption optimistic enough that cell 3 (the close fill) is the honest baseline rather than cell 1?",
+    "cost": "flat 0.25% round trip for the books and the per-trade tables; the site caliber is reported alongside on the per-trade tables",
+    "buckets": {
+      "filled": "opened above S1, traded down to it, closed above it \u2014 the shipped rule books these",
+      "touched_not_held": "opened above S1, traded down to it, closed at or below it \u2014 the shipped rule REJECTS these, and a resting limit order cannot be un-filled",
+      "gap_through": "opened at or below S1 \u2014 the live rule refuses them",
+      "never_touched": "never came down to S1"
+    },
+    "no_second_engine": "core.features for the levels, core._simulate for the trade, tiers.classify_bar for the tier, executability.market_verdicts for the gate"
+  },
+  "markets": {
+    "us200": {
+      "n_rows_collected": 254223,
+      "windows": {
+        "full_2016_2026": {
+          "benchmark_equal_weight_hold": {
+            "cagr_pct": 24.482,
+            "max_drawdown_pct": -34.15,
+            "n_names": 177
+          },
+          "buckets": {
+            "filled": {
+              "n": 6702,
+              "pct_of_signals": 2.636,
+              "n_with_measurable_trade": 6660,
+              "win_pct": 61.32,
+              "avg_net_pct": 1.655,
+              "median_net_pct": 1.5006,
+              "profit_factor": 1.988,
+              "sum_net_pct": 11022.08
+            },
+            "touched_not_held": {
+              "n": 6441,
+              "pct_of_signals": 2.534,
+              "n_with_measurable_trade": 6389,
+              "win_pct": 46.8,
+              "avg_net_pct": -0.4104,
+              "median_net_pct": -0.3847,
+              "profit_factor": 0.845,
+              "sum_net_pct": -2622.01
+            },
+            "gap_through": {
+              "n": 3850,
+              "pct_of_signals": 1.514,
+              "n_with_measurable_trade": 3822,
+              "win_pct": 47.38,
+              "avg_net_pct": -0.6533,
+              "median_net_pct": -0.4296,
+              "profit_factor": 0.789,
+              "sum_net_pct": -2497.02
+            },
+            "never_touched": {
+              "n": 237230,
+              "pct_of_signals": 93.316,
+              "n_with_measurable_trade": 0,
+              "win_pct": null,
+              "avg_net_pct": null,
+              "median_net_pct": null,
+              "profit_factor": null,
+              "sum_net_pct": null
+            },
+            "n_signals": 254223,
+            "fill_rate_pct": 2.636,
+            "touched_pct": 5.17
+          },
+          "depth_below_s1": {
+            "filled": {
+              "n": 6702,
+              "p10_pct": 0.0647,
+              "p25_pct": 0.1696,
+              "median_pct": 0.3929,
+              "p75_pct": 0.789,
+              "p90_pct": 1.3714,
+              "mean_pct": 0.6002,
+              "pct_deeper_than_1pct": 17.73
+            },
+            "touched_not_held": {
+              "n": 6441,
+              "p10_pct": 0.4288,
+              "p25_pct": 0.7706,
+              "median_pct": 1.3689,
+              "p75_pct": 2.3226,
+              "p90_pct": 3.5481,
+              "mean_pct": 1.7592,
+              "pct_deeper_than_1pct": 64.82
+            },
+            "gap_through": {
+              "n": 3850,
+              "p10_pct": 0.6036,
+              "p25_pct": 1.1638,
+              "median_pct": 2.2174,
+              "p75_pct": 3.9119,
+              "p90_pct": 6.008,
+              "mean_pct": 3.0236,
+              "pct_deeper_than_1pct": 79.14
+            }
+          },
+          "selection_effect": {
+            "filled_avg_net_pct": 1.655,
+            "touched_not_held_avg_net_pct": -0.4104,
+            "close_hold_selection_effect_pp": 2.0654,
+            "note": "same entry price (S1), same stop, same exit; the only difference is the close, so the difference in outcome IS the close-hold rule's selection effect"
+          },
+          "books": {
+            "shipped_close_hold": {
+              "n_trades": 6660,
+              "n_positions": 4071,
+              "ab_capital": {
+                "cagr_pct": 39.827,
+                "max_drawdown_pct": -25.27,
+                "total_pct": 2835.45,
+                "n_positions": 4071,
+                "avg_positions_open": 18.69,
+                "gap_vs_equal_weight_pp": 15.345
+              },
+              "published_capital": {
+                "cagr_pct": 21.352,
+                "max_drawdown_pct": -21.59,
+                "total_pct": 603.49,
+                "n_positions_taken": 1862,
+                "n_positions_skipped_no_slot": 2209,
+                "gap_vs_equal_weight_pp": -3.13
+              }
+            },
+            "touch_all": {
+              "n_trades": 13049,
+              "n_positions": 5968,
+              "ab_capital": {
+                "cagr_pct": 20.683,
+                "max_drawdown_pct": -31.22,
+                "total_pct": 565.36,
+                "n_positions": 5968,
+                "avg_positions_open": 25.8,
+                "gap_vs_equal_weight_pp": -3.799
+              },
+              "published_capital": {
+                "cagr_pct": 3.903,
+                "max_drawdown_pct": -24.83,
+                "total_pct": 47.11,
+                "n_positions_taken": 2051,
+                "n_positions_skipped_no_slot": 3917,
+                "gap_vs_equal_weight_pp": -20.579
+              }
+            },
+            "touch_all_with_close_out": {
+              "n_trades": 13101,
+              "n_positions": 8013,
+              "ab_capital": {
+                "cagr_pct": 20.979,
+                "max_drawdown_pct": -23.48,
+                "total_pct": 582.0,
+                "n_positions": 8013,
+                "avg_positions_open": 20.38,
+                "gap_vs_equal_weight_pp": -3.503
+              },
+              "published_capital": {
+                "cagr_pct": 2.778,
+                "max_drawdown_pct": -27.35,
+                "total_pct": 31.81,
+                "n_positions_taken": 3216,
+                "n_positions_skipped_no_slot": 4797,
+                "gap_vs_equal_weight_pp": -21.704
+              }
+            }
+          },
+          "gate_on_population": {
+            "n_signals": 233657,
+            "buckets": {
+              "filled": {
+                "n": 5933,
+                "pct_of_signals": 2.539,
+                "n_with_measurable_trade": 5891,
+                "win_pct": 61.62,
+                "avg_net_pct": 1.7394,
+                "median_net_pct": 1.5183,
+                "profit_factor": 2.086,
+                "sum_net_pct": 10246.54
+              },
+              "touched_not_held": {
+                "n": 5801,
+                "pct_of_signals": 2.483,
+                "n_with_measurable_trade": 5749,
+                "win_pct": 46.39,
+                "avg_net_pct": -0.4572,
+                "median_net_pct": -0.4436,
+                "profit_factor": 0.824,
+                "sum_net_pct": -2628.5
+              },
+              "gap_through": {
+                "n": 3334,
+                "pct_of_signals": 1.427,
+                "n_with_measurable_trade": 3306,
+                "win_pct": 47.79,
+                "avg_net_pct": -0.4343,
+                "median_net_pct": -0.3651,
+                "profit_factor": 0.85,
+                "sum_net_pct": -1435.66
+              },
+              "never_touched": {
+                "n": 218589,
+                "pct_of_signals": 93.551,
+                "n_with_measurable_trade": 0,
+                "win_pct": null,
+                "avg_net_pct": null,
+                "median_net_pct": null,
+                "profit_factor": null,
+                "sum_net_pct": null
+              },
+              "n_signals": 233657,
+              "fill_rate_pct": 2.539,
+              "touched_pct": 5.022
+            },
+            "selection_effect": {
+              "filled_avg_net_pct": 1.7394,
+              "touched_not_held_avg_net_pct": -0.4572,
+              "close_hold_selection_effect_pp": 2.1966,
+              "note": "same entry price (S1), same stop, same exit; the only difference is the close, so the difference in outcome IS the close-hold rule's selection effect"
+            }
+          }
+        },
+        "early_2016_2020": {
+          "benchmark_equal_weight_hold": {
+            "cagr_pct": 25.776,
+            "max_drawdown_pct": -34.15,
+            "n_names": 177
+          },
+          "buckets": {
+            "filled": {
+              "n": 2230,
+              "pct_of_signals": 2.348,
+              "n_with_measurable_trade": 2230,
+              "win_pct": 65.56,
+              "avg_net_pct": 1.9458,
+              "median_net_pct": 2.0666,
+              "profit_factor": 2.259,
+              "sum_net_pct": 4339.07
+            },
+            "touched_not_held": {
+              "n": 2135,
+              "pct_of_signals": 2.248,
+              "n_with_measurable_trade": 2135,
+              "win_pct": 46.37,
+              "avg_net_pct": -0.4848,
+              "median_net_pct": -0.4545,
+              "profit_factor": 0.814,
+              "sum_net_pct": -1035.01
+            },
+            "gap_through": {
+              "n": 1282,
+              "pct_of_signals": 1.35,
+              "n_with_measurable_trade": 1282,
+              "win_pct": 45.55,
+              "avg_net_pct": -1.1827,
+              "median_net_pct": -1.0497,
+              "profit_factor": 0.657,
+              "sum_net_pct": -1516.18
+            },
+            "never_touched": {
+              "n": 89308,
+              "pct_of_signals": 94.053,
+              "n_with_measurable_trade": 0,
+              "win_pct": null,
+              "avg_net_pct": null,
+              "median_net_pct": null,
+              "profit_factor": null,
+              "sum_net_pct": null
+            },
+            "n_signals": 94955,
+            "fill_rate_pct": 2.348,
+            "touched_pct": 4.597
+          },
+          "depth_below_s1": {
+            "filled": {
+              "n": 2230,
+              "p10_pct": 0.0642,
+              "p25_pct": 0.1768,
+              "median_pct": 0.3978,
+              "p75_pct": 0.7886,
+              "p90_pct": 1.4151,
+              "mean_pct": 0.6127,
+              "pct_deeper_than_1pct": 18.07
+            },
+            "touched_not_held": {
+              "n": 2135,
+              "p10_pct": 0.4296,
+              "p25_pct": 0.8193,
+              "median_pct": 1.4699,
+              "p75_pct": 2.4602,
+              "p90_pct": 3.641,
+              "mean_pct": 1.8291,
+              "pct_deeper_than_1pct": 67.54
+            },
+            "gap_through": {
+              "n": 1282,
+              "p10_pct": 0.5715,
+              "p25_pct": 1.1842,
+              "median_pct": 2.4302,
+              "p75_pct": 4.1032,
+              "p90_pct": 6.0323,
+              "mean_pct": 3.0928,
+              "pct_deeper_than_1pct": 79.33
+            }
+          },
+          "selection_effect": {
+            "filled_avg_net_pct": 1.9458,
+            "touched_not_held_avg_net_pct": -0.4848,
+            "close_hold_selection_effect_pp": 2.4306,
+            "note": "same entry price (S1), same stop, same exit; the only difference is the close, so the difference in outcome IS the close-hold rule's selection effect"
+          },
+          "books": {
+            "shipped_close_hold": {
+              "n_trades": 2230,
+              "n_positions": 1421,
+              "ab_capital": {
+                "cagr_pct": 40.489,
+                "max_drawdown_pct": -25.27,
+                "total_pct": 335.99,
+                "n_positions": 1421,
+                "avg_positions_open": 17.09,
+                "gap_vs_equal_weight_pp": 14.713
+              },
+              "published_capital": {
+                "cagr_pct": 21.21,
+                "max_drawdown_pct": -21.59,
+                "total_pct": 130.05,
+                "n_positions_taken": 685,
+                "n_positions_skipped_no_slot": 736,
+                "gap_vs_equal_weight_pp": -4.566
+              }
+            },
+            "touch_all": {
+              "n_trades": 4365,
+              "n_positions": 2128,
+              "ab_capital": {
+                "cagr_pct": 21.99,
+                "max_drawdown_pct": -31.22,
+                "total_pct": 136.53,
+                "n_positions": 2128,
+                "avg_positions_open": 23.63,
+                "gap_vs_equal_weight_pp": -3.786
+              },
+              "published_capital": {
+                "cagr_pct": 3.664,
+                "max_drawdown_pct": -24.83,
+                "total_pct": 16.87,
+                "n_positions_taken": 756,
+                "n_positions_skipped_no_slot": 1372,
+                "gap_vs_equal_weight_pp": -22.112
+              }
+            },
+            "touch_all_with_close_out": {
+              "n_trades": 4365,
+              "n_positions": 2807,
+              "ab_capital": {
+                "cagr_pct": 23.501,
+                "max_drawdown_pct": -23.48,
+                "total_pct": 149.49,
+                "n_positions": 2807,
+                "avg_positions_open": 18.7,
+                "gap_vs_equal_weight_pp": -2.275
+              },
+              "published_capital": {
+                "cagr_pct": 4.512,
+                "max_drawdown_pct": -27.35,
+                "total_pct": 21.06,
+                "n_positions_taken": 1162,
+                "n_positions_skipped_no_slot": 1645,
+                "gap_vs_equal_weight_pp": -21.264
+              }
+            }
+          },
+          "gate_on_population": {
+            "n_signals": 89260,
+            "buckets": {
+              "filled": {
+                "n": 2030,
+                "pct_of_signals": 2.274,
+                "n_with_measurable_trade": 2030,
+                "win_pct": 66.7,
+                "avg_net_pct": 2.218,
+                "median_net_pct": 2.1081,
+                "profit_factor": 2.674,
+                "sum_net_pct": 4502.63
+              },
+              "touched_not_held": {
+                "n": 1988,
+                "pct_of_signals": 2.227,
+                "n_with_measurable_trade": 1988,
+                "win_pct": 46.03,
+                "avg_net_pct": -0.476,
+                "median_net_pct": -0.4913,
+                "profit_factor": 0.813,
+                "sum_net_pct": -946.28
+              },
+              "gap_through": {
+                "n": 1122,
+                "pct_of_signals": 1.257,
+                "n_with_measurable_trade": 1122,
+                "win_pct": 47.95,
+                "avg_net_pct": -0.5034,
+                "median_net_pct": -0.4414,
+                "profit_factor": 0.824,
+                "sum_net_pct": -564.84
+              },
+              "never_touched": {
+                "n": 84120,
+                "pct_of_signals": 94.242,
+                "n_with_measurable_trade": 0,
+                "win_pct": null,
+                "avg_net_pct": null,
+                "median_net_pct": null,
+                "profit_factor": null,
+                "sum_net_pct": null
+              },
+              "n_signals": 89260,
+              "fill_rate_pct": 2.274,
+              "touched_pct": 4.501
+            },
+            "selection_effect": {
+              "filled_avg_net_pct": 2.218,
+              "touched_not_held_avg_net_pct": -0.476,
+              "close_hold_selection_effect_pp": 2.694,
+              "note": "same entry price (S1), same stop, same exit; the only difference is the close, so the difference in outcome IS the close-hold rule's selection effect"
+            }
+          }
+        },
+        "late_2021_2026": {
+          "benchmark_equal_weight_hold": {
+            "cagr_pct": 23.97,
+            "max_drawdown_pct": -22.59,
+            "n_names": 193
+          },
+          "buckets": {
+            "filled": {
+              "n": 4472,
+              "pct_of_signals": 2.808,
+              "n_with_measurable_trade": 4430,
+              "win_pct": 59.19,
+              "avg_net_pct": 1.5086,
+              "median_net_pct": 1.1877,
+              "profit_factor": 1.867,
+              "sum_net_pct": 6683.01
+            },
+            "touched_not_held": {
+              "n": 4306,
+              "pct_of_signals": 2.704,
+              "n_with_measurable_trade": 4254,
+              "win_pct": 47.01,
+              "avg_net_pct": -0.3731,
+              "median_net_pct": -0.3686,
+              "profit_factor": 0.86,
+              "sum_net_pct": -1587.0
+            },
+            "gap_through": {
+              "n": 2568,
+              "pct_of_signals": 1.612,
+              "n_with_measurable_trade": 2540,
+              "win_pct": 48.31,
+              "avg_net_pct": -0.3862,
+              "median_net_pct": -0.2902,
+              "profit_factor": 0.867,
+              "sum_net_pct": -980.83
+            },
+            "never_touched": {
+              "n": 147922,
+              "pct_of_signals": 92.876,
+              "n_with_measurable_trade": 0,
+              "win_pct": null,
+              "avg_net_pct": null,
+              "median_net_pct": null,
+              "profit_factor": null,
+              "sum_net_pct": null
+            },
+            "n_signals": 159268,
+            "fill_rate_pct": 2.808,
+            "touched_pct": 5.511
+          },
+          "depth_below_s1": {
+            "filled": {
+              "n": 4472,
+              "p10_pct": 0.0651,
+              "p25_pct": 0.1658,
+              "median_pct": 0.3905,
+              "p75_pct": 0.7893,
+              "p90_pct": 1.353,
+              "mean_pct": 0.594,
+              "pct_deeper_than_1pct": 17.55
+            },
+            "touched_not_held": {
+              "n": 4306,
+              "p10_pct": 0.429,
+              "p25_pct": 0.7472,
+              "median_pct": 1.3183,
+              "p75_pct": 2.2434,
+              "p90_pct": 3.5096,
+              "mean_pct": 1.7246,
+              "pct_deeper_than_1pct": 63.47
+            },
+            "gap_through": {
+              "n": 2568,
+              "p10_pct": 0.6296,
+              "p25_pct": 1.1511,
+              "median_pct": 2.1329,
+              "p75_pct": 3.7624,
+              "p90_pct": 5.9708,
+              "mean_pct": 2.989,
+              "pct_deeper_than_1pct": 79.05
+            }
+          },
+          "selection_effect": {
+            "filled_avg_net_pct": 1.5086,
+            "touched_not_held_avg_net_pct": -0.3731,
+            "close_hold_selection_effect_pp": 1.8817,
+            "note": "same entry price (S1), same stop, same exit; the only difference is the close, so the difference in outcome IS the close-hold rule's selection effect"
+          },
+          "books": {
+            "shipped_close_hold": {
+              "n_trades": 4430,
+              "n_positions": 2653,
+              "ab_capital": {
+                "cagr_pct": 39.352,
+                "max_drawdown_pct": -14.8,
+                "total_pct": 571.42,
+                "n_positions": 2653,
+                "avg_positions_open": 19.54,
+                "gap_vs_equal_weight_pp": 15.382
+              },
+              "published_capital": {
+                "cagr_pct": 21.318,
+                "max_drawdown_pct": -13.13,
+                "total_pct": 203.12,
+                "n_positions_taken": 1179,
+                "n_positions_skipped_no_slot": 1474,
+                "gap_vs_equal_weight_pp": -2.652
+              }
+            },
+            "touch_all": {
+              "n_trades": 8684,
+              "n_positions": 3846,
+              "ab_capital": {
+                "cagr_pct": 19.836,
+                "max_drawdown_pct": -17.05,
+                "total_pct": 182.47,
+                "n_positions": 3846,
+                "avg_positions_open": 26.94,
+                "gap_vs_equal_weight_pp": -4.134
+              },
+              "published_capital": {
+                "cagr_pct": 4.072,
+                "max_drawdown_pct": -18.84,
+                "total_pct": 25.74,
+                "n_positions_taken": 1296,
+                "n_positions_skipped_no_slot": 2550,
+                "gap_vs_equal_weight_pp": -19.898
+              }
+            },
+            "touch_all_with_close_out": {
+              "n_trades": 8736,
+              "n_positions": 5212,
+              "ab_capital": {
+                "cagr_pct": 18.921,
+                "max_drawdown_pct": -16.45,
+                "total_pct": 170.32,
+                "n_positions": 5212,
+                "avg_positions_open": 21.26,
+                "gap_vs_equal_weight_pp": -5.049
+              },
+              "published_capital": {
+                "cagr_pct": 1.554,
+                "max_drawdown_pct": -24.58,
+                "total_pct": 9.26,
+                "n_positions_taken": 2056,
+                "n_positions_skipped_no_slot": 3156,
+                "gap_vs_equal_weight_pp": -22.416
+              }
+            }
+          },
+          "gate_on_population": {
+            "n_signals": 144397,
+            "buckets": {
+              "filled": {
+                "n": 3903,
+                "pct_of_signals": 2.703,
+                "n_with_measurable_trade": 3861,
+                "win_pct": 58.95,
+                "avg_net_pct": 1.4877,
+                "median_net_pct": 1.1584,
+                "profit_factor": 1.852,
+                "sum_net_pct": 5743.91
+              },
+              "touched_not_held": {
+                "n": 3813,
+                "pct_of_signals": 2.641,
+                "n_with_measurable_trade": 3761,
+                "win_pct": 46.58,
+                "avg_net_pct": -0.4473,
+                "median_net_pct": -0.4202,
+                "profit_factor": 0.831,
+                "sum_net_pct": -1682.22
+              },
+              "gap_through": {
+                "n": 2212,
+                "pct_of_signals": 1.532,
+                "n_with_measurable_trade": 2184,
+                "win_pct": 47.71,
+                "avg_net_pct": -0.3987,
+                "median_net_pct": -0.3454,
+                "profit_factor": 0.863,
+                "sum_net_pct": -870.82
+              },
+              "never_touched": {
+                "n": 134469,
+                "pct_of_signals": 93.125,
+                "n_with_measurable_trade": 0,
+                "win_pct": null,
+                "avg_net_pct": null,
+                "median_net_pct": null,
+                "profit_factor": null,
+                "sum_net_pct": null
+              },
+              "n_signals": 144397,
+              "fill_rate_pct": 2.703,
+              "touched_pct": 5.344
+            },
+            "selection_effect": {
+              "filled_avg_net_pct": 1.4877,
+              "touched_not_held_avg_net_pct": -0.4473,
+              "close_hold_selection_effect_pp": 1.935,
+              "note": "same entry price (S1), same stop, same exit; the only difference is the close, so the difference in outcome IS the close-hold rule's selection effect"
+            }
+          }
+        }
+      }
+    },
+    "jp200": {
+      "n_rows_collected": 204275,
+      "windows": {
+        "full_2016_2026": {
+          "benchmark_equal_weight_hold": {
+            "cagr_pct": 17.939,
+            "max_drawdown_pct": -33.96,
+            "n_names": 183
+          },
+          "buckets": {
+            "filled": {
+              "n": 4562,
+              "pct_of_signals": 2.233,
+              "n_with_measurable_trade": 4526,
+              "win_pct": 59.57,
+              "avg_net_pct": 1.5424,
+              "median_net_pct": 1.2496,
+              "profit_factor": 1.861,
+              "sum_net_pct": 6981.08
+            },
+            "touched_not_held": {
+              "n": 4907,
+              "pct_of_signals": 2.402,
+              "n_with_measurable_trade": 4892,
+              "win_pct": 44.69,
+              "avg_net_pct": -0.597,
+              "median_net_pct": -0.7571,
+              "profit_factor": 0.776,
+              "sum_net_pct": -2920.5
+            },
+            "gap_through": {
+              "n": 4474,
+              "pct_of_signals": 2.19,
+              "n_with_measurable_trade": 4454,
+              "win_pct": 44.1,
+              "avg_net_pct": -0.7501,
+              "median_net_pct": -0.895,
+              "profit_factor": 0.753,
+              "sum_net_pct": -3340.81
+            },
+            "never_touched": {
+              "n": 190332,
+              "pct_of_signals": 93.174,
+              "n_with_measurable_trade": 0,
+              "win_pct": null,
+              "avg_net_pct": null,
+              "median_net_pct": null,
+              "profit_factor": null,
+              "sum_net_pct": null
+            },
+            "n_signals": 204275,
+            "fill_rate_pct": 2.233,
+            "touched_pct": 4.635
+          },
+          "depth_below_s1": {
+            "filled": {
+              "n": 4562,
+              "p10_pct": 0.0387,
+              "p25_pct": 0.1477,
+              "median_pct": 0.3593,
+              "p75_pct": 0.7259,
+              "p90_pct": 1.229,
+              "mean_pct": 0.5479,
+              "pct_deeper_than_1pct": 14.64
+            },
+            "touched_not_held": {
+              "n": 4907,
+              "p10_pct": 0.3116,
+              "p25_pct": 0.6275,
+              "median_pct": 1.1757,
+              "p75_pct": 1.9945,
+              "p90_pct": 3.2128,
+              "mean_pct": 1.5638,
+              "pct_deeper_than_1pct": 57.14
+            },
+            "gap_through": {
+              "n": 4474,
+              "p10_pct": 0.4898,
+              "p25_pct": 1.0039,
+              "median_pct": 1.893,
+              "p75_pct": 3.4233,
+              "p90_pct": 6.1172,
+              "mean_pct": 3.0038,
+              "pct_deeper_than_1pct": 75.12
+            }
+          },
+          "selection_effect": {
+            "filled_avg_net_pct": 1.5424,
+            "touched_not_held_avg_net_pct": -0.597,
+            "close_hold_selection_effect_pp": 2.1394,
+            "note": "same entry price (S1), same stop, same exit; the only difference is the close, so the difference in outcome IS the close-hold rule's selection effect"
+          },
+          "books": {
+            "shipped_close_hold": {
+              "n_trades": 4526,
+              "n_positions": 3035,
+              "ab_capital": {
+                "cagr_pct": 38.562,
+                "max_drawdown_pct": -29.49,
+                "total_pct": 2578.52,
+                "n_positions": 3035,
+                "avg_positions_open": 14.31,
+                "gap_vs_equal_weight_pp": 20.623
+              },
+              "published_capital": {
+                "cagr_pct": 21.486,
+                "max_drawdown_pct": -26.17,
+                "total_pct": 611.36,
+                "n_positions_taken": 1665,
+                "n_positions_skipped_no_slot": 1370,
+                "gap_vs_equal_weight_pp": 3.547
+              }
+            },
+            "touch_all": {
+              "n_trades": 9418,
+              "n_positions": 4800,
+              "ab_capital": {
+                "cagr_pct": 16.148,
+                "max_drawdown_pct": -31.18,
+                "total_pct": 352.25,
+                "n_positions": 4800,
+                "avg_positions_open": 21.44,
+                "gap_vs_equal_weight_pp": -1.791
+              },
+              "published_capital": {
+                "cagr_pct": 3.69,
+                "max_drawdown_pct": -46.35,
+                "total_pct": 44.09,
+                "n_positions_taken": 1996,
+                "n_positions_skipped_no_slot": 2804,
+                "gap_vs_equal_weight_pp": -14.249
+              }
+            },
+            "touch_all_with_close_out": {
+              "n_trades": 9433,
+              "n_positions": 6392,
+              "ab_capital": {
+                "cagr_pct": 15.532,
+                "max_drawdown_pct": -36.05,
+                "total_pct": 328.62,
+                "n_positions": 6392,
+                "avg_positions_open": 15.8,
+                "gap_vs_equal_weight_pp": -2.407
+              },
+              "published_capital": {
+                "cagr_pct": 0.071,
+                "max_drawdown_pct": -48.84,
+                "total_pct": 0.72,
+                "n_positions_taken": 3256,
+                "n_positions_skipped_no_slot": 3136,
+                "gap_vs_equal_weight_pp": -17.868
+              }
+            }
+          },
+          "gate_on_population": {
+            "n_signals": 179666,
+            "buckets": {
+              "filled": {
+                "n": 3869,
+                "pct_of_signals": 2.153,
+                "n_with_measurable_trade": 3833,
+                "win_pct": 59.51,
+                "avg_net_pct": 1.551,
+                "median_net_pct": 1.2206,
+                "profit_factor": 1.901,
+                "sum_net_pct": 5945.08
+              },
+              "touched_not_held": {
+                "n": 4138,
+                "pct_of_signals": 2.303,
+                "n_with_measurable_trade": 4123,
+                "win_pct": 44.63,
+                "avg_net_pct": -0.5948,
+                "median_net_pct": -0.7578,
+                "profit_factor": 0.773,
+                "sum_net_pct": -2452.22
+              },
+              "gap_through": {
+                "n": 3635,
+                "pct_of_signals": 2.023,
+                "n_with_measurable_trade": 3615,
+                "win_pct": 44.48,
+                "avg_net_pct": -0.5908,
+                "median_net_pct": -0.7736,
+                "profit_factor": 0.789,
+                "sum_net_pct": -2135.86
+              },
+              "never_touched": {
+                "n": 168024,
+                "pct_of_signals": 93.52,
+                "n_with_measurable_trade": 0,
+                "win_pct": null,
+                "avg_net_pct": null,
+                "median_net_pct": null,
+                "profit_factor": null,
+                "sum_net_pct": null
+              },
+              "n_signals": 179666,
+              "fill_rate_pct": 2.153,
+              "touched_pct": 4.457
+            },
+            "selection_effect": {
+              "filled_avg_net_pct": 1.551,
+              "touched_not_held_avg_net_pct": -0.5948,
+              "close_hold_selection_effect_pp": 2.1458,
+              "note": "same entry price (S1), same stop, same exit; the only difference is the close, so the difference in outcome IS the close-hold rule's selection effect"
+            }
+          }
+        },
+        "early_2016_2020": {
+          "benchmark_equal_weight_hold": {
+            "cagr_pct": 17.449,
+            "max_drawdown_pct": -33.96,
+            "n_names": 183
+          },
+          "buckets": {
+            "filled": {
+              "n": 1383,
+              "pct_of_signals": 2.286,
+              "n_with_measurable_trade": 1383,
+              "win_pct": 52.71,
+              "avg_net_pct": 0.6609,
+              "median_net_pct": 0.3809,
+              "profit_factor": 1.278,
+              "sum_net_pct": 914.01
+            },
+            "touched_not_held": {
+              "n": 1527,
+              "pct_of_signals": 2.524,
+              "n_with_measurable_trade": 1527,
+              "win_pct": 38.83,
+              "avg_net_pct": -1.4094,
+              "median_net_pct": -1.7642,
+              "profit_factor": 0.549,
+              "sum_net_pct": -2152.23
+            },
+            "gap_through": {
+              "n": 1511,
+              "pct_of_signals": 2.497,
+              "n_with_measurable_trade": 1511,
+              "win_pct": 35.54,
+              "avg_net_pct": -2.16,
+              "median_net_pct": -2.3258,
+              "profit_factor": 0.417,
+              "sum_net_pct": -3263.72
+            },
+            "never_touched": {
+              "n": 56084,
+              "pct_of_signals": 92.693,
+              "n_with_measurable_trade": 0,
+              "win_pct": null,
+              "avg_net_pct": null,
+              "median_net_pct": null,
+              "profit_factor": null,
+              "sum_net_pct": null
+            },
+            "n_signals": 60505,
+            "fill_rate_pct": 2.286,
+            "touched_pct": 4.81
+          },
+          "depth_below_s1": {
+            "filled": {
+              "n": 1383,
+              "p10_pct": 0.036,
+              "p25_pct": 0.1465,
+              "median_pct": 0.3477,
+              "p75_pct": 0.7291,
+              "p90_pct": 1.345,
+              "mean_pct": 0.575,
+              "pct_deeper_than_1pct": 15.69
+            },
+            "touched_not_held": {
+              "n": 1527,
+              "p10_pct": 0.3392,
+              "p25_pct": 0.6203,
+              "median_pct": 1.1343,
+              "p75_pct": 1.9376,
+              "p90_pct": 3.2053,
+              "mean_pct": 1.5437,
+              "pct_deeper_than_1pct": 55.34
+            },
+            "gap_through": {
+              "n": 1511,
+              "p10_pct": 0.5134,
+              "p25_pct": 1.008,
+              "median_pct": 1.8896,
+              "p75_pct": 3.4236,
+              "p90_pct": 6.1726,
+              "mean_pct": 2.7518,
+              "pct_deeper_than_1pct": 75.38
+            }
+          },
+          "selection_effect": {
+            "filled_avg_net_pct": 0.6609,
+            "touched_not_held_avg_net_pct": -1.4094,
+            "close_hold_selection_effect_pp": 2.0703,
+            "note": "same entry price (S1), same stop, same exit; the only difference is the close, so the difference in outcome IS the close-hold rule's selection effect"
+          },
+          "books": {
+            "shipped_close_hold": {
+              "n_trades": 1383,
+              "n_positions": 930,
+              "ab_capital": {
+                "cagr_pct": 23.03,
+                "max_drawdown_pct": -29.49,
+                "total_pct": 145.25,
+                "n_positions": 930,
+                "avg_positions_open": 11.22,
+                "gap_vs_equal_weight_pp": 5.581
+              },
+              "published_capital": {
+                "cagr_pct": 6.76,
+                "max_drawdown_pct": -26.17,
+                "total_pct": 32.73,
+                "n_positions_taken": 573,
+                "n_positions_skipped_no_slot": 357,
+                "gap_vs_equal_weight_pp": -10.689
+              }
+            },
+            "touch_all": {
+              "n_trades": 2910,
+              "n_positions": 1504,
+              "ab_capital": {
+                "cagr_pct": 6.344,
+                "max_drawdown_pct": -31.18,
+                "total_pct": 30.51,
+                "n_positions": 1504,
+                "avg_positions_open": 17.0,
+                "gap_vs_equal_weight_pp": -11.105
+              },
+              "published_capital": {
+                "cagr_pct": -7.227,
+                "max_drawdown_pct": -46.35,
+                "total_pct": -27.73,
+                "n_positions_taken": 727,
+                "n_positions_skipped_no_slot": 777,
+                "gap_vs_equal_weight_pp": -24.676
+              }
+            },
+            "touch_all_with_close_out": {
+              "n_trades": 2910,
+              "n_positions": 1957,
+              "ab_capital": {
+                "cagr_pct": 5.329,
+                "max_drawdown_pct": -36.05,
+                "total_pct": 25.2,
+                "n_positions": 1957,
+                "avg_positions_open": 12.42,
+                "gap_vs_equal_weight_pp": -12.12
+              },
+              "published_capital": {
+                "cagr_pct": -6.701,
+                "max_drawdown_pct": -44.94,
+                "total_pct": -25.94,
+                "n_positions_taken": 1149,
+                "n_positions_skipped_no_slot": 808,
+                "gap_vs_equal_weight_pp": -24.15
+              }
+            }
+          },
+          "gate_on_population": {
+            "n_signals": 46664,
+            "buckets": {
+              "filled": {
+                "n": 976,
+                "pct_of_signals": 2.092,
+                "n_with_measurable_trade": 976,
+                "win_pct": 52.46,
+                "avg_net_pct": 0.5672,
+                "median_net_pct": 0.2987,
+                "profit_factor": 1.253,
+                "sum_net_pct": 553.55
+              },
+              "touched_not_held": {
+                "n": 1097,
+                "pct_of_signals": 2.351,
+                "n_with_measurable_trade": 1097,
+                "win_pct": 39.74,
+                "avg_net_pct": -1.2419,
+                "median_net_pct": -1.7492,
+                "profit_factor": 0.579,
+                "sum_net_pct": -1362.34
+              },
+              "gap_through": {
+                "n": 1060,
+                "pct_of_signals": 2.272,
+                "n_with_measurable_trade": 1060,
+                "win_pct": 37.64,
+                "avg_net_pct": -1.7122,
+                "median_net_pct": -1.7906,
+                "profit_factor": 0.475,
+                "sum_net_pct": -1814.88
+              },
+              "never_touched": {
+                "n": 43531,
+                "pct_of_signals": 93.286,
+                "n_with_measurable_trade": 0,
+                "win_pct": null,
+                "avg_net_pct": null,
+                "median_net_pct": null,
+                "profit_factor": null,
+                "sum_net_pct": null
+              },
+              "n_signals": 46664,
+              "fill_rate_pct": 2.092,
+              "touched_pct": 4.442
+            },
+            "selection_effect": {
+              "filled_avg_net_pct": 0.5672,
+              "touched_not_held_avg_net_pct": -1.2419,
+              "close_hold_selection_effect_pp": 1.8091,
+              "note": "same entry price (S1), same stop, same exit; the only difference is the close, so the difference in outcome IS the close-hold rule's selection effect"
+            }
+          }
+        },
+        "late_2021_2026": {
+          "benchmark_equal_weight_hold": {
+            "cagr_pct": 20.013,
+            "max_drawdown_pct": -22.8,
+            "n_names": 192
+          },
+          "buckets": {
+            "filled": {
+              "n": 3179,
+              "pct_of_signals": 2.211,
+              "n_with_measurable_trade": 3143,
+              "win_pct": 62.58,
+              "avg_net_pct": 1.9303,
+              "median_net_pct": 1.5428,
+              "profit_factor": 2.259,
+              "sum_net_pct": 6067.07
+            },
+            "touched_not_held": {
+              "n": 3380,
+              "pct_of_signals": 2.351,
+              "n_with_measurable_trade": 3365,
+              "win_pct": 47.34,
+              "avg_net_pct": -0.2283,
+              "median_net_pct": -0.3943,
+              "profit_factor": 0.907,
+              "sum_net_pct": -768.28
+            },
+            "gap_through": {
+              "n": 2963,
+              "pct_of_signals": 2.061,
+              "n_with_measurable_trade": 2943,
+              "win_pct": 48.49,
+              "avg_net_pct": -0.0262,
+              "median_net_pct": -0.25,
+              "profit_factor": 0.99,
+              "sum_net_pct": -77.09
+            },
+            "never_touched": {
+              "n": 134248,
+              "pct_of_signals": 93.377,
+              "n_with_measurable_trade": 0,
+              "win_pct": null,
+              "avg_net_pct": null,
+              "median_net_pct": null,
+              "profit_factor": null,
+              "sum_net_pct": null
+            },
+            "n_signals": 143770,
+            "fill_rate_pct": 2.211,
+            "touched_pct": 4.562
+          },
+          "depth_below_s1": {
+            "filled": {
+              "n": 3179,
+              "p10_pct": 0.0403,
+              "p25_pct": 0.1489,
+              "median_pct": 0.3632,
+              "p75_pct": 0.725,
+              "p90_pct": 1.2027,
+              "mean_pct": 0.5361,
+              "pct_deeper_than_1pct": 14.19
+            },
+            "touched_not_held": {
+              "n": 3380,
+              "p10_pct": 0.3061,
+              "p25_pct": 0.6306,
+              "median_pct": 1.1952,
+              "p75_pct": 2.0212,
+              "p90_pct": 3.2258,
+              "mean_pct": 1.5729,
+              "pct_deeper_than_1pct": 57.96
+            },
+            "gap_through": {
+              "n": 2963,
+              "p10_pct": 0.4723,
+              "p25_pct": 1.0008,
+              "median_pct": 1.8974,
+              "p75_pct": 3.4203,
+              "p90_pct": 6.0735,
+              "mean_pct": 3.1323,
+              "pct_deeper_than_1pct": 74.99
+            }
+          },
+          "selection_effect": {
+            "filled_avg_net_pct": 1.9303,
+            "touched_not_held_avg_net_pct": -0.2283,
+            "close_hold_selection_effect_pp": 2.1586,
+            "note": "same entry price (S1), same stop, same exit; the only difference is the close, so the difference in outcome IS the close-hold rule's selection effect"
+          },
+          "books": {
+            "shipped_close_hold": {
+              "n_trades": 3143,
+              "n_positions": 2106,
+              "ab_capital": {
+                "cagr_pct": 51.316,
+                "max_drawdown_pct": -19.69,
+                "total_pct": 977.14,
+                "n_positions": 2106,
+                "avg_positions_open": 16.11,
+                "gap_vs_equal_weight_pp": 31.303
+              },
+              "published_capital": {
+                "cagr_pct": 35.346,
+                "max_drawdown_pct": -11.47,
+                "total_pct": 467.94,
+                "n_positions_taken": 1094,
+                "n_positions_skipped_no_slot": 1012,
+                "gap_vs_equal_weight_pp": 15.333
+              }
+            },
+            "touch_all": {
+              "n_trades": 6508,
+              "n_positions": 3301,
+              "ab_capital": {
+                "cagr_pct": 23.77,
+                "max_drawdown_pct": -17.77,
+                "total_pct": 240.0,
+                "n_positions": 3301,
+                "avg_positions_open": 24.06,
+                "gap_vs_equal_weight_pp": 3.757
+              },
+              "published_capital": {
+                "cagr_pct": 13.136,
+                "max_drawdown_pct": -19.32,
+                "total_pct": 103.04,
+                "n_positions_taken": 1271,
+                "n_positions_skipped_no_slot": 2030,
+                "gap_vs_equal_weight_pp": -6.877
+              }
+            },
+            "touch_all_with_close_out": {
+              "n_trades": 6523,
+              "n_positions": 4439,
+              "ab_capital": {
+                "cagr_pct": 23.31,
+                "max_drawdown_pct": -22.76,
+                "total_pct": 232.81,
+                "n_positions": 4439,
+                "avg_positions_open": 17.77,
+                "gap_vs_equal_weight_pp": 3.297
+              },
+              "published_capital": {
+                "cagr_pct": 5.343,
+                "max_drawdown_pct": -26.05,
+                "total_pct": 34.81,
+                "n_positions_taken": 2121,
+                "n_positions_skipped_no_slot": 2318,
+                "gap_vs_equal_weight_pp": -14.67
+              }
+            }
+          },
+          "gate_on_population": {
+            "n_signals": 133002,
+            "buckets": {
+              "filled": {
+                "n": 2893,
+                "pct_of_signals": 2.175,
+                "n_with_measurable_trade": 2857,
+                "win_pct": 61.92,
+                "avg_net_pct": 1.8871,
+                "median_net_pct": 1.4634,
+                "profit_factor": 2.222,
+                "sum_net_pct": 5391.53
+              },
+              "touched_not_held": {
+                "n": 3041,
+                "pct_of_signals": 2.286,
+                "n_with_measurable_trade": 3026,
+                "win_pct": 46.4,
+                "avg_net_pct": -0.3602,
+                "median_net_pct": -0.5081,
+                "profit_factor": 0.856,
+                "sum_net_pct": -1089.88
+              },
+              "gap_through": {
+                "n": 2575,
+                "pct_of_signals": 1.936,
+                "n_with_measurable_trade": 2555,
+                "win_pct": 47.32,
+                "avg_net_pct": -0.1256,
+                "median_net_pct": -0.3767,
+                "profit_factor": 0.952,
+                "sum_net_pct": -320.97
+              },
+              "never_touched": {
+                "n": 124493,
+                "pct_of_signals": 93.602,
+                "n_with_measurable_trade": 0,
+                "win_pct": null,
+                "avg_net_pct": null,
+                "median_net_pct": null,
+                "profit_factor": null,
+                "sum_net_pct": null
+              },
+              "n_signals": 133002,
+              "fill_rate_pct": 2.175,
+              "touched_pct": 4.462
+            },
+            "selection_effect": {
+              "filled_avg_net_pct": 1.8871,
+              "touched_not_held_avg_net_pct": -0.3602,
+              "close_hold_selection_effect_pp": 2.2473,
+              "note": "same entry price (S1), same stop, same exit; the only difference is the close, so the difference in outcome IS the close-hold rule's selection effect"
+            }
+          }
+        }
+      }
+    }
+  }
+}

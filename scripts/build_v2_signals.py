@@ -279,6 +279,23 @@ def bars_from_public(market: str) -> dict[str, pd.DataFrame]:
 
 INDEX_CACHE = REPO / "data" / "index_state.json"
 
+# 2026-11-23: the index cache is keyed by symbol, and the symbols changed.
+# It used to be written for ^GSPC and ^N225; the live proxies are now SPY
+# and 1306.T. The old entries sat in the file for months carrying a stale
+# verdict (^GSPC: up=true, as of 2026-10-30; ^N225: up=true, as of
+# 2026-10-07) that nothing reads today — but the day anyone made one of
+# them the primary again, or any code read the cache by fallback symbol,
+# the site would have published a two-month-old verdict as if it were
+# today's. A stale verdict that cannot be read is not a trap; a stale
+# verdict that CAN be is.
+#
+# So the cache is pruned to the live primary proxies on every write, and a
+# fallback symbol's reading is never kept: index_up() only ever consults
+# the cache for the PRIMARY it was asked about, so a cached fallback was
+# never read by anything. The fallback path is live-fetched, or the whole
+# market falls back to the primary's cached reading.
+INDEX_PRIMARIES = tuple(cfg["index"] for cfg in MARKETS.values())
+
 
 def _cache_read() -> dict:
     try:
@@ -287,8 +304,16 @@ def _cache_read() -> dict:
         return {}
 
 
+def _cache_prune(d: dict) -> dict:
+    """Keep only the live primary proxies.
+
+    A pure function, so a test can check it without touching the file.
+    """
+    return {k: v for k, v in d.items() if k in INDEX_PRIMARIES}
+
+
 def _cache_write(sym: str, up: bool, asof: str, roc250: float | None = None) -> None:
-    d = _cache_read()
+    d = _cache_prune(_cache_read())
     d[sym] = {"up": up, "asof": asof, "roc250": roc250}
     INDEX_CACHE.parent.mkdir(parents=True, exist_ok=True)
     INDEX_CACHE.write_text(json.dumps(d, indent=1), encoding="utf-8")

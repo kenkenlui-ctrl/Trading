@@ -4117,6 +4117,39 @@ def t_the_published_rule_description_matches_the_filter_state() -> None:
                    "the homepage still frames the filter as a temporary bypass")
 
 
+def t_the_index_cache_holds_only_the_live_proxies() -> None:
+    """The index cache must not be able to hand back a stale verdict.
+
+    2026-11-23. The cache is keyed by symbol. It was written for ^GSPC and
+    ^N225 when those were the primaries, and the entries stayed in the file
+    for months with a two-month-old verdict (^GSPC: up=true, as of
+    2026-10-30). Nothing read them, because index_up() only consults the
+    cache for the primary it was asked about — but the day one of them
+    became the primary again, the site would have published an old verdict
+    as if it were today's. The prune removes them, and removes them for
+    good: a fallback symbol's reading is never cached either.
+    """
+    import build_v2_signals as BVS
+
+    record("the live primary proxies are the ones the cache keeps",
+           set(BVS.INDEX_PRIMARIES) == {"SPY", "1306.T", "2800.HK"},
+           str(BVS.INDEX_PRIMARIES))
+
+    stale = {"SPY": {"up": False, "asof": "2026-11-20"},
+             "^GSPC": {"up": True, "asof": "2026-10-30"},
+             "^N225": {"up": True, "asof": "2026-10-07"}}
+    pruned = BVS._cache_prune(stale)
+    record("a stale fallback verdict cannot survive in the cache",
+           "^GSPC" not in pruned and "^N225" not in pruned,
+           str(sorted(pruned)))
+    record("the live proxy's own reading is kept",
+           pruned.get("SPY", {}).get("asof") == "2026-11-20",
+           str(pruned.get("SPY")))
+    record("MUST-FAIL pruning is not a no-op",
+           len(pruned) != len(stale),
+           "the prune kept everything, so it guards nothing")
+
+
 def t_the_frozen_engine_requires_a_market_gate() -> None:
     """The frozen baseline must not be able to run without the market gate.
 
@@ -7381,6 +7414,7 @@ def main() -> int:
                t_per_trade_stats_trace_to_source,
                t_v2_signals_are_gated_by_the_market_filter,
                t_market_filter_is_a_flag,
+               t_the_index_cache_holds_only_the_live_proxies,
                t_the_published_rule_description_matches_the_filter_state,
                t_the_rule_is_written_once_and_every_surface_renders_it,
                t_the_homepage_hierarchy_is_one_flag_away,

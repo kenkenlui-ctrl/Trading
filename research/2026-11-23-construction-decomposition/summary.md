@@ -99,6 +99,34 @@ The slot tie-break does not decide it — three different orderings all give the
 
 So the filter still BUYS BACK drawdown in 2021-26; it just does not buy it back with enough return. That is the honest reading, and it is different from the one the A/B artifact supports.
 
+## Separating timing from queue composition
+
+The confound: the filter-off arm has MORE candidates per day competing for the same ten slots, so "filter on vs filter off" under the site's capital rules mixes two effects — WHEN you are in the market, and WHICH names won the queue.
+
+So the queue is decided ONCE, by the filter-off arm (the superset), and the market gate then only accepts or rejects. A rejected position's capital idles at zero rather than being re-spent, so the two arms differ in timing and in nothing else.
+
+| market | window | timing only (queue fixed) | timing + queue | queue-composition artefact |
+|---|---|---|---|---|
+| us200 | 2016-26 (full) | +1.22 pp/yr | +0.75 pp/yr | **-0.47 pp/yr** |
+| us200 | 2016-20 | -0.85 pp/yr | -1.67 pp/yr | **-0.83 pp/yr** |
+| us200 | 2021-26 | +2.36 pp/yr | +2.48 pp/yr | **+0.12 pp/yr** |
+| jp200 | 2016-26 (full) | +1.15 pp/yr | +2.89 pp/yr | **+1.75 pp/yr** |
+| jp200 | 2016-20 | +0.65 pp/yr | +0.99 pp/yr | **+0.33 pp/yr** |
+| jp200 | 2021-26 | +2.08 pp/yr | +4.96 pp/yr | **+2.88 pp/yr** |
+
+Positive = the filter costs that much return. The queue flatters the filter by up to **+2.88 pp/yr in Japan** and by at most 0.83 pp/yr in the US.
+
+On the DRAWDOWN, which is where the flip showed up:
+
+| market | window | drawdown removed, timing only | timing + queue | the queue's share |
+|---|---|---|---|---|
+| us200 | 2016-26 (full) | **+8.73 pp** | +8.12 pp | small |
+| us200 | 2021-26 | +1.44 pp | +3.30 pp | **most of it (1.86 pp)** |
+| jp200 | 2016-26 (full) | **+7.75 pp** | +7.66 pp | small |
+| jp200 | 2021-26 | **-1.02 pp** | +0.20 pp | **all of it** |
+
+So the answer to "is the filter's drawdown buy-back a queue artefact?" is: **mostly no, but not entirely.** Over the full window the drawdown the filter removes is genuine timing (8.73 of 8.12 pp in the US; 7.75 of 7.66 pp in Japan — the queue-fixed number is the LARGER one). In the 2021-26 window it is the other way round: about half the US drawdown buy-back is queue composition, and in Japan's late window the queue is the whole of it (with the queue held fixed the gate actually DEEPENS the drawdown by 1.02 pp).
+
 ## The reconciliation with Direction A (SELECTION_DEAD)
 
 There is no contradiction. Direction A asked whether the **screen** picks better names than a random draw of the same count, and it deliberately removed the fill asymmetry ("both fill at a close") so that the arms would differ in names and nothing else. It found the selection dead.

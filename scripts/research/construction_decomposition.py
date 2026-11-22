@@ -158,6 +158,7 @@ def load_trades(mkt: str, arm: str) -> list[dict]:
                 "exit": float(r["exit"]),
                 "gross": float(r["gross_pct"]) / 100.0,
                 "reason": r["reason"],
+                "market_verdict": r["market_verdict"] == "True",
             })
     return out
 
@@ -189,7 +190,8 @@ def ab_capital_curve(positions: list[dict], bars: Bars,
 # Cell 2 / cell 4: the published site's capital construction
 # --------------------------------------------------------------------------
 def published_capital_curve(positions: list[dict], bars: Bars,
-                            sessions: list[pd.Timestamp]) -> dict:
+                            sessions: list[pd.Timestamp],
+                            with_positions: bool = False) -> dict:
     """The published site's capital rules, on a given position list.
 
     10 slots. 1% of equity risked per trade. 10% notional per NAME. Gross
@@ -216,6 +218,7 @@ def published_capital_curve(positions: list[dict], bars: Bars,
     equity = 1.0
     live: list[dict] = []
     curve: dict[pd.Timestamp, float] = {}
+    taken: list[dict] = []
     n_taken = 0
     n_skipped = 0
     for d in sessions:
@@ -247,7 +250,9 @@ def published_capital_curve(positions: list[dict], bars: Bars,
             if sum(q["shares"] * q["entry"] for q in live) + sh * p["entry"] > equity:
                 n_skipped += 1
                 continue
-            live.append({**p, "shares": sh})
+            rec = {**p, "shares": sh}
+            live.append(rec)
+            taken.append(rec)
             n_taken += 1
         curve[d] = equity
     for p in live:
@@ -257,12 +262,67 @@ def published_capital_curve(positions: list[dict], bars: Bars,
     start, end = sessions[0], sessions[-1]
     days = int((end - start).days)
     cagr = _cagr(1.0, equity, days)
-    return {
+    out = {
         "cagr_pct": round(cagr * 100, 3) if cagr is not None else None,
         "max_drawdown_pct": round(_max_dd(list(curve.values())) * 100, 2),
         "total_pct": round((equity - 1.0) * 100, 2),
         "n_positions_taken": n_taken,
         "n_positions_skipped_no_slot": n_skipped,
+    }
+    if with_positions:
+        out["_taken"] = taken
+    return out
+
+
+def published_capital_curve_from_plan(plan: list[dict],
+                                      sessions: list[pd.Timestamp]) -> dict:
+    """The SAME slots and the SAME sizes; the market gate decides only
+    whether a position is taken.
+
+    The queue-composition confound: the filter-off arm has more candidates
+    per day competing for the same ten slots, so "filter on vs filter off"
+    under the site's capital rules mixes two things — WHEN you are in the
+    market, and WHICH names won the queue. This function holds the queue
+    fixed: the plan is decided once (by the filter-off arm, which is the
+    superset), and the gate then only accepts or rejects. A rejected
+    position's capital idles at zero rather than being re-spent, so the
+    two arms differ in timing and nothing else.
+    """
+    equity = 1.0
+    live: list[dict] = []
+    curve: dict[pd.Timestamp, float] = {}
+    n_taken = 0
+    n_rejected = 0
+    for d in sessions:
+        ds = _d(d)
+        still = []
+        for p in live:
+            if p["exit_date"] <= ds:
+                equity += p["shares"] * (p["exit"] * (1 - COST_RT) - p["entry"])
+            else:
+                still.append(p)
+        live = still
+        for p in plan:
+            if p["date"] != ds:
+                continue
+            if not p.get("gate_pass", True):
+                n_rejected += 1
+                continue
+            live.append({**p})
+            n_taken += 1
+        curve[d] = equity
+    for p in live:
+        equity += p["shares"] * (p["exit"] * (1 - COST_RT) - p["entry"])
+    curve[sessions[-1]] = equity
+    start, end = sessions[0], sessions[-1]
+    days = int((end - start).days)
+    cagr = _cagr(1.0, equity, days)
+    return {
+        "cagr_pct": round(cagr * 100, 3) if cagr is not None else None,
+        "max_drawdown_pct": round(_max_dd(list(curve.values())) * 100, 2),
+        "total_pct": round((equity - 1.0) * 100, 2),
+        "n_positions_taken": n_taken,
+        "n_positions_rejected_by_gate": n_rejected,
     }
 
 
@@ -325,6 +385,68 @@ def close_fill_position(p: dict, bars: Bars) -> dict | None:
         "stop": stop,
         "exit": exit_price,
         "reason": reason,
+    }
+
+
+# --------------------------------------------------------------------------
+# Separating TIMING from QUEUE COMPOSITION
+# --------------------------------------------------------------------------
+def queue_fixed_study(mkt: str, lo: str, hi: str, bars: Bars,
+                      sessions) -> dict:
+    """Hold the queue fixed, so only the timing is left.
+
+    The confound: the filter-off arm has more candidates per day competing
+    for the same ten slots, so "filter on vs filter off" under the site's
+    capital rules mixes two effects — WHEN you are in the market, and WHICH
+    names won the queue that day.
+
+    The plan is therefore decided ONCE, by the filter-off arm (which is the
+    superset of the two), and the market gate then only accepts or rejects.
+    A rejected position's capital idles at zero rather than being re-spent,
+    so the two arms differ in timing and in nothing else. The difference
+    between the two measurements IS the queue-composition artefact.
+    """
+    trades_off = load_trades(mkt, "filter_off")
+    trades_on = load_trades(mkt, "filter_on")
+    pos_off = positions_from_trades(trades_off, lo, hi)
+    pos_on = positions_from_trades(trades_on, lo, hi)
+
+    off = published_capital_curve(pos_off, bars, sessions, with_positions=True)
+    plan = off.pop("_taken")
+    for p in plan:
+        p["gate_pass"] = bool(p.get("market_verdict", True))
+    arm_no_gate = off                                  # every taken position
+    arm_gated = published_capital_curve_from_plan(plan, sessions)
+    cell_on = published_capital_curve(pos_on, bars, sessions)
+
+    def cagr_gap(a: dict, b: dict):
+        if a.get("cagr_pct") is None or b.get("cagr_pct") is None:
+            return None
+        return round(a["cagr_pct"] - b["cagr_pct"], 3)
+
+    def dd_removed(gated: dict, ungated: dict):
+        """Positive = the gate shallowed the drawdown."""
+        if gated.get("max_drawdown_pct") is None or ungated.get("max_drawdown_pct") is None:
+            return None
+        return round(gated["max_drawdown_pct"] - ungated["max_drawdown_pct"], 2)
+
+    timing_only = cagr_gap(arm_no_gate, arm_gated)
+    timing_plus_queue = cagr_gap(off, cell_on)
+    return {
+        "arm_no_gate_queue_fixed": arm_no_gate,
+        "arm_gated_queue_fixed": arm_gated,
+        "cell_2_filter_off": off,
+        "cell_2_filter_on": cell_on,
+        "timing_only_cagr_gap_pp": timing_only,
+        "timing_plus_queue_cagr_gap_pp": timing_plus_queue,
+        "queue_composition_artefact_pp": (
+            None if timing_only is None or timing_plus_queue is None
+            else round(timing_plus_queue - timing_only, 3)),
+        "drawdown_removed_timing_only_pp": dd_removed(arm_gated, arm_no_gate),
+        "drawdown_removed_timing_plus_queue_pp": dd_removed(cell_on, off),
+        "note": "the queue is decided once by the filter-off arm; the gate then "
+                "only accepts or rejects, and a rejected position's capital "
+                "idles at zero",
     }
 
 
@@ -430,6 +552,8 @@ def run(markets=MARKETS, windows=WINDOWS) -> dict:
                     },
                 }
             mkt_out["windows"][wname] = cell
+            mkt_out.setdefault("queue_fixed", {})[wname] = queue_fixed_study(
+                mkt, lo, hi, bars, sessions)
         # The published site's own numbers, for the row that says what the
         # site prints today.
         mkt_pub = "us" if mkt == "us200" else "jp"
