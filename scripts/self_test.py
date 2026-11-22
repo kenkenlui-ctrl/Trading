@@ -6805,7 +6805,12 @@ def t_the_site_states_its_own_directional_coverage() -> None:
     try:
         meth = RM._directional_coverage_block()
     finally:
-        FG.on = FG.on
+        # 2026-11-22. This said `FG.on = FG.on`, which restores NOTHING: the
+        # monkeypatch stayed ON for the rest of the function. So the
+        # "feature is off" check below was running with the feature ON and
+        # passing only because the LIVE repo happens to publish no signals.
+        # A guard that passes for the wrong reason is worse than no guard.
+        FG.on = orig_on
         RM.REPO = orig_repo
     record("the methodology page states the site-wide total",
            "4.5c" in meth
@@ -6820,7 +6825,42 @@ def t_the_site_states_its_own_directional_coverage() -> None:
            RM._directional_coverage_block() == "",
            "")
 
-    # --- 4. the hub block is empty when there is nothing to say ----------
+    # --- 4. the section survives a day with nothing to measure --------
+    # A section that appears and disappears with the signal count reads
+    # like the site is hiding something. So the section stays and says
+    # plainly that there is nothing to measure -- with NO numbers, because
+    # there is no denominator to divide.
+    empty_dir = Path("/tmp") / "w9_cov_empty_fixture"
+    if empty_dir.exists():
+        _shutil.rmtree(empty_dir)
+    empty_dir.mkdir(parents=True, exist_ok=True)
+    (empty_dir / "public").mkdir(parents=True, exist_ok=True)
+    (empty_dir / "public" / "v2-signals.json").write_text(
+        _json.dumps({"signals": []}), encoding="utf-8")
+    orig_repo2 = RM.REPO
+    RM.REPO = empty_dir
+    FG.on = lambda feature: feature == "directional"
+    try:
+        meth_empty = RM._directional_coverage_block()
+    finally:
+        FG.on = orig_on
+        RM.REPO = orig_repo2
+    record("the methodology page keeps the coverage section on a day with no plans",
+           "4.5c" in meth_empty
+           and "今日冇已發佈計劃" in meth_empty
+           and "所以冇嘢可以量" in meth_empty,
+           meth_empty[-300:] if meth_empty else "empty")
+    # No denominator, so no rate and no table: a number here would be
+    # invented, which is the failure mode this whole section exists to
+    # avoid.
+    record("the empty coverage section states no rate and shows no table",
+           "<table" not in meth_empty
+           and "100%" not in meth_empty
+           and "%" not in meth_empty
+           and "全站已發佈" not in meth_empty,
+           meth_empty[-300:] if meth_empty else "empty")
+
+    # --- 5. the hub block is empty when there is nothing to say ----------
     no_cov = MN.render_v2_block("US", payload={"signals": []})
     record("the hub table states nothing when the market published no plans",
            "方向覆蓋" not in no_cov, "")

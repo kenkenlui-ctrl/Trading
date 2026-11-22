@@ -889,7 +889,11 @@ def _directional_coverage_block() -> str:
         return ""
     plans = payload.get("signals") or []
     if not plans:
-        return ""
+        # The section stays on the page even with nothing to
+        # measure: a section that appears and disappears with
+        # the signal count reads like the site is hiding
+        # something.
+        return _directional_coverage_empty()
 
     def _page_text(plan: dict) -> str:
         f = (REPO / "public" / str(plan.get("market") or "")
@@ -964,6 +968,22 @@ def _directional_coverage_block() -> str:
     所以「本頁覆蓋率」只係頁面層嘅數。再用「全頁包含」去量更加唔得：警示標籤
     得四種，只要有一行印過「貼近箱頂」，其餘未列出嘅計劃都會被當成「見到」——
     個數會永遠係 100%，睇落完美但冇任何資訊量。
+  </p>
+"""
+
+
+def _directional_coverage_empty() -> str:
+    # The section stays on the page even with nothing to measure: a
+    # section that appears and disappears with the signal count reads
+    # like the site is hiding something.
+    return """  <h3>4.5c 方向覆蓋：矛盾嗰半有冇同樂觀嗰半一齊到達讀者</h3>
+  <p>
+    量度單位係一張已發佈計劃（唔係一筆交易）：每張計劃睇<b>自己嘅頁面</b>有冇
+    印出佢嘅警示；印出 = 讀者見到。
+  </p>
+  <p>
+    <b>今日冇已發佈計劃，所以冇嘢可以量。</b>有訊號嗰日呢一節會列出每個市場
+    已發佈計劃數、帶警示數，同埋自己頁見到警示嘅數。
   </p>
 """
 
