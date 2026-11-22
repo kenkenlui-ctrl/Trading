@@ -45,6 +45,8 @@ import daily_sr  # type: ignore
 # 2026-11-22: one definition of what counts as a bar, shared by every writer
 # (update_ohlc.py, fill_ohlc_tail_futu.py, this file).
 import ohlc_guard  # noqa: E402
+# 2026-11-22: a throttled vendor is not a ticker with no data.
+import vendor_pace  # noqa: E402
 import yfinance as yf  # type: ignore
 import pandas as pd  # type: ignore
 
@@ -89,7 +91,8 @@ def fetch_jp_ohlc(ticker: str, days: int = 200, asof: str | None = None) -> pd.D
     """
     try:
         # yfinance uses Yahoo format: 7203.T → ok
-        df = yf.Ticker(ticker).history(period=f"{days + 30}d", auto_adjust=False)
+        df = vendor_pace.fetch_with_pace(
+            yf.Ticker(ticker).history, period=f"{days + 30}d", auto_adjust=False)
         if df is None or len(df) < 50:
             return None
         # Keep OHLC + Volume
@@ -125,7 +128,8 @@ def process_one(code: str, asof: str | None = None) -> tuple[str, bool]:
         # Use daily_sr.run() to do fetch + analysis + chart render
         # run() returns the JSON snapshot — save it directly
         try:
-            snapshot = daily_sr.run(code, str(out_png), days=200, source="yfinance", asof=asof)
+            snapshot = vendor_pace.fetch_with_pace(
+                daily_sr.run, code, str(out_png), days=200, source="yfinance", asof=asof)
         except Exception as e:
             print(f"  {code} run err: {e}")
             return (code, False)

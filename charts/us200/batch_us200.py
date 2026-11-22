@@ -232,8 +232,13 @@ def main():
     ap.add_argument("--asof", help="US close date YYYY-MM-DD — a HARD cap on "
                                    "the chart series, not a hint")
     ap.add_argument("--date", help="alias of --asof (older refresh.sh call)")
-    ap.add_argument("--workers", type=int, default=6,
-                    help="parallel daily-sr-chart subprocesses (default 6)")
+    # 2026-11-22: 3, not 6. Six workers asked Yahoo for 244 charts in 64
+    # seconds and the next step came back with YFRateLimitError on EVERY
+    # ticker (JP refreshed 0 of 210). The limit belongs to the vendor's
+    # account, not to the ticker, so the burst has to stay under it. Three
+    # workers still do the 244 charts in a couple of minutes.
+    ap.add_argument("--workers", type=int, default=3,
+                    help="parallel daily-sr-chart subprocesses (default 3)")
     args = ap.parse_args()
     asof = args.asof or args.date
     workers = max(1, args.workers)
@@ -318,11 +323,16 @@ def main():
                 log.info(f"  analysis: {done}/{total} "
                          f"({sum(1 for s in snaps if s)} ok) "
                          f"in {time.time() - t0:.0f}s")
-    for i, ticker in enumerate(codes, 1):
+    # snaps is 0-based (futures were submitted with enumerate(codes)), so the
+    # summary loop must index it the same way. It used to start at 1, which
+    # walked off the end of the list on the last ticker and killed the batch
+    # AFTER every chart had been written - the data was fine, the summary CSV
+    # was not, and the traceback hid the fact that the step had "succeeded".
+    for i, ticker in enumerate(codes):
         snap = snaps[i]
         if snap:
             summary_rows.append({
-                "rank": i,
+                "rank": i + 1,
                 "ticker": ticker,
                 "name": snap.get("name", ""),
                 "last": snap["last_bar"]["C"],

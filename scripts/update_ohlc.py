@@ -29,6 +29,8 @@ sys.path.insert(0, str(SKILL_DIR))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 # 2026-11-22: one definition of what counts as a bar, shared by every writer.
 import ohlc_guard  # noqa: E402
+# 2026-11-22: a throttled vendor is not a ticker with no data.
+import vendor_pace  # noqa: E402
 REPO = Path("/Users/kenken/dev/dsa-hk")
 
 MARKETS = {
@@ -74,8 +76,12 @@ def universe(upath, out_dir: Path):
 
 def one(tk: str, safe: str, out_dir: Path, asof: str, days: int, source: str):
     from daily_sr import fetch_ohlc
+    # 2026-11-22: when Yahoo throttles us, the honest answer is "ask again
+    # later", not "this ticker has no data". vendor_pace holds the shared
+    # cooldown, so four workers cannot keep hammering a blocked endpoint.
     try:
-        df, src, _name = fetch_ohlc(tk, days=days, source=source, asof=asof)
+        df, src, _name = vendor_pace.fetch_with_pace(
+            fetch_ohlc, tk, days=days, source=source, asof=asof)
     except Exception as e:
         return False, f"{tk}: fetch failed {type(e).__name__} {e}"
     if df is None or len(df) == 0:
