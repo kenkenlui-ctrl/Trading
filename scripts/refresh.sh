@@ -628,9 +628,20 @@ echo "  staged $(find "$STAGE" -type f | wc -l | tr -d ' ') files"
 # discovery fails unless the account id is supplied explicitly.
 export CLOUDFLARE_ACCOUNT_ID="${CLOUDFLARE_ACCOUNT_ID:-569063f557ea8d8f2c3f7d214c9ead8c}"
 
-( cd /tmp && npx -y wrangler@4.105.0 pages deploy "$(basename "$STAGE")" \
+_deploy_out=$( ( cd /tmp && npx -y wrangler@4.105.0 pages deploy "$(basename "$STAGE")" \
   --project-name=leeks-terminal \
-  --commit-dirty=true ) 2>&1 | tail -5
+  --commit-dirty=true ) 2>&1 | tail -5 )
+printf '%s' "$_deploy_out"
+_deploy_id=$(printf '%s' "$_deploy_out" | grep -oE 'https://[a-z0-9]+[.]leeks-terminal[.]pages[.]dev' | head -1)
+
+# 2026-11-22 — Item 4, layer (c): read the LIVE page back and check it
+# shows this build. It runs AFTER the deploy, because before the deploy
+# the live page is by definition the previous build. The gate decides for
+# itself whether the read-back is in force.
+if ! python3 scripts/deploy_gate.py --readback --deploy-id "${_deploy_id:-unknown}"; then
+  echo "  ✗ A2 read-back FAILED — the live page does not show this build"
+  exit 1
+fi
 
 echo
 # Record the outcome: the next build (and the page) must be able to

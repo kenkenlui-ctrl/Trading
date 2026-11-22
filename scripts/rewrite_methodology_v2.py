@@ -685,6 +685,172 @@ def _honest_results_disclosure() -> str:
 """
 
 
+# ---------------------------------------------------------------------------
+# Item 2 — the confirmation-period cost.
+#
+# Off by default. The feature gate is the only switch: when it is off this
+# helper returns an empty string, so the published page is byte-identical to
+# the version without the section (no section, no table, no sentence).
+#
+# Every NUMBER below is READ from the tracked research artifact. Nothing is
+# typed: a hand-typed copy of a measured figure is exactly the defect this
+# page was rewritten to remove (2026-11-18).
+# ---------------------------------------------------------------------------
+_CONFIRM_ARTIFACT = (REPO / "research" / "2026-11-11-credibility"
+                      / "item2_confirmation_cost.json")
+_CONFIRM_MKT = {"us200": "美股", "jp200": "日股"}
+_CONFIRM_WIN = {"train": "訓練 2016–2022",
+                "test": "樣本外 2023–2026"}
+
+
+def _cc_num(x) -> str:
+    """A count with thousands separators."""
+    try:
+        return f"{int(x):,}"
+    except (TypeError, ValueError):
+        return "—"
+
+
+def _cc_pct(x, dp: int = 2) -> str:
+    """An unsigned percentage (a rate, a share)."""
+    if x is None:
+        return "—"
+    return f"{float(x):.{dp}f}%"
+
+
+def _confirm_cost_block() -> str:
+    """Section 4.5b — what the confirmation window actually costs.
+
+    Returns "" when the feature is off, when the artifact is missing or when
+    it cannot be parsed: fail-closed, so a broken artifact can never put a
+    half-rendered section on a published page.
+    """
+    try:
+        import feature_gate as _FG
+        if not _FG.on("confirmation"):
+            return ""
+    except Exception:
+        return ""
+    if not _CONFIRM_ARTIFACT.exists():
+        return ""
+    try:
+        a = json.loads(_CONFIRM_ARTIFACT.read_text(encoding="utf-8"))
+    except Exception:
+        return ""
+    mks = a.get("markets") or {}
+    if not mks:
+        return ""
+
+    frows = []
+    for mk in ("us200", "jp200"):
+        fr = (mks.get(mk) or {}).get("filter_rate") or {}
+        for win in ("train", "test"):
+            w = fr.get(win) or {}
+            if not w:
+                continue
+            frows.append(
+                f"<tr><td>{_CONFIRM_MKT[mk]}</td>"
+                f"<td>{_CONFIRM_WIN[win]}</td>"
+                f'<td class="mono">{_cc_num(w.get("touch_only_n"))}</td>'
+                f'<td class="mono">{_cc_num(w.get("close_hold_n"))}</td>'
+                f'<td class="mono">{_cc_pct(w.get("false_signal_filter_rate_pct"))}</td>'
+                f'<td class="mono">{_cc_pct(w.get("touch_only_avg_pct"), 3)} → '
+                f'{_cc_pct(w.get("close_hold_avg_pct"), 3)}'
+                f'（{_num(w.get("lift_pp"), 3)} pp）</td></tr>')
+
+    grows = []
+    for mk in ("us200", "jp200"):
+        gd = (mks.get(mk) or {}).get("gap_distribution") or {}
+        if not gd:
+            continue
+        null = ((mks.get(mk) or {}).get("placebo") or {}).get("null") or {}
+        grows.append(
+            f"<tr><td>{_CONFIRM_MKT[mk]}</td>"
+            f'<td class="mono">{_cc_num(gd.get("n"))}</td>'
+            f'<td class="mono">{_num(gd.get("median_gap_pct"), 4)}%</td>'
+            f'<td class="mono">{_cc_pct(gd.get("p90_abs_gap_pct"), 4)}</td>'
+            f'<td class="mono">{_cc_pct(gd.get("p99_abs_gap_pct"), 4)}</td>'
+            f'<td class="mono">{_cc_pct(gd.get("max_abs_gap_pct"), 4)}</td>'
+            f'<td class="mono">{_cc_pct(gd.get("share_gap_gt_1atr"), 3)}</td>'
+            f'<td class="mono">{_cc_pct(gd.get("share_gap_gt_3atr"), 3)}</td>'
+            f'<td class="mono">{_cc_pct(null.get("null_share_gt_3atr_mean"), 3)}</td></tr>')
+
+    pbits = []
+    for mk in ("us200", "jp200"):
+        rvp = (((mks.get(mk) or {}).get("real_vs_placebo") or {})
+               .get("share_gap_gt_3atr") or {})
+        if not rvp:
+            continue
+        held = bool(rvp.get("hypothesis_supported"))
+        verdict = ("方向成立（訊號日嘅隔夜跳空真係更厚尾）" if held
+                   else "**方向唔成立**（訊號日嘅跳空尾巴反而薄過對照組）")
+        pbits.append(
+            f"<li><b>{_CONFIRM_MKT[mk]}</b>：實訊號日 &gt;3×ATR "
+            f"{_cc_pct(rvp.get('real'), 3)}，打亂對照組 "
+            f"{_cc_pct(rvp.get('placebo'), 3)} —— {verdict}</li>")
+
+    hyp = a.get("placebo_hypothesis") or {}
+    ns = hyp.get("not_supported_in") or []
+    sup = hyp.get("supported_in") or []
+    ns_txt = "、".join(_CONFIRM_MKT.get(m, m) for m in ns) or "冇"
+    sup_txt = "、".join(_CONFIRM_MKT.get(m, m) for m in sup) or "冇"
+    params = a.get("parameters") or {}
+    seed = params.get("placebo_seed")
+    trials = params.get("placebo_trials")
+
+    basis = a.get("basis") or ""
+    body = f"""  <h3>4.5b 確認期成本：等收市確認，實際要食幾多跳空？</h3>
+  <p>
+    §4.5 講「收市企穩 S1 先入」呢個規則值唔值得做。呢一節補返佢嘅成本：
+    入場嗰日收市先確認到訊號，真正入場要隔一個隔夜 —— 嗰個隔夜嘅跳空就係確認成本。
+  </p>
+  <p>
+    <b>點解量跳空而唔量 ATR？</b>{basis}
+  </p>
+  <table class="data-table method-prose">
+    <thead>
+      <tr><th>市場</th><th>窗口</th><th>觸及即入（單）</th><th>收市企穩（單）</th><th>假訊號過濾率</th><th>每單平均（觸及 → 保留）</th></tr>
+    </thead>
+    <tbody>
+      {''.join(frows)}
+    </tbody>
+  </table>
+  <p>
+    <b>過濾率</b> = 收市企穩規則剔除咗幾多假訊號，數字由凍結嘅 A/B 實驗讀出，
+    所以唔會同本站其他地方引用嘅 A/B 數字漂移。
+  </p>
+  <table class="data-table method-prose">
+    <thead>
+      <tr><th>市場</th><th>訊號日 n</th><th>中位跳空</th><th>p90 |跳空|</th><th>p99 |跳空|</th><th>最大 |跳空|</th><th>&gt;1×ATR</th><th>&gt;3×ATR</th><th>對照組 &gt;3×ATR</th></tr>
+    </thead>
+    <tbody>
+      {''.join(grows)}
+    </tbody>
+  </table>
+  <p>
+    <b>尾部先係成本。</b>中位跳空靠近零，望落好似唔使理；但 p99 同
+    &gt;3×ATR 嘅比例先係你要挨嗰一下。對照組係同一隻股、同一個 screen
+    通過但冇成訊號嘅日子，打亂咗 bar 對訊號嘅配對（seed {seed}，{trials} 次）。
+  </p>
+  <ul>
+    {''.join(pbits)}
+  </ul>
+  <p>
+    <b>方向唔成立嘅市場：{ns_txt}；方向成立嘅市場：{sup_txt}。</b>
+    呢啲係負面結果，照量出嚟就照寫，唔會抹走。
+  </p>
+  <p>
+    <b>冇偷睇將來。</b>跳空係用訊號日自己嘅收市價同下一個交易日嘅開市價計，
+    而訊號清單由 T−1 特徵砌出，所以訊號日之後嘅 bar 唔可能影響訊號。
+  </p>
+"""
+    # The block is spliced INLINE after the previous paragraph, so it starts
+    # with a newline and ends without one. That way the page is
+    # byte-identical when the feature is off (the block is the empty string)
+    # and gains exactly one clean section when it is on.
+    return "\n" + body.rstrip("\n")
+
+
 def build_body() -> str:
     rows_fix = [
         ("SELL_R1（升到 R1 沽空至 box 中位）",
@@ -1245,7 +1411,7 @@ def build_body() -> str:
     每一格交易筆數 {_ab_n_range()}，遠高於本項目「1,000 單先可以出貨」嘅門檻。
     代價係交易量減半 —— 呢個規則賺錢嘅方式係<em>唔做錯單</em>，唔係做多啲單。
   </p>
-  {_close_hold_control_note()}
+  {_close_hold_control_note()}{_confirm_cost_block()}
   <h3>4.6 對照組測試：S1 入場係咪真係有選時價值？</h3>
   <p>
     要分清楚「揀上升趨勢股持有」同「等佢跌到 S1 先入」呢兩件事，

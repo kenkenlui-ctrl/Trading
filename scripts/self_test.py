@@ -5922,6 +5922,796 @@ def t_a2_receipt_is_present_and_pinned() -> None:
                False, "the receipt recorded no inputs, so there was nothing to drift")
 
 
+def t_presentation_shows_the_historical_fill_rate() -> None:
+    """2026-11-22: the published plan list carries the historical fill rate.
+
+    The site used to publish a plan count and nothing else, so a reader had
+    no way to know that a plan sitting five percent below its entry level
+    fills a couple of percent of the time. The rates are READ from tracked
+    research artifacts and must stay equal to them.
+
+    Both directions are asserted: the numbers must equal the artifact's
+    numbers, and the feature must be COMPLETELY inert while its flag is off
+    — no payload field, no rendered text, no new wording.
+    """
+    import csv as _csv
+    import datetime as _dt
+    import zoneinfo as _zi
+
+    import build_home as BH
+    import build_v2_signals as BVS
+    import feature_gate as FG
+    import mobile_nav as MN
+    import staleness as S
+
+    repo = Path(__file__).resolve().parent.parent
+
+    # --- 1. the flag, and what OFF means ---------------------------------
+    record("the presentation feature is off by default",
+           FG.on("presentation") is False, str(FG.enabled()))
+
+    payload: dict = {}
+    probe = [{"market": "us200", "symbol": "AAA", "dist_to_entry_pct": -3.0}]
+    attached = BVS.attach_presentation_if_enabled(payload, probe, {})
+    record("the feature off attaches no presentation block",
+           attached is False and "presentation" not in payload,
+           f"attached={attached} keys={sorted(payload)}")
+
+    # --- 2. the flag on -------------------------------------------------
+    orig_on = FG.on
+    FG.on = lambda feature: feature == "presentation"
+    try:
+        payload = {}
+        rows = [
+            {"market": "us200", "symbol": "AAA", "dist_to_entry_pct": -6.0},
+            {"market": "us200", "symbol": "BBB", "dist_to_entry_pct": -3.0},
+            {"market": "us200", "symbol": "CCC", "dist_to_entry_pct": -1.0},
+            {"market": "jp200", "symbol": "DDD", "dist_to_entry_pct": -3.0},
+            {"market": "us200", "symbol": "EEE", "dist_to_entry_pct": 0.0},
+            {"market": "us200", "symbol": "FFF", "dist_to_entry_pct": -5.0},
+        ]
+        attached = BVS.attach_presentation_if_enabled(
+            payload, rows,
+            {"us200": {"bars_asof": "2026-11-20"},
+             "jp200": {"bars_asof": "2026-11-20"}})
+    finally:
+        FG.on = orig_on
+
+    record("the feature on attaches a presentation block",
+           attached is True and "presentation" in payload,
+           f"attached={attached} keys={sorted(payload)}")
+
+    blk = payload.get("presentation") or {}
+
+    # --- 3. the headline is the artifact's number ------------------------
+    summary_csv = (repo / "research" / "2026-11-15-short-side"
+                   / "label_cohort_summary.csv")
+    srows = list(_csv.DictReader(open(summary_csv, encoding="utf-8")))
+    for mkt in ("us200", "jp200"):
+        cand = []
+        for r in srows:
+            if r.get("market") != mkt or r.get("window") != "full":
+                continue
+            n = int(r["n_plans"])
+            if (int(r["triggered_n_plans"])
+                    + int(r["not_triggered_n_plans"])) != n:
+                continue
+            filled = (int(r["triggered_n_filled"])
+                      + int(r["not_triggered_n_filled"]))
+            cand.append(round(filled / n * 100, 2))
+        head = (blk.get("headline") or {}).get(mkt) or {}
+        record(f"the {mkt} headline fill rate equals the artifact's number",
+               len(cand) == 1 and head.get("fill_rate_pct") == cand[0],
+               f"artifact={cand} published={head.get('fill_rate_pct')}")
+
+    # --- 4. each row's rate is its own bucket's rate ---------------------
+    rob_csv = (repo / "research" / "2026-11-15-short-side"
+               / "label_cohort_robustness.csv")
+    expect = {}
+    for r in _csv.DictReader(open(rob_csv, encoding="utf-8")):
+        expect[(r["market"], r["dist_to_entry_bucket"])] = float(
+            r["not_triggered_fill_rate_pct"])
+    wrong = []
+    covered = set()
+    for r in rows:
+        b = r.get("dist_bucket")
+        if not b:
+            continue
+        covered.add((r["market"], b))
+        key = (r["market"], b)
+        if expect.get(key) != r.get("dist_bucket_fill_rate_pct"):
+            wrong.append((key, expect.get(key),
+                          r.get("dist_bucket_fill_rate_pct")))
+    record("every row's rate is its own bucket's rate from the artifact",
+           not wrong and len(covered) >= 4,
+           f"wrong={wrong} buckets_exercised={len(covered)}")
+
+    # --- 5. MUST-FAIL: a distance outside every bucket gets NO rate ------
+    eee = next(r for r in rows if r["symbol"] == "EEE")
+    nearest = expect.get(("us200", "[-2.0,0.0)"))
+    record("MUST-FAIL a distance outside every bucket gets no rate at all",
+           eee.get("dist_bucket_fill_rate_pct") is None,
+           f"EEE rate={eee.get('dist_bucket_fill_rate_pct')}")
+    record("MUST-FAIL a rate from the nearest bucket was available and NOT used",
+           nearest is not None and eee.get("dist_bucket_fill_rate_pct") is None,
+           f"the fallback rate existed ({nearest}) and was not used")
+
+    # --- 6. MUST-FAIL: the bucket intervals are half-open ----------------
+    fff = next(r for r in rows if r["symbol"] == "FFF")
+    record("MUST-FAIL a plan exactly on a boundary uses the bucket it is in",
+           fff.get("dist_bucket") == "[-5.0,-2.0)"
+           and fff.get("dist_bucket_fill_rate_pct")
+           == expect.get(("us200", "[-5.0,-2.0)")),
+           f"FFF bucket={fff.get('dist_bucket')} "
+           f"rate={fff.get('dist_bucket_fill_rate_pct')}")
+
+    # --- 7. the entry session is the MARKET's session --------------------
+    record("the entry session is the market's own session date",
+           S.next_session_date("us200", "2026-11-20") == "2026-11-23"
+           and S.next_session_date("jp200", "2026-11-20") == "2026-11-23",
+           f"us={S.next_session_date('us200', '2026-11-20')} "
+           f"jp={S.next_session_date('jp200', '2026-11-20')}")
+    ny = _zi.ZoneInfo("America/New_York")
+    hkt = _zi.ZoneInfo("Asia/Hong_Kong")
+    hkt_date = (_dt.datetime(2026, 11, 23, 16, 0, tzinfo=ny)
+                .astimezone(hkt).date().isoformat())
+    record("MUST-FAIL the reader-timezone session date is a different day",
+           hkt_date != "2026-11-23", f"hkt={hkt_date}")
+
+    # --- 8. the renderer -------------------------------------------------
+    sig = {"symbol": "AAA", "market": "us200", "last_close": 10.0,
+           "entry_s1": 9.0, "stop": 8.5, "stop_dist_pct": 5.0,
+           "dist_to_entry_pct": -3.0}
+    plain = BH.render_v2_card(dict(sig))
+    rich = BH.render_v2_card(dict(sig, dist_bucket="[-5.0,-2.0)",
+                                  dist_bucket_desc="距入場 2–5%",
+                                  dist_bucket_fill_rate_pct=3.17,
+                                  entry_session="2026-11-23"))
+    record("a row without the payload fields renders exactly as before",
+           "歷史成交率" not in plain and "入場日" not in plain,
+           "the off path must render nothing new")
+    record("a row with the payload fields shows the rate and the entry session",
+           "3.17" in rich and "2026-11-23" in rich,
+           f"rate={'3.17' in rich} entry={'2026-11-23' in rich}")
+
+    # --- 9. the plan-count card ------------------------------------------
+    off = MN._plan_count_card("2026-11-20", {}, "us200")
+    on = MN._plan_count_card("2026-11-20", blk, "us200")
+    record("the feature off leaves the plan-count card exactly as it was",
+           off[0] == "今日限價單" and off[2] == "",
+           f"off={off}")
+    record("the feature on names the session and the historical rate",
+           "2026-11-20" in on[0] and "歷史成交率" in on[2] and "入場日" in on[1],
+           f"on={on}")
+
+
+def t_the_site_publishes_its_own_forward_record() -> None:
+    """2026-11-22: the site's own forward record.
+
+    Every number the site publishes about v2 came from a backtest. This is
+    the first one that is not: the plans the site actually published,
+    judged by what the market did next, against the historical expectation
+    for that same distance mix.
+
+    Two things are asserted. The chain works — plan saved, plan scored,
+    log written, record published — and the numbers in it are the ARTIFACT's
+    numbers, recomputed here from the tracked cohort CSV rather than
+    copied from the published score.
+    """
+    import json as _json
+    import shutil as _shutil
+    import tempfile as _tf
+
+    import build_track_record as BTR
+    import build_v2_signals as BVS
+    import feature_gate as FG
+    import forward_score as FS
+
+    repo = Path(__file__).resolve().parent.parent
+
+    record("the forward record feature is off by default",
+           FG.on("forward") is False, str(FG.enabled()))
+
+    # --- 1. with the feature off, nothing is written at all --------------
+    before = (sorted(p.name for p in BVS.FORWARD_PLANS.glob("*.json"))
+              if BVS.FORWARD_PLANS.exists() else [],
+              BVS.FORWARD_LOG.exists(),
+              BVS.FORWARD_PUBLIC.exists())
+    payload = {"signals": [], "rules": {"markets": ["us200", "jp200"]},
+               "screen": {}, "market_state": {}}
+    ran = BVS.forward_record_if_enabled(payload)
+    after = (sorted(p.name for p in BVS.FORWARD_PLANS.glob("*.json"))
+             if BVS.FORWARD_PLANS.exists() else [],
+             BVS.FORWARD_LOG.exists(),
+             BVS.FORWARD_PUBLIC.exists())
+    record("the feature off writes no plan, no log and no published record",
+           ran is False and before == after,
+           f"ran={ran} before={before} after={after}")
+
+    # --- 2. with the feature on, the chain runs --------------------------
+    tmp = Path(_tf.mkdtemp(prefix="w9-forward-"))
+    orig = (BVS.FORWARD_DIR, BVS.FORWARD_PLANS, BVS.FORWARD_LOG,
+            BVS.FORWARD_PUBLIC)
+    BVS.FORWARD_DIR = tmp / "forward"
+    BVS.FORWARD_PLANS = BVS.FORWARD_DIR / "plans"
+    BVS.FORWARD_LOG = BVS.FORWARD_DIR / "log.jsonl"
+    BVS.FORWARD_PUBLIC = tmp / "forward-record.json"
+    orig_on = FG.on
+    FG.on = lambda feature: feature == "forward"
+    try:
+        # a plan from an earlier session, ready to be judged
+        BVS.FORWARD_PLANS.mkdir(parents=True, exist_ok=True)
+        published = repo / "research" / "2026-11-22-forward-score" / "plan_2026-11-13.json"
+        _shutil.copy(published, BVS.FORWARD_PLANS / "2026-11-13.json")
+        ran = BVS.forward_record_if_enabled(payload)
+        plans = sorted(p.name for p in BVS.FORWARD_PLANS.glob("*.json"))
+        log = [l for l in BVS.FORWARD_LOG.read_text(encoding="utf-8").splitlines()
+               if l.strip()] if BVS.FORWARD_LOG.exists() else []
+        pub = (_json.loads(BVS.FORWARD_PUBLIC.read_text(encoding="utf-8"))
+               if BVS.FORWARD_PUBLIC.exists() else {})
+        # run it a second time: the log must not double-count the plan
+        BVS.forward_record_if_enabled(payload)
+        log2 = [l for l in BVS.FORWARD_LOG.read_text(encoding="utf-8").splitlines()
+                if l.strip()] if BVS.FORWARD_LOG.exists() else []
+    finally:
+        FG.on = orig_on
+        (BVS.FORWARD_DIR, BVS.FORWARD_PLANS, BVS.FORWARD_LOG,
+         BVS.FORWARD_PUBLIC) = orig
+        _shutil.rmtree(tmp, ignore_errors=True)
+
+    record("the feature on saves the plan, scores it and publishes the record",
+           ran is True and len(plans) == 2 and len(log) == 1 and pub,
+           f"ran={ran} plans={plans} log={len(log)} published={bool(pub)}")
+    record("re-running the record does not double-count the plan",
+           len(log2) == len(log), f"log={len(log)} after={len(log2)}")
+
+    # --- 3. the published numbers are the artifact's numbers --------------
+    cohort = FS.load_cohort_artifact()
+    head = FS.headline_rates(cohort)
+    pub_head = (pub.get("sessions") or [{}])[0].get(
+        "headline_historical_rate_pct") or {}
+    record("the published historical rate is the tracked cohort's own number",
+           head and head == pub_head, f"artifact={head} published={pub_head}")
+
+    # and the expectation reproduces the PUBLISHED score from the same plan
+    plan = _json.loads(published.read_text(encoding="utf-8"))
+    score = FS.score_plan(plan, published, cohort)
+    published_score = _json.loads(
+        (repo / "research" / "2026-11-22-forward-score"
+         / "score_2026-11-13.json").read_text(encoding="utf-8"))
+    record("the tracked cohort reproduces the published expectation exactly",
+           score["expected_fills_for_this_cohort"]
+           == published_score["expected_fills_for_this_cohort"]
+           and score["n_filled"] == published_score["n_filled"],
+           f"recomputed={score['expected_fills_for_this_cohort']}/"
+           f"{score['n_filled']} published="
+           f"{published_score['expected_fills_for_this_cohort']}/"
+           f"{published_score['n_filled']}")
+
+    # --- 4. MUST-FAIL: the fill is computed, not a constant --------------
+    tampered = _json.loads(_json.dumps(plan))
+    for s in tampered["signals"]:
+        s["entry_s1"] = float(s["entry_s1"]) * 1.10
+    tscore = FS.score_plan(tampered, published, cohort)
+    record("MUST-FAIL moving every entry level changes what filled",
+           tscore["n_filled"] != score["n_filled"],
+           f"original filled={score['n_filled']} tampered={tscore['n_filled']}")
+
+    # --- 5. the page renders it, and renders nothing without it ---------
+    html = BTR.render_forward(pub)
+    record("the track-record page renders the forward record",
+           "forward 記錄" in html and str(pub.get("totals", {}).get("n_filled", 0))
+           in html,
+           f"rendered={len(html)} chars")
+    record("without a published record the page renders no section at all",
+           BTR.render_forward({}) == "" and BTR.render_forward({}) is not None,
+           "an empty record must produce no markup")
+
+
+def t_every_signal_carries_an_executability_tier() -> None:
+    """Item 1: the executability tier, and the win rate's denominator.
+
+    The tier says whether a plan could have been filled on the session it
+    was worked. It is judged by ONE classifier, shared with the research
+    that measures it over the backtest — two implementations would let the
+    published label and the measured label drift apart, which is the whole
+    failure this work exists to prevent.
+
+    A live plan's tier is UNJUDGED, because the session it is judged on has
+    not happened yet. The test asserts that too: a tier that quietly said
+    FILLABLE for a plan that never had an entry session would be a label
+    that means something else.
+    """
+    import build_home as BH
+    import build_v2_signals as BVS
+    import feature_gate as FG
+    import tiers as T
+
+    repo = Path(__file__).resolve().parent.parent
+
+    # --- 1. the classifier itself, in both directions ---------------------
+    halted = {"open": 100.0, "high": 100.0, "low": 100.0, "close": 100.0,
+              "volume": 0}
+    normal = {"open": 105.0, "high": 106.0, "low": 99.0, "close": 104.0,
+              "volume": 1000}
+    record("MUST-FAIL a halted day classifies UNFILLABLE",
+           T.classify_bar(halted, 99.0)[0] == T.TIER_UNFILLABLE,
+           str(T.classify_bar(halted, 99.0)))
+    record("MUST-FAIL a normal fill day classifies FILLABLE",
+           T.classify_bar(normal, 100.0)[0] == T.TIER_FILLABLE,
+           str(T.classify_bar(normal, 100.0)))
+    record("MUST-FAIL a day with missing bars classifies UNJUDGED",
+           T.classify_bar(None, 100.0)[0] == T.TIER_UNJUDGED,
+           str(T.classify_bar(None, 100.0)))
+    record("MUST-FAIL a missing bar is never FILLABLE or UNFILLABLE",
+           T.classify_bar(None, 100.0)[0] not in (T.TIER_FILLABLE,
+                                                  T.TIER_UNFILLABLE),
+           str(T.classify_bar(None, 100.0)))
+
+    # --- 2. the research uses the SAME classifier -------------------------
+    research_tiers = repo / "scripts" / "research" / "executability.py"
+    txt = research_tiers.read_text(encoding="utf-8")
+    record("the research module imports the shared classifier",
+           "from tiers import" in txt and "def classify_bar" not in txt,
+           "a second implementation would let the labels drift apart")
+
+    # --- 3. the feature off attaches nothing ------------------------------
+    record("the executability tier feature is off by default",
+           FG.on("executability") is False, str(FG.enabled()))
+    payload: dict = {}
+    rows = [{"market": "us200", "symbol": "AAA", "entry_s1": 9.0}]
+    attached = BVS.attach_executability_if_enabled(payload, rows)
+    record("the feature off attaches no tier and no denominator counts",
+           attached is False and "executability" not in payload
+           and "execution_tier" not in rows[0],
+           f"attached={attached} keys={sorted(payload)}")
+
+    # --- 4. the feature on ------------------------------------------------
+    orig_on = FG.on
+    FG.on = lambda feature: feature == "executability"
+    try:
+        payload = {}
+        rows = [{"market": "us200", "symbol": "AAA", "entry_s1": 9.0,
+                 "dist_to_entry_pct": -3.0}]
+        attached = BVS.attach_executability_if_enabled(payload, rows)
+    finally:
+        FG.on = orig_on
+
+    record("the feature on attaches a tier to every plan",
+           attached is True and rows[0].get("execution_tier") == "UNJUDGED",
+           f"attached={attached} tier={rows[0].get('execution_tier')}")
+    record("a live plan's tier says UNJUDGED, because its session is ahead",
+           rows[0].get("execution_tier_label") == "未判定",
+           f"label={rows[0].get('execution_tier_label')}")
+
+    # --- 5. the denominator counts come from the tracked artifact ---------
+    by_mkt = (payload.get("executability") or {}).get("by_market") or {}
+    csv_path = (repo / "research" / "2026-11-11-credibility"
+                / "item1_tier_counts.csv")
+    import csv as _csv
+    want = {}
+    for r in _csv.DictReader(open(csv_path, encoding="utf-8")):
+        if r.get("population") != "published_signals":
+            continue
+        if r.get("window") != "post_2023":
+            continue
+        want[r["market"]] = (int(r["n"]), int(r["UNFILLABLE"]))
+    ok = all(
+        by_mkt.get(m, {}).get("n_published_signals") == n
+        and by_mkt.get(m, {}).get("n_excluded_from_denominator") == u
+        for m, (n, u) in want.items())
+    record("the denominator counts are the tracked artifact's own numbers",
+           ok and bool(want), f"published={by_mkt} artifact={want}")
+
+    # --- 6. the renderer shows it, and shows nothing without it ----------
+    sig = {"symbol": "AAA", "market": "us200", "last_close": 10.0,
+           "entry_s1": 9.0, "stop": 8.5, "stop_dist_pct": 5.0,
+           "dist_to_entry_pct": -3.0}
+    plain = BH.render_v2_card(dict(sig))
+    tiered = BH.render_v2_card(dict(sig, execution_tier="UNJUDGED",
+                                    execution_tier_label="未判定",
+                                    execution_tier_reason="入場 session 尚未收市"))
+    record("a row without the tier renders exactly as before",
+           "可成交分級" not in plain, "the off path must render nothing new")
+    record("a row with the tier shows the tier label",
+           "未判定" in tiered and "可成交分級" in tiered,
+           f"rendered={'未判定' in tiered}")
+
+
+def t_the_deploy_gate_reads_the_live_page_back() -> None:
+    """Item 4: an independent read-back, and the three-layer receipt.
+
+    The gate as it stood checked the artefacts ABOUT TO BE PUBLISHED. It
+    could not see the failure where the build succeeded, the deploy went
+    out, and the live page still shows the previous build.
+
+    The read-back layer reads the LIVE page — the CDN's copy, over the
+    network — and compares its stamp with what was published. The manifest
+    is the thing being CHECKED; it is never the thing that checks itself.
+    """
+    import deploy_gate as DG
+
+    manifest = {"count": 0}
+    good = '<span>數據截至 2026-11-20</span><span>0 個 v2 訊號</span>'
+    stale = '<span>數據截至 2026-11-19</span><span>0 個 v2 訊號</span>'
+    wrong_count = '<span>數據截至 2026-11-20</span><span>99 個 v2 訊號</span>'
+
+    ok_layer = DG.readback_layer(manifest, "2026-11-20", good, "fixture")
+    stale_layer = DG.readback_layer(manifest, "2026-11-20", stale, "fixture")
+    count_layer = DG.readback_layer({"count": 99}, "2026-11-20", good, "fixture")
+
+    record("a live page that matches the build passes the read-back",
+           ok_layer["ok"] is True, str(ok_layer.get("failures")))
+    record("MUST-FAIL a live page showing the previous build's date is rejected",
+           stale_layer["ok"] is False and stale_layer["failures"],
+           f"failures={stale_layer.get('failures')}")
+    record("MUST-FAIL a live page showing a different plan count is rejected",
+           count_layer["ok"] is False and count_layer["failures"],
+           f"failures={count_layer.get('failures')}")
+    record("MUST-FAIL a live page carrying no stamp at all is rejected",
+           DG.readback_layer(manifest, "2026-11-20", "<html></html>",
+                             "fixture")["ok"] is False,
+           "an unreadable page must not pass")
+
+    # the independence claim, stated rather than assumed
+    record("the read-back names a source the build pipeline does not write",
+           stale_layer.get("independent") is True
+           and str(stale_layer.get("source")) != ""
+           and DG.LIVE_URL.startswith("https://"),
+           f"source={stale_layer.get('source')} live_url={DG.LIVE_URL}")
+    record("the read-back records WHY its source is independent",
+           "does not write" in str(stale_layer.get("why_independent", ""))
+           or "cannot agree" in str(stale_layer.get("why_independent", "")),
+           str(stale_layer.get("why_independent"))[:80])
+
+    # the three-layer receipt
+    receipt = DG.three_layer_receipt({"ok": True}, {"ok": True}, stale_layer)
+    record("a run with (a) and (b) but a failed (c) is STALE, not done",
+           receipt["status"] == "STALE" and receipt["complete"] is False,
+           f"status={receipt.get('status')} complete={receipt.get('complete')}")
+    full = DG.three_layer_receipt({"ok": True}, {"ok": True}, ok_layer)
+    record("all three layers green is DONE",
+           full["status"] == "DONE" and full["complete"] is True,
+           f"status={full.get('status')}")
+    record("the receipt names all three layers",
+           set(full["layers"]) == {"a_build", "b_published", "c_readback"},
+           str(sorted(full["layers"])))
+
+    # the real thing, when there is a network
+    html, source = DG.fetch_live()
+    if not html:
+        record_skip("the live page can be fetched and its stamp read",
+                    "no network in this environment")
+    else:
+        stamp = DG.live_stamp(html)
+        record("the live page's stamp can be read",
+               bool(stamp["asof"]) and stamp["count"] is not None,
+               f"source={source} stamp={stamp}")
+
+
+def t_the_methodology_states_the_confirmation_cost() -> None:
+    """2026-11-22: /methodology states what the confirmation window costs.
+
+    §4.5 shipped the close-hold entry rule and measured whether it makes
+    money, but never said what it COSTS: the overnight gap between the
+    session that confirmed the signal and the session that fills it. The
+    section is behind its own flag, reads every number from the tracked
+    research artifact, and reports the negative placebo result as measured.
+
+    Both directions are asserted: the numbers must equal the artifact's
+    numbers, and the feature must be COMPLETELY inert while its flag is
+    off — not one character of the section appears.
+    """
+    import feature_gate as FG
+    import rewrite_methodology_v2 as RM
+
+    repo = Path(__file__).resolve().parent.parent
+    art_path = (repo / "research" / "2026-11-11-credibility"
+                / "item2_confirmation_cost.json")
+    art = json.loads(art_path.read_text(encoding="utf-8"))
+
+    # --- 1. the flag, and what OFF means ---------------------------------
+    record("the confirmation-cost feature is off by default",
+           FG.on("confirmation") is False, str(FG.enabled()))
+    record("the feature off renders no section at all",
+           RM._confirm_cost_block() == "",
+           repr(RM._confirm_cost_block()[:120]))
+
+    # --- 2. the flag on -------------------------------------------------
+    orig_on = FG.on
+    FG.on = lambda feature: feature == "confirmation"
+    try:
+        block = RM._confirm_cost_block()
+    finally:
+        FG.on = orig_on
+    record("the feature on renders a section", len(block) > 400, f"len={len(block)}")
+
+    # every measured number in the section must be the artifact's number
+    missing = []
+    for mkt in ("us200", "jp200"):
+        m = art["markets"][mkt]
+        fr = m["filter_rate"]
+        gd = m["gap_distribution"]
+        want = [
+            f"{fr['train']['false_signal_filter_rate_pct']:.2f}%",
+            f"{fr['test']['false_signal_filter_rate_pct']:.2f}%",
+            f"{fr['train']['touch_only_n']:,}",
+            f"{fr['test']['close_hold_n']:,}",
+            f"{gd['n']:,}",
+            f"{gd['p90_abs_gap_pct']:.4f}%",
+            f"{gd['p99_abs_gap_pct']:.4f}%",
+            f"{gd['share_gap_gt_3atr']:.3f}%",
+        ]
+        for w in want:
+            if w not in block:
+                missing.append(f"{mkt}:{w}")
+    record("every measured number in the section comes from the artifact",
+           not missing, f"missing={missing}")
+    record("the section quotes the artifact's own basis sentence",
+           art["basis"][:30] in block, "")
+
+    # --- 3. the negative result is reported, not smoothed over -----------
+    bullets = re.findall(r"<li>(.*?)</li>", block, re.S)
+    by_mkt = {}
+    for b in bullets:
+        for mk, lab in (("us200", "美股"), ("jp200", "日股")):
+            if f"<b>{lab}</b>" in b:
+                by_mkt[mk] = b
+    ns = art["placebo_hypothesis"]["not_supported_in"]
+    sup = art["placebo_hypothesis"]["supported_in"]
+    bad = []
+    for mk in ns:
+        if "方向唔成立" not in by_mkt.get(mk, ""):
+            bad.append(f"{mk} should say 不成立")
+    for mk in sup:
+        if "方向成立" not in by_mkt.get(mk, ""):
+            bad.append(f"{mk} should say 成立")
+    record("the placebo verdict is reported per market as measured",
+           not bad, f"bad={bad} ns={ns} sup={sup}")
+
+    # --- 4. MUST-FAIL: the numbers are READ, not typed -------------------
+    # A tampered artifact must move the published numbers and the published
+    # verdict. If the section had a hand-typed copy, this would not fire.
+    tampered = json.loads(art_path.read_text(encoding="utf-8"))
+    tampered["markets"]["us200"]["gap_distribution"]["share_gap_gt_3atr"] = 9.999
+    tampered["markets"]["us200"]["real_vs_placebo"]["share_gap_gt_3atr"] = {
+        "diff_pp": 1.0, "hypothesis_supported": True,
+        "placebo": 0.1, "real": 9.999, "real_gt_placebo": True}
+    tmp = Path("/tmp") / "w9_item2_tampered.json"
+    tmp.write_text(json.dumps(tampered, ensure_ascii=False), encoding="utf-8")
+    orig_art = RM._CONFIRM_ARTIFACT
+    RM._CONFIRM_ARTIFACT = tmp
+    try:
+        FG.on = lambda feature: feature == "confirmation"
+        tblock = RM._confirm_cost_block()
+    finally:
+        FG.on = orig_on
+        RM._CONFIRM_ARTIFACT = orig_art
+    record("a tampered artifact moves the published number",
+           "9.999%" in tblock and "0.186%" not in tblock,
+           f"tampered_block_has_9.999={'9.999%' in tblock}")
+    record("a tampered artifact moves the published verdict",
+           "方向唔成立" not in tblock.split("日股")[0]
+           and "方向成立" in tblock,
+           "the us200 bullet must flip to 成立 when the artifact says so")
+
+    # --- 5. MUST-FAIL: a missing artifact renders nothing ---------------
+    RM._CONFIRM_ARTIFACT = Path("/tmp") / "w9_no_such_item2_artifact.json"
+    try:
+        FG.on = lambda feature: feature == "confirmation"
+        mblock = RM._confirm_cost_block()
+    finally:
+        FG.on = orig_on
+        RM._CONFIRM_ARTIFACT = orig_art
+    record("a missing artifact renders no section (fail closed)",
+           mblock == "", repr(mblock[:120]))
+
+    # --- 6. the page carries it ------------------------------------------
+    FG.on = lambda feature: feature == "confirmation"
+    try:
+        body = RM.build_body()
+    finally:
+        FG.on = orig_on
+    record("the generated page body carries the section when on",
+           "4.5b" in body and "確認期成本" in body, "")
+    # the real gate, not a patched one: the flag really is off
+    body_off = RM.build_body()
+    record("the generated page body carries nothing when off",
+           "4.5b" not in body_off, "")
+
+
+def t_the_cautionary_side_reaches_the_reader() -> None:
+    """2026-11-22: the cautionary side of a signal reaches the reader.
+
+    Item 5 asks a question a hit rate cannot: did the reader get BOTH
+    sides of the signal at once? The producer publishes each plan's
+    cautionary facts in one list, the page prints that same list, and the
+    page says how much of it actually got through.
+
+    Both directions are asserted: the labels must reach the rendered page,
+    and the feature must be COMPLETELY inert while its flag is off — no
+    payload field, no column, no line, no wording.
+    """
+    import build_dashboard as BD
+    import build_home as BH
+    import build_v2_signals as BVS
+    import directional as D
+    import feature_gate as FG
+    import mobile_nav as MN
+
+    # --- 1. the flag, and what OFF means ---------------------------------
+    record("the directional-coverage feature is off by default",
+           FG.on("directional") is False, str(FG.enabled()))
+
+    base = {"market": "us200", "entry_s1": 100.0, "stop": 95.0,
+            "exit_rule": "buy fill 後第 5 個交易日收市離場（無固定目標）",
+            "last_close": 102.0, "dist_to_entry_pct": -2.0, "stop_dist_pct": -5.0,
+            "ret_5d_pct": 1.0, "shares_at_1pct_risk": 10, "lot_size": 1,
+            "risk_pct_actual": 0.5, "notional_pct": 5.0, "size_note": "",
+            "asof": "2026-11-20"}
+
+    def _row(symbol, **kw):
+        r = dict(base)
+        r["symbol"] = symbol
+        r.update(kw)
+        return r
+
+    rows = [_row("AAA"),
+            _row("BBB", shares_at_1pct_risk=0, risk_pct_actual=0.0,
+                 size_note="按 1 手（1 股）計 —— 本日唔落單")]
+    payload = {}
+    attached = BVS.attach_directional_if_enabled(payload, rows)
+    record("the feature off attaches no caution field",
+           attached is False
+           and all("caution" not in r for r in rows)
+           and "caution" not in payload,
+           f"attached={attached} keys={sorted(payload)}")
+
+    # --- 2. the flag on -------------------------------------------------
+    orig_on = FG.on
+    FG.on = lambda feature: feature == "directional"
+    try:
+        live = [_row("AAA"),
+                _row("BBB", shares_at_1pct_risk=0, risk_pct_actual=0.0,
+                     size_note="按 1 手（1 股）計 —— 本日唔落單")]
+        payload_live = {}
+        attached_live = BVS.attach_directional_if_enabled(payload_live, live)
+    finally:
+        FG.on = orig_on
+
+    record("the feature on attaches a caution field to every row",
+           attached_live is True and all("caution" in r for r in live),
+           f"attached={attached_live}")
+    c_aaa = live[0]["caution"]
+    c_bbb = live[1]["caution"]
+    record("a clean plan carries no caution",
+           c_aaa["labels"] == [] and c_aaa["noise"] is False, str(c_aaa))
+    record("a plan that cannot be sized carries the noise label",
+           c_bbb["labels"] == ["本日唔落單"] and c_bbb["noise"] is True,
+           str(c_bbb))
+
+    tier_row = _row("CCC", execution_tier="UNJUDGED",
+                     context_labels={"too_extended": True, "rs_above_index": False})
+    unknown_row = _row("DDD",
+                       context_labels={"too_extended": False, "rs_above_index": None})
+    strong_row = _row("EEE",
+                       context_labels={"too_extended": False, "rs_above_index": True})
+    FG.on = lambda feature: feature == "directional"
+    try:
+        for r in (tier_row, unknown_row, strong_row):
+            BVS.attach_directional_if_enabled({}, [r])
+    finally:
+        FG.on = orig_on
+    record("the published tier and the cautionary context become labels",
+           tier_row["caution"]["labels"] == ["未判定", "貼近箱頂", "弱過大盤"],
+           str(tier_row["caution"]))
+    record("an unknown relative strength invents no caution",
+           "弱過大盤" not in unknown_row["caution"]["labels"],
+           str(unknown_row["caution"]))
+    record("a strong relative strength is not a caution",
+           strong_row["caution"]["labels"] == [], str(strong_row["caution"]))
+
+    # the page and the measurement must not be able to disagree
+    probe = dict(tier_row)
+    shared = D.caution_labels(probe)
+    record("the producer's list and the shared classifier agree",
+           shared == tier_row["caution"]["labels"],
+           f"shared={shared} producer={tier_row['caution']['labels']}")
+
+    # --- 3. the page prints them ----------------------------------------
+    # 弱過大盤 is the cautionary direction of the context labels, and the
+    # card does NOT print it as a tag — so it is the label the caution
+    # element has to carry.
+    card_sig = dict(base)
+    card_sig["symbol"] = "AAA"
+    card_sig["context_labels"] = {"too_extended": False, "rs_above_index": False}
+    card_sig["caution"] = {"labels": ["弱過大盤"], "noise": False}
+    card = BH.render_v2_card(card_sig)
+    record("the signal card prints the caution label",
+           "弱過大盤" in card and "警示" in card, card[:200])
+
+    action = BD.render_v2_action_card(
+        dict(card_sig, market="us200"), "us200", None)
+    record("the ticker action card prints the caution label",
+           "弱過大盤" in action and "警示" in action, action[:200])
+
+    # a label the card ALREADY prints must not be printed twice
+    dup_sig = dict(base)
+    dup_sig["symbol"] = "AAA"
+    dup_sig["context_labels"] = {"too_extended": True, "rs_above_index": True}
+    dup_sig["caution"] = {"labels": ["貼近箱頂"], "noise": False}
+    dup_card = BH.render_v2_card(dup_sig)
+    dup_visible = D.visible_text(dup_card)
+    record("a caution the card already shows is not printed twice",
+           dup_visible.count("貼近箱頂") == 1 and "警示" not in dup_visible,
+           f"visible_count={dup_visible.count('貼近箱頂')}")
+
+    # --- 4. the plan table and the coverage line ------------------------
+    shown = [_row("AAA"),
+             _row("BBB", shares_at_1pct_risk=0, risk_pct_actual=0.0,
+                  size_note="按 1 手（1 股）計 —— 本日唔落單"),
+             _row("CCC", context_labels={"too_extended": True,
+                                         "rs_above_index": True})]
+    FG.on = lambda feature: feature == "directional"
+    try:
+        for r in shown:
+            BVS.attach_directional_if_enabled({}, [r])
+    finally:
+        FG.on = orig_on
+    block = MN.render_v2_block("US", payload={"signals": shown})
+    record("the plan table prints the caution column",
+           "貼近箱頂" in block and "警示</th>" in block, block[:200])
+
+    record("the published coverage line counts the plans it shows",
+           "方向覆蓋" in block
+           and "1 張帶警示" in block
+           and "1 張嘅警示印喺同一行" in block,
+           "")
+
+    # MUST-FAIL: the whole-page measurement cannot tell whose label it
+    # found. Two plans carry the same caution; only one of them prints it
+    # in its own row. The whole-page check calls BOTH rendered (the label
+    # is somewhere on the page); the per-row check must call only the one
+    # whose own row carries it.
+    p_a = {"symbol": "AAA", "entry_s1": 100.0, "stop": 95.0, "exit_rule": "x",
+           "caution": {"labels": ["貼近箱頂"], "noise": False},
+           "context_labels": {"too_extended": True, "rs_above_index": True}}
+    p_b = dict(p_a, symbol="BBB")
+    row_a = "<tr><td>AAA</td></tr>"
+    row_b = "<tr><td>BBB · 貼近箱頂</td></tr>"
+    whole = D.coverage([p_a, p_b], row_a + row_b)
+    per_row = MN._row_coverage([(p_a, row_a), (p_b, row_b)])
+    record("MUST-FAIL the whole-page measurement counts another plan's label",
+           whole["n_caution_rendered"] == 2
+           and per_row["n_caution_rendered"] == 1
+           and per_row["missing"] == ["AAA"],
+           f"whole={whole['n_caution_rendered']} per_row={per_row}")
+
+    # MUST-FAIL: a caution that only exists in a data attribute is not
+    # visible text, so it has not reached the reader.
+    hidden = ({"symbol": "CCC", "entry_s1": 100.0, "stop": 95.0,
+               "exit_rule": "x", "caution": {"labels": ["貼近箱頂"], "noise": False},
+               "context_labels": {"too_extended": True, "rs_above_index": True}},
+              "<tr><td data-caution='貼近箱頂'>CCC</td></tr>")
+    cov_hidden = MN._row_coverage([hidden])
+    record("MUST-FAIL a caution hidden in a data attribute does not count",
+           cov_hidden["n_with_caution"] == 1
+           and cov_hidden["n_caution_rendered"] == 0,
+           str(cov_hidden))
+
+    # --- 5. the feature off changes nothing ------------------------------
+    off_rows = [_row("AAA"),
+                _row("BBB", shares_at_1pct_risk=0, risk_pct_actual=0.0,
+                     size_note="按 1 手（1 股）計 —— 本日唔落單")]
+    off_block = MN.render_v2_block("US", payload={"signals": off_rows})
+    record("the feature off renders no caution column and no coverage line",
+           "方向覆蓋" not in off_block and "警示" not in off_block
+           and "貼近箱頂" not in off_block,
+           "")
+    record("the tier column exists only when the payload carries tiers",
+           "可成交分級" not in off_block, "")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--json", action="store_true")
@@ -5974,7 +6764,13 @@ def main() -> int:
                t_sprint3_outcome_matches_the_artifact,
                t_edge_to_alpha_is_recorded_and_artifact_derived,
                t_edge_to_alpha_c_is_recorded_and_artifact_derived,
-               t_a2_receipt_is_present_and_pinned):
+               t_a2_receipt_is_present_and_pinned,
+               t_presentation_shows_the_historical_fill_rate,
+               t_the_site_publishes_its_own_forward_record,
+               t_every_signal_carries_an_executability_tier,
+               t_the_deploy_gate_reads_the_live_page_back,
+               t_the_methodology_states_the_confirmation_cost,
+               t_the_cautionary_side_reaches_the_reader):
         print(f"\n{fn.__doc__.splitlines()[0] if fn.__doc__ else fn.__name__}")
         try:
             fn()

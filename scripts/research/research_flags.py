@@ -8,9 +8,27 @@ file so that no production build path ever mentions these names:
   * `write_config` refuses unknown flag names, so a typo cannot silently
     create a flag that nothing reads
 
-The four flags are the ones the spec names. Item 5 (directional coverage) is
-NOT here: the spec marks it PROPOSED and explicitly says "Kenneth to approve
-or drop", so it is not implemented and not registered.
+The flags are the ones the spec names, plus Item 5 (directional coverage),
+which Kenneth approved on 2026-11-22 ("跟住做 Item 1/2/4 加埋 Item 5，一樣 flag
+OFF").
+
+2026-11-22 — these flags now gate PRODUCTION wiring, not just analysis. When
+this registry was written, nothing in production read these names, and the
+whole point of keeping them here was that they could not reach the build path.
+That is no longer true: Item 1 puts a tier column on the signal list, Item 2
+adds a block to /methodology, Item 4 changes the A2 read-back, and Item 5
+adds a coverage section — all four need a production surface.
+
+How that is done WITHOUT breaking the original guard:
+
+  * scripts/feature_gate.py owns the mapping from a feature key to a flag
+    name, so no build script ever spells a flag name;
+  * a build script never imports this package — it goes through feature_gate,
+    which reads this registry lazily;
+  * the NUMBERS come from tracked artifacts under research/, not from running
+    this package inside the build;
+  * every flag here is OFF, so the production surface is inert until a flag
+    is turned on, and the self-tests assert that.
 """
 from __future__ import annotations
 
@@ -33,6 +51,9 @@ FLAG_MEANING = {
     "gate_independence_flag": (
         "Item 4: A2 read-back verifies the LIVE page (not the build manifest); "
         "three-layer receipt; hard gate on entry-count vs executed-count"),
+    "directional_coverage_flag": (
+        "Item 5: measure and render two-sided coverage of the signal list — "
+        "the cautionary side must reach the reader, not just the bullish side"),
 }
 
 ALL_FLAGS = tuple(FLAG_MEANING)

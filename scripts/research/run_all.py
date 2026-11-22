@@ -65,6 +65,30 @@ def w(path: Path, text: str) -> None:
     print(f"  → {path.relative_to(REPO)}")
 
 
+def _union_cols(rows: list[dict]) -> list[str]:
+    """Every column any row has, in first-seen order.
+
+    2026-11-22: this used to be list(rows[0].keys()). A row whose keys
+    differed from the FIRST row's had its extra columns silently dropped by
+    extrasaction="ignore". That is how the Item 2 filter-rate columns ended
+    up blank in item2_gap_distribution.csv: the file mixed gap rows and
+    filter-rate rows, the first row decided the header, and the
+    filter-rate rows' six columns had nowhere to go.
+
+    A CSV whose header depends on row order is a CSV that silently loses
+    data. The header must be the union, or the rows must be split into
+    files whose rows share one shape.
+    """
+    cols: list[str] = []
+    seen: set[str] = set()
+    for r in rows:
+        for k in r.keys():
+            if k not in seen:
+                seen.add(k)
+                cols.append(k)
+    return cols
+
+
 def wcsv_gz(path: Path, rows: list[dict], cols: list[str] | None = None) -> None:
     """Same as wcsv but gzip. The candidate pool is 458k rows — 38 MB of CSV
     is a poor thing to put in a git repository, and the file is regenerated
@@ -75,7 +99,7 @@ def wcsv_gz(path: Path, rows: list[dict], cols: list[str] | None = None) -> None
         path.write_bytes(b"")
         print(f"  → {path.relative_to(REPO)}  (empty)")
         return
-    cols = cols or list(rows[0].keys())
+    cols = cols or _union_cols(rows)
     with gzip.open(path, "wt", newline="", encoding="utf-8") as fh:
         wr = csv.DictWriter(fh, fieldnames=cols, extrasaction="ignore")
         wr.writeheader()
@@ -90,7 +114,7 @@ def wcsv(path: Path, rows: list[dict], cols: list[str] | None = None) -> None:
         path.write_text("", encoding="utf-8")
         print(f"  → {path.relative_to(REPO)}  (empty)")
         return
-    cols = cols or list(rows[0].keys())
+    cols = cols or _union_cols(rows)
     with path.open("w", newline="", encoding="utf-8") as fh:
         wr = csv.DictWriter(fh, fieldnames=cols, extrasaction="ignore")
         wr.writeheader()
@@ -375,10 +399,11 @@ def item2(trades_by_mkt: dict) -> dict:
             "placebo_has_power": pl.get("has_power"),
         })
     fr = out["filter_rate"].get("markets") or {}
+    filter_rows = []
     for mkt, wins in fr.items():
         for win, c in wins.items():
-            gap_rows.append({
-                "market": mkt, "population": f"filter rate {win}",
+            filter_rows.append({
+                "market": mkt, "window": win,
                 "n": c["touch_only_n"],
                 "false_signal_filter_rate_pct": c["false_signal_filter_rate_pct"],
                 "rejected_by_filter_n": c["rejected_by_filter_n"],
@@ -386,7 +411,13 @@ def item2(trades_by_mkt: dict) -> dict:
                 "close_hold_avg_pct": c["close_hold_avg_pct"],
                 "lift_pp": c["lift_pp"],
             })
+    # 2026-11-22: the filter-rate rows used to be appended to the gap rows
+    # in ONE file, so the two row shapes shared one header and the
+    # filter-rate columns were silently dropped. They are two different
+    # measurements and they now have two files, each with one row shape —
+    # which is also what this module's docstring has always claimed.
     wcsv(OUT / "item2_gap_distribution.csv", gap_rows)
+    wcsv(OUT / "item2_filter_rate.csv", filter_rows)
     return out
 
 

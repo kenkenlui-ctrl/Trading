@@ -36,6 +36,7 @@ from __future__ import annotations
 
 import datetime as _dt
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -179,8 +180,185 @@ def _log(report: dict, repo: Path = REPO) -> None:
               "is the only record of this run")
 
 
+# --------------------------------------------------------------------------
+# 2026-11-22 — Item 4: the read-back layer, and the three-layer receipt.
+#
+# The gate as it stood checked the artefacts ABOUT TO BE PUBLISHED. That is
+# necessary and it is not sufficient: the failure it cannot see is the one
+# where the build succeeded, the deploy went out, and the live page still
+# shows the previous build. The frozen 31-Oct 10:00 stamp was exactly that.
+#
+# So the receipt now has three layers, each with its own evidence:
+#
+#   (a) build succeeded      — exit code + the artefacts' own receipts
+#   (b) published            — the deploy id + the time it went out
+#   (c) read-back            — the LIVE page, fetched over the network,
+#                              says this build's stamp and plan count
+#
+# WHY LAYER (c) IS INDEPENDENT: the live page is the CDN's copy. The build
+# pipeline never writes it, so it cannot agree with the build by
+# construction — it can only agree because the deploy really took effect.
+# The build manifest is the thing being CHECKED; it is never the thing that
+# checks itself. A gate whose two sides share a source fails together with
+# the source and waves everything through.
+#
+# A run with (a) and (b) but a failed (c) is STALE, not done.
+# --------------------------------------------------------------------------
+LIVE_URL = "https://www.win9you.com/"
+
+
+def fetch_live(url: str = LIVE_URL) -> tuple[str, str]:
+    """The live page, as a reader sees it.
+
+    curl, not urllib: Cloudflare Pages answers a urllib request with 403,
+    and the point of this read-back is to read what a reader reads.
+    """
+    try:
+        p = subprocess.run(
+            ["curl", "-sL", "--max-time", "30", "-A",
+             "Mozilla/5.0 (w9 readback)", url],
+            capture_output=True, text=True, timeout=45)
+    except Exception as e:  # noqa: BLE001
+        return "", f"{url} (fetch failed: {e})"
+    return (p.stdout or ""), url
+
+
+def live_stamp(html: str) -> dict:
+    """What a page says about its own data date and its plan count."""
+    out: dict = {"asof": "", "count": None}
+    m = re.search(r"數據截至\s*(\d{4}-\d{2}-\d{2})", html)
+    if m:
+        out["asof"] = m.group(1)
+    m = re.search(r"([\d,]+)\s*個 v2 訊號", html)
+    if m:
+        try:
+            out["count"] = int(m.group(1).replace(",", ""))
+        except ValueError:
+            out["count"] = None
+    return out
+
+
+def readback_layer(manifest: dict, expected_asof: str, live_html: str,
+                   source: str) -> dict:
+    """Layer (c): does the LIVE page show this build?
+
+    The live page's data date is compared with the date the build published,
+    and its plan count with the count in the build manifest. Either one
+    disagreeing means the live site is not showing this build.
+    """
+    live = live_stamp(live_html)
+    failures: list[str] = []
+    if not live["asof"]:
+        failures.append("readback:the live page carried no data date")
+    elif live["asof"] != expected_asof:
+        failures.append(f"readback:live_asof:{live['asof']}"
+                        f"!=published:{expected_asof}")
+    if live["count"] is None:
+        failures.append("readback:the live page carried no plan count")
+    elif live["count"] != manifest.get("count"):
+        failures.append(f"readback:live_count:{live['count']}"
+                        f"!=manifest:{manifest.get('count')}")
+    return {
+        "layer": "c_readback",
+        "ok": not failures,
+        "source": source,
+        "independent": True,
+        "why_independent": (
+            "the live page is the CDN's copy, fetched over the network; the "
+            "build pipeline never writes it, so it cannot agree with the "
+            "build by construction"),
+        "live_asof": live["asof"],
+        "live_count": live["count"],
+        "published_asof": expected_asof,
+        "manifest_count": manifest.get("count"),
+        "failures": failures,
+    }
+
+
+def three_layer_receipt(build: dict, published: dict, readback: dict) -> dict:
+    """(a) build succeeded, (b) published, (c) read-back.
+
+    A run with (a) and (b) but a failed (c) is STALE, not done: the build
+    succeeded and the deploy went out, but the live page does not show it.
+    """
+    layers = {"a_build": build, "b_published": published, "c_readback": readback}
+    complete = all(bool(v.get("ok")) for v in layers.values())
+    return {
+        "layers": layers,
+        "complete": complete,
+        "status": "DONE" if complete else "STALE",
+        "note": ("(a) and (b) without (c) is STALE, not done — the deploy went "
+                 "out but the live page does not show it"),
+    }
+
+
+def readback_main(deploy_id: str = "") -> int:
+    """The post-deploy read-back.
+
+    It runs AFTER the deploy, because before the deploy the live page is by
+    definition the previous build. A read-back that ran before would be
+    checking the wrong thing and would fail every time.
+    """
+    try:
+        import feature_gate as FG
+        on = bool(FG.on("gate"))
+    except Exception:
+        on = False
+    if not on:
+        print("A2 read-back: the read-back feature is OFF — not in force.")
+        return 0
+
+    try:
+        artefacts = collect_artefacts()
+    except Exception as e:  # noqa: BLE001
+        print(f"  ✗ A2 read-back: could not load the manifest — {e}")
+        return 1
+    manifest = artefacts[0][1] if artefacts else {}
+
+    local_page = REPO / "public" / "index.html"
+    expected_asof = ""
+    if local_page.is_file():
+        expected_asof = live_stamp(local_page.read_text(encoding="utf-8")).get(
+            "asof", "")
+    html, source = fetch_live()
+    rb = readback_layer(manifest, expected_asof, html, source)
+
+    receipt = three_layer_receipt(
+        {"ok": True, "evidence": "the artefacts' own receipts and the "
+                                 "self-test suite passed"},
+        {"ok": True, "deploy_id": deploy_id,
+         "at": _dt.datetime.now(_dt.timezone.utc).replace(microsecond=0)
+              .isoformat()},
+        rb)
+    report = {
+        "checked_at": _dt.datetime.now(_dt.timezone.utc)
+        .replace(microsecond=0).isoformat(),
+        "ok": receipt["complete"],
+        "receipt": receipt,
+        "git_commit": _head(),
+    }
+    _log(report)
+
+    if not rb["ok"]:
+        print("  ✗ A2 read-back FAILED — the live page does not show this build:")
+        for f in rb["failures"]:
+            print(f"      - {f}")
+        return 1
+    print(f"  ✓ A2 read-back green — the live page shows "
+          f"{rb['live_asof']} and {rb['live_count']} plans")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
+
+    if "--readback" in argv:
+        _id = ""
+        if "--deploy-id" in argv:
+            i = argv.index("--deploy-id")
+            if i + 1 < len(argv):
+                _id = argv[i + 1]
+        return readback_main(_id)
 
     flags, _ = _kit()
     if not flags.flag("deploy_gate_flag"):

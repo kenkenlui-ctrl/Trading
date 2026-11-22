@@ -77,8 +77,120 @@ def _size_cell(r: dict) -> str:
             f'<div style="font-size:.68rem;opacity:.6">{r.get("size_note", "")}</div>')
 
 
-def render_v2_block(market: str) -> str:
+def _plan_count_card(asof: str, pres: dict, key: str) -> tuple[str, str, str]:
+    """The label, the sub-line and the rate line of the plan-count card.
+
+    Split out of the renderer so a test can drive both branches without
+    writing a published file. With no presentation block in the payload the
+    card keeps its old wording byte for byte — including the unqualified
+    "今日", because a feature that is off must change nothing at all.
+
+    2026-11-22: "今日限價單" was a relative claim about a build that is
+    frozen the moment it ships. When the payload carries the rates, the
+    card names the session the batch was published for and the session its
+    entry belongs to instead.
+    """
+    head = (pres.get("headline") or {}).get(key) or {}
+    rate = head.get("fill_rate_pct")
+    nplans = head.get("n_plans")
+    entry = (pres.get("entry_sessions") or {}).get(key)
+    if rate is None:
+        return ("今日限價單", "以 S1 掛單，僅下一個交易日有效", "")
+    label = f"{asof} 收市限價單"
+    sub = ("以 S1 掛單，僅下一個交易日有效"
+           + (f"（入場日 {entry}）" if entry else ""))
+    rate_html = ('<div style="font-size:0.72rem;opacity:0.65">'
+                 f'歷史成交率 <b>{rate}%</b>'
+                 + (f"（{nplans:,} 個計劃母體）" if nplans else "")
+                 + "</div>")
+    return (label, sub, rate_html)
+
+
+def _caution_labels(r: dict, shown=None) -> list[str]:
+    """The cautionary labels this plan carries that the shown list omits.
+
+    Read from the payload's caution field: the producer publishes the
+    list, this table prints it. With the feature off there is no field,
+    the list is empty, and the table says nothing new.
+    """
+    c = (r or {}).get("caution") or {}
+    labels = [str(x).strip() for x in (c.get("labels") or []) if str(x).strip()]
+    already = {str(x).strip() for x in (shown or []) if str(x).strip()}
+    return [x for x in labels if x not in already]
+
+_MKT_LABEL = {"us200": "美股", "jp200": "日股", "hk200": "港股"}
+
+def _row_coverage(row_html: list) -> dict:
+    """Per-row coverage: did each plan's caution reach the reader, in ITS row.
+
+    2026-11-22: this used to measure the WHOLE page against every plan.
+    That is unsound here and the number it produced was worthless. The
+    table shows 40 of the market's plans, and the caution vocabulary is
+    four labels, so as soon as one shown row carried a label, EVERY
+    unshown plan carrying the same label counted as "rendered". Measured
+    against the market's full published set it came out 100.0% no matter
+    what the renderer did — a headline that looks perfect and says
+    nothing.
+
+    So the measurement is per row: a plan's caution counts as rendered
+    only when the text is inside THAT row. The shared classifier decides
+    what a plan's cautionary facts are; this decides where they had to be.
+
+    The line it produces carries counts only. It never repeats a caution's
+    text: a measurement that names the label it is looking for would find
+    it.
+    """
+    try:
+        import sys
+        from pathlib import Path
+        p = str(Path(__file__).resolve().parent / "v2engine")
+        if p not in sys.path:
+            sys.path.insert(0, p)
+        import directional as _D
+    except Exception:
+        return {"n_with_caution": 0, "n_caution_rendered": 0, "missing": []}
+    n_with = 0
+    n_rendered = 0
+    missing = []
+    for r, h in row_html:
+        c = _D.coverage([r], h)
+        if not c.get("n_with_caution"):
+            continue
+        n_with += 1
+        if c.get("n_caution_rendered"):
+            n_rendered += 1
+        else:
+            missing.append(r.get("symbol"))
+    return {"n_with_caution": n_with, "n_caution_rendered": n_rendered,
+            "missing": missing}
+
+
+def _coverage_line(block: str, row_html: list, total: int = 0,
+                   market: str = "") -> str:
+    """Measure and state how much of the cautionary side reached the reader."""
+    token = "<!--w9:directional-coverage-->"
+    if token not in block:
+        return block
+    cov = _row_coverage(row_html)
+    if not cov.get("n_with_caution"):
+        return block.replace(token, "")
+    gone = cov.get("missing") or []
+    line = (
+        chr(10) + '    <p style="font-size:0.75rem;opacity:0.75;margin-top:8px">'
+        "<b>方向覆蓋</b>：本頁列出嘅 {shown} 張限價單（{mkt}共 {total} 張已發佈計劃）入面，"
+        "{wc} 張帶警示，{cr} 張嘅警示印喺同一行"
+        + ("；未印到嘅：" + "、".join(str(x) for x in gone) if gone else "")
+        + "。</p>"
+    ).format(shown=len(row_html), total=total or len(row_html),
+             mkt=_MKT_LABEL.get(market, market),
+             wc=cov["n_with_caution"], cr=cov["n_caution_rendered"])
+    return block.replace(token, line)
+def render_v2_block(market: str, payload: dict | None = None) -> str:
     """Primary v2 limit-buy plan block for a hub page.
+
+    `payload` is the published v2-signals document. It is read from disk
+    when it is not given, so a caller can render the block from an
+    in-memory payload without writing a published file.
 
     Reads public/v2-signals.json (written by scripts/build_v2_signals.py from
     our own OHLC). The *rules* are ours to state; the *performance* figures
@@ -88,13 +200,16 @@ def render_v2_block(market: str) -> str:
     import json
     from pathlib import Path
 
-    p = Path(__file__).resolve().parent.parent / "public" / "v2-signals.json"
-    if not p.exists():
-        return ""
-    try:
-        d = json.loads(p.read_text(encoding="utf-8"))
-    except Exception:
-        return ""
+    if payload is not None:
+        d = payload
+    else:
+        p = Path(__file__).resolve().parent.parent / "public" / "v2-signals.json"
+        if not p.exists():
+            return ""
+        try:
+            d = json.loads(p.read_text(encoding="utf-8"))
+        except Exception:
+            return ""
 
     key = market.lower() + "200"
     rows = [r for r in d.get("signals", []) if r.get("market") == key]
@@ -122,6 +237,71 @@ def render_v2_block(market: str) -> str:
     src = d.get("performance_source", "")
     asof = rows[0].get("asof", "")
 
+    # 2026-11-22 — the historical fill rate block. READ from the payload:
+    # this file never asks whether a feature is enabled, it renders the
+    # fields that are there. With the feature off there is no field and the
+    # card keeps its old wording byte for byte.
+    pres = d.get("presentation") or {}
+    _count_label, _count_sub, _rate_html = _plan_count_card(asof, pres, key)
+
+    # 2026-11-22 — the tier column (Item 1) and the caution column (Item 5)
+    # are BOTH conditional on the payload. The tier header used to be
+    # printed unconditionally while its cells were empty when the feature
+    # was off, so the table's columns did not line up. A column that exists
+    # only when it has cells is the only version that is always true.
+    shown = rows[:40]
+    _has_tier = any(r.get("execution_tier_label") for r in shown)
+    _has_caution = any(_caution_labels(r) for r in shown)
+    _tier_th = ('\n        <th style="text-align:right">可成交分級</th>'
+                if _has_tier else "")
+    _caution_th = ('\n        <th style="text-align:right">警示</th>'
+                   if _has_caution else "")
+
+    def _tier_cell(r):
+        """The plan's executability tier (Item 1).
+
+        Empty when the payload carries no tier: the feature is off, or the
+        row was never produced by the tiered producer.
+        """
+        if not _has_tier:
+            return ""
+        label = r.get("execution_tier_label")
+        if not label:
+            return '<td class="cell-right mono"></td>'
+        why = r.get("execution_tier_reason", "")
+        return (f'<td class="cell-right mono" title="{why}">{label}</td>')
+
+    def _caution_cell(r):
+        """The plan's cautionary labels (Item 5).
+
+        The producer publishes them and this table prints them. The tier is
+        already printed in its own column, so it is not repeated here.
+        """
+        if not _has_caution:
+            return ""
+        labels = _caution_labels(r, [r.get("execution_tier_label")]
+                                 if _has_tier else [])
+        if not labels:
+            return '<td class="cell-right mono"></td>'
+        tip = ("警示（只讀）：呢個計劃嘅風險一邊，"
+               "唔會移除訊號、唔會改入場規則")
+        return (f'<td class="cell-right mono" title="{tip}">'
+                + " · ".join(labels) + "</td>")
+
+    def _rate_cell(r):
+        """This row's own distance-bucket historical fill rate.
+
+        A rate from the wrong bucket is a number that looks right and is
+        not, so a row with no bucket gets no rate at all.
+        """
+        rate = r.get("dist_bucket_fill_rate_pct")
+        if rate is None:
+            return ""
+        return ('<div style="font-size:0.68rem;opacity:0.6">'
+                f'歷史 {rate:.2f}%</div>'
+                '<div style="font-size:0.62rem;opacity:0.45">'
+                f'{r.get("dist_bucket_desc", "")}</div>')
+
     # 2026-10-05: this used to be a hard-coded "third-party, not verified
     # by us". That was true while the numbers came from the 2026-10-01
     # audit, but the shipped rule now carries our own close-hold
@@ -131,6 +311,18 @@ def render_v2_block(market: str) -> str:
     third_party = bool(d.get("performance_is_third_party"))
     prov = ("第三方回測數字，非本站自行驗證" if third_party
             else "本站自測數字 · 含收市企穩 S1 條件 · 見方法論頁")
+    # 2026-11-22 — Item 1: the published win rate's denominator says how
+    # many published plans were ruled UNFILLABLE and dropped from it.
+    ex_m = ((d.get("executability") or {}).get("by_market") or {}).get(key) or {}
+    if ex_m:
+        _denom_html = (
+            '<div style="font-size:0.68rem;opacity:0.6;margin-top:4px">'
+            f'已剔除 {int(ex_m.get("n_excluded_from_denominator") or 0)} 單不可成交'
+            f'（{int(ex_m.get("n_published_signals") or 0):,} 單已發佈計劃 · 2023–26）'
+            '</div>')
+    else:
+        _denom_html = ""
+
     stat = ""
     if oos:
         w95 = oos.get("win95") or [None, None]
@@ -143,6 +335,7 @@ def render_v2_block(market: str) -> str:
             f'<div style="font-size:1.15rem;margin:2px 0">勝率 {oos.get("win_pct")}%{ci}</div>'
             f'<div style="font-size:0.75rem;opacity:0.7">平均淨 {oos.get("avg_net_pct")}%／單 '
             f'· n = {oos.get("n"):,}（2023–26）</div>'
+            f'{_denom_html}'
             f'<div style="font-size:0.68rem;opacity:0.5;margin-top:4px">'
             f'{prov}</div></div>'
         )
@@ -154,23 +347,30 @@ def render_v2_block(market: str) -> str:
         f"無目標價，第 {rules.get('exit','').split()[-3] if rules.get('exit') else 10} 個交易日收市離場",
     ])
 
-    trs = "".join(
-        f"<tr><td class=\"mono\"><a href=\"/{key}/ticker/{r['symbol']}\" "
-        f"style=\"color:var(--fg)\">{r['symbol']}</a></td>"
-        f"<td class=\"cell-right mono\">{r['last_close']:.2f}</td>"
-        f"<td class=\"cell-right mono text-accent\">{r['entry_s1']:.2f}</td>"
-        f"<td class=\"cell-right mono\">{r['dist_to_entry_pct']:.2f}%</td>"
-        f"<td class=\"cell-right mono text-bear\">{r['stop']:.2f}</td>"
-        f"<td class=\"cell-right mono\">{r['stop_dist_pct']:.2f}%</td>"
-        f"<td class=\"cell-right mono\">{r['ret_5d_pct']:.2f}%</td>"
-        f"<td class=\"cell-right mono\">{_size_cell(r)}</td></tr>"
-        for r in rows[:40]
-    )
+    _row_html = [
+        (r,
+         f"<tr><td class=\"mono\"><a href=\"/{key}/ticker/{r['symbol']}\" "
+         f"style=\"color:var(--fg)\">{r['symbol']}</a></td>"
+         f"<td class=\"cell-right mono\">{r['last_close']:.2f}</td>"
+         f"<td class=\"cell-right mono text-accent\">{r['entry_s1']:.2f}</td>"
+         f"<td class=\"cell-right mono\">{r['dist_to_entry_pct']:.2f}%" f"{_rate_cell(r)}</td>"
+         f"{_tier_cell(r)}"
+         f"{_caution_cell(r)}"
+         f"<td class=\"cell-right mono text-bear\">{r['stop']:.2f}</td>"
+         f"<td class=\"cell-right mono\">{r['stop_dist_pct']:.2f}%</td>"
+         f"<td class=\"cell-right mono\">{r['ret_5d_pct']:.2f}%</td>"
+         f"<td class=\"cell-right mono\">{_size_cell(r)}</td></tr>"
+         )
+        for r in shown
+    ]
+    trs = "".join(h for _r, h in _row_html)
+    trs = "".join(h for _r, h in _row_html)
     more = (f'<p style="font-size:0.75rem;opacity:0.6;margin-top:8px">'
             f'另有 {len(rows) - 40} 張限價單未列出，按 5 日跌幅由大到小排序（最超賣優先）。</p>'
             if len(rows) > 40 else "")
 
-    return f"""
+    _cov_token = "<!--w9:directional-coverage-->"
+    block = f"""
 <div class="container" style="margin:22px 0 6px">
   <div class="info-card" style="border-left:3px solid var(--accent)">
     <h2 style="margin-top:0">v2 交易計劃 · T-1 {asof} 收市</h2>
@@ -180,9 +380,10 @@ def render_v2_block(market: str) -> str:
     </p>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:12px">
       <div class="idx-card" style="border:1px solid var(--border);border-radius:8px;padding:10px 12px">
-        <div style="font-size:0.7rem;opacity:0.6">今日限價單</div>
+        <div style="font-size:0.7rem;opacity:0.6">{_count_label}</div>
         <div style="font-size:1.15rem">{len(rows)}</div>
-        <div style="font-size:0.72rem;opacity:0.65">以 S1 掛單，僅下一個交易日有效</div>
+        <div style="font-size:0.72rem;opacity:0.65">{_count_sub}</div>
+        {_rate_html}
       </div>
       {stat}
     </div>
@@ -200,7 +401,7 @@ def render_v2_block(market: str) -> str:
     <table style="width:100%;font-size:0.82rem">
       <thead><tr>
         <th>代號</th><th style="text-align:right">T-1 收市</th>
-        <th style="text-align:right">入場 S1</th><th style="text-align:right">距離</th>
+        <th style="text-align:right">入場 S1</th><th style="text-align:right">距離</th>{_tier_th}{_caution_th}
         <th style="text-align:right">止損</th><th style="text-align:right">止損幅度</th>
         <th style="text-align:right">5 日</th>
         <th style="text-align:right">股數</th>
@@ -208,7 +409,7 @@ def render_v2_block(market: str) -> str:
       <tbody>{trs}</tbody>
     </table>
     </div>
-    {more}
+    {more}{_cov_token}
     <p style="font-size:0.72rem;opacity:0.55;margin-top:10px">
       績效數字來源：{src}（{prov}）。
       過往表現不代表未來結果，非投資建議。每單優勢不等於跑贏大市 —— 限制見方法論頁。
@@ -216,6 +417,7 @@ def render_v2_block(market: str) -> str:
   </div>
 </div>
 """
+    return _coverage_line(block, _row_html, total=len(rows), market=key)
 
 
 def render_v2_status_for_ticker(market: str, safe: str,

@@ -1,0 +1,612 @@
+{
+  "generated_at": "2026-11-22T18:44:32+0800",
+  "item": "Item 5 — directional coverage",
+  "spec": "docs/website-improvements-2026-11-11.md",
+  "mode": "research only — no production change, no deploy; directional_coverage_flag stays OFF",
+  "module": "scripts/research/directional_coverage.py",
+  "definitions": {
+    "item": "Item 5 — directional coverage. Candidate paragraph in docs/website-improvements-2026-11-11.md (2026-11-14 addendum); approved by Kenneth on 2026-11-22.",
+    "flag": "directional_coverage_flag",
+    "flag_default": "OFF",
+    "question": "judge the signal pipeline by head-signal directional coverage, not hit-rate averages — whether contradictory facts from BOTH sides reach a human together",
+    "unit_of_measurement": "one published signal (not one trade)",
+    "caution_source": "sig['caution']['labels'] — the PRODUCER's list, read verbatim. This module never re-derives what counts as a caution.",
+    "extra_caution_sources": "sig['execution_tier'] and sig['context_labels'] — both already published on the signal row, and named by the spec as part of the cautionary side.",
+    "bullish_labels": [
+      "入場位 S1",
+      "止損 3×ATR",
+      "離場規則"
+    ],
+    "bullish_sources": {
+      "入場位 S1": "the signal's entry level",
+      "止損 3×ATR": "the signal's stop",
+      "離場規則": "the signal's exit rule"
+    },
+    "direction_rule": "the plan's direction gates the bullish side: only a long plan carries bullish facts. The v2 engine publishes long-only plans, so a plan without a stated direction is a long plan.",
+    "cautionary_labels": "the producer's caution labels, plus: 不可成交 / 已回踩S1但收市企唔穩 / 未判定 / 貼近箱頂 / 弱過大盤",
+    "tier_labels": {
+      "UNJUDGED": "未判定",
+      "UNFILLABLE": "不可成交",
+      "REACHED_S1_NOT_HELD": "已回踩S1但收市企唔穩"
+    },
+    "context_labels": {
+      "too_extended == True": "貼近箱頂",
+      "rs_above_index == False": "弱過大盤"
+    },
+    "rs_none_rule": "rs_above_index is None when the 250-session ROC could not be computed; None is NOT False, so an unknown relative strength does not invent a caution.",
+    "noise_label": "本日唔落單",
+    "noise_meaning": "machine noise: the order could not be sized (cannot buy one lot)",
+    "noise_exclusion_rule": "a signal whose ONLY caution is the noise label leaves the feedback pool entirely (it is not a signal anyone can act on). A signal carrying the noise label AND a real caution stays in the pool — the real caution is still information.",
+    "coverage_formula": "n_caution_rendered / n_with_caution * 100 over the signals that should have shown a caution; 0 when there are none",
+    "rendered_rule": "a signal counts as rendered only when the page's VISIBLE text contains every one of its cautionary labels. Text that only exists inside a data attribute, a script block, a comment or a style block is not visible and does not count.",
+    "rendered_rule_known_limitation": "the check is whole-page containment of the visible text: a label rendered for a DIFFERENT symbol also satisfies it. The fixture keeps every label unique to one symbol so the fixture numbers are unambiguous.",
+    "single_sided_rule": "a pool signal that carried a bullish fact and NO cautionary fact at all — the pipeline defect this item is about",
+    "conflict_rule": "a pool signal carrying BOTH a bullish fact and a cautionary fact enters the focus queue as a pair (bullish label, cautionary label)",
+    "dedupe_rule": "cautionary labels are deduplicated, order preserved"
+  },
+  "fixture": {
+    "description": "synthetic signals + a page rendered by this module's own helper; no live data, no network",
+    "n_signals": 9,
+    "html_bytes": 2919,
+    "html_path": "research/2026-11-11-credibility/item5_directional_coverage_fixture.html",
+    "signals": [
+      {
+        "market": "us200",
+        "symbol": "FIX_AAPL",
+        "asof": "2026-11-20",
+        "entry_s1": 100.0,
+        "stop": 95.0,
+        "exit_rule": "buy fill 後第 5 個交易日收市離場（無固定目標）",
+        "direction": "long",
+        "caution": {
+          "labels": [],
+          "noise": false
+        },
+        "context_labels": {
+          "too_extended": true,
+          "rs_above_index": true
+        }
+      },
+      {
+        "market": "us200",
+        "symbol": "FIX_MSFT",
+        "asof": "2026-11-20",
+        "entry_s1": 250.0,
+        "stop": 238.0,
+        "exit_rule": "buy fill 後第 5 個交易日收市離場（無固定目標）",
+        "direction": "long",
+        "caution": {
+          "labels": [],
+          "noise": false
+        }
+      },
+      {
+        "market": "us200",
+        "symbol": "FIX_NOISE",
+        "asof": "2026-11-20",
+        "entry_s1": 50.0,
+        "stop": 48.0,
+        "exit_rule": "buy fill 後第 5 個交易日收市離場（無固定目標）",
+        "direction": "long",
+        "caution": {
+          "labels": [
+            "本日唔落單"
+          ],
+          "noise": true
+        }
+      },
+      {
+        "market": "us200",
+        "symbol": "FIX_TIER",
+        "asof": "2026-11-20",
+        "entry_s1": 30.0,
+        "stop": 28.0,
+        "exit_rule": "buy fill 後第 5 個交易日收市離場（無固定目標）",
+        "direction": "long",
+        "caution": {
+          "labels": [],
+          "noise": false
+        },
+        "execution_tier": "UNFILLABLE"
+      },
+      {
+        "market": "us200",
+        "symbol": "FIX_RSWEAK",
+        "asof": "2026-11-20",
+        "entry_s1": 70.0,
+        "stop": 66.0,
+        "exit_rule": "buy fill 後第 5 個交易日收市離場（無固定目標）",
+        "direction": "long",
+        "caution": {
+          "labels": [],
+          "noise": false
+        },
+        "context_labels": {
+          "too_extended": false,
+          "rs_above_index": false
+        }
+      },
+      {
+        "market": "us200",
+        "symbol": "FIX_NOTE",
+        "asof": "2026-11-20",
+        "entry_s1": 12.0,
+        "stop": 11.0,
+        "exit_rule": "buy fill 後第 5 個交易日收市離場（無固定目標）",
+        "direction": "long",
+        "caution": {
+          "labels": [
+            "估值貴"
+          ],
+          "noise": false
+        }
+      },
+      {
+        "market": "us200",
+        "symbol": "FIX_UNJUDGED",
+        "asof": "2026-11-20",
+        "entry_s1": 80.0,
+        "stop": 76.0,
+        "exit_rule": "buy fill 後第 5 個交易日收市離場（無固定目標）",
+        "direction": "long",
+        "caution": {
+          "labels": [],
+          "noise": false
+        },
+        "execution_tier": "UNJUDGED"
+      },
+      {
+        "market": "us200",
+        "symbol": "FIX_REACHED",
+        "asof": "2026-11-20",
+        "entry_s1": 45.0,
+        "stop": 42.0,
+        "exit_rule": "buy fill 後第 5 個交易日收市離場（無固定目標）",
+        "direction": "long",
+        "caution": {
+          "labels": [],
+          "noise": false
+        },
+        "execution_tier": "REACHED_S1_NOT_HELD"
+      },
+      {
+        "market": "us200",
+        "symbol": "FIX_NOISE2",
+        "asof": "2026-11-20",
+        "entry_s1": 60.0,
+        "stop": 57.0,
+        "exit_rule": "buy fill 後第 5 個交易日收市離場（無固定目標）",
+        "direction": "long",
+        "caution": {
+          "labels": [
+            "本日唔落單",
+            "止損緊"
+          ],
+          "noise": true
+        }
+      }
+    ],
+    "render_plan": {
+      "FIX_AAPL": {
+        "貼近箱頂": "visible"
+      },
+      "FIX_MSFT": {},
+      "FIX_NOISE": {
+        "本日唔落單": "omitted"
+      },
+      "FIX_TIER": {
+        "不可成交": "visible"
+      },
+      "FIX_RSWEAK": {
+        "弱過大盤": "attribute_only"
+      },
+      "FIX_NOTE": {
+        "估值貴": "visible"
+      },
+      "FIX_UNJUDGED": {
+        "未判定": "visible"
+      },
+      "FIX_REACHED": {
+        "已回踩S1但收市企唔穩": "visible"
+      },
+      "FIX_NOISE2": {
+        "本日唔落單": "omitted",
+        "止損緊": "visible"
+      }
+    }
+  },
+  "measurement": {
+    "n_pool": 8,
+    "n_noise_excluded": 1,
+    "n_noise_labeled_in_pool": 1,
+    "n_with_caution": 7,
+    "n_caution_rendered": 5,
+    "coverage_pct": 71.43,
+    "n_single_sided": 1,
+    "n_conflicts": 7,
+    "conflicts": [
+      {
+        "symbol": "FIX_AAPL",
+        "bullish": [
+          "入場位 S1",
+          "止損 3×ATR",
+          "離場規則"
+        ],
+        "cautionary": [
+          "貼近箱頂"
+        ],
+        "pairs": [
+          [
+            "入場位 S1",
+            "貼近箱頂"
+          ],
+          [
+            "止損 3×ATR",
+            "貼近箱頂"
+          ],
+          [
+            "離場規則",
+            "貼近箱頂"
+          ]
+        ]
+      },
+      {
+        "symbol": "FIX_TIER",
+        "bullish": [
+          "入場位 S1",
+          "止損 3×ATR",
+          "離場規則"
+        ],
+        "cautionary": [
+          "不可成交"
+        ],
+        "pairs": [
+          [
+            "入場位 S1",
+            "不可成交"
+          ],
+          [
+            "止損 3×ATR",
+            "不可成交"
+          ],
+          [
+            "離場規則",
+            "不可成交"
+          ]
+        ]
+      },
+      {
+        "symbol": "FIX_RSWEAK",
+        "bullish": [
+          "入場位 S1",
+          "止損 3×ATR",
+          "離場規則"
+        ],
+        "cautionary": [
+          "弱過大盤"
+        ],
+        "pairs": [
+          [
+            "入場位 S1",
+            "弱過大盤"
+          ],
+          [
+            "止損 3×ATR",
+            "弱過大盤"
+          ],
+          [
+            "離場規則",
+            "弱過大盤"
+          ]
+        ]
+      },
+      {
+        "symbol": "FIX_NOTE",
+        "bullish": [
+          "入場位 S1",
+          "止損 3×ATR",
+          "離場規則"
+        ],
+        "cautionary": [
+          "估值貴"
+        ],
+        "pairs": [
+          [
+            "入場位 S1",
+            "估值貴"
+          ],
+          [
+            "止損 3×ATR",
+            "估值貴"
+          ],
+          [
+            "離場規則",
+            "估值貴"
+          ]
+        ]
+      },
+      {
+        "symbol": "FIX_UNJUDGED",
+        "bullish": [
+          "入場位 S1",
+          "止損 3×ATR",
+          "離場規則"
+        ],
+        "cautionary": [
+          "未判定"
+        ],
+        "pairs": [
+          [
+            "入場位 S1",
+            "未判定"
+          ],
+          [
+            "止損 3×ATR",
+            "未判定"
+          ],
+          [
+            "離場規則",
+            "未判定"
+          ]
+        ]
+      },
+      {
+        "symbol": "FIX_REACHED",
+        "bullish": [
+          "入場位 S1",
+          "止損 3×ATR",
+          "離場規則"
+        ],
+        "cautionary": [
+          "已回踩S1但收市企唔穩"
+        ],
+        "pairs": [
+          [
+            "入場位 S1",
+            "已回踩S1但收市企唔穩"
+          ],
+          [
+            "止損 3×ATR",
+            "已回踩S1但收市企唔穩"
+          ],
+          [
+            "離場規則",
+            "已回踩S1但收市企唔穩"
+          ]
+        ]
+      },
+      {
+        "symbol": "FIX_NOISE2",
+        "bullish": [
+          "入場位 S1",
+          "止損 3×ATR",
+          "離場規則"
+        ],
+        "cautionary": [
+          "本日唔落單",
+          "止損緊"
+        ],
+        "pairs": [
+          [
+            "入場位 S1",
+            "本日唔落單"
+          ],
+          [
+            "入場位 S1",
+            "止損緊"
+          ],
+          [
+            "止損 3×ATR",
+            "本日唔落單"
+          ],
+          [
+            "止損 3×ATR",
+            "止損緊"
+          ],
+          [
+            "離場規則",
+            "本日唔落單"
+          ],
+          [
+            "離場規則",
+            "止損緊"
+          ]
+        ]
+      }
+    ],
+    "per_signal": [
+      {
+        "symbol": "FIX_AAPL",
+        "in_pool": true,
+        "excluded": null,
+        "bullish": [
+          "入場位 S1",
+          "止損 3×ATR",
+          "離場規則"
+        ],
+        "cautionary": [
+          "貼近箱頂"
+        ],
+        "rendered": true,
+        "missing_labels": []
+      },
+      {
+        "symbol": "FIX_MSFT",
+        "in_pool": true,
+        "excluded": null,
+        "bullish": [
+          "入場位 S1",
+          "止損 3×ATR",
+          "離場規則"
+        ],
+        "cautionary": [],
+        "rendered": null,
+        "missing_labels": []
+      },
+      {
+        "symbol": "FIX_NOISE",
+        "in_pool": false,
+        "excluded": "noise_only",
+        "bullish": [
+          "入場位 S1",
+          "止損 3×ATR",
+          "離場規則"
+        ],
+        "cautionary": [
+          "本日唔落單"
+        ],
+        "rendered": null
+      },
+      {
+        "symbol": "FIX_TIER",
+        "in_pool": true,
+        "excluded": null,
+        "bullish": [
+          "入場位 S1",
+          "止損 3×ATR",
+          "離場規則"
+        ],
+        "cautionary": [
+          "不可成交"
+        ],
+        "rendered": true,
+        "missing_labels": []
+      },
+      {
+        "symbol": "FIX_RSWEAK",
+        "in_pool": true,
+        "excluded": null,
+        "bullish": [
+          "入場位 S1",
+          "止損 3×ATR",
+          "離場規則"
+        ],
+        "cautionary": [
+          "弱過大盤"
+        ],
+        "rendered": false,
+        "missing_labels": [
+          "弱過大盤"
+        ]
+      },
+      {
+        "symbol": "FIX_NOTE",
+        "in_pool": true,
+        "excluded": null,
+        "bullish": [
+          "入場位 S1",
+          "止損 3×ATR",
+          "離場規則"
+        ],
+        "cautionary": [
+          "估值貴"
+        ],
+        "rendered": true,
+        "missing_labels": []
+      },
+      {
+        "symbol": "FIX_UNJUDGED",
+        "in_pool": true,
+        "excluded": null,
+        "bullish": [
+          "入場位 S1",
+          "止損 3×ATR",
+          "離場規則"
+        ],
+        "cautionary": [
+          "未判定"
+        ],
+        "rendered": true,
+        "missing_labels": []
+      },
+      {
+        "symbol": "FIX_REACHED",
+        "in_pool": true,
+        "excluded": null,
+        "bullish": [
+          "入場位 S1",
+          "止損 3×ATR",
+          "離場規則"
+        ],
+        "cautionary": [
+          "已回踩S1但收市企唔穩"
+        ],
+        "rendered": true,
+        "missing_labels": []
+      },
+      {
+        "symbol": "FIX_NOISE2",
+        "in_pool": true,
+        "excluded": null,
+        "bullish": [
+          "入場位 S1",
+          "止損 3×ATR",
+          "離場規則"
+        ],
+        "cautionary": [
+          "本日唔落單",
+          "止損緊"
+        ],
+        "rendered": false,
+        "missing_labels": [
+          "本日唔落單"
+        ]
+      }
+    ]
+  },
+  "independent_recompute": {
+    "n_pool": 8,
+    "n_noise_excluded": 1,
+    "n_with_caution": 7,
+    "n_caution_rendered": 5,
+    "coverage_pct": 71.43,
+    "n_single_sided": 1,
+    "n_conflicts": 7,
+    "conflict_symbols": [
+      "FIX_AAPL",
+      "FIX_TIER",
+      "FIX_RSWEAK",
+      "FIX_NOTE",
+      "FIX_UNJUDGED",
+      "FIX_REACHED",
+      "FIX_NOISE2"
+    ]
+  },
+  "numbers_note": "every number in 'measurement' is produced by directional_coverage.coverage() over the fixture, and 'independent_recompute' re-derives the same numbers from the fixture declaration by a second implementation. No figure in this file is typed by hand.",
+  "self_test": {
+    "passed": true,
+    "arms": [
+      {
+        "arm": "classify",
+        "passed": true,
+        "detail": "PASS arm 1 — caution yields a label; no caution invents none"
+      },
+      {
+        "arm": "noise",
+        "passed": true,
+        "detail": "PASS arm 2 — noise-only excluded from the pool; control proves the arm fires and is not over-broad"
+      },
+      {
+        "arm": "coverage_drops",
+        "passed": true,
+        "detail": "PASS arm 3 — removing the caution text drops coverage (and a data attribute does not count)"
+      },
+      {
+        "arm": "conflict",
+        "passed": true,
+        "detail": "PASS arm 4 — a conflicted signal is in the focus queue and is not counted as single-sided"
+      },
+      {
+        "arm": "no_hand_typed_numbers",
+        "passed": true,
+        "detail": "PASS arm 5 — every number in the artifact is computed from the fixture and re-derived independently"
+      }
+    ]
+  },
+  "source_paths": {
+    "module": "scripts/research/directional_coverage.py",
+    "spec": "docs/website-improvements-2026-11-11.md",
+    "artifact": "research/2026-11-11-credibility/item5_directional_coverage.json",
+    "fixture_page": "research/2026-11-11-credibility/item5_directional_coverage_fixture.html"
+  }
+}

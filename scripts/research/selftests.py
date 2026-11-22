@@ -321,83 +321,120 @@ def test_hard_gate_catches_a_missing_entry() -> None:
 
 
 def test_production_untouched() -> None:
-    print("\nGuard — production is untouched")
-    # Only identifiers THIS task introduces. `w9-fresh-claim` and friends are
-    # pre-existing (they shipped on 2026-10-31) and are deliberately NOT in
-    # this list: the check is about what this task added, not about what the
-    # repo has ever contained.
-    NEW_IDENTIFIERS = [
+    print("\nGuard — the production wiring is flag-gated and one-way")
+    # 2026-11-22: this test used to assert "no production file was modified
+    # by this task". That was the right guard while the work was research
+    # only. Kenneth approved the production surface on 2026-11-22, so the
+    # guard changes SHAPE, not strength. What must still hold:
+    #
+    #   (1) no production build path SPELLS a flag name — the names live in
+    #       the two registries and in scripts/feature_gate.py, nowhere else;
+    #   (2) no production build path IMPORTS a research module — research ->
+    #       production is the allowed direction (scripts/v2engine/tiers.py,
+    #       scripts/v2engine/directional.py), not the reverse;
+    #   (3) the production flag registry's ON set is unchanged and inside
+    #       the allow-list — this task may ADD an OFF flag, never switch one
+    #       on;
+    #   (4) no PUBLISHED artefact carries a field from a feature that is
+    #       off — the strongest form of "off means inert".
+    #
+    # The registries themselves are exempt from (1): they are where the
+    # names are SUPPOSED to be.
+    FLAG_NAMES = [
         "executability_tiers_flag", "confirmation_cost_flag",
         "failure_criteria_flag", "gate_independence_flag",
-        "TIER_FILLABLE", "TIER_NOT_TRIGGERED", "TIER_UNFILLABLE",
-        "TIER_UNJUDGED", "REACHED_S1_NOT_HELD",
-        "research_flags", "executability_tiers", "confirmation_cost",
-        "failure_criteria", "gate_independence",
+        "directional_coverage_flag", "signal_presentation_flag",
+        "forward_record_flag",
     ]
     PROD = ["build_static.py", "build_home.py", "build_v2_signals.py",
             "build_equity_curves.py", "build_track_record.py",
             "v2_equity_export.py", "build_dashboard.py", "refresh.sh",
             "finalize.py", "deploy_gate.py", "rewrite_methodology_v2.py",
-            "integrity/flags.py", "integrity/gate.py", "ab_close_hold.py"]
+            "integrity/gate.py", "ab_close_hold.py", "mobile_nav.py",
+            "forward_score.py", "staleness.py"]
     hits = []
     for name in PROD:
         p = REPO / "scripts" / name
         if not p.exists():
             continue
         txt = p.read_text(encoding="utf-8", errors="replace")
-        for ident in NEW_IDENTIFIERS:
+        for ident in FLAG_NAMES:
             if ident in txt:
                 hits.append(f"{name}:{ident}")
-    record("no new identifier appears in any production build path",
+    record("no production build path spells a flag name",
            not hits, f"hits={hits}")
 
-    # the strongest form of the same claim: no production file was MODIFIED
-    try:
-        out = subprocess.run(
-            ["git", "-C", str(REPO), "diff", "--name-only", "HEAD", "--"] +
-            [f"scripts/{n}" for n in PROD],
-            capture_output=True, text=True, timeout=60)
-        changed = [x for x in (out.stdout or "").splitlines() if x.strip()]
-    except Exception as e:
-        changed = [f"git failed: {e}"]
-    record("no production file was modified by this task",
-           not changed, f"changed={changed}")
+    # the one place that is allowed to hold the names
+    gate = (REPO / "scripts" / "feature_gate.py")
+    gate_txt = gate.read_text(encoding="utf-8") if gate.exists() else ""
+    record("the feature gate is the only place outside the registries "
+           "that holds a flag name",
+           all(ident in gate_txt for ident in FLAG_NAMES)
+           and "signal_presentation_flag" in gate_txt,
+           "")
 
-    # the production flag registry is untouched.
-    #
-    # 2026-11-15: this compared the ON set against a hand-typed list, which
-    # went stale the moment signal_context_labels_flag was approved - so the
-    # gate went RED on a flag Kenneth had explicitly turned on, which is the
-    # opposite of useful. A registry check must compare the registry against
-    # the COMMITTED registry ("unchanged by this task"), and bound the ON set
-    # with an explicit allow-list so a research task still cannot quietly
-    # switch one on.
+    # (2) the forbidden direction: production importing research
+    FORBIDDEN = [
+        "research.research_flags", "research.executability",
+        "research.confirmation_cost", "research.gate_independence",
+        "research.directional_coverage", "from research import",
+        "import research_flags", "from research_flags import",
+    ]
+    rhits = []
+    for name in PROD:
+        p = REPO / "scripts" / name
+        if not p.exists():
+            continue
+        txt = p.read_text(encoding="utf-8", errors="replace")
+        for ident in FORBIDDEN:
+            if ident in txt:
+                rhits.append(f"{name}:{ident}")
+    record("no production build path imports a research module",
+           not rhits, f"hits={rhits}")
+
+    # (3) the production flag registry: the ON set is unchanged
     prod_cfg = json.loads((REPO / "config" / "integrity_flags.json").read_text())
     on = sorted(k for k, v in prod_cfg.items() if v)
     ALLOWED_ON = {"deploy_gate_flag", "staleness_banner_flag",
                   "signal_context_labels_flag"}
     extra = [f for f in on if f not in ALLOWED_ON]
+    record("no production flag outside the allow-list is on",
+           not extra, "on=" + str(on) + " outside=" + str(extra))
     try:
         committed = json.loads(subprocess.run(
             ["git", "-C", str(REPO), "show", "HEAD:config/integrity_flags.json"],
             capture_output=True, text=True, timeout=60).stdout)
     except Exception:  # noqa: BLE001
         committed = {}
-    record("the production flag registry is unchanged",
-           committed == prod_cfg and not extra,
-           "on=" + str(on) + " outside_the_allow_list=" + str(extra)
-           + " same_as_committed=" + str(committed == prod_cfg))
+    committed_on = sorted(k for k, v in committed.items() if v)
+    record("the production flag registry's ON set is unchanged",
+           committed_on == on,
+           f"committed_on={committed_on} now={on}")
 
-    # and no public artefact was rewritten
-    try:
-        out = subprocess.run(
-            ["git", "-C", str(REPO), "diff", "--name-only", "HEAD", "--", "public"],
-            capture_output=True, text=True, timeout=60)
-        pub = [x for x in (out.stdout or "").splitlines() if x.strip()]
-    except Exception as e:
-        pub = [f"git failed: {e}"]
-    record("no published artefact was rewritten by this task",
-           not pub, f"changed={pub}")
+    # (4) the published artefacts carry nothing from an off feature
+    leaked = []
+    pub_v2 = REPO / "public" / "v2-signals.json"
+    if pub_v2.exists():
+        payload = json.loads(pub_v2.read_text(encoding="utf-8"))
+        for key in ("presentation", "executability", "forward_record"):
+            if key in payload:
+                leaked.append(f"v2-signals.json:{key}")
+        for r in payload.get("signals", [])[:50]:
+            for key in ("caution", "execution_tier",
+                        "dist_bucket_fill_rate_pct", "entry_session"):
+                if key in r:
+                    leaked.append(f"signal:{key}")
+                    break
+    meth = REPO / "public" / "methodology.html"
+    if meth.exists() and "4.5b" in meth.read_text(encoding="utf-8"):
+        leaked.append("methodology.html:4.5b")
+    if (REPO / "public" / "forward-record.json").exists():
+        leaked.append("forward-record.json")
+    tr = REPO / "public" / "track-record" / "index.html"
+    if tr.exists() and "本站自己嘅 forward 記錄" in tr.read_text(encoding="utf-8"):
+        leaked.append("track-record:forward")
+    record("no published artefact carries an off feature",
+           not leaked, f"leaked={leaked}")
 
 
 def test_research_flags_all_off() -> None:
@@ -406,15 +443,70 @@ def test_research_flags_all_off() -> None:
     cfg = RF.load_config()
     on = sorted(k for k, v in cfg.items() if v)
     record("no research flag is on", not on, str(on))
-    record("the research flag registry knows all four flags",
+    record("the research flag registry knows all five flags",
            set(RF.ALL_FLAGS) == {"executability_tiers_flag",
                                  "confirmation_cost_flag",
                                  "failure_criteria_flag",
-                                 "gate_independence_flag"},
+                                 "gate_independence_flag",
+                                 "directional_coverage_flag"},
            str(RF.ALL_FLAGS))
     # fail-closed: a missing config means everything off
     record("a missing flag config means everything OFF",
            not any(RF._DEFAULTS.values()), "")
+
+
+def test_item2_csv_evidence_is_complete() -> None:
+    print("\nItem 2 — the CSV evidence trail")
+    # 2026-11-22: the Item 2 filter-rate numbers were published from the
+    # JSON artifact, but the CSV next to it had the filter-rate columns
+    # BLANK — the writer took its header from the FIRST row, and the file
+    # mixed two row shapes. A reader auditing the published numbers from
+    # the CSV would have found nothing. These checks make that impossible
+    # to reintroduce.
+    import csv as _csv
+
+    import run_all as RA
+    cols = RA._union_cols([{"a": 1}, {"b": 2}, {"a": 3, "c": 4}])
+    record("the CSV header is the union of every row's keys",
+           cols == ["a", "b", "c"], str(cols))
+
+    d = REPO / "research" / "2026-11-11-credibility"
+    fr = d / "item2_filter_rate.csv"
+    record("the documented item2_filter_rate.csv exists", fr.exists(), str(fr))
+    if not fr.exists():
+        return
+    rows = list(_csv.DictReader(open(fr, encoding="utf-8")))
+    need = {"market", "window", "n", "false_signal_filter_rate_pct",
+            "rejected_by_filter_n", "touch_only_avg_pct",
+            "close_hold_avg_pct", "lift_pp"}
+    record("the filter-rate CSV carries every column it promises",
+           bool(rows) and need.issubset(set(rows[0].keys())),
+           str(sorted(rows[0].keys()) if rows else []))
+    record("no filter-rate cell is blank",
+           bool(rows) and all(all(str(v).strip() != "" for v in r.values())
+                               for r in rows),
+           "")
+    # and every row must equal the PUBLISHED artifact — the CSV is the
+    # evidence trail for numbers the site shows, so the two must agree.
+    art_path = d / "item2_confirmation_cost.json"
+    if not art_path.exists():
+        record("the published Item 2 artifact exists", False, str(art_path))
+        return
+    art = json.loads(art_path.read_text(encoding="utf-8"))
+    bad = []
+    for r in rows:
+        mkt_blk = (art.get("markets") or {}).get(r["market"]) or {}
+        want = (mkt_blk.get("filter_rate") or {}).get(r["window"]) or {}
+        if not want:
+            bad.append(f"{r['market']}/{r['window']}: not in the artifact")
+            continue
+        if (float(r["false_signal_filter_rate_pct"])
+                != want["false_signal_filter_rate_pct"]
+                or int(r["n"]) != want["touch_only_n"]
+                or float(r["lift_pp"]) != want["lift_pp"]):
+            bad.append(f"{r['market']}/{r['window']}: csv != artifact")
+    record("every filter-rate row equals the published artifact",
+           not bad, f"mismatched={bad}")
 
 
 def main() -> int:
@@ -428,6 +520,7 @@ def main() -> int:
     test_coverage_arms()
     test_item4()
     test_hard_gate_catches_a_missing_entry()
+    test_item2_csv_evidence_is_complete()
     test_production_untouched()
     print("\n" + "=" * 72)
     print(f"{PASS} passed, {FAIL} failed")

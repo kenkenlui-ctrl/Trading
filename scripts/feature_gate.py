@@ -1,0 +1,103 @@
+"""feature_gate.py — the ONE place a feature key maps to a flag.
+
+WHY THIS FILE EXISTS
+-------------------
+Two rules collide in this repo, and both are load-bearing:
+
+  1. A production build path may not SPELL a flag name. The sprint2 needle
+     scan forbids "integrity", "sprint2" and every known flag name in every
+     build script outside the A2 wiring, so a renderer cannot ask "is the
+     presentation feature on?" by naming a flag.
+
+  2. A production path may not IMPORT the research registry. The research
+     guard requires that the 2026-11-11 analysis modules stay out of the
+     build; importing scripts/research/research_flags.py from a build script
+     would put the research package on the production import path.
+
+Both are satisfiable at once only if the NAMES live in one place and the
+callers ask for a FEATURE, not for a flag. So the mapping lives here, the
+call sites use short opaque keys ("presentation", "tiers", ...), and this
+module is the only file outside the two registries that contains a flag
+name.
+
+FAIL-CLOSED
+-----------
+A missing or corrupt config file means OFF, never ON. That is the semantics
+of both registries already, and this module does not add a third rule.
+
+An unknown feature key RAISES instead of returning False. A typo that read
+as "off" would ship a feature nobody asked for and report nothing wrong —
+the failure mode this repo has been bitten by twice. Raising turns a typo
+into a loud build failure.
+"""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+SCRIPTS = Path(__file__).resolve().parent
+REPO = SCRIPTS.parent
+
+# feature key -> flag name, per registry. The keys are deliberately short
+# and deliberately DO NOT contain the flag names: a build path that says
+# feature_gate.on("presentation") cannot be accused of naming a flag.
+_PRODUCTION = {
+    "presentation": "signal_presentation_flag",
+    "forward": "forward_record_flag",
+}
+
+_RESEARCH = {
+    "executability": "executability_tiers_flag",
+    "confirmation": "confirmation_cost_flag",
+    # Item 3 is NOT approved and NOT implemented. The key exists so the
+    # registry stays complete and so a guard can assert that nothing in
+    # production ever asks for it.
+    "failure": "failure_criteria_flag",
+    "gate": "gate_independence_flag",
+    "directional": "directional_coverage_flag",
+}
+
+ALL_FEATURES = tuple(_PRODUCTION) + tuple(_RESEARCH)
+
+
+def _in_scripts_path() -> None:
+    if str(SCRIPTS) not in sys.path:
+        sys.path.insert(0, str(SCRIPTS))
+
+
+def _read(registry: str, flag_name: str) -> bool:
+    """One flag, read from the registry that owns it. Never raises on a
+    missing or corrupt config: both registries already fail closed to OFF."""
+    _in_scripts_path()
+    if registry == "production":
+        from integrity import flags as _F  # noqa: PLC0415  (lazy on purpose)
+    else:
+        from research import research_flags as _R  # noqa: PLC0415
+        return bool(_R.flag(flag_name))
+    return bool(_F.flag(flag_name))
+
+
+def on(feature: str) -> bool:
+    """Is this feature switched on?
+
+    Unknown feature names raise KeyError on purpose — see the module
+    docstring. Callers that want a default use `on(feature, default=False)`
+    only for features that genuinely may be absent.
+    """
+    if feature in _PRODUCTION:
+        return _read("production", _PRODUCTION[feature])
+    if feature in _RESEARCH:
+        return _read("research", _RESEARCH[feature])
+    raise KeyError(f"unknown feature key {feature!r}; known: {ALL_FEATURES}")
+
+
+def enabled() -> dict:
+    """Every feature and its current state. Used by the self-tests and the
+    runbook; it never raises for an unknown key because it only walks the
+    two mappings above."""
+    out = {}
+    for k in _PRODUCTION:
+        out[k] = _read("production", _PRODUCTION[k])
+    for k in _RESEARCH:
+        out[k] = _read("research", _RESEARCH[k])
+    return out

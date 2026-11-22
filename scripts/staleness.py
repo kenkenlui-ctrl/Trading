@@ -349,6 +349,36 @@ def _next_expected_close(market: str, session_date: str) -> str:
     return _session_close_iso(market, d.isoformat())
 
 
+def next_session_date(market: str, session_date: str) -> str:
+    """The date of the session that follows the given one.
+
+    Exposed so the producer and the renderer cannot disagree about when a
+    plan's entry window closes. Same weekday rule as the freshness contract,
+    and for the same reason: a trading calendar is not knowable from a
+    session date, and a holiday can therefore make this name a session that
+    never happened — which is the safe direction to be wrong in.
+
+    market is accepted for call-site symmetry with the rest of this module;
+    the weekday rule is the same for every market.
+
+    2026-11-22: this used to return the HKT date of the session's close.
+    For the US that is the NEXT calendar day — a 16:00 New York close is
+    05:00 the following morning in Hong Kong — so the US entry session was
+    published as 2026-11-24 when the session it names is 2026-11-23. A
+    session date is a date in the MARKET's calendar, not in the reader's,
+    and the plan quotes a level for that market's session.
+    """
+    if not session_date:
+        return ""
+    try:
+        d = date.fromisoformat(str(session_date)[:10]) + timedelta(days=1)
+    except ValueError:
+        return ""
+    while d.weekday() >= 5:          # Saturday, Sunday
+        d += timedelta(days=1)
+    return d.isoformat()
+
+
 def client_payload(market: str) -> dict | None:
     """The facts the page needs to judge freshness at REQUEST time.
 

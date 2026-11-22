@@ -44,6 +44,64 @@ sys.path.insert(0, str(HERE / "v2engine"))
 
 import forward  # noqa: E402  (the ONE fill + forward implementation)
 
+# The cohort tables, from the TRACKED research artifacts.
+#
+# 2026-11-22: the expectation used to be computed from data/label_cohort.json,
+# which lives under data/ and is gitignored — so a fresh clone could not
+# recompute it, and the published expectation was only reproducible on the
+# machine that happened to have run the cohort script. The tracked CSVs carry
+# the same two tables, so the number can be re-derived by anyone.
+COHORT_SUMMARY_CSV = (REPO / "research" / "2026-11-15-short-side"
+                      / "label_cohort_summary.csv")
+COHORT_ROBUST_CSV = (REPO / "research" / "2026-11-15-short-side"
+                     / "label_cohort_robustness.csv")
+
+
+def _csv_rows(path: Path) -> list[dict]:
+    import csv as _csv
+    if not path.exists():
+        return []
+    with open(path, newline="", encoding="utf-8") as fh:
+        return list(_csv.DictReader(fh))
+
+
+def load_cohort_artifact() -> dict:
+    """The cohort tables the expectation is computed from."""
+    return {"summary": _csv_rows(COHORT_SUMMARY_CSV),
+            "robustness": _csv_rows(COHORT_ROBUST_CSV)}
+
+
+def headline_rates(cohort: dict) -> dict:
+    """The cohort's overall historical fill rate, per market.
+
+    Computed from the cohort artifact, never hand-typed: a literal here
+    would be a published number nobody re-derives, and it would drift the
+    moment the cohort is re-measured.
+
+    Which row IS the cohort's rate? The one whose two label groups
+    partition it (triggered_n_plans + not_triggered_n_plans == n_plans).
+    The other label rows do not partition it — some plans carry no value
+    for that feature — so their fills are not a subset of the cohort's
+    fills.
+    """
+    out = {}
+    for r in (cohort.get("summary") or []):
+        if r.get("window") != "full":
+            continue
+        try:
+            n = int(r["n_plans"])
+            tp = int(r["triggered_n_plans"])
+            np_ = int(r["not_triggered_n_plans"])
+            tf = int(r["triggered_n_filled"])
+            nf = int(r["not_triggered_n_filled"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if n <= 0 or tp + np_ != n:
+            continue
+        out[r["market"]] = round((tf + nf) / n * 100, 2)
+    return out
+
+
 MARKET_DIR = {"hk200": "hk200", "us200": "us200", "jp200": "jp200"}
 # The published surface: the same files the site's own chart draws and the
 # same files build_v2_signals.py computed the plan from.
@@ -60,16 +118,22 @@ def load_series(mkt: str, sym: str) -> list[dict]:
 
 
 def bucket(dist: float | None) -> str:
-    """The distance bucket, named the way data/label_cohort.json names it."""
+    """The distance bucket, named the way data/label_cohort.json names it.
+
+    2026-11-22: the intervals in that table are HALF-OPEN — lo <= dist < hi.
+    This used inclusive upper bounds, so a plan sitting exactly on -5.0 or
+    -2.0 was counted against the bucket BELOW it, and was therefore
+    compared with the wrong historical fill rate. The published 2026-11-13
+    cohort has no plan on either boundary, so fixing this changes none of
+    its numbers — it stops the next cohort from being silently mis-scored.
+    """
     if dist is None:
         return "[-99.0,-5.0)"
-    if dist <= -5.0:
+    if dist < -5.0:
         return "[-99.0,-5.0)"
-    if dist <= -2.0:
+    if dist < -2.0:
         return "[-5.0,-2.0)"
     return "[-2.0,0.0)"
-
-
 def expectation(plan_rows: list[dict], robustness: list[dict]) -> dict:
     """The expected number of fills for THIS cohort's distance mix."""
     hist: dict[str, dict[str, dict]] = {}
@@ -104,19 +168,14 @@ def binomial_p_leq(k: int, n: int, p: float) -> float:
     return sum(comb(n, i) * (p ** i) * ((1 - p) ** (n - i)) for i in range(min(k, n) + 1))
 
 
-def main() -> int:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--plan", required=True, help="the published plan JSON")
-    ap.add_argument("--out", help="where to write the score")
-    ap.add_argument("--cohort", default=str(REPO / "data" / "label_cohort.json"))
-    ap.add_argument("--dry-run", action="store_true")
-    a = ap.parse_args()
+def score_plan(plan: dict, plan_path: Path, cohort: dict) -> dict:
+    """Score one published plan against the sessions that followed it.
 
-    plan_path = Path(a.plan).resolve()
-    plan = json.loads(plan_path.read_text(encoding="utf-8"))
+    The caller supplies the plan and the cohort tables, so the producer
+    can score a plan in-process instead of shelling out.
+    """
+
     sigs = plan.get("signals") or []
-    cohort = json.loads(Path(a.cohort).read_text(encoding="utf-8"))
-
     rows, judged, filled = [], 0, 0
     for s in sigs:
         mkt = s.get("market", "")
@@ -194,7 +253,7 @@ def main() -> int:
         "expected_fills_for_this_cohort": round(total_exp, 2),
         "binomial_p_observed_or_fewer": round(binomial_p_leq(filled, n, p), 3),
         "by_market": exp,
-        "headline_historical_rate_pct": {"us200": 2.53, "jp200": 2.15},
+        "headline_historical_rate_pct": headline_rates(cohort),
         "direction_of_the_filled": [
             {k: r[k] for k in ("market", "symbol", "entry_s1", "entry_session",
                                "last_bar", "close_at_last", "so_far_pct",
@@ -218,14 +277,38 @@ def main() -> int:
         },
         "rows": rows,
     }
+    return out
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--plan", required=True, help="the published plan JSON")
+    ap.add_argument("--out", help="where to write the score")
+    ap.add_argument("--cohort", default=None,
+                    help="a label_cohort.json to use instead of the "
+                         "tracked research CSVs")
+    ap.add_argument("--dry-run", action="store_true")
+    a = ap.parse_args()
+
+    plan_path = Path(a.plan).resolve()
+    plan = json.loads(plan_path.read_text(encoding="utf-8"))
+    sigs = plan.get("signals") or []
+    if a.cohort:
+        cohort = json.loads(Path(a.cohort).read_text(encoding="utf-8"))
+    else:
+        cohort = load_cohort_artifact()
+
+    out = score_plan(plan, plan_path, cohort)
     if a.out and not a.dry_run:
         p_out = Path(a.out)
         p_out.parent.mkdir(parents=True, exist_ok=True)
         p_out.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
         print(f"  score -> {p_out}")
-    print(f"plans={n} judged={judged} filled={filled} "
-          f"rate={out['fill_rate_pct']}% expected={out['expected_fills_for_this_cohort']} "
-          f"P(X<={filled})={out['binomial_p_observed_or_fewer']}")
+    print(f"plans={out['n_plans']} judged={out['n_judged']} "
+          f"filled={out['n_filled']} "
+          f"rate={out['fill_rate_pct']}% "
+          f"expected={out['expected_fills_for_this_cohort']} "
+          f"P(X<={out['n_filled']})={out['binomial_p_observed_or_fewer']}")
     return 0
 
 

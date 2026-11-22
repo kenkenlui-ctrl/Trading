@@ -379,6 +379,21 @@ def render_action_row(t: dict) -> str:
         entry_s = stop_s = dist_s = "—"
 
     chg_cls = "text-bear" if chg and chg < 0 else ("text-bull" if chg and chg > 0 else "")
+    # 2026-11-22 — the row's own distance-bucket historical fill rate. Read
+    # from the payload; with the feature off the field is absent and the cell
+    # is exactly what it was.
+    _rate = (v2 or {}).get("dist_bucket_fill_rate_pct")
+    _rate_html = (f'<div style="font-size:0.68rem;opacity:0.6">歷史 {_rate:.2f}%</div>'
+                  if _rate is not None else "")
+    _tier = (v2 or {}).get("execution_tier_label")
+    if _tier:
+        _rate_html += (f'<div style="font-size:0.68rem;opacity:0.6">'
+                       f'{_tier}</div>')
+    # 2026-11-22 — Item 5: the cautionary side, read from the payload.
+    _caution = _caution_labels(v2 or {}, [_tier] if _tier else [])
+    if _caution:
+        _rate_html += (f'<div style="font-size:0.68rem;opacity:0.6">'
+                       f'警示 {" · ".join(_caution)}</div>')
     # "Has a plan" now means exactly one thing: v2 produced an entry. The old
     # version derived it from the v1 row carrying trigger/target/stop, i.e.
     # from the withdrawn engine's definition of actionable.
@@ -393,7 +408,7 @@ def render_action_row(t: dict) -> str:
       <td><span class="cell-action {action_class}">{v2_action}</span></td>
       <td class="cell-right mono text-bull">{entry_s}</td>
       <td class="cell-right mono text-bear">{stop_s}</td>
-      <td class="cell-right mono text-dim">{dist_s}</td>
+      <td class="cell-right mono text-dim">{dist_s}{_rate_html}</td>
     </tr>"""
 
 
@@ -796,6 +811,31 @@ def _v2_index() -> dict:
     return _V2_CACHE
 
 
+_V2_PRES: dict | None = None
+
+
+def _v2_presentation() -> dict:
+    """The presentation block of the published v2 payload, or {}.
+
+    Read from the payload, like everything else on these pages: this file
+    never asks whether a feature is enabled, it renders the fields that are
+    there. With the feature off the block is absent and the pages say
+    exactly what they said before.
+    """
+    global _V2_PRES
+    if _V2_PRES is None:
+        blk: dict = {}
+        f = PUBLIC / "v2-signals.json"
+        if f.exists():
+            try:
+                d = json.loads(f.read_text(encoding="utf-8"))
+                blk = d.get("presentation") or {}
+            except Exception:
+                blk = {}
+        _V2_PRES = blk if isinstance(blk, dict) else {}
+    return _V2_PRES
+
+
 def v2_signal_for(market: str, symbol: str) -> dict | None:
     """The single source of action authority.
 
@@ -821,7 +861,21 @@ def _num(x, dp: int = 2) -> str:
         return str(x)
 
 
-def render_v2_action_card(hit: dict | None, market: str) -> str:
+def _caution_labels(sig: dict, shown=None) -> list[str]:
+    """The cautionary labels this signal carries that the shown list omits.
+
+    Read from the payload's caution field: the producer publishes the
+    list, this renderer prints it. With the feature off there is no field,
+    the list is empty, and the page says nothing new.
+    """
+    c = (sig or {}).get("caution") or {}
+    labels = [str(x).strip() for x in (c.get("labels") or []) if str(x).strip()]
+    already = {str(x).strip() for x in (shown or []) if str(x).strip()}
+    return [x for x in labels if x not in already]
+
+
+def render_v2_action_card(hit: dict | None, market: str,
+                          presentation: dict | None = None) -> str:
     """The page's one and only Action Plan card, rendered from v2."""
     fmt = _num
     _is_hk = str(market).upper() == "HK"
@@ -831,8 +885,15 @@ def render_v2_action_card(hit: dict | None, market: str) -> str:
             why = ("港股目前<b>未納入 v2</b>，所以冇 v2 行動計劃。"
                    "頁面下半部嘅價格行為分析仍然有效，但唔構成 v2 訊號。")
         else:
-            why = ("該股今日未通過 v2 篩選，<b>無行動計劃</b>。"
-                   f"{str(market).upper()} 今日有訊號嘅股數見上面 v2 訊號卡。")
+            # 2026-11-22 — "今日" was a relative claim about a frozen build.
+            # When the payload carries the data date, name the date.
+            _asof = ((presentation or {}).get("asof") or {}).get(market) or ""
+            if _asof:
+                why = (f"該股喺 {_asof} 收市時未通過 v2 篩選，<b>無行動計劃</b>。"
+                       f"{str(market).upper()} 當日有訊號嘅股數見上面 v2 訊號卡。")
+            else:
+                why = ("該股今日未通過 v2 篩選，<b>無行動計劃</b>。"
+                       f"{str(market).upper()} 今日有訊號嘅股數見上面 v2 訊號卡。")
         return f"""
       <div class="info-card fade-in">
         <h3 style="display:flex;justify-content:space-between;align-items:center;">
@@ -870,6 +931,42 @@ def render_v2_action_card(hit: dict | None, market: str) -> str:
 
     dist = hit.get("dist_to_entry_pct")
     dist_txt = "已到入場位" if abs(dist or 0) < 0.05 else f"距入場位 {abs(dist):.2f}%"
+    # 2026-11-22 — the historical fill rate for this row's distance bucket
+    # and the session the entry belongs to. Both read from the payload.
+    _rate = hit.get("dist_bucket_fill_rate_pct")
+    _es = hit.get("entry_session")
+    _rate_block = ""
+    if _rate is not None:
+        _rate_block = f'''        <div class="phase-block">
+          <span class="name">歷史成交率</span>
+          <span class="value">{_rate:.2f}%（{hit.get("dist_bucket_desc", "")}）</span>
+        </div>
+'''
+    if _es:
+        _rate_block += f'''        <div class="phase-block">
+          <span class="name">入場日</span>
+          <span class="value">{_es}</span>
+        </div>
+'''
+    _tier = hit.get("execution_tier_label")
+    if _tier:
+        _rate_block += f'''        <div class="phase-block">
+          <span class="name">可成交分級</span>
+          <span class="value">{_tier}</span>
+        </div>
+'''
+    # 2026-11-22 — Item 5: the cautionary side of this plan. The
+    # producer publishes the labels; the card prints the ones it does
+    # not already show (the context tags and the tier are printed
+    # above).
+    _caution = _caution_labels(hit, list(_tags) + ([_tier] if _tier else []))
+    _caution_block = ""
+    if _caution:
+        _caution_block = f'''        <div class="phase-block">
+          <span class="name">警示</span>
+          <span class="value">{' · '.join(_caution)}</span>
+        </div>
+'''
     return f"""
       <div class="info-card fade-in" style="border-left:3px solid var(--bull);">
         <h3 style="display:flex;justify-content:space-between;align-items:center;">
@@ -880,7 +977,7 @@ def render_v2_action_card(hit: dict | None, market: str) -> str:
           <span class="name">現價距離</span>
           <span class="value text-bull">{dist_txt}</span>
         </div>
-        {ctx_html}
+{_rate_block}{_caution_block}        {ctx_html}
         <div class="phase-block">
           <span class="name">入場（S1 限價）</span>
           <span class="value text-bull">{fmt(hit["entry_s1"])}</span>
@@ -1043,7 +1140,7 @@ def render_detail_page(t: dict, prev_row: dict | None = None, next_row: dict | N
     v2_hit = v2_signal_for(market, safe)
     v2_status = render_v2_status_for_ticker(
         market, safe, old_verdict=verdict, old_phase=phase_label)
-    v2_action_card = render_v2_action_card(v2_hit, market)
+    v2_action_card = render_v2_action_card(v2_hit, market, _v2_presentation())
     if v2_hit:
         _d = v2_hit.get("dist_to_entry_pct") or 0.0
         v2_dist_txt = ("已到入場位" if abs(_d) < 0.05 else f"{abs(_d):.2f}%")
@@ -1131,7 +1228,10 @@ def render_detail_page(t: dict, prev_row: dict | None = None, next_row: dict | N
                       "本站冇港股行動計劃",
                       f"技術面 {phase_label}"]
     else:
-        desc_parts = [f"{ticker} {name} v2 Action Plan", "今日無 v2 訊號",
+        _d_asof = ((_v2_presentation().get("asof") or {})
+                   .get(t.get("market", "")) or "")
+        _nosig = (f"{_d_asof} 收市時無 v2 訊號" if _d_asof else "今日無 v2 訊號")
+        desc_parts = [f"{ticker} {name} v2 Action Plan", _nosig,
                       f"技術面 {phase_label}"]
     desc_parts.append(f"T-{1}收市數據 · 教育用途非投資建議")
     meta_desc = " · ".join(desc_parts)

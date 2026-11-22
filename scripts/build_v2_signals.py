@@ -612,6 +612,518 @@ def attach_integrity_receipt(payload: dict, enabled: bool | None = None,
     return receipts.attach(payload, receipt)
 
 
+# --------------------------------------------------------------------------
+# 2026-11-22 — the historical fill rate that goes NEXT TO every published plan.
+#
+# The site published a plan count and nothing else, so a reader who saw
+# "68 張限價單" had no way to know that the historical fill rate for plans at
+# that distance is single-digit percent. The rates below are READ from tracked
+# research artifacts, never recomputed here: a build that re-derived them
+# could drift from the artifact without anybody noticing, and then the site
+# would be publishing a number the research never produced.
+#
+# The feature is decided in main() and ATTACHED to the payload. The renderer
+# never learns whether a feature is enabled — it renders the fields that are
+# there. With the feature off there is no field, so the published page is
+# byte-identical to the one from before the feature existed.
+# --------------------------------------------------------------------------
+PRES_SUMMARY_CSV = (REPO / "research" / "2026-11-15-short-side"
+                    / "label_cohort_summary.csv")
+PRES_ROBUST_CSV = (REPO / "research" / "2026-11-15-short-side"
+                   / "label_cohort_robustness.csv")
+
+# The human-readable name for a distance bucket. The producer owns it so the
+# renderer does not have to re-derive what "[-5.0,-2.0)" means in Chinese.
+_BUCKET_DESC = {
+    "[-99.0,-5.0)": "距入場超過 5%",
+    "[-5.0,-2.0)": "距入場 2–5%",
+    "[-2.0,0.0)": "距入場少過 2%",
+}
+
+
+def _csv_rows(path: Path) -> list[dict]:
+    if not path.exists():
+        return []
+    with open(path, newline="", encoding="utf-8") as fh:
+        return list(csv.DictReader(fh))
+
+
+def _headline_fill_rates() -> dict:
+    """The cohort's overall historical fill rate, per market.
+
+    Which row of the summary IS the cohort's rate? The one whose two label
+    groups PARTITION it: triggered_n_plans + not_triggered_n_plans ==
+    n_plans. The other label rows do not partition it — some plans carry no
+    value for that feature — so their fills are not a subset of the cohort's
+    fills and their rate is not the cohort's rate. Exactly one row partitions
+    per market; if none or more than one does, the market is left out rather
+    than guessed at.
+    """
+    cand: dict[str, list[dict]] = {}
+    for r in _csv_rows(PRES_SUMMARY_CSV):
+        if r.get("window") != "full":
+            continue
+        try:
+            n = int(r["n_plans"])
+            tp = int(r["triggered_n_plans"])
+            np_ = int(r["not_triggered_n_plans"])
+            tf = int(r["triggered_n_filled"])
+            nf = int(r["not_triggered_n_filled"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if n <= 0 or tp + np_ != n:
+            continue
+        cand.setdefault(r["market"], []).append({
+            "n_plans": n,
+            "n_filled": tf + nf,
+            "fill_rate_pct": round((tf + nf) / n * 100, 2),
+            "label": r.get("label", ""),
+        })
+    out = {}
+    for mkt, rows in cand.items():
+        if len(rows) != 1:
+            continue            # ambiguous → say nothing rather than pick one
+        out[mkt] = rows[0]
+    return out
+
+
+def _bucket_table() -> dict:
+    """The per-distance fill rates, per market."""
+    out: dict[str, list[dict]] = {}
+    for r in _csv_rows(PRES_ROBUST_CSV):
+        raw = str(r.get("dist_to_entry_bucket", ""))
+        try:
+            lo, hi = (float(x) for x in raw.strip("[]()").split(","))
+            n = int(r["n_plans"])
+            tr = float(r["triggered_fill_rate_pct"])
+            ntr = float(r["not_triggered_fill_rate_pct"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        out.setdefault(r["market"], []).append({
+            "label": raw, "lo": lo, "hi": hi, "n_plans": n,
+            "triggered_fill_rate_pct": tr,
+            "not_triggered_fill_rate_pct": ntr,
+        })
+    for v in out.values():
+        v.sort(key=lambda b: b["lo"])
+    return out
+
+
+def _bucket_for(buckets: list[dict], dist) -> dict | None:
+    """The bucket a distance falls in, using the table's own half-open
+    intervals: lo <= dist < hi. A distance outside every bucket gets NO rate
+    rather than the nearest one — a rate from the wrong bucket is a number
+    that looks right and is not."""
+    if dist is None:
+        return None
+    try:
+        d = float(dist)
+    except (TypeError, ValueError):
+        return None
+    for b in buckets:
+        if b["lo"] <= d < b["hi"]:
+            return b
+    return None
+
+
+def attach_presentation(payload: dict, rows: list[dict],
+                        market_state: dict) -> dict:
+    """Attach the historical fill rates and the entry session to the plans."""
+    import staleness as _S   # the freshness adapter owns the session rule
+
+    headline = _headline_fill_rates()
+    buckets = _bucket_table()
+
+    entry_sessions = {}
+    for mkt, st in (market_state or {}).items():
+        asof = str(st.get("bars_asof") or "")[:10]
+        es = _S.next_session_date(mkt, asof) if asof else ""
+        if es:
+            entry_sessions[mkt] = es
+
+    for row in rows:
+        mkt = row.get("market")
+        b = _bucket_for(buckets.get(mkt, []), row.get("dist_to_entry_pct"))
+        if b is not None:
+            # The label-aware rate, exactly as the forward scorer uses it: a
+            # plan that carries the near-box-top label is compared with the
+            # plans that carry it, and one that does not with the ones that
+            # do not. The label is a read-only tag and never changes whether
+            # an order fills.
+            triggered = bool((row.get("context_labels") or {}).get("too_extended"))
+            row["dist_bucket"] = b["label"]
+            row["dist_bucket_desc"] = _BUCKET_DESC.get(b["label"], b["label"])
+            row["dist_bucket_n_plans"] = b["n_plans"]
+            row["dist_bucket_fill_rate_pct"] = (
+                b["triggered_fill_rate_pct"] if triggered
+                else b["not_triggered_fill_rate_pct"])
+        es = entry_sessions.get(mkt)
+        if es:
+            row["entry_session"] = es
+
+    block = {
+        "asof": {m: str(st.get("bars_asof") or "")[:10]
+                 for m, st in (market_state or {}).items()},
+        "basis": ("2016–26 全部已發佈計劃母體；成交率 = 成交計劃數 ÷ 計劃數。"
+                  "每一行嘅率係嗰行入場距離區間嘅歷史成交率。"),
+        "headline": headline,
+        "buckets": {
+            m: [{"label": b["label"],
+                 "desc": _BUCKET_DESC.get(b["label"], b["label"]),
+                 "lo": b["lo"], "hi": b["hi"], "n_plans": b["n_plans"],
+                 "triggered_fill_rate_pct": b["triggered_fill_rate_pct"],
+                 "not_triggered_fill_rate_pct": b["not_triggered_fill_rate_pct"]}
+                for b in v]
+            for m, v in buckets.items()
+        },
+        "entry_sessions": entry_sessions,
+        "sources": {
+            "headline": str(PRES_SUMMARY_CSV.relative_to(REPO)),
+            "buckets": str(PRES_ROBUST_CSV.relative_to(REPO)),
+        },
+    }
+    payload["presentation"] = block
+    return block
+
+
+def attach_presentation_if_enabled(payload: dict, rows: list[dict],
+                                   market_state: dict) -> bool:
+    """Attach the presentation block IF the feature is on.
+
+    Returns whether it was attached. The check lives here rather than in
+    main() so a test can drive both branches without running the whole
+    producer, which needs the network.
+    """
+    try:
+        import feature_gate as _FG
+        on = bool(_FG.on("presentation"))
+    except Exception:
+        on = False
+    if not on:
+        return False
+    attach_presentation(payload, rows, market_state)
+    return True
+
+
+# --------------------------------------------------------------------------
+# 2026-11-22 — the site's OWN forward record.
+#
+# Every number the site has published about v2 came from a backtest. This
+# is the first one that is not: the plans the site actually published,
+# judged by what the market did next, against the historical expectation
+# for that same distance mix. It is also the only number that cannot be
+# massaged, because it is the site's own output being held to account.
+#
+# The chain: today's plan is saved verbatim -> the plan that can now be
+# judged is scored -> the score joins an append-only log -> the log is
+# published as public/forward-record.json. The FILL semantics come from
+# scripts/v2engine/forward.py, the SAME module the research measures with,
+# so the live number and the historical rate are about the same rule.
+#
+# The whole thing sits behind one flag. With it off, no plan is saved, no
+# score is taken, no log is written and no public file changes.
+# --------------------------------------------------------------------------
+FORWARD_DIR = REPO / "data" / "forward"
+FORWARD_PLANS = FORWARD_DIR / "plans"
+FORWARD_LOG = FORWARD_DIR / "log.jsonl"
+FORWARD_PUBLIC = REPO / "public" / "forward-record.json"
+
+
+def _forward_log_rows() -> list[dict]:
+    if not FORWARD_LOG.exists():
+        return []
+    out = []
+    for line in FORWARD_LOG.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            rec = json.loads(line)
+        except Exception:
+            continue
+        if isinstance(rec, dict):
+            out.append(rec)
+    return out
+
+
+def _write_forward_log(rows: list[dict]) -> None:
+    FORWARD_LOG.parent.mkdir(parents=True, exist_ok=True)
+    FORWARD_LOG.write_text(
+        "".join(json.dumps(r, ensure_ascii=False) + chr(10) for r in rows),
+        encoding="utf-8")
+
+
+def _forward_public_record(rows: list[dict]) -> dict:
+    """The published forward record, aggregated over the log."""
+    from datetime import datetime, timezone
+    sessions = []
+    tot_plans = tot_judged = tot_filled = 0
+    tot_exp = 0.0
+    for rec in rows:
+        sessions.append({
+            "plan_session": rec.get("plan_session"),
+            "entry_session": rec.get("entry_session"),
+            "n_plans": rec.get("n_plans"),
+            "n_judged": rec.get("n_judged"),
+            "n_filled": rec.get("n_filled"),
+            "fill_rate_pct": rec.get("fill_rate_pct"),
+            "expected_fills": rec.get("expected_fills_for_this_cohort"),
+            "binomial_p_observed_or_fewer": rec.get(
+                "binomial_p_observed_or_fewer"),
+            "headline_historical_rate_pct": rec.get(
+                "headline_historical_rate_pct"),
+            "by_market": rec.get("by_market"),
+        })
+        tot_plans += int(rec.get("n_plans") or 0)
+        tot_judged += int(rec.get("n_judged") or 0)
+        tot_filled += int(rec.get("n_filled") or 0)
+        tot_exp += float(rec.get("expected_fills_for_this_cohort") or 0.0)
+    return {
+        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "sessions": sessions,
+        "totals": {
+            "n_sessions": len(sessions),
+            "n_plans": tot_plans,
+            "n_judged": tot_judged,
+            "n_filled": tot_filled,
+            "fill_rate_pct": (round(tot_filled / tot_plans * 100, 2)
+                              if tot_plans else 0.0),
+            "expected_fills": round(tot_exp, 2),
+        },
+        "method": {
+            "fill": "O > S1 AND L <= S1 AND C >= S1 on the entry session",
+            "expectation": ("the historical fill rate for THIS cohort's own "
+                            "distance mix, not the headline average"),
+            "source": "scripts/v2engine/forward.py (the one fill+forward "
+                      "implementation the research also uses)",
+            "plan_source": "public/v2-signals.json, saved verbatim on the "
+                           "day it was published",
+        },
+        "note": ("計劃數 → 實際成交幾多 → 前瞻回報，全部係本站自己發佈過嘅計劃，"
+                 "由市場之後嘅走勢判決，唔係回測。"),
+    }
+
+
+def forward_record_if_enabled(payload: dict) -> bool:
+    """Save today's plan, score the last scorable one, publish the record.
+
+    Returns whether the feature ran at all.
+    """
+    try:
+        import feature_gate as _FG
+        on = bool(_FG.on("forward"))
+    except Exception:
+        on = False
+    if not on:
+        return False
+
+    import staleness as _S
+
+    sigs = payload.get("signals") or []
+    asof = ""
+    for s in sigs:
+        a = str(s.get("asof") or "")[:10]
+        if a > asof:
+            asof = a
+    if not asof:
+        for mkt in (payload.get("rules") or {}).get("markets") or []:
+            a = _S.data_session(str(mkt).upper())
+            if a > asof:
+                asof = a
+    if not asof:
+        print("  forward record: no session to date the plan, skipping")
+        return True
+
+    # 1. save today's plan verbatim
+    from datetime import datetime, timezone
+    FORWARD_PLANS.mkdir(parents=True, exist_ok=True)
+    plan_doc = {
+        "plan_session": asof,
+        "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "screen": payload.get("screen"),
+        "market_state": payload.get("market_state"),
+        "rules": payload.get("rules"),
+        "signals": sigs,
+    }
+    (FORWARD_PLANS / f"{asof}.json").write_text(
+        json.dumps(plan_doc, ensure_ascii=False, indent=1), encoding="utf-8")
+
+    # 2. score the newest plan that can now be judged
+    prev = None
+    for p in sorted(FORWARD_PLANS.glob("*.json")):
+        if p.stem < asof:
+            prev = p
+    if prev is None:
+        print(f"  forward record: plan {asof} saved, nothing to score yet")
+        return True
+    try:
+        import forward_score as FS
+        cohort = FS.load_cohort_artifact()
+        plan = json.loads(prev.read_text(encoding="utf-8"))
+        score = FS.score_plan(plan, prev, cohort)
+    except Exception as e:
+        print(f"  forward record: could not score {prev.name}: {e}")
+        return True
+
+    # 3. the log is append-only per plan: re-scoring the same plan REPLACES
+    #    its line, so a build that runs twice does not double-count it.
+    rows = [r for r in _forward_log_rows()
+            if r.get("plan_file") != score.get("plan_file")]
+    rows.append(score)
+    rows.sort(key=lambda r: str(r.get("plan_session") or ""))
+    _write_forward_log(rows)
+
+    # 4. publish
+    FORWARD_PUBLIC.write_text(
+        json.dumps(_forward_public_record(rows), ensure_ascii=False, indent=1),
+        encoding="utf-8")
+    print(f"  forward record: scored {score.get('plan_session')} "
+          f"plans={score.get('n_plans')} filled={score.get('n_filled')} "
+          f"expected={score.get('expected_fills_for_this_cohort')}")
+    return True
+
+
+# --------------------------------------------------------------------------
+# 2026-11-22 — Item 1: the executability tier on every plan.
+#
+# The tier says whether a plan could actually have been filled on the
+# session it was worked: FILLABLE, NOT_TRIGGERED, UNFILLABLE, UNJUDGED, or
+# REACHED_S1_NOT_HELD. The classifier is the SHARED one in
+# scripts/v2engine/tiers.py, which the research measures with too.
+#
+# A LIVE plan's tier is UNJUDGED, and it says so: the tier is judged on the
+# session the order is worked, and that session has not happened yet. The
+# number becomes FILLABLE (or something else) the day after, in the forward
+# record — which is where a tier actually earns its place.
+#
+# The second half of Item 1 is the denominator: the published win rate must
+# not count a trade that could never have been filled. The counts come from
+# the tracked research artifact, so the site cannot publish a win rate whose
+# denominator nobody enumerated.
+# --------------------------------------------------------------------------
+TIER_COUNTS_CSV = (REPO / "research" / "2026-11-11-credibility"
+                   / "item1_tier_counts.csv")
+
+TIER_LABEL = {
+    "FILLABLE": "可成交",
+    "NOT_TRIGGERED": "未觸發",
+    "UNFILLABLE": "不可成交",
+    "UNJUDGED": "未判定",
+    "REACHED_S1_NOT_HELD": "回踩但未企穩",
+}
+
+
+def _tier_counts() -> dict:
+    """The per-market tier counts, from the tracked research artifact."""
+    out = {}
+    for r in _csv_rows(TIER_COUNTS_CSV):
+        if r.get("population") != "published_signals":
+            continue
+        if r.get("window") != "post_2023":
+            continue
+        try:
+            n = int(r["n"])
+            fillable = int(r["FILLABLE"])
+            unfillable = int(r["UNFILLABLE"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        out[r["market"]] = {
+            "window": r.get("window_label") or r.get("window"),
+            "n_published_signals": n,
+            "n_fillable": fillable,
+            "n_unfillable": unfillable,
+            "n_excluded_from_denominator": unfillable,
+            "win_pct": r.get("win_pct"),
+            "avg_net_pct": r.get("avg_net_pct"),
+        }
+    return out
+
+
+def attach_executability_if_enabled(payload: dict, rows: list[dict]) -> bool:
+    """Attach the executability tier and the denominator counts."""
+    try:
+        import feature_gate as _FG
+        on = bool(_FG.on("executability"))
+    except Exception:
+        on = False
+    if not on:
+        return False
+
+    import tiers as T
+
+    for row in rows:
+        # The entry session has not happened yet, so there is no bar to
+        # judge. The SHARED classifier says UNJUDGED for a missing bar; the
+        # reason is spelled out because "missing" and "not yet" are not the
+        # same thing to a reader.
+        tier, _reason = T.classify_bar(None, row.get("entry_s1"))
+        row["execution_tier"] = tier
+        row["execution_tier_label"] = TIER_LABEL.get(tier, tier)
+        row["execution_tier_reason"] = "入場 session 尚未收市"
+
+    payload["executability"] = {
+        "basis": ("分級按計劃「執行嗰日」嘅 bar 判定；已發佈計劃嘅入場 session "
+                  "尚未收市，所以 live 清單上全部係未判定。"),
+        "by_market": _tier_counts(),
+        "source": str(TIER_COUNTS_CSV.relative_to(REPO)),
+        "window": "2023-26（樣本外）",
+    }
+    return True
+
+
+def attach_directional_if_enabled(payload: dict, rows: list[dict]) -> bool:
+    """Attach the cautionary side of every published plan (Item 5).
+
+    The producer is the only place that knows what a plan's cautionary
+    facts ARE, so it publishes them verbatim in ONE list and the page
+    renders that same list. A second derivation of "what counts as a
+    caution" would be a second opinion that can silently disagree with the
+    page — and a disagreement here is invisible: the page would look
+    complete and still have dropped half the risk side.
+
+    The list is the union of:
+      * the producer's own caution (the sizing rule could not produce one
+        tradable unit, so there is no order);
+      * the published execution tier (Item 1), when it is published;
+      * the published read-only context labels, in their cautionary
+        direction only — "貼近箱頂" warns, "強過大盤" is the bullish side
+        and is not a caution.
+
+    OFF means no field at all, so the published payload is byte-identical
+    to the one from before the feature existed.
+    """
+    try:
+        import feature_gate as _FG
+        on = bool(_FG.on("directional"))
+    except Exception:
+        on = False
+    if not on:
+        return False
+
+    import directional as D
+
+    for row in rows:
+        labels = []
+        # The producer's own caution. This is machine noise for the
+        # coverage pool (nothing can be acted on), but it is still the truth
+        # about this plan, so it is published and the reader can see why
+        # there is no size.
+        if row.get("size_note"):
+            labels.append(D.NOISE_LABEL)
+        tier = row.get("execution_tier")
+        if tier:
+            tlabel = D.TIER_LABELS.get(str(tier).strip().upper())
+            if tlabel:
+                labels.append(tlabel)
+        ctx = row.get("context_labels") or {}
+        if ctx.get("too_extended") is True:
+            labels.append(D.CONTEXT_TOO_EXTENDED)
+        if ctx.get("rs_above_index") is False:
+            labels.append(D.CONTEXT_RS_WEAK)
+        row["caution"] = {"labels": labels, "noise": D.NOISE_LABEL in labels}
+    return True
+
+
 def main() -> None:
     equity = equity_basis("us200")
     for m in ("jp200", "hk200"):
@@ -739,6 +1251,23 @@ def main() -> None:
             "note": ("只讀標籤：唔會移除任何訊號，唔會改入場規則，唔會改勝率分子分母。"
                      "每單都會同時印出 ext_to_r1_pct，任何其他門檻都可以由呢個數推出。"),
         }
+
+    # 2026-11-22 — the presentation block (historical fill rate + the entry
+    # session) is attached only when the feature is on. OFF means the payload
+    # carries no presentation field at all, so the published page is
+    # byte-identical to the one from before the feature existed.
+    if attach_presentation_if_enabled(payload, out_rows, market_state):
+        print("  presentation: historical fill rates + entry session attached")
+
+    forward_record_if_enabled(payload)
+
+    attach_executability_if_enabled(payload, out_rows)
+
+    # 2026-11-22 — Item 5: the cautionary side of every plan.
+    # OFF means no field on any row, so the published payload is
+    # byte-identical to the one from before the feature existed.
+    if attach_directional_if_enabled(payload, out_rows):
+        print("  directional: cautionary labels attached")
 
     # A2: stamp the receipt BEFORE the file is written. The receipt describes
     # the inputs this run actually read, so it has to be built here — after

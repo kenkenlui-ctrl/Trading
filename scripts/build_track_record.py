@@ -101,6 +101,77 @@ def summarise(trades: list[dict]) -> dict:
     }
 
 
+FORWARD_PUBLIC = REPO / "public" / "forward-record.json"
+
+
+def load_forward() -> dict:
+    """The site's own forward record, if there is one.
+
+    Read from the published file, like every other number on this page. The
+    file only exists when the forward-record feature is on, so with the
+    feature off this page is exactly what it was.
+    """
+    if not FORWARD_PUBLIC.exists():
+        return {}
+    try:
+        d = json.loads(FORWARD_PUBLIC.read_text(encoding="utf-8"))
+    except Exception:
+        return {}
+    return d if isinstance(d, dict) else {}
+
+
+def render_forward(fwd: dict) -> str:
+    """The forward record: plans published -> filled -> realised.
+
+    The one number on this site that is not a backtest. It says what
+    happened to the plans the site actually published, next to the
+    historical expectation for the same distance mix — because a number
+    without that context reads like a failure when it is not one.
+    """
+    if not fwd:
+        return ""
+    sessions = fwd.get("sessions") or []
+    tot = fwd.get("totals") or {}
+    if not sessions:
+        return ""
+    rows = []
+    for s in sessions:
+        rows.append(
+            "<tr>"
+            f'<td>{s.get("plan_session") or "—"}</td>'
+            f'<td>{s.get("entry_session") or "—"}</td>'
+            f'<td class="cell-right">{s.get("n_plans", 0)}</td>'
+            f'<td class="cell-right">{s.get("n_filled", 0)}</td>'
+            f'<td class="cell-right">{s.get("expected_fills", 0)}</td>'
+            f'<td class="cell-right">'
+            f'{s.get("binomial_p_observed_or_fewer", "—")}</td>'
+            "</tr>")
+    n_plans = int(tot.get("n_plans") or 0)
+    n_filled = int(tot.get("n_filled") or 0)
+    n_exp = float(tot.get("expected_fills") or 0.0)
+    return f"""
+<h2 style="margin-top:var(--sp-5);font-size:var(--text-md);">本站自己嘅 forward 記錄</h2>
+<p style="color:var(--fg-2);font-size:var(--text-sm);line-height:1.7;margin-top:var(--sp-2);">
+  呢個唔係回測。<b>係本站自己發佈過嘅計劃</b>，由市場之後嘅走勢判決：
+  發佈咗幾多張 → 實際成交咗幾多 → 期望成交幾多。期望值係用
+  <b>呢批單自己嘅距離分布</b>計，唔係用頭條平均率 —— 用錯 cohort 會令
+  一個正常嘅數字睇落似失敗。
+</p>
+<div class="tr-stats">
+  <div class="tr-stat"><span>計劃 session</span><b>{tot.get("n_sessions", 0)}</b></div>
+  <div class="tr-stat"><span>已發佈計劃</span><b>{n_plans:,}</b></div>
+  <div class="tr-stat"><span>實際成交</span><b>{n_filled:,}</b></div>
+  <div class="tr-stat"><span>期望成交</span><b>{n_exp:g}</b></div>
+</div>
+<table class="tr-table" style="margin-top:var(--sp-3)">
+<thead><tr><th>計劃 session</th><th>入場 session</th><th class="cell-right">計劃</th>
+<th class="cell-right">成交</th><th class="cell-right">期望</th>
+<th class="cell-right">P(觀察到 ≤ 呢個數)</th></tr></thead>
+<tbody>{"".join(rows)}</tbody>
+</table>
+"""
+
+
 def render(bench: list[dict], trades: list[dict]) -> str:
     sys.path.insert(0, str(REPO / "scripts"))
     from build_static import shell, _CSS_VERSION
@@ -183,6 +254,9 @@ def render(bench: list[dict], trades: list[dict]) -> str:
 </div>
 """
 
+    # 2026-11-22 — the forward record. It exists only when the feature
+    # is on; with it off this page is byte-identical to what it was.
+    forward_block = render_forward(load_forward())
     body = f"""
 <h1>📓 Track record</h1>
 <p class="lede" style="color:var(--fg-2);max-width:820px;">
@@ -217,6 +291,7 @@ def render(bench: list[dict], trades: list[dict]) -> str:
 <b>呢個係一個揀股工具，唔係一個要跟嘅組合</b>。兩個基準唔同，答案就唔同。
 </div>
 
+{forward_block}
 <h2 style="margin-top:var(--sp-5);font-size:var(--text-md);">你嘅實盤記錄</h2>
 {log_block}
 

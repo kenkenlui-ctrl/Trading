@@ -513,7 +513,11 @@ A2_WIRED = {"build_v2_signals.py", "refresh.sh", "self_test.py", "deploy_gate.py
 KIT_NEEDLES = ("integrity", "sprint2", "deploy_gate_flag",
                "staleness_banner_flag", "crossval_flag", "restatement_flag",
                "gap_receipt_flag", "fingerprint_flag", "__receipt__",
-               "signal_context_labels_flag")
+               "signal_context_labels_flag",
+               # 2026-11-22: the two new production features. They live in
+               # the same registry as the rest, so the scan that keeps flag
+               # names out of the build paths must know their names too.
+               "signal_presentation_flag", "forward_record_flag")
 
 
 def _module_level_kit_imports(path: Path) -> list[str]:

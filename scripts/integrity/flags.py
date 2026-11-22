@@ -38,6 +38,14 @@ FLAG_MEANING = {
     "restatement_flag": "B2: hash vendor bar files per session and log RESTATEMENT on re-issue",
     "gap_receipt_flag": "B3: bind missing T-1 bars to receipts, exclude from candidates AND denominators",
     "signal_context_labels_flag": "C1: label v2 signals with read-only context — 貼近箱頂 (T1a) + 強過大盤 (F5)",
+    "signal_presentation_flag": (
+        "D1: show the HISTORICAL fill rate next to every published plan, the "
+        "plan's own distance-to-entry bucket rate, and a date-based claim "
+        "instead of a relative one ('today')"),
+    "forward_record_flag": (
+        "D2: publish the site's OWN forward record — plans published, plans "
+        "actually filled, realised forward return, against the backtest "
+        "expectation"),
 }
 
 ALL_FLAGS = tuple(FLAG_MEANING)

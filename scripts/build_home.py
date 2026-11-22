@@ -129,6 +129,10 @@ _STRINGS = {
         ),
     },
     "home_today_actionable": {"zh": "今日 <em>actionable</em>", "en": "Today's <em>actionable</em>"},
+    # 2026-11-22 — the date-based variant. "今日" is a relative claim about
+    # a build that is frozen the moment it ships; the date it covers is true
+    # whenever the page is read.
+    "home_latest_actionable": {"zh": "最新一批 <em>actionable</em>", "en": "Latest <em>actionable</em>"},
     "home_how_it_works": {"zh": "HOW IT WORKS · 10 步方法論", "en": "HOW IT WORKS · 10-step methodology"},
     "home_regime": {"zh": "Market regime", "en": "Market regime"},
     "home_phase_dist": {"zh": "PHASE DISTRIBUTION", "en": "PHASE DISTRIBUTION"},
@@ -539,6 +543,19 @@ def load_v2_signals():
     return payload, payload.get("signals", []) or []
 
 
+def _caution_labels(sig: dict, shown=None) -> list[str]:
+    """The cautionary labels this signal carries that the shown list omits.
+
+    Read from the payload's caution field: the producer publishes the
+    list, this renderer prints it. With the feature off there is no field,
+    the list is empty, and the page says nothing new.
+    """
+    c = (sig or {}).get("caution") or {}
+    labels = [str(x).strip() for x in (c.get("labels") or []) if str(x).strip()]
+    already = {str(x).strip() for x in (shown or []) if str(x).strip()}
+    return [x for x in labels if x not in already]
+
+
 def render_v2_card(sig: dict) -> str:
     """One v2 signal row. No win-rate badge: that number belongs to the retired
     v1 backtests and our own study found the metric carries no predictive power."""
@@ -584,12 +601,37 @@ def render_v2_card(sig: dict) -> str:
         ctx_html = (' · <span class="text-dim" title="' + tip + '">'
                     + " · ".join(tags) + "</span>")
 
+    # 2026-11-22 — this row's own historical fill rate (for the distance
+    # bucket it sits in) and the session its entry belongs to. Both are read
+    # from the payload: this file never asks whether a feature is enabled.
+    _rate = sig.get("dist_bucket_fill_rate_pct")
+    extra_html = ""
+    if _rate is not None:
+        extra_html = (f' · 該距離歷史成交率 <b>{_rate:.2f}%</b>'
+                      f'（{sig.get("dist_bucket_desc", "")}）')
+    _es = sig.get("entry_session")
+    if _es:
+        extra_html += f' · 入場日 <b>{_es}</b>'
+    # 2026-11-22 — the executability tier (Item 1). It says UNJUDGED for a
+    # live plan, because the session it is judged on has not happened yet.
+    _tier = sig.get("execution_tier_label")
+    if _tier:
+        extra_html += f' · 可成交分級 <b>{_tier}</b>'
+    # 2026-11-22 — Item 5: the cautionary side of this plan. The
+    # producer publishes the labels; this card prints the ones the
+    # card does not already show (the context tags and the tier are
+    # printed above, and a label that is already visible is not
+    # coverage twice).
+    _caution = _caution_labels(sig, list(tags) + ([_tier] if _tier else []))
+    if _caution:
+        extra_html += ' · 警示 <b>' + " · ".join(_caution) + '</b>'
+
     return (
         f'      <a href="{link}" class="signal-card bull">\n'
         f'        <div>\n'
         f'          <div class="signal-ticker">{sym} <span class="text-dim" '
         f'style="font-size:0.7em;">{mkt.upper()}</span></div>\n'
-        f'          <div class="signal-name">{dist_txt} · v2 只做多 · 入場要企穩 S1{ctx_html}</div>\n'
+        f'          <div class="signal-name">{dist_txt} · v2 只做多 · 入場要企穩 S1{extra_html}{ctx_html}</div>\n'
         f'        </div>\n'
         f'        <span class="signal-action-large buy">BUY</span>\n'
         f'        <div class="signal-detail">{detail}</div>\n'
@@ -617,6 +659,21 @@ def build_home_page():
     for s in v2_sigs:
         by_mkt[s.get("market", "?")] = by_mkt.get(s.get("market", "?"), 0) + 1
     screen = (v2_payload or {}).get("screen", {}) or {}
+    # 2026-11-22 — the historical fill rates, read from the payload. The
+    # renderer never asks whether a feature is enabled; it renders the fields
+    # that are there, and with the feature off there are none.
+    _pres = (v2_payload or {}).get("presentation") or {}
+    _dated = bool(_pres)
+    _rate_bits = []
+    for _m, _h in sorted((_pres.get("headline") or {}).items()):
+        if _h.get("fill_rate_pct") is not None:
+            _rate_bits.append(f"{_m.upper()} {_h['fill_rate_pct']}%")
+    _rate_txt = (" · 歷史成交率 " + " / ".join(_rate_bits)) if _rate_bits else ""
+    _head_txt = (T("home_latest_actionable") if _dated
+                 else T("home_today_actionable"))
+    _empty_txt = ("今日未有 v2 訊號 — 全部個股都未企穩 S1" if not _dated
+                  else f"{t1_label} 收市時未有 v2 訊號 — 全部個股都未企穩 S1")
+    _funnel_txt = "今日篩選漏斗" if not _dated else f"{t1_label} 篩選漏斗"
     mstate = (v2_payload or {}).get("market_state", {}) or {}
     # HK is deliberately not scanned by the live engine — surface that, don't
     # fold HK into a universe total it isn't part of.
@@ -826,7 +883,7 @@ function toggleTheme(){{
     <div class="hero-meta">
       <span>T-1 數據 · {t1_label}</span>
       <span>{counts.get("US", "?")} US + {counts.get("JP", "?")} JP 行 v2</span>
-      <span>{n_v2} 個 v2 訊號 · 全部只做多 · 無目標價</span>
+      <span>{n_v2} 個 v2 訊號 · 全部只做多 · 無目標價{_rate_txt}</span>
       <span>Updated {datetime.now().strftime('%H:%M HKT')}</span>
       {_last_build_html}
     </div>
@@ -835,11 +892,11 @@ function toggleTheme(){{
 <section>
   <div class="container">
     <div class="section-head">
-      <h2>{T("home_today_actionable")}{_note_html}</h2>
+      <h2>{_head_txt}{_note_html}</h2>
       <span class="section-meta">{mkt_bits} · 全部只做多 · 入場價 = 20 日低位 S1，要收市企穩先算成交 · <b>冇目標價</b>，第 10 個交易日收市離場 · Updated {datetime.now().strftime('%H:%M HKT')}</span>
     </div>
     <div class="card-grid" style="grid-template-columns: 1fr;">
-      {cards if cards else '<div class="card text-dim">今日未有 v2 訊號 — 全部個股都未企穩 S1</div>'}
+      {cards if cards else ('<div class="card text-dim">' + _empty_txt + '</div>')}
     </div>
     {f'<p class="text-dim" style="margin-top: var(--sp-3); font-size: var(--text-sm);">以上 6 個係 {n_v2} 個訊號中最接近觸發入場位嘅，按距 S1 距離排序。完整名單 → <a href="/us200/">US</a> · <a href="/jp200/">JP</a></p>' if cards else ''}
     {f'<p class="text-dim" style="margin-top: var(--sp-3); font-size: var(--text-sm);"><b style="color: var(--amber);">港股未包含喺呢版。</b>v2 引擎目前只行 US 同 JP（{mkt_bits}）—— 實測港股喺 0.25% 實際成本下 v2 年化 <b>{perf_f['HK_V2']}</b>、等權持有 <b>{perf_f['HK_EW']}</b>，落後 <b>{perf_f['HK_GAP']} 個百分點/年</b>；零成本都仲係落後 {perf_f['HK_GAP_FREE']} 點，所以 <code>INCLUDE_HK=False</code>。<a href="/hk200/">/hk200/</a> 只列價格行為分析，冇行動計劃，亦唔應該當成 v2 訊號用。</p>' if hk_in_v2 == 0 else ''}
@@ -862,7 +919,7 @@ function toggleTheme(){{
       </div>
 
       <div class="card fade-in fade-in-2">
-        <h3 class="card-label">今日篩選漏斗</h3>
+        <h3 class="card-label">{_funnel_txt}</h3>
         <div style="margin-top: var(--sp-4); display: grid; gap: var(--sp-3);">
           {''.join(f'<div class="flex justify-between"><span class="text-dim">{k}</span><span class="mono">{v}</span></div>' for k, v in screen.items()) or '<div class="text-dim">—</div>'}
         </div>
