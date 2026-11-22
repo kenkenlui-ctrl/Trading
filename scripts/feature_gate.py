@@ -98,6 +98,24 @@ def on(feature: str) -> bool:
     raise KeyError(f"unknown feature key {feature!r}; known: {ALL_FEATURES}")
 
 
+def market_filter_bypassed() -> bool:
+    """Is the market filter bypassed in the live product?
+
+    Read through the sanctioned mapping, so no build script ever has to
+    name a flag. The pages that DESCRIBE the rule ask this: with the bypass
+    on, the market filter is recorded but does not gate publication, and a
+    page that describes a rule the product does not follow is worse than no
+    description at all.
+
+    Fail-closed: an unreadable registry reads as OFF, so the description
+    keeps claiming the gated rule rather than quietly claiming a looser one.
+    """
+    try:
+        return bool(on("market_bypass"))
+    except Exception:
+        return False
+
+
 def enabled() -> dict:
     """Every feature and its current state. Used by the self-tests and the
     runbook; it never raises for an unknown key because it only walks the

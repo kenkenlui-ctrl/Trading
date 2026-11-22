@@ -120,6 +120,32 @@ def _caution_labels(r: dict, shown=None) -> list[str]:
 
 _MKT_LABEL = {"us200": "美股", "jp200": "日股", "hk200": "港股"}
 
+
+# 2026-11-23 — the market filter is a flag now, so the rule summary has to
+# describe the rule the product actually follows. With the bypass on, the
+# index verdict is recorded but does not gate publication, and a page that
+# still says "the index must be above its 200-day MA" is describing a rule
+# the product does not follow.
+def _market_filter_bypassed() -> bool:
+    try:
+        import feature_gate as _FG
+        return bool(_FG.market_filter_bypassed())
+    except Exception:
+        return False
+
+
+def _market_filter_line() -> str:
+    if _market_filter_bypassed():
+        return ("<b>大市過濾：</b>指數 T-1 收市價對其 200 天線"
+                "（判斷照記，唔攔截出訊號） ·")
+    return "<b>大市過濾：</b>指數 T-1 收市價 &gt; 其 200 天線 ·"
+
+
+def _market_filter_short() -> str:
+    if _market_filter_bypassed():
+        return "大市過濾只記錄唔攔截"
+    return "大市過濾"
+
 def _row_coverage(row_html: list) -> dict:
     """Per-row coverage: did each plan's caution reach the reader, in ITS row.
 
@@ -409,7 +435,7 @@ def render_v2_block(market: str, payload: dict | None = None,
     <div style="font-size:0.8rem;opacity:0.8;margin-bottom:10px">
       <b>規則：</b>{rule_lines}<br>
       <b>股票篩選：</b>T-1 收市價 &gt; 200 天線且 200 天線 20 日內向上 ·
-      <b>大市過濾：</b>指數 T-1 收市價 &gt; 其 200 天線 ·
+      {_market_filter_line()}
       <b>倉位：</b>每單 1% 風險，單名上限 10% 名義；股數按交易所最小交易單位
       （単元株数）向下取整，買唔到 1 個單位嘅標示為當日不落單 ——
       {rules.get('sizing_equity') and ' · '.join(
@@ -542,7 +568,7 @@ def render_v2_status_for_ticker(market: str, safe: str,
     <div style="font-size:0.7rem;letter-spacing:0.08em;opacity:0.6">{tag} · T-1 {asof} 收市</div>
     {body}
     <p style="font-size:0.75rem;opacity:0.6;margin:8px 0 0">
-      v2 規則：只做多 · 股價喺向上嘅 200 天線之上 · 大市過濾 · 跌到 20 日低位 S1 掛限價單，
+      v2 規則：只做多 · 股價喺向上嘅 200 天線之上 · {_market_filter_short()} · 跌到 20 日低位 S1 掛限價單，
       收市企穩 S1 先算成交 · 止損 S1 下方 3 倍 ATR · 冇目標價，第 10 個交易日收市離場。
     </p>
     <p style="font-size:0.75rem;opacity:0.6;margin:6px 0 0">

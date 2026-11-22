@@ -43,7 +43,7 @@ _STRINGS = {
             "<b>全部數字由 Python 對 T-1 收市 OHLC 確定性計出，零 LLM 幻覺</b>。"
             "<br><br>"
             "現行規則（v2）：<b>只做多</b>；股價喺自己嘅 200 天線之上兼且 200 天線向上；"
-            "大市指數都要喺自己嘅 200 天線之上；跌到 20 日低位 S1 掛限價單，"
+            "{MF}；跌到 20 日低位 S1 掛限價單，"
             "<b>而且收市要企穩 S1 先算成交</b>；止損 S1 下方 3 倍 ATR；"
             "冇目標價，第 10 個交易日收市離場。"
             "<br><br>"
@@ -161,6 +161,23 @@ def _universe_counts() -> dict:
     return out
 
 
+def _mf_phrase() -> str:
+    """How the market filter is described in the homepage lede.
+
+    2026-11-23. The market filter became a flag. With the bypass on, the
+    live product publishes plans even while the index is below its 200-day
+    MA, so the lede has to say THAT. A page that describes a rule the
+    product does not follow is worse than no description at all.
+    """
+    try:
+        import feature_gate as _FG
+        if _FG.market_filter_bypassed():
+            return "大市過濾只記錄、不攔截（2026-11-23 起）"
+    except Exception:
+        pass
+    return "大市指數都要喺自己嘅 200 天線之上"
+
+
 def T_strict(key: str, **kw) -> str:
     """Like T() but never swallows a formatting error.
 
@@ -171,6 +188,10 @@ def T_strict(key: str, **kw) -> str:
     """
     entry = _STRINGS.get(key, {})
     v = entry.get(_SITE_LANG) or entry.get("zh") or key
+    # {MF} is filled BEFORE the .format() call: the market filter's wording
+    # depends on a flag, and a leftover "{MF}" on the published page would be
+    # a rule description nobody can read.
+    v = v.replace("{MF}", _mf_phrase())
     return v.format(**kw)
 
 
@@ -195,6 +216,7 @@ def T(key: str, **kw) -> str:
     """Translate string by key, returning zh or en based on _SITE_LANG."""
     entry = _STRINGS.get(key, {})
     v = entry.get(_SITE_LANG) or entry.get("zh") or key
+    v = v.replace("{MF}", _mf_phrase())
     if kw:
         try:
             v = v.format(**kw)
@@ -936,7 +958,7 @@ function toggleTheme(){{
       <div style="margin-top: var(--sp-3); display: grid; gap: var(--sp-3); font-size: var(--text-sm); color: var(--fg-2);">
         <div>① <b>只做多</b> — 冇做空訊號</div>
         <div>② 股價喺自己嘅 <b>200 天線之上</b>，而且條 200 天線<b>向上</b></div>
-        <div>③ 大市指數都要喺自己嘅 200 天線之上</div>
+        <div>③ {_mf_phrase()}</div>
         <div>④ 跌到 <b>20 日低位 S1</b> 掛入場單，<b>而且收市要企穩 S1 先算成交</b></div>
         <div>⑤ 止損 = S1 下方 <b>3 倍 ATR</b>；<b>冇目標價</b>，買入後第 10 個交易日收市離場</div>
       </div>

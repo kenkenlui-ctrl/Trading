@@ -4038,6 +4038,59 @@ def t_market_filter_is_a_flag() -> None:
            "the rule text still claims the filter gates: " + rule)
 
 
+def t_the_published_rule_description_matches_the_filter_state() -> None:
+    """The published page must describe the rule the product actually follows.
+
+    2026-11-23. The market filter became a flag. With the bypass on, the
+    live product publishes plans even while the index is below its 200-day
+    MA — so a page that still says "the index must be above its 200-day MA"
+    is describing a rule the product does not follow. A site that
+    misdescribes its own rule is worse than one that says nothing, and the
+    repository has already been bitten by pages quoting different numbers
+    for the same thing (methodology §4.7).
+
+    The check reads a machine-readable marker, not prose: text alone is
+    something a refactor can quietly break without anybody noticing.
+    """
+    import json as _json
+
+    p = PUBLIC / "v2-signals.json"
+    record("the v2 signal payload exists", p.exists(),
+           "missing: " + str(p.relative_to(PUBLIC)))
+    if not p.exists():
+        return
+    payload = _json.loads(p.read_text(encoding="utf-8"))
+    bypass = bool(payload.get("market_filter_bypass"))
+
+    m = PUBLIC / "methodology.html"
+    record("the methodology page exists", m.exists(),
+           "missing: " + str(m.relative_to(PUBLIC)))
+    if not m.exists():
+        return
+    txt = m.read_text(encoding="utf-8")
+    on_marker = "<!--w9:market-filter-bypass:on-->"
+    off_marker = "<!--w9:market-filter-bypass:off-->"
+    want, other = (on_marker, off_marker) if bypass else (off_marker, on_marker)
+    record("the methodology page describes the filter the product follows",
+           want in txt and other not in txt,
+           "the payload says the filter is "
+           + ("bypassed" if bypass else "gating")
+           + " but the page's marker says otherwise")
+    if bypass:
+        record("a bypassed filter does not claim to gate publication",
+               ("唔再攔住出訊號" in txt) or ("不攔截" in txt),
+               "the page still claims the index gates the plans")
+
+    h = PUBLIC / "index.html"
+    if h.exists():
+        htxt = h.read_text(encoding="utf-8")
+        if bypass:
+            record("the homepage lede says the filter does not gate",
+                   ("唔攔截" in htxt) or ("不攔截" in htxt),
+                   "the homepage still claims the index must be above its "
+                   "200-day MA")
+
+
 def t_the_frozen_engine_requires_a_market_gate() -> None:
     """The frozen baseline must not be able to run without the market gate.
 
@@ -7051,6 +7104,7 @@ def main() -> int:
                t_per_trade_stats_trace_to_source,
                t_v2_signals_are_gated_by_the_market_filter,
                t_market_filter_is_a_flag,
+               t_the_published_rule_description_matches_the_filter_state,
                t_the_frozen_engine_requires_a_market_gate,
                t_methodology_provenance_names_every_source,
                t_staleness_states_are_derived_and_fail_loud,

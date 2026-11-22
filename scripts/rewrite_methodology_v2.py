@@ -492,9 +492,70 @@ def US() -> dict:
 
 
 TITLE = "Methodology · v2 訊號規則 · Leeks Terminal"
+
+
+# --------------------------------------------------------------------------
+# 2026-11-23 — the market filter is a flag now, so the pages that DESCRIBE
+# the rule have to describe the rule the product actually follows.
+#
+# With the bypass off, the index must be above its 200-day MA for a market
+# to publish. With the bypass on, the verdict is still read and still
+# recorded, but it no longer withholds anything. A page that still says
+# "the index must be above its 200-day MA" is describing a rule the product
+# does not follow, and a site that misdescribes its own rule is worse than
+# one that says nothing.
+#
+# The marker comments are machine-readable so a self-test can check that
+# the published page agrees with the published payload. Text alone would be
+# a thing a refactor can quietly break.
+def _market_filter_bypassed() -> bool:
+    try:
+        import feature_gate as _FG
+        return bool(_FG.market_filter_bypassed())
+    except Exception:
+        return False
+
+
+def _market_filter_row() -> str:
+    """The 'market filter' row of the current-rule table."""
+    if _market_filter_bypassed():
+        return ("<!--w9:market-filter-bypass:on-->"
+                "<tr><td><b>大市過濾</b></td><td>指數 T-1 收市價對其 200 天線"
+                "（美股 SPY／日股 1306.T）<b>—— 判斷照樣記錄落每個市場，"
+                "但唔再攔住出訊號</b></td></tr>")
+    return ("<!--w9:market-filter-bypass:off-->"
+            "<tr><td><b>大市過濾</b></td><td>指數 T-1 收市價 &gt; 佢自己嘅 200 天線"
+            "（美股 SPY／日股 1306.T）</td></tr>")
+
+
+def _market_filter_note() -> str:
+    """The disclosure that has to sit under the rule table."""
+    if not _market_filter_bypassed():
+        return ""
+    return (
+        "  <p>\n"
+        "    <b>2026-11-23 — 大市過濾唔再攔住出訊號。</b>\n"
+        "    閘嘅判斷照樣讀、照樣記錄落每個市場（每個市場嘅 <code>market_state</code>\n"
+        "    帶住原始 up/down 同 <code>filter_gated: false</code>），但唔再攔住任何計劃。\n"
+        "    <b>有一件事要講清楚</b>：下面所有逐單數字、勝率同回報，都係由"
+        "<b>凍結引擎</b>出，\n"
+        "    而凍結引擎仍然<b>要求</b>市場閘（<code>ab_close_hold.trades_for(market_ok=...)</code>\n"
+        "    係 keyword-only 必填）。所以站上出嘅計劃集，會比引嚟呢啲數字嘅母體更闊 ——\n"
+        "    讀者用實際成交去對呢啲勝率，對嘅係一個唔完全一樣嘅樣本。\n"
+        "    2026-11-22 嘅對比研究（同一條規則、只翻轉市場閘、判定標準預先寫低）量到：\n"
+        "    唔設閘嗰條路每年代價少 5.60（美股）／9.03（日股）個百分點，\n"
+        "    但 2021–26 嗰段回撤深 4.47（美股）／4.86（日股）個百分點；\n"
+        "    兩個市場都唔過預先寫低嘅判定標準。所以呢個係一個<b>要重新量度</b>嘅決定，\n"
+        "    唔係一個「已證實」嘅結論。研究：\n"
+        "    <code>research/2026-11-22-market-filter-ab/</code>\n"
+        "  </p>\n")
+
+
 DESC = (
     "現行 v2 訊號規則：只做多 · S1 限價入場 · 3×ATR 止損 · 10 個交易日時間離場 · "
-    "200 天線 + 大市過濾。附 2026-10 第三方 10 年審計之修正記錄。OHLC-only，零 LLM 幻覺。"
+    + ("200 天線 + 大市過濾（只記錄，不攔截）" if _market_filter_bypassed()
+       else "200 天線 + 大市過濾")
+    + "。附 2026-10 第三方 10 年審計之修正記錄。OHLC-only，零 LLM 幻覺。"
 )
 
 # FAQ answers are serialised straight into the page's
@@ -1396,7 +1457,7 @@ def build_body() -> str:
     <tbody>
       <tr><td><b>方向</b></td><td>只做多（no short）</td></tr>
       <tr><td><b>個股篩選</b></td><td>T-1 收市價 &gt; 200 天線，且 200 天線喺 20 個交易日內向上</td></tr>
-      <tr><td><b>大市過濾</b></td><td>指數 T-1 收市價 &gt; 佢自己嘅 200 天線（美股 SPY／日股 1306.T）</td></tr>
+      {_market_filter_row()}
       <tr><td><b>入場</b></td><td>下一個交易日以 S1 掛限價買入；開市價低過或等於 S1 就跳過（唔追）</td></tr>
       <tr><td><b>止損</b></td><td>S1 × (1 − 3 × ATR%)</td></tr>
       <tr><td><b>目標價</b></td><td>無</td></tr>
@@ -1406,7 +1467,7 @@ def build_body() -> str:
       <tr><td><b>Guard rails</b></td><td>ATR% ≥ 6% 或 20 日 box 寬度 ≥ 35% → 不出訊號</td></tr>
     </tbody>
   </table>
-  <p>
+{_market_filter_note()}  <p>
     每個門檻都係用 2016–2022 選定，再喺 2023–2026 只測一次（樣本外）。
     選出嚟嘅組合（3×ATR 止損、無目標、10 日持有）喺樣本外同時都係最好嗰個。
   </p>

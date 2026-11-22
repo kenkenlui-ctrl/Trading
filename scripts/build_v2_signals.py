@@ -359,7 +359,7 @@ def market_filter_bypassed() -> bool:
     """
     try:
         import feature_gate as _FG
-        return bool(_FG.on("market_bypass"))
+        return bool(_FG.market_filter_bypassed())
     except Exception:
         return False
 
