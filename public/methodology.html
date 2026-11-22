@@ -147,7 +147,7 @@
 <nav class="nav" aria-label="Primary">
   <a href="/" class="nav-brand"><span class="leek">L</span>eeks <em class="italic">Terminal</em></a>
   <div class="nav-links">
-    <a href="/" class="active">Home</a><a href="/hk200/"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="vertical-align:-2px" aria-hidden="true"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6"/><rect x="12" y="8" width="3" height="10"/><rect x="17" y="4" width="3" height="14"/></svg> HK Signals</a><a href="/us200/"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="vertical-align:-2px" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.6 3 14.4 0 18M12 3c-3 3.6-3 14.4 0 18"/></svg> US Signals</a><a href="/jp200/"><span style="display: inline-block; width: 14px; height: 14px; background: radial-gradient(circle at 50% 50%, #bc002d 30%, #fff 30%); border-radius: 50%; vertical-align: -2px; margin-right: 4px;" title="Japan"></span> JP Signals</a><a href="/compare/">Compare</a><a href="/backtest.html">Backtest</a><a href="/insights.html">Insights</a><a href="/methodology.html" class="active">Methodology</a><a href="/track-record/">Track record</a><a href="/research/negative-results/">Negative results</a><a href="/research/selection-dead/">Selection test</a><a href="/disclaimer/">Disclaimer</a><a href="/privacy.html">Privacy</a>
+    <a href="/" class="active">Home</a><a href="/hk200/"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" style="vertical-align:-2px" aria-hidden="true"><path d="M3 3v18h18"/><rect x="7" y="12" width="3" height="6"/><rect x="12" y="8" width="3" height="10"/><rect x="17" y="4" width="3" height="14"/></svg> HK Signals</a><a href="/us200/"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="vertical-align:-2px" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.6 3 14.4 0 18M12 3c-3 3.6-3 14.4 0 18"/></svg> US Signals</a><a href="/jp200/"><span style="display: inline-block; width: 14px; height: 14px; background: radial-gradient(circle at 50% 50%, #bc002d 30%, #fff 30%); border-radius: 50%; vertical-align: -2px; margin-right: 4px;" title="Japan"></span> JP Signals</a><a href="/compare/">Compare</a><a href="/backtest.html">Backtest</a><a href="/insights.html">Insights</a><a href="/methodology.html" class="active">Methodology</a><a href="/track-record/">Track record</a><a href="/research/negative-results/">Negative results</a><a href="/research/selection-dead/">Selection test</a><a href="/research/fill-rate/">Fill model</a><a href="/disclaimer/">Disclaimer</a><a href="/privacy.html">Privacy</a>
   </div>
   <a class="lang-switch" href="/en/methodology/" title="View in English" aria-label="View in English">EN</a>
   <div class="nav-meta">
@@ -177,6 +177,7 @@
       <a href="/track-record/">Track record</a>
       <a href="/research/negative-results/">Negative results</a>
       <a href="/research/selection-dead/">Selection test</a>
+      <a href="/research/fill-rate/">Fill model</a>
       <a href="/about/">About</a>
       <a href="/disclaimer/">Disclaimer</a>
       <a href="/privacy/">Privacy</a>
@@ -221,7 +222,7 @@ function toggleTheme(){
       <span>Engine: <b>rule-based (Python)</b></span>
       <span>規則版本: <b>v2（只做多）</b></span>
       <span>數據: <b>Yahoo Finance · T-1 OHLC</b></span>
-      <span>最後更新: <b><span id="meth-updated" data-w9-built="2026-11-23T05:36:33+08:00">2026-11-23</span></b></span>
+      <span>最後更新: <b><span id="meth-updated" data-w9-built="2026-11-23T07:01:24+08:00">2026-11-23</span></b></span>
     </div>
   </div>
 
@@ -476,6 +477,13 @@ function toggleTheme(){
     閘-on 回撤 −9.83%、閘-off −13.13%，閘其實淺咗。
     研究：<code>research/2026-11-22-market-filter-ab/</code>、
     <code>research/2026-11-23-construction-decomposition/</code>
+  </p>
+  <p>
+    <b>入場成交模型</b>：上面每一個逐單數字，都隱含住同一個假設 —— 訊號開出嘅限價單，真係喺 S1 成交到。
+    2026-11-23 量過之後先發現，真正最大嗰個數係呢一項，唔係大市閘；而「收市企穩 S1 先算成交」
+    呢條規則唔止係拒絕成交，仲系統性咁剔走咗一批蝕嘅單 —— 掛咗嘅限價單係唔可以攞返。
+    完整記錄（三種真係做得到嘅成交假設，同一個等權基準嘅對照）見
+    <a href="/research/fill-rate/">入場成交模型 · 填單率</a>。<b>本頁已公開嘅數字，一個都冇改。</b>
   </p>
   <p>
     每個門檻都係用 2016–2022 選定，再喺 2023–2026 只測一次（樣本外）。

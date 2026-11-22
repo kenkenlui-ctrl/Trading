@@ -3273,6 +3273,305 @@ def t_selection_dead_page_matches_the_reports() -> None:
            "the report was left edited by the control")
 
 
+def t_the_fill_rate_page_matches_the_artifact() -> None:
+    """/research/fill-rate/ must be exactly what the research artifacts
+    produce, and nothing else.
+
+    The page publishes a measurement that says the site's own headline
+    number rests on a fill assumption a trader cannot execute. That makes
+    it the page where a hand-typed figure would do the most damage: a
+    reader who checks one number and finds it wrong has no reason to check
+    the rest.
+
+    So it is the same construction as the selection-dead page's gate — a
+    byte-for-byte re-render from research/2026-11-23-fill-rate/summary.json
+    and research/2026-11-23-construction-decomposition/summary.json,
+    compared against the shipped file after the same finalisation pass the
+    pipeline runs.
+
+    Three controls, each of which must FAIL:
+      1. a canonical pointing at the redirecting URL form
+      2. a page with one figure edited by hand
+      3. an artifact edited under the page — the render must follow it
+    """
+    import honest_results as H
+
+    URL = "/research/fill-rate/"
+    page_p = PUBLIC / "research" / "fill-rate" / "index.html"
+    sm_p = PUBLIC / "sitemap.xml"
+    home_p = PUBLIC / "index.html"
+    missing = [str(p.relative_to(PUBLIC)) for p in (page_p, sm_p, home_p)
+               if not p.exists()]
+    record("every file the fill-rate gate needs is present", not missing,
+           f"missing: {missing}")
+    if missing:
+        return
+
+    text = page_p.read_text(encoding="utf-8", errors="replace")
+    sm_text = sm_p.read_text(encoding="utf-8", errors="replace")
+    home_text = home_p.read_text(encoding="utf-8", errors="replace")
+
+    record("the fill-rate page is indexable",
+           'name="robots" content="noindex' not in text.lower(),
+           "the page that publishes the fill model is marked noindex")
+    record("the fill-rate page is in the sitemap",
+           f"<loc>https://www.win9you.com{URL}</loc>" in sm_text,
+           "the sitemap does not list the page")
+
+    def url_form_failures(page_text: str, sitemap_text: str, nav_text: str
+                          ) -> list[str]:
+        """The one-URL check, written as an expression so a probe can
+        re-evaluate exactly the same thing."""
+        out = []
+        canon = re.search(r'<link rel="canonical" href="([^"]+)"', page_text)
+        if not canon or canon.group(1) != "https://www.win9you.com" + URL:
+            out.append(f"canonical={canon.group(1) if canon else None}")
+        if f"<loc>https://www.win9you.com{URL}</loc>" not in sitemap_text:
+            out.append("sitemap entry")
+        if f'href="{URL}"' not in nav_text:
+            out.append("nav href")
+        return out
+
+    bad = url_form_failures(text, sm_text, home_text)
+    record("the fill-rate canonical, sitemap entry and nav href agree",
+           not bad, f"they disagree: {bad}")
+    record("the fill-rate page is a directory page",
+           page_p.is_file() and page_p.name == "index.html"
+           and page_p.parent.name == "fill-rate",
+           f"the page is at {page_p.relative_to(PUBLIC)} — a loose .html file "
+           f"is served without the trailing slash, so {URL} would 308")
+
+    probe = re.sub(r'(<link rel="canonical" href=")[^"]+(")',
+                   r'\1https://www.win9you.com/research/fill-rate.html\2',
+                   text, count=1)
+    bad_probe = url_form_failures(probe, sm_text, home_text)
+    record("MUST-FAIL a canonical pointing at the redirecting URL is rejected",
+           bool(bad_probe), f"failures={bad_probe}")
+
+    def fresh_render() -> str:
+        import build_fill_rate_page as B
+        return B.render()
+
+    def finalised(rendered: str) -> str:
+        """What the build pipeline actually leaves on disk — the same
+        finalisation pass the other research pages' gates run."""
+        import build_static as bs
+        good = page_p.read_bytes()
+        try:
+            page_p.write_text(rendered, encoding="utf-8")
+            bs.restamp_t1_badges()
+            return page_p.read_text(encoding="utf-8")
+        finally:
+            page_p.write_bytes(good)
+
+    try:
+        fresh = fresh_render()
+    except Exception as e:  # noqa: BLE001
+        record("the fill-rate page can be rebuilt from the artifacts", False,
+               f"{type(e).__name__}: {e}")
+        return
+    record("the fill-rate page can be rebuilt from the artifacts", True)
+
+    try:
+        shipped = finalised(fresh)
+    except Exception as e:  # noqa: BLE001
+        record("the fill-rate page is exactly what the artifacts produce",
+               False, f"{type(e).__name__}: {e}")
+        return
+    record("the fill-rate page is exactly what the artifacts produce",
+           shipped == text,
+           "the page on disk differs from what the build produces: a figure was "
+           "edited by hand, or an artifact changed and the page was not rebuilt")
+
+    # ---- the headline figures must be the artifacts' figures --------------
+    fr = H.fill_rate()
+    dc = H.decomposition()
+    frags = []
+    for mk in ("us200", "jp200"):
+        m = fr["markets"][mk]
+        b = m["buckets"]
+        se = m["selection_effect"]
+        frags += [H.pct3(b["fill_rate_pct"]), H.num(b["n_signals"]),
+                  H.pp3(se["close_hold_selection_effect_pp"])]
+        for k in ("shipped_close_hold", "touch_all",
+                  "touch_all_with_close_out"):
+            frags.append(H.pp(
+                m["books"][k]["published_capital"]["gap_vs_equal_weight_pp"]))
+        arm = dc["markets"][mk]["arms"]["filter_off"]
+        frags += [H.pp(arm["effects"]["fill_effect_pp"]),
+                  H.pp(arm["effects"]["capital_effect_pp"]),
+                  H.pp(arm["gaps_vs_static_equal_weight_pp"]["cell_1"]),
+                  H.pp3(dc["markets"][mk]["published_site_numbers"]
+                        ["v2_vs_ew_pp"]["2016-2026"]["v2_minus_ew_pp"])]
+    frag_bad = [f for f in frags if f not in text]
+    record("every headline figure on the page is the artifact's figure",
+           not frag_bad, f"missing from the page: {frag_bad}")
+
+    # ---- MUST-FAIL: edit the shipped page --------------------------------
+    good_text = text
+    try:
+        page_p.write_text(good_text.replace(H.pct3(
+            fr["markets"]["us200"]["buckets"]["fill_rate_pct"]),
+            "99.999%", 1), encoding="utf-8")
+        edited = page_p.read_text(encoding="utf-8")
+        record("MUST-FAIL an edited fill-rate page is rejected",
+               edited != shipped,
+               "the control for this gate does not discriminate: the same "
+               "predicate still passes on a hand-edited page")
+    finally:
+        page_p.write_text(good_text, encoding="utf-8")
+    record("the fill-rate page is restored after the control",
+           page_p.read_text(encoding="utf-8") == good_text,
+           "the page was left edited by the control")
+
+    # ---- MUST-FAIL: edit an artifact and the render must follow ---------
+    art = REPO / H.SOURCES["fill_rate"]
+    good_art = art.read_text(encoding="utf-8")
+    try:
+        doc_art = json.loads(good_art)
+        doc_art["markets"]["us200"]["windows"]["full_2016_2026"]["buckets"][
+            "fill_rate_pct"] = 99.999
+        art.write_text(json.dumps(doc_art, ensure_ascii=False),
+                       encoding="utf-8")
+        H._cache.pop("fill_rate", None)
+        moved = finalised(fresh_render())
+        record("MUST-FAIL an artifact that changed under the page is rejected",
+               moved != shipped,
+               "the control for this gate does not discriminate: the render "
+               "does not follow the artifact")
+    finally:
+        art.write_text(good_art, encoding="utf-8")
+        H._cache.pop("fill_rate", None)
+    record("the fill-rate artifact is restored after the control",
+           art.read_text(encoding="utf-8") == good_art,
+           "the artifact was left edited by the control")
+
+
+def t_the_forward_record_scores_both_arms() -> None:
+    """The forward record must score the shipped rule and the implementable
+    rule on the SAME published cohort, and the two arms must satisfy the
+    invariants only two arms scored together can satisfy.
+
+    The fill-rate table says the close-hold confirmation is a selection
+    rule, not a fill rule: on the backtest it throws away a losing cohort
+    that a resting limit order cannot un-fill. The only way to settle that
+    forward is to score both arms on the same plans, on the same entry
+    session. Arms scored on different cohorts would not be comparable at
+    all, so that is what this asserts — plus that the implementable arm can
+    never fill FEWER orders than the shipped arm, because it accepts
+    everything the shipped arm accepts and more.
+
+    A MUST-FAIL control mutates the record so the shipped arm fills more
+    than the implementable arm, which is impossible.
+    """
+    rec_p = REPO / "research" / "2026-11-23-forward-record" / "record.json"
+    if not rec_p.is_file():
+        record("the forward record artifact is present", False,
+               f"missing: {rec_p.relative_to(REPO)}")
+        return
+    record("the forward record artifact is present", True)
+    doc = json.loads(rec_p.read_text(encoding="utf-8"))
+    cohorts = doc.get("cohorts") or []
+    record("the forward record has at least one cohort", bool(cohorts),
+           "the record has no cohort: the plan was never registered")
+    if not cohorts:
+        return
+
+    def arm_failures(d: dict) -> list[str]:
+        """The invariants of the two arms, as a list of failures."""
+        out = []
+        for c in d.get("cohorts") or []:
+            arms = c.get("arms") or {}
+            s = arms.get("shipped") or {}
+            i = arms.get("implementable") or {}
+            if s.get("n_plans") != i.get("n_plans"):
+                out.append("the two arms scored different cohorts")
+            if (i.get("n_filled") or 0) < (s.get("n_filled") or 0):
+                out.append("the implementable arm filled fewer orders than "
+                           "the shipped arm")
+            if (s.get("n_closed") or 0) > (s.get("n_filled") or 0):
+                out.append("the shipped arm closed more positions than it filled")
+            if c.get("n_signals") != (s.get("n_plans") or 0):
+                out.append("the cohort's signal count and the arm's plan count "
+                           "disagree")
+            gap = c.get("arm_gap") or {}
+            if (gap.get("n_extra_closed") or 0) > (i.get("n_closed") or 0):
+                out.append("the thrown-away cohort is bigger than the "
+                           "implementable arm's closed fills")
+        return out
+
+    bad = arm_failures(doc)
+    record("the forward record's two arms satisfy their invariants", not bad,
+           f"they do not: {bad}")
+
+    # ---- the registered plan must be the published plan ------------------
+    c0 = cohorts[0]
+    plan_p = REPO / "research" / "2026-11-23-forward-record" / str(
+        c0.get("plan_file") or "")
+    sig_p = PUBLIC / "v2-signals.json"
+    if not plan_p.is_file() or not sig_p.is_file():
+        record("the forward record's plan and the published plan are present",
+               False, f"plan={plan_p.exists()} published={sig_p.exists()}")
+        return
+    record("the forward record's plan and the published plan are present", True)
+    plan = json.loads(plan_p.read_text(encoding="utf-8"))
+    pub = json.loads(sig_p.read_text(encoding="utf-8"))
+    pub_asof = max((str(s.get("asof") or "")[:10]
+                    for s in (pub.get("signals") or [])), default="")
+    if c0.get("plan_session") == pub_asof:
+        record("the registered plan is the published plan, signal for signal",
+               plan.get("signals") == pub.get("signals"),
+               "the registered plan is not the plan the site published")
+    else:
+        record_skip("the registered plan is the published plan, signal for signal",
+                    "the site has published a newer plan since this cohort was "
+                    "registered, so the registered plan is deliberately older")
+    record("the forward record's cohort is the published plan's size",
+           c0.get("n_signals") == len(pub.get("signals") or []),
+           f"record={c0.get('n_signals')} published={len(pub.get('signals') or [])}")
+
+    # ---- one fill implementation, and it must reject a broken close ------
+    sys.path.insert(0, str(REPO / "scripts" / "v2engine"))
+    import forward as F
+    record("the forward record names the one fill implementation",
+           "scripts/v2engine/forward.py" in str(
+               (doc.get("method") or {}).get("source") or ""),
+           str((doc.get("method") or {}).get("source")))
+
+    import pandas as pd
+    idx = [d.strftime("%Y-%m-%d")
+           for d in pd.date_range("2026-11-23", periods=12, freq="D")]
+    held = pd.DataFrame(
+        {"open": [101] * 12, "high": [102] * 12,
+         "low": [99] + [100] * 11, "close": [101] * 12,
+         "volume": [1000] * 12}, index=idx)
+    broken = held.copy()
+    broken.iloc[0, broken.columns.get_loc("close")] = 99
+    ah = F.fill_and_forward_arms(held, "2026-11-23", 100, 95, "us200")
+    ab = F.fill_and_forward_arms(broken, "2026-11-23", 100, 95, "us200")
+    record("the shipped arm fills a session that closed holding the level",
+           ah[F.ARM_SHIPPED]["status"] == F.STATUS_FILLED,
+           str(ah[F.ARM_SHIPPED]))
+    record("MUST-FAIL the shipped arm rejects a session that closed below S1",
+           ab[F.ARM_SHIPPED]["status"] == F.STATUS_NO_FILL,
+           str(ab[F.ARM_SHIPPED]))
+    record("MUST-FAIL the implementable arm still takes that session",
+           ab[F.ARM_IMPLEMENTABLE]["status"] == F.STATUS_FILLED,
+           str(ab[F.ARM_IMPLEMENTABLE]))
+    record("the shipped arm is the production scorer's own result",
+           F.fill_and_forward(held, "2026-11-23", 100, 95, "us200")
+           == ah[F.ARM_SHIPPED],
+           "the shipped arm and fill_and_forward disagree")
+
+    # ---- MUST-FAIL: a record whose two arms contradict each other -------
+    tampered = json.loads(json.dumps(doc))
+    arms_t = tampered["cohorts"][0]["arms"]
+    arms_t["shipped"]["n_filled"] = (arms_t["implementable"]["n_filled"] or 0) + 1
+    bad2 = arm_failures(tampered)
+    record("MUST-FAIL a forward record whose two arms contradict each other "
+           "is rejected", bool(bad2), f"failures={bad2}")
+
+
 def t_one_action_authority_per_page() -> None:
     """2-into-1 (2026-10-18): the site must have exactly ONE engine that is
     allowed to state an action, and it must be v2.
@@ -7408,6 +7707,8 @@ def main() -> int:
                t_page_date_modified_is_the_data_date,
                t_honest_results_page_matches_the_reports,
                t_selection_dead_page_matches_the_reports,
+               t_the_fill_rate_page_matches_the_artifact,
+               t_the_forward_record_scores_both_arms,
                t_one_action_authority_per_page,
                t_equity_curve_stats_are_internally_consistent,
                t_no_withdrawn_figures_are_published,

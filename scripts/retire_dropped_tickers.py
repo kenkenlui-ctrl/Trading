@@ -150,7 +150,23 @@ def main() -> int:
     for _, _, p in drops:
         p.unlink()
 
-    print(f"\nretired: {len(drops)} page(s) deleted, {n} redirect rules written")
+    # 3. the series and the chart copy go WITH the page. The rule the
+    #    self-test enforces is "one file per published page": an ohlc file
+    #    whose page is gone is an unreachable file. It dilutes
+    #    bars_freshness()'s denominator (so the freshness badge reports a
+    #    smaller share of fresh series than the site actually serves) and it
+    #    makes the receipt hash inputs the site will never ship. Retiring the
+    #    page but leaving the series behind broke exactly that guard.
+    n_series = 0
+    for mkt, sym, _ in drops:
+        for p in (PUBLIC / mkt / "ohlc" / f"{sym}_ohlc.json",
+                  PUBLIC / mkt / "charts" / f"{sym}.json"):
+            if p.exists():
+                p.unlink()
+                n_series += 1
+
+    print(f"\nretired: {len(drops)} page(s) deleted, {n_series} series file(s) "
+          f"deleted, {n} redirect rules written")
     return 0
 
 

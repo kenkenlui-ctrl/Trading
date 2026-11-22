@@ -508,7 +508,11 @@ def test_b3_gap_receipts():
 PROD_SCRIPTS = ["build_static.py", "build_home.py", "build_v2_signals.py",
                 "build_equity_curves.py", "build_track_record.py",
                 "v2_equity_export.py", "build_dashboard.py", "refresh.sh",
-                "finalize.py", "self_test.py", "deploy_gate.py"]
+                "finalize.py", "self_test.py", "deploy_gate.py",
+                # 2026-11-23: the fill-rate research page builder. It writes
+                # into public/, so the scan that keeps flag names out of the
+                # build paths has to cover it like the others.
+                "build_fill_rate_page.py"]
 A2_WIRED = {"build_v2_signals.py", "refresh.sh", "self_test.py", "deploy_gate.py"}
 KIT_NEEDLES = ("integrity", "sprint2", "deploy_gate_flag",
                "staleness_banner_flag", "crossval_flag", "restatement_flag",

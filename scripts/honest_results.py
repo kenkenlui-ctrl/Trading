@@ -39,6 +39,12 @@ SOURCES = {
     "edge_c": "reports/edge_alpha_c_us.json",
     "ab_close_hold": "data/ab_close_hold.json",
     "v2_signals": "public/v2-signals.json",
+    # 2026-11-23: the fill-rate table and the construction decomposition.
+    # Both live under research/ because both are RESEARCH artifacts, tracked
+    # so a fresh clone can re-derive every figure the pages quote.
+    "fill_rate": "research/2026-11-23-fill-rate/summary.json",
+    "decomposition": "research/2026-11-23-construction-decomposition/summary.json",
+    "forward_record": "research/2026-11-23-forward-record/record.json",
 }
 
 _cache: dict = {}
@@ -675,3 +681,96 @@ def trial_ledger() -> list:
 
 def ledger_total() -> int:
     return sum(r["count"] for r in trial_ledger())
+
+# --- The fill model (2026-11-23) ------------------------------------------
+
+
+def pct3(v) -> str:
+    """Three decimals, for the fill rate: 2.636% is 2.636%, not 2.6%."""
+    return f"{float(v):.3f}%"
+
+
+def pp3(v) -> str:
+    """Three decimals with a sign, for the per-trade selection effect."""
+    return f"{float(v):+.3f}"
+
+
+def fill_rate() -> dict:
+    """How many of the screen's signals actually fill at S1 — and what the
+    fill assumption is worth.
+
+    READ from research/2026-11-23-fill-rate/summary.json. The four buckets
+    (filled / touched_not_held / gap_through / never_touched), the depth
+    distribution, the close-hold selection effect and the three books are
+    all in that file; nothing here recomputes them, so the page and the
+    artifact cannot drift apart.
+    """
+    d = _load("fill_rate")
+    out = {
+        "source": SOURCES["fill_rate"],
+        "generated_at": d["meta"]["generated_at"],
+        "question": d["meta"]["question"],
+        "cost": d["meta"]["cost"],
+        "bucket_notes": d["meta"]["buckets"],
+        "no_second_engine": d["meta"]["no_second_engine"],
+        "markets": {},
+    }
+    for mk, m in d["markets"].items():
+        w = m["windows"]["full_2016_2026"]
+        out["markets"][mk] = {
+            "n_rows_collected": m["n_rows_collected"],
+            "benchmark": w["benchmark_equal_weight_hold"],
+            "buckets": w["buckets"],
+            "depth": w["depth_below_s1"],
+            "selection_effect": w["selection_effect"],
+            "books": w["books"],
+        }
+    return out
+
+
+def decomposition() -> dict:
+    """The construction decomposition: the same trades under four
+    constructions, and what each construction is worth.
+
+    READ from research/2026-11-23-construction-decomposition/summary.json.
+    """
+    d = _load("decomposition")
+    out = {
+        "source": SOURCES["decomposition"],
+        "generated_at": d["meta"]["generated_at"],
+        "question": d["meta"]["question"],
+        "cost_note": d["meta"]["cost_note"],
+        "trades_source": d["meta"]["trades_source"],
+        "cells": d["meta"]["cells"],
+        "capital_rules": d["meta"]["capital_rules"],
+        "effects_note": d["meta"]["effects_note"],
+        "benchmark": d["meta"]["benchmark"],
+        "markets": {},
+    }
+    for mk, m in d["markets"].items():
+        w = m["windows"]["full_2016_2026"]
+        out["markets"][mk] = {
+            "benchmark": w["benchmark_equal_weight_hold_static"],
+            "arms": w["arms"],
+            "queue_fixed": m["queue_fixed"]["full_2016_2026"],
+            "published_site_numbers": m["published_site_numbers"],
+        }
+    return out
+
+
+def forward_record() -> dict:
+    """The forward record: the site's OWN published plans, scored on what
+    the market actually did, with the shipped rule and the implementable
+    rule side by side on the same cohort.
+
+    READ from research/2026-11-23-forward-record/record.json.
+    """
+    d = _load("forward_record")
+    return {
+        "source": SOURCES["forward_record"],
+        "generated_at": d.get("generated_at"),
+        "started_at": d.get("started_at"),
+        "method": d.get("method"),
+        "cohorts": d.get("cohorts") or [],
+        "totals": d.get("totals"),
+    }

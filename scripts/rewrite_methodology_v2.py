@@ -656,6 +656,33 @@ def _market_filter_note() -> str:
         "  </p>\n")
 
 
+def _fill_model_note() -> str:
+    """The pointer to the fill-model research page.
+
+    Short on purpose. The full disclosure lives on its own page
+    (/research/fill-rate/) — a paragraph of numbers here would bury the
+    thing it is pointing at. This note says only two things: that every
+    per-trade figure above rests on a fill assumption, and where the
+    measurement of that assumption is published.
+
+    Not behind a flag. The fill model is the same rule whatever the market
+    filter is doing, so the note is true in every live state.
+    """
+    return (
+        "  <p>\n"
+        "    <b>入場成交模型</b>：上面每一個逐單數字，都隱含住同一個假設 —— "
+        "訊號開出嘅限價單，真係喺 S1 成交到。\n"
+        "    2026-11-23 量過之後先發現，真正最大嗰個數係呢一項，唔係大市閘；"
+        "而「收市企穩 S1 先算成交」\n"
+        "    呢條規則唔止係拒絕成交，仲系統性咁剔走咗一批蝕嘅單 —— "
+        "掛咗嘅限價單係唔可以攞返。\n"
+        "    完整記錄（三種真係做得到嘅成交假設，同一個等權基準嘅對照）見\n"
+        "    <a href=\"/research/fill-rate/\">入場成交模型 · 填單率</a>。"
+        "<b>本頁已公開嘅數字，一個都冇改。</b>\n"
+        "  </p>\n"
+    )
+
+
 DESC = (
     "現行 v2 訊號規則：只做多 · S1 限價入場 · 3×ATR 止損 · 10 個交易日時間離場 · "
     + ("200 天線 + 大市過濾（已測試、已剔走）" if _market_filter_bypassed()
@@ -1637,7 +1664,7 @@ def build_body() -> str:
 {_rule_rows()}
     </tbody>
   </table>
-{_market_filter_note()}  <p>
+{_market_filter_note()}{_fill_model_note()}  <p>
     每個門檻都係用 2016–2022 選定，再喺 2023–2026 只測一次（樣本外）。
     選出嚟嘅組合（3×ATR 止損、無目標、10 日持有）喺樣本外同時都係最好嗰個。
   </p>

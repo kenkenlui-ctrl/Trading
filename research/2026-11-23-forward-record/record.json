@@ -1,0 +1,121 @@
+{
+ "generated_at": "2026-11-22T23:01:11+00:00",
+ "started_at": "2026-11-22T23:01:11+00:00",
+ "method": {
+  "plan": "public/v2-signals.json, copied VERBATIM into plans/<session>.json the first time the session is seen, so the record scores the plan as published even if the site republishes a different plan later",
+  "entry_session": "the first session STRICTLY AFTER the plan session — the session the published rule enters on ('next session only'). A symbol with no bar on that session is UNJUDGED, never 'no fill'",
+  "shipped": "fill iff O > S1 AND L <= S1 AND C >= S1 on the entry session; then the published stop (S1 x (1 - 3 x ATR%)), or the close of the 10th session after the entry session",
+  "implementable": "fill iff O > S1 AND L <= S1 on the entry session; if the session closed below S1, exit at that close; otherwise the same stop / 10-session exit",
+  "shared_decision": "both arms share ONE fill decision, so the difference between them is exactly the close-hold selection effect and nothing else",
+  "cost": "cost_rt(market, 'site', ...) — the site's own cost model",
+  "source": "scripts/v2engine/forward.py — the same module the live scorer and the research measure with",
+  "not_a_backtest": "these are published plans judged by what the market did; a cohort with one session behind it cannot say anything about an annual return"
+ },
+ "cohorts": [
+  {
+   "plan_session": "2026-11-20",
+   "registered_at": "2026-11-22T23:01:11+00:00",
+   "plan_file": "plans/2026-11-20.json",
+   "cohort_file": "cohorts/2026-11-20.json",
+   "n_signals": 128,
+   "n_by_market": {
+    "jp200": 56,
+    "us200": 72
+   },
+   "entry_session": null,
+   "state": "PENDING",
+   "arms": {
+    "shipped": {
+     "n_plans": 128,
+     "n_judged": 0,
+     "n_filled": 0,
+     "n_closed": 0,
+     "n_open": 0,
+     "fill_rate_pct": null,
+     "fill_rate_of_judged_pct": null,
+     "avg_net_pct": null,
+     "median_net_pct": null,
+     "win_pct": null,
+     "by_market": {
+      "jp200": {
+       "n_plans": 56,
+       "n_filled": 0,
+       "n_closed": 0,
+       "avg_net_pct": null,
+       "win_pct": null
+      },
+      "us200": {
+       "n_plans": 72,
+       "n_filled": 0,
+       "n_closed": 0,
+       "avg_net_pct": null,
+       "win_pct": null
+      }
+     }
+    },
+    "implementable": {
+     "n_plans": 128,
+     "n_judged": 0,
+     "n_filled": 0,
+     "n_closed": 0,
+     "n_open": 0,
+     "fill_rate_pct": null,
+     "fill_rate_of_judged_pct": null,
+     "avg_net_pct": null,
+     "median_net_pct": null,
+     "win_pct": null,
+     "by_market": {
+      "jp200": {
+       "n_plans": 56,
+       "n_filled": 0,
+       "n_closed": 0,
+       "avg_net_pct": null,
+       "win_pct": null
+      },
+      "us200": {
+       "n_plans": 72,
+       "n_filled": 0,
+       "n_closed": 0,
+       "avg_net_pct": null,
+       "win_pct": null
+      }
+     }
+    }
+   },
+   "arm_gap": {
+    "n_shipped_closed": 0,
+    "n_extra_closed": 0,
+    "shipped_avg_net_pct": null,
+    "extra_avg_net_pct": null,
+    "implementable_avg_net_pct": null,
+    "selection_effect_pp": null,
+    "n_close_out": 0,
+    "n_close_out_low_below_stop": 0,
+    "note": "the extra cohort is the sessions the shipped rule throws away: they touched S1 and closed below it. Same entry price, same stop, same session — the only difference is the close."
+   },
+   "expectation": {
+    "expected_fills": {
+     "us200": {
+      "n": 72,
+      "expected_fills": 4.34
+     },
+     "jp200": {
+      "n": 56,
+      "expected_fills": 0.89
+     }
+    },
+    "headline_historical_rate_pct": {
+     "us200": 2.53,
+     "jp200": 2.15
+    },
+    "source": "research/2026-11-15-short-side/label_cohort_robustness.csv"
+   }
+  }
+ ],
+ "totals": {
+  "n_plans": 256,
+  "n_judged": 0,
+  "n_filled_shipped": 0,
+  "n_filled_implementable": 0
+ }
+}

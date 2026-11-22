@@ -1,0 +1,36 @@
+# 前瞻記錄（forward record）
+
+- 開始日期：2026-11-22T23:01:11+00:00
+- 最後更新：2026-11-22T23:01:11+00:00
+- cohort 數：1
+
+## 兩條臂
+
+- **shipped（現行規則）**：收市企穩 S1 先算成交；之後跟 published stop，或者第 10 個 session 收市離場。
+- **implementable（可執行版）**：觸及 S1 就算成交；收市企唔穩就當日收市走人。
+- 兩條臂共用同一個 fill decision，所以兩者嘅差就係 close-hold 嘅選擇效應。
+
+## cohort 2026-11-20（entry session None）
+
+- 訊號數：128（jp200 56、us200 72）
+- 狀態：PENDING
+
+| 臂 | 訊號 | 已評分 | 成交 | 已平倉 | 成交率 | 平均每單淨 | 勝率 |
+|---|---|---|---|---|---|---|---|
+| shipped | 128 | 0 | 0 | 0 | — | — | — |
+| implementable | 128 | 0 | 0 | 0 | — | — | — |
+
+- close-hold 揀走嗰批：0 單，平均 —；shipped 保留嗰批 0 單，平均 —；選擇效應 —
+
+## 方法
+
+- **plan**：public/v2-signals.json, copied VERBATIM into plans/<session>.json the first time the session is seen, so the record scores the plan as published even if the site republishes a different plan later
+- **entry_session**：the first session STRICTLY AFTER the plan session — the session the published rule enters on ('next session only'). A symbol with no bar on that session is UNJUDGED, never 'no fill'
+- **shipped**：fill iff O > S1 AND L <= S1 AND C >= S1 on the entry session; then the published stop (S1 x (1 - 3 x ATR%)), or the close of the 10th session after the entry session
+- **implementable**：fill iff O > S1 AND L <= S1 on the entry session; if the session closed below S1, exit at that close; otherwise the same stop / 10-session exit
+- **shared_decision**：both arms share ONE fill decision, so the difference between them is exactly the close-hold selection effect and nothing else
+- **cost**：cost_rt(market, 'site', ...) — the site's own cost model
+- **source**：scripts/v2engine/forward.py — the same module the live scorer and the research measure with
+- **not_a_backtest**：these are published plans judged by what the market did; a cohort with one session behind it cannot say anything about an annual return
+
+原始碼：scripts/research/forward_record.py；fill 語義：scripts/v2engine/forward.py。

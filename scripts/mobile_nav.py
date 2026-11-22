@@ -65,6 +65,7 @@ def mobile_bottom_nav(active: str = "", en: bool = False) -> str:
             '<a href="/track-record/">Track record</a>',
             '<a href="/research/negative-results/">Negative results</a>',
             '<a href="/research/selection-dead/">Selection test</a>',
+            '<a href="/research/fill-rate/">Fill model</a>',
             '<a href="/disclaimer">Disclaimer</a>',
             '<a href="/privacy">Privacy</a>',
         ]
@@ -78,6 +79,7 @@ def mobile_bottom_nav(active: str = "", en: bool = False) -> str:
             '<a href="/track-record/">Track record</a>',
             '<a href="/research/negative-results/">Negative results</a>',
             '<a href="/research/selection-dead/">Selection test</a>',
+            '<a href="/research/fill-rate/">Fill model</a>',
             '<a href="/about/">About</a>',
             '<a href="/disclaimer/">Disclaimer</a>',
             '<a href="/privacy/">Privacy</a>',

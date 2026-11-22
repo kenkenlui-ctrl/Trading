@@ -1296,6 +1296,12 @@ def nav_html(active_path: str) -> str:
         # the pre-registered bar and all eight cells. The failure log above
         # summarises it; this page publishes it.
         ("/research/selection-dead/", "Selection test", "Selection test"),
+        # 2026-11-23: the fill-rate table — how many of the screen's
+        # signals actually fill at S1, and what the fill assumption is
+        # worth. The selection test above says the STOCK SELECTION has no
+        # edge; this page says the bigger number is the entry fill, and
+        # publishes the three honest baselines.
+        ("/research/fill-rate/", "Fill model", "Fill model"),
         ("/disclaimer/", "Disclaimer", "Disclaimer"),
         ("/privacy.html", "Privacy", "Privacy"),
     ]

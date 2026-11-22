@@ -317,6 +317,7 @@ not a v2 one.
 - [HK signals]({BASE}/hk200/) · [US signals]({BASE}/us200/) · [JP signals]({BASE}/jp200/): one table per market
 - [Methodology]({BASE}/methodology): the current rule set, the measured results, and a correction log of what was changed and why
 - [Backtest]({BASE}/backtest): swing vs day-trade performance, with cost assumptions stated
+- [Research records]({BASE}/research/negative-results/) · [Selection test]({BASE}/research/selection-dead/) · [Fill model]({BASE}/research/fill-rate/): the site's own failed tests and the fill-rate measurement, published in full
 - [About]({BASE}/about/): who runs this and how it is funded
 - [Disclaimer]({BASE}/disclaimer)
 
@@ -445,6 +446,7 @@ def _llms_full_content(hk_count: int, us_count: int) -> str:
     dc = H.direction_c()
     sh = H.still_holds()
     ledger = H.trial_ledger()
+    fr = H.fill_rate()
 
     axes_row = next((r for r in ledger if "randomization" in str(r.get("name", ""))), None)
     axes_count = axes_row.get("count") if axes_row else None
@@ -532,6 +534,13 @@ The site publishes its failures on /research/negative-results/ and
 - The one rule change that held up: requiring the session to close at or above
   S1. It passed {sh['cells_passing']} cells in the placebo re-run (verdict
   {sh['verdict']}).
+- Entry fill: only {H.pct3(fr['markets']['us200']['buckets']['fill_rate_pct'])} of the
+  {H.num(fr['markets']['us200']['buckets']['n_signals'])} US screen-passing sessions
+  actually fill at S1, and the close-hold confirmation throws away a cohort that
+  averaged {H.pp3(fr['markets']['us200']['selection_effect']['touched_not_held_avg_net_pct'])}%
+  per trade on the backtest. Two executable fill assumptions land about twenty
+  points a year below equal weight. Published at {BASE}/research/fill-rate/; the
+  site's published figures are unchanged.
 - The screen's live-money deployment plan is stopped; the site continues to
   publish research, including these results.
 
@@ -568,6 +577,7 @@ The site publishes its failures on /research/negative-results/ and
 - Methodology: {BASE}/methodology
 - Failure log: {BASE}/research/negative-results/
 - Selection test: {BASE}/research/selection-dead/
+- Fill model: {BASE}/research/fill-rate/
 - US signals: {BASE}/us200/ · JP signals: {BASE}/jp200/
 - HK signals (v1, not v2): {BASE}/hk200/
 - Backtest: {BASE}/backtest
