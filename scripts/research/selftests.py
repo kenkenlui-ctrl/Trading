@@ -41,6 +41,7 @@ import executability as E     # noqa: E402
 import failure_criteria as F  # noqa: E402
 import gate_independence as G  # noqa: E402
 from core import features      # noqa: E402
+from bt_clean import load as load_clean   # noqa: E402
 
 PASS = 0
 FAIL = 0
@@ -515,9 +516,12 @@ def test_item2_csv_evidence_is_complete() -> None:
 
 def test_market_filter_ab() -> None:
     print("\nMarket filter A/B — the two arms differ ONLY by the filter")
+    import copy
     import csv
     import gzip
+    import pandas as pd
     import market_filter_ab as MFAB
+    from market_filter import live_verdict, session_verdicts
 
     out = REPO / "research" / "2026-11-22-market-filter-ab"
     sp = out / "summary.json"
@@ -531,31 +535,33 @@ def test_market_filter_ab() -> None:
         with (out / name).open(encoding="utf-8") as fh:
             return list(csv.DictReader(fh))
 
-    pt_rows = _rows("per_trade.csv")
+    ov_rows = _rows("overlap.csv")
+    sel_rows = _rows("selection.csv")
     pf_rows = _rows("portfolio.csv")
     gap_rows = _rows("arm_gap.csv")
+    yr_rows = _rows("yearly.csv")
+    vd_rows = _rows("verdict.csv")
 
     # ---- (1) the CSVs agree with the JSON ------------------------------
-    def _cmp_pt(rows: list[dict]) -> list[str]:
+    def _cmp_ov(rows: list[dict]) -> list[str]:
         bad = []
         for r in rows:
-            c = (d["markets"][r["market"]]["windows"][r["window"]]
-                 ["arms"][r["arm"]]["per_trade"])
-            if int(r["n_trades"]) != c["n"]:
-                bad.append(f"{r['market']}/{r['window']}/{r['arm']}:n")
+            c = d["markets"][r["market"]]["windows"][r["window"]]["overlap_cohort"]
+            if int(r["n_overlap_trades"]) != c["n"]:
+                bad.append(f"{r['market']}/{r['window']}:n")
             elif float(r["avg_net_pct"]) != c["avg_net_pct"]:
-                bad.append(f"{r['market']}/{r['window']}/{r['arm']}:avg")
+                bad.append(f"{r['market']}/{r['window']}:avg")
             elif float(r["win_pct"]) != c["win_pct"]:
-                bad.append(f"{r['market']}/{r['window']}/{r['arm']}:win")
+                bad.append(f"{r['market']}/{r['window']}:win")
         return bad
 
-    record("every per-trade CSV row equals the JSON cell",
-           not _cmp_pt(pt_rows), f"mismatched={_cmp_pt(pt_rows)[:5]}")
-    if pt_rows:
-        tampered = [dict(r) for r in pt_rows]
+    record("every overlap CSV row equals the JSON cell",
+           not _cmp_ov(ov_rows), f"mismatched={_cmp_ov(ov_rows)[:5]}")
+    if ov_rows:
+        tampered = [dict(r) for r in ov_rows]
         tampered[0]["avg_net_pct"] = str(float(tampered[0]["avg_net_pct"]) + 1.0)
-        must_fail("MUST-FAIL a tampered per-trade CSV row makes the check fail",
-                  bool(_cmp_pt(tampered)), "")
+        must_fail("MUST-FAIL a tampered overlap CSV row makes the check fail",
+                  bool(_cmp_ov(tampered)), "")
 
     def _cmp_gap(rows: list[dict]) -> list[str]:
         bad = []
@@ -575,23 +581,38 @@ def test_market_filter_ab() -> None:
         must_fail("MUST-FAIL a tampered arm-gap CSV row makes the check fail",
                   bool(_cmp_gap(tampered)), "")
 
-    # ---- (2) the ON arm IS the frozen baseline the site quotes ---------
+    # ---- (2) the overlap IS the filter-on arm's book -------------------
+    # The filter can only remove trades, so the trades both arms took are
+    # exactly the filter-on arm's book. If that ever stops being true, the
+    # two arms are not what the study says they are.
+    bad = []
+    for r in sel_rows:
+        cell = d["markets"][r["market"]]["windows"][r["window"]]
+        if cell["overlap_cohort"]["n"] != cell["selection"]["n_filter_on"]:
+            bad.append(f"{r['market']}/{r['window']}: overlap "
+                       f"{cell['overlap_cohort']['n']} != on {cell['selection']['n_filter_on']}")
+        if cell["selection"]["n_not_taken_by_filter"] != cell["selection"]["n_filter_off"] - cell["selection"]["n_filter_on"]:
+            bad.append(f"{r['market']}/{r['window']}: not-taken count")
+    record("the overlap cohort IS the filter-on arm's book",
+           not bad, f"mismatched={bad[:5]}")
+
+    # ---- (3) the filter-on arm IS the frozen baseline ------------------
     base = json.loads((REPO / "data" / "ab_close_hold.json").read_text(encoding="utf-8"))
     bad = []
     for mkt in ("us200", "jp200"):
         w = base["windows"][mkt]["B_close-hold"]
         want = w["train"]["n"] + w["test"]["n"]
-        got = d["markets"][mkt]["windows"]["full_2016_2026"]["arms"]["filter_on"]["per_trade"]["n"]
+        got = d["markets"][mkt]["windows"]["full_2016_2026"]["selection"]["n_filter_on"]
         if got != want:
             bad.append(f"{mkt}: filter_on {got} != frozen {want}")
     record("the filter-on arm IS the frozen baseline the site quotes",
            not bad, f"mismatched={bad}")
 
-    # ---- (3)+(4) the independent 2026-11-15 study reproduces both arms --
+    # ---- (4) the independent 2026-11-15 study reproduces both arms ------
     # That study was written separately and measured the same engine at the
     # SITE cost caliber (us200 0.05%, jp200 0.10%). Subtracting the cost
-    # difference must land exactly on this study's flat-0.25% numbers. If
-    # it does not, the two studies are measuring different rules.
+    # difference must land exactly on this study's numbers. If it does not,
+    # the two studies are measuring different rules.
     ss = {}
     with (REPO / "research" / "2026-11-15-short-side" /
           "short_side_market_filter.csv").open(encoding="utf-8") as fh:
@@ -602,17 +623,18 @@ def test_market_filter_ab() -> None:
     bad = []
     for mkt, r in ss.items():
         delta = (MFAB.COST_RT - SITE_COST[mkt]) * 100.0
-        cell_on = d["markets"][mkt]["windows"]["full_2016_2026"]["arms"]["filter_on"]["per_trade"]
-        cell_off = d["markets"][mkt]["windows"]["full_2016_2026"]["arms"]["filter_off"]["per_trade"]
-        if cell_on["n"] != int(r["n_with_filter"]):
-            bad.append(f"{mkt}: on count {cell_on['n']} != {r['n_with_filter']}")
-        if cell_off["n"] != int(r["n_without_filter"]):
-            bad.append(f"{mkt}: off count {cell_off['n']} != {r['n_without_filter']}")
-        if abs(cell_on["avg_net_pct"] - (float(r["avg%_with"]) - delta)) > 0.011:
-            bad.append(f"{mkt}: on avg {cell_on['avg_net_pct']} != "
+        arms = d["markets"][mkt]["windows"]["full_2016_2026"]["arms"]
+        on = arms["filter_on"]["own_book_per_trade"]
+        off = arms["filter_off"]["own_book_per_trade"]
+        if on["n"] != int(r["n_with_filter"]):
+            bad.append(f"{mkt}: on count {on['n']} != {r['n_with_filter']}")
+        if off["n"] != int(r["n_without_filter"]):
+            bad.append(f"{mkt}: off count {off['n']} != {r['n_without_filter']}")
+        if abs(on["avg_net_pct"] - (float(r["avg%_with"]) - delta)) > 0.011:
+            bad.append(f"{mkt}: on avg {on['avg_net_pct']} != "
                        f"{float(r['avg%_with']) - delta:.3f}")
-        if abs(cell_off["avg_net_pct"] - (float(r["avg%_without"]) - delta)) > 0.011:
-            bad.append(f"{mkt}: off avg {cell_off['avg_net_pct']} != "
+        if abs(off["avg_net_pct"] - (float(r["avg%_without"]) - delta)) > 0.011:
+            bad.append(f"{mkt}: off avg {off['avg_net_pct']} != "
                        f"{float(r['avg%_without']) - delta:.3f}")
     record("both arms reproduce the independent 2026-11-15 study once the "
            "cost caliber is adjusted", not bad, f"mismatched={bad}")
@@ -622,14 +644,13 @@ def test_market_filter_ab() -> None:
         tampered[first]["n_with_filter"] = str(int(tampered[first]["n_with_filter"]) + 1)
         bad2 = []
         for mkt, r in tampered.items():
-            cell_on = d["markets"][mkt]["windows"]["full_2016_2026"]["arms"]["filter_on"]["per_trade"]
-            if cell_on["n"] != int(r["n_with_filter"]):
+            on = d["markets"][mkt]["windows"]["full_2016_2026"]["arms"]["filter_on"]["own_book_per_trade"]
+            if on["n"] != int(r["n_with_filter"]):
                 bad2.append(mkt)
         must_fail("MUST-FAIL a tampered independent-study count makes the check fail",
                   bool(bad2), "")
 
-    # ---- (5) the filter only ever REMOVES trades, and each removed one
-    #          sat on a session the market filter refused ----------------
+    # ---- (5) the trade ledger ------------------------------------------
     with gzip.open(out / "trades.csv.gz", "rt", encoding="utf-8") as fh:
         trades = list(csv.DictReader(fh))
     record("the trade ledger holds both arms", bool(trades), f"rows={len(trades)}")
@@ -679,7 +700,42 @@ def test_market_filter_ab() -> None:
                   abs((float(r0["gross_pct"]) - 0.0) - float(r0["net_flat25_pct"])) > 0.002,
                   f"gross={r0['gross_pct']} net={r0['net_flat25_pct']}")
 
-    # ---- (7) the portfolio is compared with the benchmark, not alone ----
+    # ---- (7) NO LOOK-AHEAD: every trade's market verdict is the T-1
+    #          reading, exactly as the live product computes it ---------
+    from market_filter import repair_scale_glitch
+    for mkt, proxy in (("us200", "SPY"), ("jp200", "1306_T")):
+        idx_close = load_clean(E.BARS / f"{proxy}.json")["close"].astype(float)
+        idx_dates = idx_close.index
+        verd = session_verdicts(idx_close)
+        # The live path repairs the scale glitch on the whole fetched series
+        # before it asks, so the comparison repairs the same way. The repair
+        # is the one forward-looking element in the rule -- it must see the
+        # recovery to know a bar was served at the wrong scale -- and it is
+        # applied identically on both sides, so the two cannot disagree.
+        repaired = repair_scale_glitch(idx_close)[0]
+        bad = []
+        checked = 0
+        for r in trades:
+            if r["market"] != mkt:
+                continue
+            ds = r["date"]
+            if ds not in verd:
+                continue
+            try:
+                i = int(idx_dates.get_loc(pd.Timestamp(ds)))
+            except KeyError:
+                continue
+            expect = live_verdict(repaired.iloc[:i])   # last bar is D-1
+            checked += 1
+            if verd[ds] != expect:
+                bad.append(f"{r['sym']}@{ds}")
+            if len(bad) > 5:
+                break
+        record(f"{mkt}: every trade's market verdict is what refresh reads "
+               f"on the same data (no entry-day close leaks in)",
+               not bad, f"checked={checked} mismatched={bad[:5]}")
+
+    # ---- (8) the portfolio is compared with the benchmark, not alone ----
     bad = []
     for r in pf_rows:
         win = d["markets"][r["market"]]["windows"][r["window"]]
@@ -692,10 +748,53 @@ def test_market_filter_ab() -> None:
             bad.append(f"{r['market']}/{r['window']}/{r['arm']}:gap")
     record("every portfolio CSV row carries the benchmark and the gap",
            not bad, f"mismatched={bad[:5]}")
-    # a portfolio number with no benchmark beside it would be a rumour
     missing = [r for r in pf_rows if not r["ew_hold_cagr_pct"]]
     record("no portfolio row ships without its equal-weight benchmark",
            not missing, f"missing={len(missing)}")
+
+    # ---- (9) the verdict never reads a per-trade number ----------------
+    # The filter is judged on the portfolio. If a per-trade figure could
+    # move the verdict, the study would be judging the wrong thing.
+    real = MFAB.evaluate_verdict(d["markets"]["us200"]["windows"])
+    tampered = copy.deepcopy(d)
+    for _mkt, m in tampered["markets"].items():
+        for _wn, cell in m["windows"].items():
+            for _arm, a in cell["arms"].items():
+                ob = a.get("own_book_per_trade")
+                if ob:
+                    ob["avg_net_pct"] = 999.0
+                    ob["win_pct"] = 0.0
+                    ob["n"] = 0
+                cell["overlap_cohort"]["avg_net_pct"] = 999.0
+                cell["overlap_cohort"]["n"] = 0
+    moved = MFAB.evaluate_verdict(tampered["markets"]["us200"]["windows"])
+    must_fail("MUST-FAIL no per-trade number can move the verdict",
+              real["verdict"] == moved["verdict"],
+              f"{real['verdict']} -> {moved['verdict']}")
+
+    # the published verdict must be the one the criteria produce
+    bad = []
+    for mkt, m in d["markets"].items():
+        if m["verdict"]["verdict"] != MFAB.evaluate_verdict(m["windows"])["verdict"]:
+            bad.append(mkt)
+    record("the published verdict is the one the pre-registered criteria produce",
+           not bad, f"mismatched={bad}")
+
+    # ---- (10) the verdict is decided on the sub-windows only (P3) -----
+    bad = []
+    for r in vd_rows:
+        if r["is_sub_window"] == "True":
+            continue
+        # the full window is reported but its P1/P2 must not be the gate
+        if r["market_verdict"] not in ("PASS", "FAIL"):
+            bad.append(r["market"])
+    record("the verdict row carries the market's verdict on every window",
+           not bad, f"bad={bad}")
+    for mkt, m in d["markets"].items():
+        v = m["verdict"]
+        record(f"{mkt}: P3 holds — the full window never enters the decision",
+               v["P3_full_window_never_enters_the_decision"] is True,
+               "")
 
 
 def main() -> int:

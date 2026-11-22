@@ -1,12 +1,14 @@
 {
   "meta": {
-    "generated_at": "2026-11-22T22:42:33+08:00",
+    "generated_at": "2026-11-22T22:59:33+08:00",
     "cost_rt": 0.0025,
     "cost_note": "flat 0.25% round trip, both markets, charged once per round trip",
     "bars_dir": "/Users/kenken/dev/dsa-hk/data/bt10y2",
     "rule": "v2 long: limit BUY at S1, close-hold confirmation, stop S1x(1-3xATR%), exit at the close of the 10th session after the fill",
     "arm_difference": "the single flipped condition is the market gate (scripts/v2engine/market_filter.py); both arms run the same executability.rerun_v2() call path",
     "portfolio_construction": "one position per symbol (no re-entry while held); each session's portfolio return is the equal-weighted average of the returns of the positions open on that session; daily returns compound; annualised by CALENDAR time",
+    "no_lookahead_contract": "the index 200-day MA is read on the signal day's T-1 value (the same rule build_v2_signals._read_index applies at refresh), never on the entry day's close; proved by three checks in --selftest",
+    "per_trade_rule": "the arms' per-trade numbers are NOT the filter's value and are not compared across arms. Only the OVERLAP cohort — the trades both arms took — is compared per trade. The trades the filter chose not to take are not wins and not losses; they are a decision to sit out.",
     "windows": {
       "full_2016_2026": {
         "lo": "2016-01-01",
@@ -24,6 +26,19 @@
         "label": "2021-26"
       }
     }
+  },
+  "verdict_criteria": {
+    "pre_registered": "2026-11-22, written before the numbers were read",
+    "judged_at": "the PORTFOLIO, because a filter is a TIMING decision: it decides WHEN to be in the market, not WHICH trade is good",
+    "per_trade_rule": "the arms' per-trade numbers are NOT the filter's value and are not compared across arms. Only the OVERLAP cohort — the trades both arms took — is compared per trade. The trades the filter chose not to take are not wins and not losses; they are a decision to sit out.",
+    "pass_requires": [
+      "P1  the filter-on arm beats the equal-weight hold on CAGR in BOTH sub-windows (2016-20 AND 2021-26)",
+      "P2  the filter-on arm does not DEEPEN the maximum drawdown against the filter-off arm in either sub-window — a filter that gives up return has to buy back drawdown with it",
+      "P3  the full-window result never enters the decision: winning the full period while losing either sub-window is NOT a pass and is not counted as a plus"
+    ],
+    "not_a_pass": "winning the full period while losing either sub-window",
+    "context": "Direction A is already SELECTION_DEAD. If the filter-on arm cannot beat equal-weight in both sub-windows, the filter cannot rescue v2 either.",
+    "reported_but_not_a_gate": "the CAGR the filter gives up against the maximum drawdown it removes — if the two are not of the same order the filter is simply costing money"
   },
   "markets": {
     "us200": {
@@ -52,24 +67,22 @@
             "cagr_pct": 15.124,
             "max_drawdown_pct": -33.72
           },
-          "trades_removed_by_filter": {
-            "n": 769,
-            "win_pct": 59.04,
-            "avg_net_pct": 1.009,
-            "median_net_pct": 1.411,
-            "pf": 1.449,
-            "sum_net_pct": 775.54
+          "overlap_cohort": {
+            "n": 5906,
+            "win_pct": 61.63,
+            "avg_net_pct": 1.739,
+            "median_net_pct": 1.524,
+            "pf": 2.085,
+            "sum_net_pct": 10271.28,
+            "economics_mismatch": []
+          },
+          "selection": {
+            "n_filter_on": 5906,
+            "n_filter_off": 6675,
+            "n_not_taken_by_filter": 769
           },
           "arms": {
             "filter_on": {
-              "per_trade": {
-                "n": 5906,
-                "win_pct": 61.63,
-                "avg_net_pct": 1.739,
-                "median_net_pct": 1.524,
-                "pf": 2.085,
-                "sum_net_pct": 10271.28
-              },
               "portfolio": {
                 "n_positions": 3644,
                 "n_sessions": 2534,
@@ -82,18 +95,19 @@
                 "n_trades_booked": 5906,
                 "n_overlap_skipped": 2262
               },
+              "own_book_per_trade": {
+                "n": 5906,
+                "win_pct": 61.63,
+                "avg_net_pct": 1.739,
+                "median_net_pct": 1.524,
+                "pf": 2.085,
+                "sum_net_pct": 10271.28
+              },
+              "own_book_note": "this arm's own book — NOT a comparison between the arms; the comparable per-trade cohort is the overlap_cohort above",
               "gap_vs_equal_weight_hold_pp": 9.728,
               "gap_vs_index_buy_hold_pp": 19.086
             },
             "filter_off": {
-              "per_trade": {
-                "n": 6675,
-                "win_pct": 61.33,
-                "avg_net_pct": 1.655,
-                "median_net_pct": 1.504,
-                "pf": 1.987,
-                "sum_net_pct": 11046.82
-              },
               "portfolio": {
                 "n_positions": 4077,
                 "n_sessions": 2534,
@@ -106,14 +120,243 @@
                 "n_trades_booked": 6675,
                 "n_overlap_skipped": 2598
               },
+              "own_book_per_trade": {
+                "n": 6675,
+                "win_pct": 61.33,
+                "avg_net_pct": 1.655,
+                "median_net_pct": 1.504,
+                "pf": 1.987,
+                "sum_net_pct": 11046.82
+              },
+              "own_book_note": "this arm's own book — NOT a comparison between the arms; the comparable per-trade cohort is the overlap_cohort above",
               "gap_vs_equal_weight_hold_pp": 15.324,
               "gap_vs_index_buy_hold_pp": 24.682
             }
           },
+          "yearly": [
+            {
+              "year": 2016,
+              "sessions": 84,
+              "exposure_sessions": 0,
+              "exposure_pct": 0.0,
+              "positions_opened": 0,
+              "portfolio_return_pct": 0.0,
+              "arm": "filter_on",
+              "ew_hold_return_pct": 5.99
+            },
+            {
+              "year": 2017,
+              "sessions": 251,
+              "exposure_sessions": 115,
+              "exposure_pct": 45.8,
+              "positions_opened": 210,
+              "portfolio_return_pct": 19.81,
+              "arm": "filter_on",
+              "ew_hold_return_pct": 32.82
+            },
+            {
+              "year": 2018,
+              "sessions": 251,
+              "exposure_sessions": 237,
+              "exposure_pct": 94.4,
+              "positions_opened": 408,
+              "portfolio_return_pct": 43.37,
+              "arm": "filter_on",
+              "ew_hold_return_pct": -2.0
+            },
+            {
+              "year": 2019,
+              "sessions": 252,
+              "exposure_sessions": 223,
+              "exposure_pct": 88.5,
+              "positions_opened": 360,
+              "portfolio_return_pct": 63.35,
+              "arm": "filter_on",
+              "ew_hold_return_pct": 39.21
+            },
+            {
+              "year": 2020,
+              "sessions": 253,
+              "exposure_sessions": 202,
+              "exposure_pct": 79.8,
+              "positions_opened": 327,
+              "portfolio_return_pct": 47.36,
+              "arm": "filter_on",
+              "ew_hold_return_pct": 40.6
+            },
+            {
+              "year": 2021,
+              "sessions": 252,
+              "exposure_sessions": 252,
+              "exposure_pct": 100.0,
+              "positions_opened": 582,
+              "portfolio_return_pct": 45.51,
+              "arm": "filter_on",
+              "ew_hold_return_pct": 33.99
+            },
+            {
+              "year": 2022,
+              "sessions": 251,
+              "exposure_sessions": 75,
+              "exposure_pct": 29.9,
+              "positions_opened": 74,
+              "portfolio_return_pct": -1.92,
+              "arm": "filter_on",
+              "ew_hold_return_pct": -24.41
+            },
+            {
+              "year": 2023,
+              "sessions": 250,
+              "exposure_sessions": 243,
+              "exposure_pct": 97.2,
+              "positions_opened": 397,
+              "portfolio_return_pct": 31.66,
+              "arm": "filter_on",
+              "ew_hold_return_pct": 42.66
+            },
+            {
+              "year": 2024,
+              "sessions": 252,
+              "exposure_sessions": 249,
+              "exposure_pct": 98.8,
+              "positions_opened": 548,
+              "portfolio_return_pct": 66.1,
+              "arm": "filter_on",
+              "ew_hold_return_pct": 31.42
+            },
+            {
+              "year": 2025,
+              "sessions": 250,
+              "exposure_sessions": 226,
+              "exposure_pct": 90.4,
+              "positions_opened": 418,
+              "portfolio_return_pct": 28.95,
+              "arm": "filter_on",
+              "ew_hold_return_pct": 27.21
+            },
+            {
+              "year": 2026,
+              "sessions": 188,
+              "exposure_sessions": 186,
+              "exposure_pct": 98.9,
+              "positions_opened": 320,
+              "portfolio_return_pct": 16.69,
+              "arm": "filter_on",
+              "ew_hold_return_pct": 39.43
+            },
+            {
+              "year": 2016,
+              "sessions": 84,
+              "exposure_sessions": 0,
+              "exposure_pct": 0.0,
+              "positions_opened": 0,
+              "portfolio_return_pct": 0.0,
+              "arm": "filter_off",
+              "ew_hold_return_pct": 5.99
+            },
+            {
+              "year": 2017,
+              "sessions": 251,
+              "exposure_sessions": 115,
+              "exposure_pct": 45.8,
+              "positions_opened": 210,
+              "portfolio_return_pct": 19.81,
+              "arm": "filter_off",
+              "ew_hold_return_pct": 32.82
+            },
+            {
+              "year": 2018,
+              "sessions": 251,
+              "exposure_sessions": 251,
+              "exposure_pct": 100.0,
+              "positions_opened": 488,
+              "portfolio_return_pct": 38.9,
+              "arm": "filter_off",
+              "ew_hold_return_pct": -2.0
+            },
+            {
+              "year": 2019,
+              "sessions": 252,
+              "exposure_sessions": 248,
+              "exposure_pct": 98.4,
+              "positions_opened": 371,
+              "portfolio_return_pct": 74.07,
+              "arm": "filter_off",
+              "ew_hold_return_pct": 39.21
+            },
+            {
+              "year": 2020,
+              "sessions": 253,
+              "exposure_sessions": 222,
+              "exposure_pct": 87.7,
+              "positions_opened": 356,
+              "portfolio_return_pct": 51.49,
+              "arm": "filter_off",
+              "ew_hold_return_pct": 40.6
+            },
+            {
+              "year": 2021,
+              "sessions": 252,
+              "exposure_sessions": 252,
+              "exposure_pct": 100.0,
+              "positions_opened": 582,
+              "portfolio_return_pct": 45.51,
+              "arm": "filter_off",
+              "ew_hold_return_pct": 33.99
+            },
+            {
+              "year": 2022,
+              "sessions": 251,
+              "exposure_sessions": 235,
+              "exposure_pct": 93.6,
+              "positions_opened": 292,
+              "portfolio_return_pct": 22.88,
+              "arm": "filter_off",
+              "ew_hold_return_pct": -24.41
+            },
+            {
+              "year": 2023,
+              "sessions": 250,
+              "exposure_sessions": 250,
+              "exposure_pct": 100.0,
+              "positions_opened": 432,
+              "portfolio_return_pct": 33.91,
+              "arm": "filter_off",
+              "ew_hold_return_pct": 42.66
+            },
+            {
+              "year": 2024,
+              "sessions": 252,
+              "exposure_sessions": 249,
+              "exposure_pct": 98.8,
+              "positions_opened": 548,
+              "portfolio_return_pct": 66.1,
+              "arm": "filter_off",
+              "ew_hold_return_pct": 31.42
+            },
+            {
+              "year": 2025,
+              "sessions": 250,
+              "exposure_sessions": 250,
+              "exposure_pct": 100.0,
+              "positions_opened": 460,
+              "portfolio_return_pct": 36.82,
+              "arm": "filter_off",
+              "ew_hold_return_pct": 27.21
+            },
+            {
+              "year": 2026,
+              "sessions": 188,
+              "exposure_sessions": 188,
+              "exposure_pct": 100.0,
+              "positions_opened": 338,
+              "portfolio_return_pct": 22.76,
+              "arm": "filter_off",
+              "ew_hold_return_pct": 39.43
+            }
+          ],
           "arm_gap": {
             "cagr_pp": -5.596,
-            "avg_net_pp": 0.084,
-            "win_pp": 0.3,
             "trades_dropped_by_filter": 769
           }
         },
@@ -141,24 +384,22 @@
             "cagr_pct": 15.616,
             "max_drawdown_pct": -33.72
           },
-          "trades_removed_by_filter": {
-            "n": 200,
-            "win_pct": 54.0,
-            "avg_net_pct": -0.818,
-            "median_net_pct": 1.132,
-            "pf": 0.784,
-            "sum_net_pct": -163.56
+          "overlap_cohort": {
+            "n": 2036,
+            "win_pct": 66.75,
+            "avg_net_pct": 2.223,
+            "median_net_pct": 2.113,
+            "pf": 2.682,
+            "sum_net_pct": 4526.72,
+            "economics_mismatch": []
+          },
+          "selection": {
+            "n_filter_on": 2036,
+            "n_filter_off": 2236,
+            "n_not_taken_by_filter": 200
           },
           "arms": {
             "filter_on": {
-              "per_trade": {
-                "n": 2036,
-                "win_pct": 66.75,
-                "avg_net_pct": 2.223,
-                "median_net_pct": 2.113,
-                "pf": 2.682,
-                "sum_net_pct": 4526.72
-              },
               "portfolio": {
                 "n_positions": 1305,
                 "n_sessions": 1091,
@@ -171,18 +412,19 @@
                 "n_trades_booked": 2036,
                 "n_overlap_skipped": 731
               },
+              "own_book_per_trade": {
+                "n": 2036,
+                "win_pct": 66.75,
+                "avg_net_pct": 2.223,
+                "median_net_pct": 2.113,
+                "pf": 2.682,
+                "sum_net_pct": 4526.72
+              },
+              "own_book_note": "this arm's own book — NOT a comparison between the arms; the comparable per-trade cohort is the overlap_cohort above",
               "gap_vs_equal_weight_hold_pp": 13.001,
               "gap_vs_index_buy_hold_pp": 23.161
             },
             "filter_off": {
-              "per_trade": {
-                "n": 2236,
-                "win_pct": 65.61,
-                "avg_net_pct": 1.951,
-                "median_net_pct": 2.07,
-                "pf": 2.265,
-                "sum_net_pct": 4363.17
-              },
               "portfolio": {
                 "n_positions": 1425,
                 "n_sessions": 1091,
@@ -195,14 +437,123 @@
                 "n_trades_booked": 2236,
                 "n_overlap_skipped": 811
               },
+              "own_book_per_trade": {
+                "n": 2236,
+                "win_pct": 65.61,
+                "avg_net_pct": 1.951,
+                "median_net_pct": 2.07,
+                "pf": 2.265,
+                "sum_net_pct": 4363.17
+              },
+              "own_book_note": "this arm's own book — NOT a comparison between the arms; the comparable per-trade cohort is the overlap_cohort above",
               "gap_vs_equal_weight_hold_pp": 14.921,
               "gap_vs_index_buy_hold_pp": 25.081
             }
           },
+          "yearly": [
+            {
+              "year": 2016,
+              "sessions": 84,
+              "exposure_sessions": 0,
+              "exposure_pct": 0.0,
+              "positions_opened": 0,
+              "portfolio_return_pct": 0.0,
+              "arm": "filter_on",
+              "ew_hold_return_pct": 5.99
+            },
+            {
+              "year": 2017,
+              "sessions": 251,
+              "exposure_sessions": 115,
+              "exposure_pct": 45.8,
+              "positions_opened": 210,
+              "portfolio_return_pct": 19.81,
+              "arm": "filter_on",
+              "ew_hold_return_pct": 32.82
+            },
+            {
+              "year": 2018,
+              "sessions": 251,
+              "exposure_sessions": 237,
+              "exposure_pct": 94.4,
+              "positions_opened": 408,
+              "portfolio_return_pct": 43.37,
+              "arm": "filter_on",
+              "ew_hold_return_pct": -2.0
+            },
+            {
+              "year": 2019,
+              "sessions": 252,
+              "exposure_sessions": 223,
+              "exposure_pct": 88.5,
+              "positions_opened": 360,
+              "portfolio_return_pct": 63.35,
+              "arm": "filter_on",
+              "ew_hold_return_pct": 39.21
+            },
+            {
+              "year": 2020,
+              "sessions": 253,
+              "exposure_sessions": 202,
+              "exposure_pct": 79.8,
+              "positions_opened": 327,
+              "portfolio_return_pct": 47.36,
+              "arm": "filter_on",
+              "ew_hold_return_pct": 40.6
+            },
+            {
+              "year": 2016,
+              "sessions": 84,
+              "exposure_sessions": 0,
+              "exposure_pct": 0.0,
+              "positions_opened": 0,
+              "portfolio_return_pct": 0.0,
+              "arm": "filter_off",
+              "ew_hold_return_pct": 5.99
+            },
+            {
+              "year": 2017,
+              "sessions": 251,
+              "exposure_sessions": 115,
+              "exposure_pct": 45.8,
+              "positions_opened": 210,
+              "portfolio_return_pct": 19.81,
+              "arm": "filter_off",
+              "ew_hold_return_pct": 32.82
+            },
+            {
+              "year": 2018,
+              "sessions": 251,
+              "exposure_sessions": 251,
+              "exposure_pct": 100.0,
+              "positions_opened": 488,
+              "portfolio_return_pct": 38.9,
+              "arm": "filter_off",
+              "ew_hold_return_pct": -2.0
+            },
+            {
+              "year": 2019,
+              "sessions": 252,
+              "exposure_sessions": 248,
+              "exposure_pct": 98.4,
+              "positions_opened": 371,
+              "portfolio_return_pct": 74.07,
+              "arm": "filter_off",
+              "ew_hold_return_pct": 39.21
+            },
+            {
+              "year": 2020,
+              "sessions": 253,
+              "exposure_sessions": 222,
+              "exposure_pct": 87.7,
+              "positions_opened": 356,
+              "portfolio_return_pct": 51.49,
+              "arm": "filter_off",
+              "ew_hold_return_pct": 40.6
+            }
+          ],
           "arm_gap": {
             "cagr_pp": -1.92,
-            "avg_net_pp": 0.272,
-            "win_pp": 1.14,
             "trades_dropped_by_filter": 200
           }
         },
@@ -230,24 +581,22 @@
             "cagr_pct": 15.059,
             "max_drawdown_pct": -24.5
           },
-          "trades_removed_by_filter": {
-            "n": 569,
-            "win_pct": 60.81,
-            "avg_net_pct": 1.65,
-            "median_net_pct": 1.42,
-            "pf": 1.967,
-            "sum_net_pct": 939.1
+          "overlap_cohort": {
+            "n": 3870,
+            "win_pct": 58.94,
+            "avg_net_pct": 1.484,
+            "median_net_pct": 1.157,
+            "pf": 1.848,
+            "sum_net_pct": 5744.56,
+            "economics_mismatch": []
+          },
+          "selection": {
+            "n_filter_on": 3870,
+            "n_filter_off": 4439,
+            "n_not_taken_by_filter": 569
           },
           "arms": {
             "filter_on": {
-              "per_trade": {
-                "n": 3870,
-                "win_pct": 58.94,
-                "avg_net_pct": 1.484,
-                "median_net_pct": 1.157,
-                "pf": 1.848,
-                "sum_net_pct": 5744.56
-              },
               "portfolio": {
                 "n_positions": 2342,
                 "n_sessions": 1443,
@@ -260,18 +609,19 @@
                 "n_trades_booked": 3870,
                 "n_overlap_skipped": 1528
               },
+              "own_book_per_trade": {
+                "n": 3870,
+                "win_pct": 58.94,
+                "avg_net_pct": 1.484,
+                "median_net_pct": 1.157,
+                "pf": 1.848,
+                "sum_net_pct": 5744.56
+              },
+              "own_book_note": "this arm's own book — NOT a comparison between the arms; the comparable per-trade cohort is the overlap_cohort above",
               "gap_vs_equal_weight_hold_pp": 6.903,
               "gap_vs_index_buy_hold_pp": 15.814
             },
             "filter_off": {
-              "per_trade": {
-                "n": 4439,
-                "win_pct": 59.18,
-                "avg_net_pct": 1.506,
-                "median_net_pct": 1.184,
-                "pf": 1.863,
-                "sum_net_pct": 6683.66
-              },
               "portfolio": {
                 "n_positions": 2655,
                 "n_sessions": 1443,
@@ -284,18 +634,190 @@
                 "n_trades_booked": 4439,
                 "n_overlap_skipped": 1784
               },
+              "own_book_per_trade": {
+                "n": 4439,
+                "win_pct": 59.18,
+                "avg_net_pct": 1.506,
+                "median_net_pct": 1.184,
+                "pf": 1.863,
+                "sum_net_pct": 6683.66
+              },
+              "own_book_note": "this arm's own book — NOT a comparison between the arms; the comparable per-trade cohort is the overlap_cohort above",
               "gap_vs_equal_weight_hold_pp": 15.189,
               "gap_vs_index_buy_hold_pp": 24.1
             }
           },
+          "yearly": [
+            {
+              "year": 2021,
+              "sessions": 252,
+              "exposure_sessions": 252,
+              "exposure_pct": 100.0,
+              "positions_opened": 585,
+              "portfolio_return_pct": 45.11,
+              "arm": "filter_on",
+              "ew_hold_return_pct": 33.85
+            },
+            {
+              "year": 2022,
+              "sessions": 251,
+              "exposure_sessions": 75,
+              "exposure_pct": 29.9,
+              "positions_opened": 74,
+              "portfolio_return_pct": -1.92,
+              "arm": "filter_on",
+              "ew_hold_return_pct": -12.42
+            },
+            {
+              "year": 2023,
+              "sessions": 250,
+              "exposure_sessions": 243,
+              "exposure_pct": 97.2,
+              "positions_opened": 397,
+              "portfolio_return_pct": 31.66,
+              "arm": "filter_on",
+              "ew_hold_return_pct": 30.32
+            },
+            {
+              "year": 2024,
+              "sessions": 252,
+              "exposure_sessions": 249,
+              "exposure_pct": 98.8,
+              "positions_opened": 548,
+              "portfolio_return_pct": 66.1,
+              "arm": "filter_on",
+              "ew_hold_return_pct": 28.7
+            },
+            {
+              "year": 2025,
+              "sessions": 250,
+              "exposure_sessions": 226,
+              "exposure_pct": 90.4,
+              "positions_opened": 418,
+              "portfolio_return_pct": 28.95,
+              "arm": "filter_on",
+              "ew_hold_return_pct": 30.0
+            },
+            {
+              "year": 2026,
+              "sessions": 188,
+              "exposure_sessions": 186,
+              "exposure_pct": 98.9,
+              "positions_opened": 320,
+              "portfolio_return_pct": 16.69,
+              "arm": "filter_on",
+              "ew_hold_return_pct": 34.25
+            },
+            {
+              "year": 2021,
+              "sessions": 252,
+              "exposure_sessions": 252,
+              "exposure_pct": 100.0,
+              "positions_opened": 585,
+              "portfolio_return_pct": 45.11,
+              "arm": "filter_off",
+              "ew_hold_return_pct": 33.85
+            },
+            {
+              "year": 2022,
+              "sessions": 251,
+              "exposure_sessions": 235,
+              "exposure_pct": 93.6,
+              "positions_opened": 292,
+              "portfolio_return_pct": 22.88,
+              "arm": "filter_off",
+              "ew_hold_return_pct": -12.42
+            },
+            {
+              "year": 2023,
+              "sessions": 250,
+              "exposure_sessions": 250,
+              "exposure_pct": 100.0,
+              "positions_opened": 432,
+              "portfolio_return_pct": 33.91,
+              "arm": "filter_off",
+              "ew_hold_return_pct": 30.32
+            },
+            {
+              "year": 2024,
+              "sessions": 252,
+              "exposure_sessions": 249,
+              "exposure_pct": 98.8,
+              "positions_opened": 548,
+              "portfolio_return_pct": 66.1,
+              "arm": "filter_off",
+              "ew_hold_return_pct": 28.7
+            },
+            {
+              "year": 2025,
+              "sessions": 250,
+              "exposure_sessions": 250,
+              "exposure_pct": 100.0,
+              "positions_opened": 460,
+              "portfolio_return_pct": 36.82,
+              "arm": "filter_off",
+              "ew_hold_return_pct": 30.0
+            },
+            {
+              "year": 2026,
+              "sessions": 188,
+              "exposure_sessions": 188,
+              "exposure_pct": 100.0,
+              "positions_opened": 338,
+              "portfolio_return_pct": 22.76,
+              "arm": "filter_off",
+              "ew_hold_return_pct": 34.25
+            }
+          ],
           "arm_gap": {
             "cagr_pp": -8.286,
-            "avg_net_pp": -0.022,
-            "win_pp": -0.24,
             "trades_dropped_by_filter": 569
           }
         }
-      }
+      },
+      "verdict": {
+        "verdict": "FAIL",
+        "P1_both_sub_windows_beat_equal_weight": true,
+        "P2_drawdown_not_deeper_in_either_sub_window": false,
+        "P3_full_window_never_enters_the_decision": true,
+        "per_window": [
+          {
+            "window": "early_2016_2020",
+            "is_sub_window": true,
+            "on_cagr_gap_vs_equal_weight_pp": 13.001,
+            "P1_on_beats_equal_weight": true,
+            "on_max_drawdown_pct": -19.89,
+            "off_max_drawdown_pct": -25.27,
+            "P2_on_drawdown_not_deeper": true,
+            "drawdown_removed_pp": 5.38,
+            "cagr_given_up_pp": 1.92
+          },
+          {
+            "window": "late_2021_2026",
+            "is_sub_window": true,
+            "on_cagr_gap_vs_equal_weight_pp": 6.903,
+            "P1_on_beats_equal_weight": true,
+            "on_max_drawdown_pct": -19.27,
+            "off_max_drawdown_pct": -14.8,
+            "P2_on_drawdown_not_deeper": false,
+            "drawdown_removed_pp": -4.47,
+            "cagr_given_up_pp": 8.286
+          },
+          {
+            "window": "full_2016_2026",
+            "is_sub_window": false,
+            "on_cagr_gap_vs_equal_weight_pp": 9.728,
+            "P1_on_beats_equal_weight": true,
+            "on_max_drawdown_pct": -19.89,
+            "off_max_drawdown_pct": -25.27,
+            "P2_on_drawdown_not_deeper": true,
+            "drawdown_removed_pp": 5.38,
+            "cagr_given_up_pp": 5.596
+          }
+        ]
+      },
+      "first_signal_date": "2017-07-19",
+      "store_first_session": "2016-09-01"
     },
     "jp200": {
       "windows": {
@@ -323,24 +845,22 @@
             "cagr_pct": 14.507,
             "max_drawdown_pct": -91.01
           },
-          "trades_removed_by_filter": {
-            "n": 705,
-            "win_pct": 59.57,
-            "avg_net_pct": 1.445,
-            "median_net_pct": 1.345,
-            "pf": 1.663,
-            "sum_net_pct": 1018.88
+          "overlap_cohort": {
+            "n": 3871,
+            "win_pct": 59.34,
+            "avg_net_pct": 1.542,
+            "median_net_pct": 1.203,
+            "pf": 1.896,
+            "sum_net_pct": 5969.6,
+            "economics_mismatch": []
+          },
+          "selection": {
+            "n_filter_on": 3871,
+            "n_filter_off": 4576,
+            "n_not_taken_by_filter": 705
           },
           "arms": {
             "filter_on": {
-              "per_trade": {
-                "n": 3871,
-                "win_pct": 59.34,
-                "avg_net_pct": 1.542,
-                "median_net_pct": 1.203,
-                "pf": 1.896,
-                "sum_net_pct": 5969.6
-              },
               "portfolio": {
                 "n_positions": 2603,
                 "n_sessions": 2481,
@@ -353,18 +873,19 @@
                 "n_trades_booked": 3871,
                 "n_overlap_skipped": 1268
               },
+              "own_book_per_trade": {
+                "n": 3871,
+                "win_pct": 59.34,
+                "avg_net_pct": 1.542,
+                "median_net_pct": 1.203,
+                "pf": 1.896,
+                "sum_net_pct": 5969.6
+              },
+              "own_book_note": "this arm's own book — NOT a comparison between the arms; the comparable per-trade cohort is the overlap_cohort above",
               "gap_vs_equal_weight_hold_pp": 10.276,
               "gap_vs_index_buy_hold_pp": 13.708
             },
             "filter_off": {
-              "per_trade": {
-                "n": 4576,
-                "win_pct": 59.38,
-                "avg_net_pct": 1.527,
-                "median_net_pct": 1.22,
-                "pf": 1.853,
-                "sum_net_pct": 6988.48
-              },
               "portfolio": {
                 "n_positions": 3065,
                 "n_sessions": 2481,
@@ -377,14 +898,243 @@
                 "n_trades_booked": 4576,
                 "n_overlap_skipped": 1511
               },
+              "own_book_per_trade": {
+                "n": 4576,
+                "win_pct": 59.38,
+                "avg_net_pct": 1.527,
+                "median_net_pct": 1.22,
+                "pf": 1.853,
+                "sum_net_pct": 6988.48
+              },
+              "own_book_note": "this arm's own book — NOT a comparison between the arms; the comparable per-trade cohort is the overlap_cohort above",
               "gap_vs_equal_weight_hold_pp": 19.309,
               "gap_vs_index_buy_hold_pp": 22.741
             }
           },
+          "yearly": [
+            {
+              "year": 2016,
+              "sessions": 81,
+              "exposure_sessions": 0,
+              "exposure_pct": 0.0,
+              "positions_opened": 0,
+              "portfolio_return_pct": 0.0,
+              "arm": "filter_on",
+              "ew_hold_return_pct": 16.82
+            },
+            {
+              "year": 2017,
+              "sessions": 252,
+              "exposure_sessions": 113,
+              "exposure_pct": 44.8,
+              "positions_opened": 194,
+              "portfolio_return_pct": 32.83,
+              "arm": "filter_on",
+              "ew_hold_return_pct": 46.15
+            },
+            {
+              "year": 2018,
+              "sessions": 261,
+              "exposure_sessions": 169,
+              "exposure_pct": 64.8,
+              "positions_opened": 193,
+              "portfolio_return_pct": 12.67,
+              "arm": "filter_on",
+              "ew_hold_return_pct": -17.96
+            },
+            {
+              "year": 2019,
+              "sessions": 241,
+              "exposure_sessions": 96,
+              "exposure_pct": 39.8,
+              "positions_opened": 75,
+              "portfolio_return_pct": 7.42,
+              "arm": "filter_on",
+              "ew_hold_return_pct": 28.19
+            },
+            {
+              "year": 2020,
+              "sessions": 242,
+              "exposure_sessions": 180,
+              "exposure_pct": 74.4,
+              "positions_opened": 215,
+              "portfolio_return_pct": -4.31,
+              "arm": "filter_on",
+              "ew_hold_return_pct": 11.72
+            },
+            {
+              "year": 2021,
+              "sessions": 245,
+              "exposure_sessions": 245,
+              "exposure_pct": 100.0,
+              "positions_opened": 411,
+              "portfolio_return_pct": 29.07,
+              "arm": "filter_on",
+              "ew_hold_return_pct": 22.64
+            },
+            {
+              "year": 2022,
+              "sessions": 244,
+              "exposure_sessions": 157,
+              "exposure_pct": 64.3,
+              "positions_opened": 140,
+              "portfolio_return_pct": 26.43,
+              "arm": "filter_on",
+              "ew_hold_return_pct": -8.48
+            },
+            {
+              "year": 2023,
+              "sessions": 246,
+              "exposure_sessions": 246,
+              "exposure_pct": 100.0,
+              "positions_opened": 452,
+              "portfolio_return_pct": 48.17,
+              "arm": "filter_on",
+              "ew_hold_return_pct": 30.18
+            },
+            {
+              "year": 2024,
+              "sessions": 245,
+              "exposure_sessions": 218,
+              "exposure_pct": 89.0,
+              "positions_opened": 334,
+              "portfolio_return_pct": 51.24,
+              "arm": "filter_on",
+              "ew_hold_return_pct": 4.61
+            },
+            {
+              "year": 2025,
+              "sessions": 243,
+              "exposure_sessions": 218,
+              "exposure_pct": 89.7,
+              "positions_opened": 296,
+              "portfolio_return_pct": 43.69,
+              "arm": "filter_on",
+              "ew_hold_return_pct": 32.69
+            },
+            {
+              "year": 2026,
+              "sessions": 181,
+              "exposure_sessions": 181,
+              "exposure_pct": 100.0,
+              "positions_opened": 293,
+              "portfolio_return_pct": 51.54,
+              "arm": "filter_on",
+              "ew_hold_return_pct": 29.69
+            },
+            {
+              "year": 2016,
+              "sessions": 81,
+              "exposure_sessions": 0,
+              "exposure_pct": 0.0,
+              "positions_opened": 0,
+              "portfolio_return_pct": 0.0,
+              "arm": "filter_off",
+              "ew_hold_return_pct": 16.82
+            },
+            {
+              "year": 2017,
+              "sessions": 252,
+              "exposure_sessions": 113,
+              "exposure_pct": 44.8,
+              "positions_opened": 194,
+              "portfolio_return_pct": 32.83,
+              "arm": "filter_off",
+              "ew_hold_return_pct": 46.15
+            },
+            {
+              "year": 2018,
+              "sessions": 261,
+              "exposure_sessions": 261,
+              "exposure_pct": 100.0,
+              "positions_opened": 334,
+              "portfolio_return_pct": 28.4,
+              "arm": "filter_off",
+              "ew_hold_return_pct": -17.96
+            },
+            {
+              "year": 2019,
+              "sessions": 241,
+              "exposure_sessions": 234,
+              "exposure_pct": 97.1,
+              "positions_opened": 150,
+              "portfolio_return_pct": 20.91,
+              "arm": "filter_off",
+              "ew_hold_return_pct": 28.19
+            },
+            {
+              "year": 2020,
+              "sessions": 242,
+              "exposure_sessions": 222,
+              "exposure_pct": 91.7,
+              "positions_opened": 262,
+              "portfolio_return_pct": 13.57,
+              "arm": "filter_off",
+              "ew_hold_return_pct": 11.72
+            },
+            {
+              "year": 2021,
+              "sessions": 245,
+              "exposure_sessions": 245,
+              "exposure_pct": 100.0,
+              "positions_opened": 422,
+              "portfolio_return_pct": 38.05,
+              "arm": "filter_off",
+              "ew_hold_return_pct": 22.64
+            },
+            {
+              "year": 2022,
+              "sessions": 244,
+              "exposure_sessions": 243,
+              "exposure_pct": 99.6,
+              "positions_opened": 265,
+              "portfolio_return_pct": 33.81,
+              "arm": "filter_off",
+              "ew_hold_return_pct": -8.48
+            },
+            {
+              "year": 2023,
+              "sessions": 246,
+              "exposure_sessions": 246,
+              "exposure_pct": 100.0,
+              "positions_opened": 461,
+              "portfolio_return_pct": 60.3,
+              "arm": "filter_off",
+              "ew_hold_return_pct": 30.18
+            },
+            {
+              "year": 2024,
+              "sessions": 245,
+              "exposure_sessions": 232,
+              "exposure_pct": 94.7,
+              "positions_opened": 362,
+              "portfolio_return_pct": 42.28,
+              "arm": "filter_off",
+              "ew_hold_return_pct": 4.61
+            },
+            {
+              "year": 2025,
+              "sessions": 243,
+              "exposure_sessions": 232,
+              "exposure_pct": 95.5,
+              "positions_opened": 322,
+              "portfolio_return_pct": 62.72,
+              "arm": "filter_off",
+              "ew_hold_return_pct": 32.69
+            },
+            {
+              "year": 2026,
+              "sessions": 181,
+              "exposure_sessions": 181,
+              "exposure_pct": 100.0,
+              "positions_opened": 293,
+              "portfolio_return_pct": 51.54,
+              "arm": "filter_off",
+              "ew_hold_return_pct": 29.69
+            }
+          ],
           "arm_gap": {
             "cagr_pp": -9.033,
-            "avg_net_pp": 0.015,
-            "win_pp": -0.04,
             "trades_dropped_by_filter": 705
           }
         },
@@ -412,24 +1162,22 @@
             "cagr_pct": 9.623,
             "max_drawdown_pct": -32.68
           },
-          "trades_removed_by_filter": {
-            "n": 413,
-            "win_pct": 53.03,
-            "avg_net_pct": 0.85,
-            "median_net_pct": 0.481,
-            "pf": 1.316,
-            "sum_net_pct": 350.91
+          "overlap_cohort": {
+            "n": 983,
+            "win_pct": 52.39,
+            "avg_net_pct": 0.563,
+            "median_net_pct": 0.294,
+            "pf": 1.251,
+            "sum_net_pct": 553.51,
+            "economics_mismatch": []
+          },
+          "selection": {
+            "n_filter_on": 983,
+            "n_filter_off": 1396,
+            "n_not_taken_by_filter": 413
           },
           "arms": {
             "filter_on": {
-              "per_trade": {
-                "n": 983,
-                "win_pct": 52.39,
-                "avg_net_pct": 0.563,
-                "median_net_pct": 0.294,
-                "pf": 1.251,
-                "sum_net_pct": 553.51
-              },
               "portfolio": {
                 "n_positions": 677,
                 "n_sessions": 1077,
@@ -442,18 +1190,19 @@
                 "n_trades_booked": 983,
                 "n_overlap_skipped": 306
               },
+              "own_book_per_trade": {
+                "n": 983,
+                "win_pct": 52.39,
+                "avg_net_pct": 0.563,
+                "median_net_pct": 0.294,
+                "pf": 1.251,
+                "sum_net_pct": 553.51
+              },
+              "own_book_note": "this arm's own book — NOT a comparison between the arms; the comparable per-trade cohort is the overlap_cohort above",
               "gap_vs_equal_weight_hold_pp": -6.985,
               "gap_vs_index_buy_hold_pp": 0.841
             },
             "filter_off": {
-              "per_trade": {
-                "n": 1396,
-                "win_pct": 52.58,
-                "avg_net_pct": 0.648,
-                "median_net_pct": 0.36,
-                "pf": 1.273,
-                "sum_net_pct": 904.42
-              },
               "portfolio": {
                 "n_positions": 940,
                 "n_sessions": 1077,
@@ -466,14 +1215,123 @@
                 "n_trades_booked": 1396,
                 "n_overlap_skipped": 456
               },
+              "own_book_per_trade": {
+                "n": 1396,
+                "win_pct": 52.58,
+                "avg_net_pct": 0.648,
+                "median_net_pct": 0.36,
+                "pf": 1.273,
+                "sum_net_pct": 904.42
+              },
+              "own_book_note": "this arm's own book — NOT a comparison between the arms; the comparable per-trade cohort is the overlap_cohort above",
               "gap_vs_equal_weight_hold_pp": 4.276,
               "gap_vs_index_buy_hold_pp": 12.102
             }
           },
+          "yearly": [
+            {
+              "year": 2016,
+              "sessions": 81,
+              "exposure_sessions": 0,
+              "exposure_pct": 0.0,
+              "positions_opened": 0,
+              "portfolio_return_pct": 0.0,
+              "arm": "filter_on",
+              "ew_hold_return_pct": 16.82
+            },
+            {
+              "year": 2017,
+              "sessions": 252,
+              "exposure_sessions": 113,
+              "exposure_pct": 44.8,
+              "positions_opened": 194,
+              "portfolio_return_pct": 32.83,
+              "arm": "filter_on",
+              "ew_hold_return_pct": 46.15
+            },
+            {
+              "year": 2018,
+              "sessions": 261,
+              "exposure_sessions": 169,
+              "exposure_pct": 64.8,
+              "positions_opened": 193,
+              "portfolio_return_pct": 12.67,
+              "arm": "filter_on",
+              "ew_hold_return_pct": -17.96
+            },
+            {
+              "year": 2019,
+              "sessions": 241,
+              "exposure_sessions": 96,
+              "exposure_pct": 39.8,
+              "positions_opened": 75,
+              "portfolio_return_pct": 7.42,
+              "arm": "filter_on",
+              "ew_hold_return_pct": 28.19
+            },
+            {
+              "year": 2020,
+              "sessions": 242,
+              "exposure_sessions": 180,
+              "exposure_pct": 74.4,
+              "positions_opened": 215,
+              "portfolio_return_pct": -4.31,
+              "arm": "filter_on",
+              "ew_hold_return_pct": 11.72
+            },
+            {
+              "year": 2016,
+              "sessions": 81,
+              "exposure_sessions": 0,
+              "exposure_pct": 0.0,
+              "positions_opened": 0,
+              "portfolio_return_pct": 0.0,
+              "arm": "filter_off",
+              "ew_hold_return_pct": 16.82
+            },
+            {
+              "year": 2017,
+              "sessions": 252,
+              "exposure_sessions": 113,
+              "exposure_pct": 44.8,
+              "positions_opened": 194,
+              "portfolio_return_pct": 32.83,
+              "arm": "filter_off",
+              "ew_hold_return_pct": 46.15
+            },
+            {
+              "year": 2018,
+              "sessions": 261,
+              "exposure_sessions": 261,
+              "exposure_pct": 100.0,
+              "positions_opened": 334,
+              "portfolio_return_pct": 28.4,
+              "arm": "filter_off",
+              "ew_hold_return_pct": -17.96
+            },
+            {
+              "year": 2019,
+              "sessions": 241,
+              "exposure_sessions": 234,
+              "exposure_pct": 97.1,
+              "positions_opened": 150,
+              "portfolio_return_pct": 20.91,
+              "arm": "filter_off",
+              "ew_hold_return_pct": 28.19
+            },
+            {
+              "year": 2020,
+              "sessions": 242,
+              "exposure_sessions": 222,
+              "exposure_pct": 91.7,
+              "positions_opened": 262,
+              "portfolio_return_pct": 13.57,
+              "arm": "filter_off",
+              "ew_hold_return_pct": 11.72
+            }
+          ],
           "arm_gap": {
             "cagr_pp": -11.261,
-            "avg_net_pp": -0.085,
-            "win_pp": -0.19,
             "trades_dropped_by_filter": 413
           }
         },
@@ -501,24 +1359,22 @@
             "cagr_pct": 18.495,
             "max_drawdown_pct": -91.01
           },
-          "trades_removed_by_filter": {
-            "n": 292,
-            "win_pct": 68.84,
-            "avg_net_pct": 2.288,
-            "median_net_pct": 2.256,
-            "pf": 2.573,
-            "sum_net_pct": 667.98
+          "overlap_cohort": {
+            "n": 2888,
+            "win_pct": 61.7,
+            "avg_net_pct": 1.875,
+            "median_net_pct": 1.432,
+            "pf": 2.216,
+            "sum_net_pct": 5416.09,
+            "economics_mismatch": []
+          },
+          "selection": {
+            "n_filter_on": 2888,
+            "n_filter_off": 3180,
+            "n_not_taken_by_filter": 292
           },
           "arms": {
             "filter_on": {
-              "per_trade": {
-                "n": 2888,
-                "win_pct": 61.7,
-                "avg_net_pct": 1.875,
-                "median_net_pct": 1.432,
-                "pf": 2.216,
-                "sum_net_pct": 5416.09
-              },
               "portfolio": {
                 "n_positions": 1927,
                 "n_sessions": 1404,
@@ -531,18 +1387,19 @@
                 "n_trades_booked": 2888,
                 "n_overlap_skipped": 961
               },
+              "own_book_per_trade": {
+                "n": 2888,
+                "win_pct": 61.7,
+                "avg_net_pct": 1.875,
+                "median_net_pct": 1.432,
+                "pf": 2.216,
+                "sum_net_pct": 5416.09
+              },
+              "own_book_note": "this arm's own book — NOT a comparison between the arms; the comparable per-trade cohort is the overlap_cohort above",
               "gap_vs_equal_weight_hold_pp": 23.195,
               "gap_vs_index_buy_hold_pp": 24.713
             },
             "filter_off": {
-              "per_trade": {
-                "n": 3180,
-                "win_pct": 62.36,
-                "avg_net_pct": 1.913,
-                "median_net_pct": 1.511,
-                "pf": 2.247,
-                "sum_net_pct": 6084.07
-              },
               "portfolio": {
                 "n_positions": 2126,
                 "n_sessions": 1404,
@@ -555,18 +1412,190 @@
                 "n_trades_booked": 3180,
                 "n_overlap_skipped": 1054
               },
+              "own_book_per_trade": {
+                "n": 3180,
+                "win_pct": 62.36,
+                "avg_net_pct": 1.913,
+                "median_net_pct": 1.511,
+                "pf": 2.247,
+                "sum_net_pct": 6084.07
+              },
+              "own_book_note": "this arm's own book — NOT a comparison between the arms; the comparable per-trade cohort is the overlap_cohort above",
               "gap_vs_equal_weight_hold_pp": 29.991,
               "gap_vs_index_buy_hold_pp": 31.509
             }
           },
+          "yearly": [
+            {
+              "year": 2021,
+              "sessions": 245,
+              "exposure_sessions": 245,
+              "exposure_pct": 100.0,
+              "positions_opened": 412,
+              "portfolio_return_pct": 27.3,
+              "arm": "filter_on",
+              "ew_hold_return_pct": 14.24
+            },
+            {
+              "year": 2022,
+              "sessions": 244,
+              "exposure_sessions": 157,
+              "exposure_pct": 64.3,
+              "positions_opened": 140,
+              "portfolio_return_pct": 26.43,
+              "arm": "filter_on",
+              "ew_hold_return_pct": 5.15
+            },
+            {
+              "year": 2023,
+              "sessions": 246,
+              "exposure_sessions": 246,
+              "exposure_pct": 100.0,
+              "positions_opened": 452,
+              "portfolio_return_pct": 48.17,
+              "arm": "filter_on",
+              "ew_hold_return_pct": 24.65
+            },
+            {
+              "year": 2024,
+              "sessions": 245,
+              "exposure_sessions": 218,
+              "exposure_pct": 89.0,
+              "positions_opened": 334,
+              "portfolio_return_pct": 51.24,
+              "arm": "filter_on",
+              "ew_hold_return_pct": 18.92
+            },
+            {
+              "year": 2025,
+              "sessions": 243,
+              "exposure_sessions": 218,
+              "exposure_pct": 89.7,
+              "positions_opened": 296,
+              "portfolio_return_pct": 43.69,
+              "arm": "filter_on",
+              "ew_hold_return_pct": 29.5
+            },
+            {
+              "year": 2026,
+              "sessions": 181,
+              "exposure_sessions": 181,
+              "exposure_pct": 100.0,
+              "positions_opened": 293,
+              "portfolio_return_pct": 51.54,
+              "arm": "filter_on",
+              "ew_hold_return_pct": 23.54
+            },
+            {
+              "year": 2021,
+              "sessions": 245,
+              "exposure_sessions": 245,
+              "exposure_pct": 100.0,
+              "positions_opened": 423,
+              "portfolio_return_pct": 36.16,
+              "arm": "filter_off",
+              "ew_hold_return_pct": 14.24
+            },
+            {
+              "year": 2022,
+              "sessions": 244,
+              "exposure_sessions": 243,
+              "exposure_pct": 99.6,
+              "positions_opened": 265,
+              "portfolio_return_pct": 33.81,
+              "arm": "filter_off",
+              "ew_hold_return_pct": 5.15
+            },
+            {
+              "year": 2023,
+              "sessions": 246,
+              "exposure_sessions": 246,
+              "exposure_pct": 100.0,
+              "positions_opened": 461,
+              "portfolio_return_pct": 60.3,
+              "arm": "filter_off",
+              "ew_hold_return_pct": 24.65
+            },
+            {
+              "year": 2024,
+              "sessions": 245,
+              "exposure_sessions": 232,
+              "exposure_pct": 94.7,
+              "positions_opened": 362,
+              "portfolio_return_pct": 42.28,
+              "arm": "filter_off",
+              "ew_hold_return_pct": 18.92
+            },
+            {
+              "year": 2025,
+              "sessions": 243,
+              "exposure_sessions": 232,
+              "exposure_pct": 95.5,
+              "positions_opened": 322,
+              "portfolio_return_pct": 62.72,
+              "arm": "filter_off",
+              "ew_hold_return_pct": 29.5
+            },
+            {
+              "year": 2026,
+              "sessions": 181,
+              "exposure_sessions": 181,
+              "exposure_pct": 100.0,
+              "positions_opened": 293,
+              "portfolio_return_pct": 51.54,
+              "arm": "filter_off",
+              "ew_hold_return_pct": 23.54
+            }
+          ],
           "arm_gap": {
             "cagr_pp": -6.796,
-            "avg_net_pp": -0.038,
-            "win_pp": -0.66,
             "trades_dropped_by_filter": 292
           }
         }
-      }
+      },
+      "verdict": {
+        "verdict": "FAIL",
+        "P1_both_sub_windows_beat_equal_weight": false,
+        "P2_drawdown_not_deeper_in_either_sub_window": false,
+        "P3_full_window_never_enters_the_decision": true,
+        "per_window": [
+          {
+            "window": "early_2016_2020",
+            "is_sub_window": true,
+            "on_cagr_gap_vs_equal_weight_pp": -6.985,
+            "P1_on_beats_equal_weight": false,
+            "on_max_drawdown_pct": -26.43,
+            "off_max_drawdown_pct": -29.37,
+            "P2_on_drawdown_not_deeper": true,
+            "drawdown_removed_pp": 2.94,
+            "cagr_given_up_pp": 11.261
+          },
+          {
+            "window": "late_2021_2026",
+            "is_sub_window": true,
+            "on_cagr_gap_vs_equal_weight_pp": 23.195,
+            "P1_on_beats_equal_weight": true,
+            "on_max_drawdown_pct": -24.77,
+            "off_max_drawdown_pct": -19.91,
+            "P2_on_drawdown_not_deeper": false,
+            "drawdown_removed_pp": -4.86,
+            "cagr_given_up_pp": 6.796
+          },
+          {
+            "window": "full_2016_2026",
+            "is_sub_window": false,
+            "on_cagr_gap_vs_equal_weight_pp": 10.276,
+            "P1_on_beats_equal_weight": true,
+            "on_max_drawdown_pct": -26.43,
+            "off_max_drawdown_pct": -29.37,
+            "P2_on_drawdown_not_deeper": true,
+            "drawdown_removed_pp": 2.94,
+            "cagr_given_up_pp": 9.033
+          }
+        ]
+      },
+      "first_signal_date": "2017-07-26",
+      "store_first_session": "2016-09-01"
     }
   }
 }

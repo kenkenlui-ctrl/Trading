@@ -10,10 +10,12 @@ Writes:
     research/2026-11-22-market-filter-ab/
         summary.json          the machine-readable result
         summary.md            the one-page summary
-        per_trade.csv         per-trade stats, both arms, every window
+        overlap.csv           the ONLY comparable per-trade cohort
+        selection.csv         how many trades the filter chose not to take
         portfolio.csv         the portfolio and its benchmarks, both arms
-        arm_gap.csv           the ON-vs-OFF gap, per market and window
-        removed_cohort.csv    the trades the market filter took away
+        arm_gap.csv           the ON-vs-OFF gap at the portfolio level
+        yearly.csv            year by year: when each arm was in the market
+        verdict.csv           the pre-registered verdict, per market
         trades.csv.gz         every trade in both arms
 """
 from __future__ import annotations
@@ -101,30 +103,46 @@ def _fmt(v, dash: str = "—") -> str:
     if v is None:
         return dash
     if isinstance(v, float):
-        return f"{v:+.2f}" if abs(v) < 1000 else f"{v:,.2f}"
+        return f"{v:+.2f}"
     return str(v)
 
 
-def build_rows(result: dict) -> tuple[list[dict], list[dict], list[dict], list[dict]]:
-    per_trade: list[dict] = []
+def build_rows(result: dict) -> tuple[list, list, list, list, list, list]:
+    overlap: list[dict] = []
+    selection: list[dict] = []
     portfolio: list[dict] = []
     arm_gap: list[dict] = []
-    removed: list[dict] = []
+    yearly: list[dict] = []
+    verdict: list[dict] = []
     for mkt, m in result["markets"].items():
         for wname, cell in m["windows"].items():
+            ov = cell["overlap_cohort"]
+            sel = cell["selection"]
             ew = cell["benchmark_equal_weight_hold"]
             ix = cell["benchmark_index_buy_hold"]
+            overlap.append({
+                "market": mkt, "window": wname,
+                "window_label": MFAB.WINDOW_LABELS[wname],
+                "n_overlap_trades": ov["n"], "win_pct": ov["win_pct"],
+                "avg_net_pct": ov["avg_net_pct"],
+                "median_net_pct": ov["median_net_pct"],
+                "profit_factor": ov["pf"], "sum_net_pct": ov["sum_net_pct"],
+                "cost_rt": MFAB.COST_RT,
+                "note": "the trades BOTH arms took — the only per-trade cohort "
+                        "that is comparable between the arms",
+            })
+            selection.append({
+                "market": mkt, "window": wname,
+                "window_label": MFAB.WINDOW_LABELS[wname],
+                "n_filter_on": sel["n_filter_on"],
+                "n_filter_off": sel["n_filter_off"],
+                "n_not_taken_by_filter": sel["n_not_taken_by_filter"],
+                "filter_on_pct_of_sessions": cell["filter_coverage"]["on_pct"],
+                "note": "counts only — the trades the filter chose not to take are "
+                        "not wins and not losses",
+            })
             for arm, a in cell["arms"].items():
-                pt, pf = a["per_trade"], a["portfolio"]
-                per_trade.append({
-                    "market": mkt, "window": wname,
-                    "window_label": MFAB.WINDOW_LABELS[wname], "arm": arm,
-                    "n_trades": pt["n"], "win_pct": pt["win_pct"],
-                    "avg_net_pct": pt["avg_net_pct"],
-                    "median_net_pct": pt["median_net_pct"],
-                    "profit_factor": pt["pf"], "sum_net_pct": pt["sum_net_pct"],
-                    "cost_rt": MFAB.COST_RT,
-                })
+                pf = a["portfolio"]
                 portfolio.append({
                     "market": mkt, "window": wname,
                     "window_label": MFAB.WINDOW_LABELS[wname], "arm": arm,
@@ -136,40 +154,57 @@ def build_rows(result: dict) -> tuple[list[dict], list[dict], list[dict], list[d
                     "portfolio_cagr_pct": pf["cagr_pct"],
                     "portfolio_max_drawdown_pct": pf["max_drawdown_pct"],
                     "ew_hold_cagr_pct": ew["cagr_pct"],
-                    "ew_hold_total_pct": ew["total_pct"],
-                    "ew_hold_n_names": ew["n_names"],
                     "ew_hold_max_drawdown_pct": ew["max_drawdown_pct"],
+                    "ew_hold_n_names": ew["n_names"],
                     "index_symbol": ix["symbol"],
                     "index_cagr_pct": ix["cagr_pct"],
                     "index_max_drawdown_pct": ix["max_drawdown_pct"],
                     "gap_vs_ew_hold_pp": a["gap_vs_equal_weight_hold_pp"],
                     "gap_vs_index_pp": a["gap_vs_index_buy_hold_pp"],
-                    "filter_on_pct_of_sessions": cell["filter_coverage"]["on_pct"],
                 })
-            rc = cell["trades_removed_by_filter"]
-            removed.append({
-                "market": mkt, "window": wname,
-                "window_label": MFAB.WINDOW_LABELS[wname],
-                "n_trades_removed": rc["n"], "win_pct": rc["win_pct"],
-                "avg_net_pct": rc["avg_net_pct"],
-                "median_net_pct": rc["median_net_pct"],
-                "profit_factor": rc["pf"], "sum_net_pct": rc["sum_net_pct"],
-                "cost_rt": MFAB.COST_RT,
-            })
+            for row in cell["yearly"]:
+                yearly.append({
+                    "market": mkt, "window": wname,
+                    "window_label": MFAB.WINDOW_LABELS[wname],
+                    "arm": row["arm"], "year": row["year"],
+                    "market_sessions": row["sessions"],
+                    "exposure_sessions": row["exposure_sessions"],
+                    "exposure_pct": row["exposure_pct"],
+                    "positions_opened": row["positions_opened"],
+                    "portfolio_return_pct": row["portfolio_return_pct"],
+                    "ew_hold_return_pct": row["ew_hold_return_pct"],
+                })
             g = cell["arm_gap"]
             arm_gap.append({
                 "market": mkt, "window": wname,
                 "window_label": MFAB.WINDOW_LABELS[wname],
                 "cagr_pp_on_minus_off": g["cagr_pp"],
-                "avg_net_pp_on_minus_off": g["avg_net_pp"],
-                "win_pp_on_minus_off": g["win_pp"],
                 "trades_dropped_by_filter": g["trades_dropped_by_filter"],
             })
-    return per_trade, portfolio, arm_gap, removed
+        v = m["verdict"]
+        for c in v["per_window"]:
+            verdict.append({
+                "market": mkt, "window": c["window"],
+                "window_label": MFAB.WINDOW_LABELS.get(c["window"], c["window"]),
+                "is_sub_window": c["is_sub_window"],
+                "on_cagr_gap_vs_equal_weight_pp": c["on_cagr_gap_vs_equal_weight_pp"],
+                "P1_on_beats_equal_weight": c["P1_on_beats_equal_weight"],
+                "on_max_drawdown_pct": c["on_max_drawdown_pct"],
+                "off_max_drawdown_pct": c["off_max_drawdown_pct"],
+                "P2_on_drawdown_not_deeper": c["P2_on_drawdown_not_deeper"],
+                "drawdown_removed_pp": c["drawdown_removed_pp"],
+                "cagr_given_up_pp": c["cagr_given_up_pp"],
+                "market_verdict": v["verdict"],
+                "P1_both_sub_windows_beat_equal_weight": v["P1_both_sub_windows_beat_equal_weight"],
+                "P2_drawdown_not_deeper_in_either_sub_window": v["P2_drawdown_not_deeper_in_either_sub_window"],
+                "P3_full_window_never_enters_the_decision": v["P3_full_window_never_enters_the_decision"],
+            })
+    return overlap, selection, portfolio, arm_gap, yearly, verdict
 
 
-def render_summary(result: dict, per_trade, portfolio, arm_gap, removed) -> str:
+def render_summary(result: dict, overlap, selection, portfolio, arm_gap, yearly, verdict) -> str:
     meta = result["meta"]
+    crit = result["verdict_criteria"]
     L: list[str] = []
     A = L.append
     A("# Market filter: ON vs OFF")
@@ -187,72 +222,115 @@ def render_summary(result: dict, per_trade, portfolio, arm_gap, removed) -> str:
     A(f"- Rule: {meta['rule']}")
     A(f"- Cost: {meta['cost_note']}")
     A(f"- The only difference between the arms: {meta['arm_difference']}")
+    A(f"- No look-ahead: {meta['no_lookahead_contract']}")
     A(f"- Portfolio: {meta['portfolio_construction']}")
     A("")
-    A("## Per trade")
+    A("## What counts as the filter being useful")
     A("")
-    A("| Market | Window | Arm | Trades | Win% | Avg net% | Median net% | PF |")
+    A(f"_{crit['pre_registered']}._")
+    A("")
+    A(f"**Judged at: {crit['judged_at']}**")
+    A("")
+    for c in crit["pass_requires"]:
+        A(f"- {c}")
+    A("")
+    A(f"**Not a pass:** {crit['not_a_pass']}.")
+    A("")
+    A(f"**Context:** {crit['context']}")
+    A("")
+    A(f"**Per-trade rule:** {crit['per_trade_rule']}")
+    A("")
+    A("## The verdict")
+    A("")
+    A("| Market | Verdict | P1 (beats equal-weight in both sub-windows) | P2 (no deeper drawdown) | P3 (full window never decides) |")
+    A("|---|---|---|---|---|")
+    for mkt, m in result["markets"].items():
+        v = m["verdict"]
+        A(f"| {mkt} | **{v['verdict']}** | {v['P1_both_sub_windows_beat_equal_weight']} | "
+          f"{v['P2_drawdown_not_deeper_in_either_sub_window']} | "
+          f"{v['P3_full_window_never_enters_the_decision']} |")
+    A("")
+    A("## Portfolio — where the filter is judged")
+    A("")
+    A("| Market | Window | Arm | Positions | CAGR% | vs EW-hold (pp) | MaxDD% | vs OFF MaxDD (pp) | CAGR given up (pp) |")
+    A("|---|---|---|---|---|---|---|---|---|")
+    for r in portfolio:
+        off_dd = None
+        cagr_up = None
+        for v in verdict:
+            if v["market"] == r["market"] and v["window"] == r["window"]:
+                if r["arm"] == "filter_on":
+                    off_dd = v["drawdown_removed_pp"]
+                    cagr_up = v["cagr_given_up_pp"]
+        A(f"| {r['market']} | {r['window_label']} | {r['arm']} | {r['n_positions']} | "
+          f"{_fmt(r['portfolio_cagr_pct'])} | {_fmt(r['gap_vs_ew_hold_pp'])} | "
+          f"{_fmt(r['portfolio_max_drawdown_pct'])} | {_fmt(off_dd)} | {_fmt(cagr_up)} |")
+    A("")
+    A("## Time in the market, year by year")
+    A("")
+    for _mkt, _m in result["markets"].items():
+        A(f"- {_mkt}: the store's first session is {_m['store_first_session']}, but the "
+          f"rule needs 200 bars of warm-up, so the first signal it can make is "
+          f"{_m['first_signal_date']}. The benchmark is measured from the window's "
+          f"first session, so the strategy begins with a cash period the benchmark "
+          f"did not have.")
+    A("")
+    A("A filter is a timing decision, so the years it was out are part of what it does. "
+      "Exposure is the share of the market's sessions on which the arm held at least one "
+      "position.")
+    A("")
+    A("| Market | Window | Arm | Year | Exposure% | Positions opened | Portfolio return% | EW-hold return% |")
     A("|---|---|---|---|---|---|---|---|")
-    for r in per_trade:
-        A(f"| {r['market']} | {r['window_label']} | {r['arm']} | {r['n_trades']} | "
+    for r in yearly:
+        A(f"| {r['market']} | {r['window_label']} | {r['arm']} | {r['year']} | "
+          f"{_fmt(r['exposure_pct'])} | {r['positions_opened']} | "
+          f"{_fmt(r['portfolio_return_pct'])} | {_fmt(r['ew_hold_return_pct'])} |")
+    A("")
+    A("## The overlap cohort — the only comparable per-trade table")
+    A("")
+    A("The arms hold different books by construction, so their per-trade averages are NOT "
+      "comparable: a difference between them measures the selection, not the rule. These are "
+      "the trades BOTH arms took.")
+    A("")
+    A("| Market | Window | Overlap trades | Win% | Avg net% | Median net% | PF |")
+    A("|---|---|---|---|---|---|---|")
+    for r in overlap:
+        A(f"| {r['market']} | {r['window_label']} | {r['n_overlap_trades']} | "
           f"{_fmt(r['win_pct'])} | {_fmt(r['avg_net_pct'])} | {_fmt(r['median_net_pct'])} | "
           f"{_fmt(r['profit_factor'])} |")
     A("")
-    A("## Portfolio vs equal-weight hold")
+    A("## The selection")
     A("")
-    A("| Market | Window | Arm | Positions | CAGR% | EW-hold CAGR% | Gap (pp) | Index CAGR% | Gap (pp) | MaxDD% | EW-hold MaxDD% |")
-    A("|---|---|---|---|---|---|---|---|---|---|---|")
-    for r in portfolio:
-        A(f"| {r['market']} | {r['window_label']} | {r['arm']} | {r['n_positions']} | "
-          f"{_fmt(r['portfolio_cagr_pct'])} | {_fmt(r['ew_hold_cagr_pct'])} | "
-          f"{_fmt(r['gap_vs_ew_hold_pp'])} | {_fmt(r['index_cagr_pct'])} | "
-          f"{_fmt(r['gap_vs_index_pp'])} | {_fmt(r['portfolio_max_drawdown_pct'])} | "
-          f"{_fmt(r['ew_hold_max_drawdown_pct'])} |")
+    A("Counts only. The trades the filter chose not to take are not wins and not losses; "
+      "they are a decision to sit out, and the portfolio above is where that decision is judged.")
     A("")
-    A("## The filter's own effect (ON minus OFF)")
-    A("")
-    A("| Market | Window | CAGR (pp) | Avg net/trade (pp) | Win (pp) | Trades dropped by filter | Filter on % of sessions |")
-    A("|---|---|---|---|---|---|---|")
-    for r in arm_gap:
-        mkt, wname = r["market"], r["window"]
-        cov = result["markets"][mkt]["windows"][wname]["filter_coverage"]["on_pct"]
-        A(f"| {r['market']} | {r['window_label']} | {_fmt(r['cagr_pp_on_minus_off'])} | "
-          f"{_fmt(r['avg_net_pp_on_minus_off'])} | {_fmt(r['win_pp_on_minus_off'])} | "
-          f"{r['trades_dropped_by_filter']} | {_fmt(cov)} |")
-    A("")
-    A("## What the filter removed")
-    A("")
-    A("The filter can only REMOVE trades, so this cohort is exactly the trades "
-      "the market gate took away. Its own numbers say what the filter costs per trade.")
-    A("")
-    A("| Market | Window | Trades removed | Win% | Avg net% | PF |")
+    A("| Market | Window | Trades ON | Trades OFF | Not taken by the filter | Filter on % of sessions |")
     A("|---|---|---|---|---|---|")
-    for r in removed:
-        A(f"| {r['market']} | {r['window_label']} | {r['n_trades_removed']} | "
-          f"{_fmt(r['win_pct'])} | {_fmt(r['avg_net_pct'])} | {_fmt(r['profit_factor'])} |")
+    for r in selection:
+        A(f"| {r['market']} | {r['window_label']} | {r['n_filter_on']} | {r['n_filter_off']} | "
+          f"{r['n_not_taken_by_filter']} | {_fmt(r['filter_on_pct_of_sessions'])} |")
     A("")
     A("## How to read the numbers")
     A("")
-    A("- **Trades** is every trade the engine booked in the window, the same accounting the "
-      "site publishes. **Positions** is the portfolio's holding count: a symbol already held "
-      "is not re-entered, so the two differ whenever the engine books overlapping trades "
-      "on one name. Both are reported; neither is substituted for the other.")
-    A("- **Gap (pp)** is the portfolio's CAGR minus the benchmark's CAGR, in percentage "
-      "points. A negative gap means the strategy was worse than simply owning the market.")
-    A("- **Filter on % of sessions** is how much of the window the market was allowed to "
-      "publish at all. A filter that was on 95% of the time cannot have done much, and "
-      "this is the first thing to check before reading its numbers.")
-    A("- The equal-weight hold buys the whole universe equally at the window's first "
-      "session and holds to the last. The index line is the market proxy's own "
-      "buy-and-hold — the same series the filter reads.")
-    A("- The filter is a DE-RISKING knob, not an edge: read the CAGR gap and the "
-      "max-drawdown gap together. A filter that gives up return has to buy back "
-      "drawdown with it, or it is simply costing money.")
-    A("- Caveats, stated so they are not lost: the bar store is a FIXED universe of "
-      "today's names, so both arms carry survivorship bias; the benchmark holds only "
-      "the names that existed at the window's start, so its membership differs between "
-      "windows; and the portfolio's equal-weight-of-open-positions construction is not "
-      "the live product's sizing (1% risk per trade, 10% notional cap).")
+    A("- **Positions** is the portfolio's holding count: a symbol already held is not "
+      "re-entered, so the two differ whenever the engine books overlapping trades on one name.")
+    A("- **Gap (pp)** is the portfolio's CAGR minus the benchmark's CAGR, in percentage points. "
+      "A negative gap means the strategy was worse than simply owning the market.")
+    A("- **vs OFF MaxDD (pp)** is positive when the filter made the drawdown shallower. "
+      "**CAGR given up (pp)** is positive when the filter cost return. They are the two "
+      "sides of the same trade and should be read together.")
+    A("- The equal-weight hold buys the whole universe equally at the window's first session "
+      "and holds to the last. The index line is the market proxy's own buy-and-hold — the "
+      "same series the filter reads.")
+    A("- Caveats, stated so they are not lost: the bar store is a FIXED universe of today's "
+      "names, so both arms carry survivorship bias; the benchmark holds only the names that "
+      "existed at the window's start, so its membership differs between windows; and the "
+      "portfolio's equal-weight-of-open-positions construction is not the live product's "
+      "sizing (1% risk per trade, 10% notional cap).")
+    A("- The rule needs 200 bars of warm-up, so the first signal the store can "
+      "possibly produce is months after its first session — and the benchmark is "
+      "measured from the window's FIRST session. The strategy therefore starts with "
+      "a cash period the benchmark did not have. The dates are in the table above.")
     A("")
     return "\n".join(L)
 
@@ -260,20 +338,23 @@ def render_summary(result: dict, per_trade, portfolio, arm_gap, removed) -> str:
 def main() -> int:
     print("MARKET FILTER A/B — running both arms...")
     result = MFAB.study()
-    per_trade, portfolio, arm_gap, removed = build_rows(result)
+    overlap, selection, portfolio, arm_gap, yearly, verdict = build_rows(result)
 
     OUT.mkdir(parents=True, exist_ok=True)
     summary = {k: v for k, v in result.items() if k != "trades"}
     w(OUT / "summary.json", json.dumps(summary, ensure_ascii=False, indent=2) + "\n")
-    wcsv(OUT / "per_trade.csv", per_trade)
+    wcsv(OUT / "overlap.csv", overlap)
+    wcsv(OUT / "selection.csv", selection)
     wcsv(OUT / "portfolio.csv", portfolio)
     wcsv(OUT / "arm_gap.csv", arm_gap)
-    wcsv(OUT / "removed_cohort.csv", removed)
+    wcsv(OUT / "yearly.csv", yearly)
+    wcsv(OUT / "verdict.csv", verdict)
     wcsv_gz(OUT / "trades.csv.gz", result["trades"])
-    w(OUT / "summary.md", render_summary(result, per_trade, portfolio, arm_gap, removed))
+    w(OUT / "summary.md", render_summary(result, overlap, selection, portfolio,
+                                         arm_gap, yearly, verdict))
 
     print()
-    print(render_summary(result, per_trade, portfolio, arm_gap, removed))
+    print(render_summary(result, overlap, selection, portfolio, arm_gap, yearly, verdict))
     return 0
 
 
