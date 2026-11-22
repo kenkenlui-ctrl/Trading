@@ -583,13 +583,26 @@ def test_a2_flag_posture_and_production_wiring():
     # signal_context_labels_flag is approved as well. The guardrail is still
     # "exactly the flags Kenneth has approved, and no others" — the property
     # that was actually protecting production.
-    APPROVED = sorted(["deploy_gate_flag", "staleness_banner_flag",
-                        "signal_context_labels_flag"])
-    record("the only flags on are the ones Kenneth approved", on == APPROVED,
-           json.dumps(cfg))
+    # Flags Kenneth has approved to be ON, and that must be ON.
+    APPROVED_ON = sorted(["deploy_gate_flag", "staleness_banner_flag",
+                          "signal_context_labels_flag"])
+    # Flags Kenneth has approved the EXISTENCE of, but whose on/off state is
+    # an operator decision. 2026-11-23: the market filter bypass is one. The
+    # 2026-11-22 study measured the hard switch at 5.60 pp/year of CAGR on
+    # us200 and 9.03 pp/year on jp200, failing the preregistered criteria on
+    # both markets, and the site published nothing for any market while both
+    # indices sat below their 200d MA. Keeping it out of APPROVED_ON means
+    # an operator turning it back off does not break this guardrail, while
+    # the two properties the guardrail actually protects stay protected: no
+    # unapproved flag is on, and the mandatory ones are on.
+    APPROVED_OPTIONAL = sorted(["market_filter_bypass_flag"])
+    APPROVED = sorted(APPROVED_ON + APPROVED_OPTIONAL)
+    record("the only flags on are the ones Kenneth approved",
+           set(on) <= set(APPROVED), json.dumps(cfg))
+    record("the flags that must be on are on",
+           set(APPROVED_ON) <= set(on), json.dumps(cfg))
     record("enabled_flags() agrees with the file",
-           sorted(FLAGS.enabled_flags()) == APPROVED,
-           str(FLAGS.enabled_flags()))
+           sorted(FLAGS.enabled_flags()) == on, str(FLAGS.enabled_flags()))
     record("flag file exists and is committed-shaped", FLAGS.CONFIG.exists(),
            str(FLAGS.CONFIG.relative_to(REPO)))
 

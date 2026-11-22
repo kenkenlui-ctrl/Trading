@@ -3930,11 +3930,37 @@ def t_market_filter_is_a_flag() -> None:
     record("the market filter bypass is a known production flag",
            "market_filter_bypass_flag" in _F.ALL_FLAGS,
            "known flags: " + str(list(_F.ALL_FLAGS)))
-    record("the market filter bypass defaults to OFF (today's behaviour)",
-           _F.flag("market_filter_bypass_flag") is False,
-           "the default must keep the filter gating")
+    # The OPERATOR decides whether the market filter gates. A test that
+    # asserts the live config's value fails the moment the operator makes
+    # that decision, and a test that blocks the decision it was supposed to
+    # guard is worse than no test at all. What must hold is the CODE default
+    # and the fail-closed behaviour of the loader — those are properties of
+    # the code, not of the operator's current choice.
+    record("the market filter bypass defaults to OFF in code (today's behaviour)",
+           _F._DEFAULTS.get("market_filter_bypass_flag") is False,
+           "the code default must keep the filter gating")
     record("a missing or corrupt config still fails closed to OFF",
            not any(_F._DEFAULTS.values()))
+
+    # Behaviour, not configuration: a missing or corrupt config file must
+    # read as OFF. Exercised against the loader, not against the constant,
+    # because the constant cannot fail.
+    import tempfile
+
+    _real_cfg = _F.CONFIG
+    try:
+        with tempfile.TemporaryDirectory() as td:
+            _F.CONFIG = Path(td) / "absent.json"
+            record("a missing config reads the market filter bypass as OFF",
+                   _F.flag("market_filter_bypass_flag") is False,
+                   "a missing config must fail closed to OFF")
+            _F.CONFIG = Path(td) / "corrupt.json"
+            _F.CONFIG.write_text("{not json", encoding="utf-8")
+            record("a corrupt config reads the market filter bypass as OFF",
+                   _F.flag("market_filter_bypass_flag") is False,
+                   "a corrupt config must fail closed to OFF")
+    finally:
+        _F.CONFIG = _real_cfg
 
     try:
         import build_v2_signals as BVS
