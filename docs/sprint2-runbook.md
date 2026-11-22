@@ -1,6 +1,6 @@
 # Sprint 2 Operator Runbook — Website/Pipeline Integrity
 
-**Status: A2 is LIVE. The other five guards are still OFF.**
+**Status: A2, A1, C1 and B4 are LIVE. A3, B1, B2 and B3 are still OFF.**
 
 As of 2026-10-20 `deploy_gate_flag` is on: every publish is gated on a
 receipt, a pinned engine version, inputs that have not changed underneath the
@@ -296,7 +296,16 @@ carries no label field at all and the homepage renders no badge.
 
 ---
 
-## B4 — `market_filter_bypass_flag` — **OFF (the filter still gates)**
+## B4 — `market_filter_bypass_flag` — **ON since 2026-11-23**
+
+**Why it was turned on.** The 2026-11-22 study below measured the hard switch
+at 5.60 pp/year of CAGR on us200 and 9.03 pp/year on jp200, failing the
+preregistered criteria on both markets. While both indices sit below their
+200-day MA, the hard switch means the site publishes nothing for ANY market.
+Kenneth approved turning the bypass on on 2026-11-23; the flag is OFF by
+default, so the behaviour is unchanged until someone writes the config.
+
+**What it does.**
 
 **What it does.** `build_v2_signals` used to read the market filter (index
 T-1 close vs its own 200-day MA) as a hard publication switch: when the
