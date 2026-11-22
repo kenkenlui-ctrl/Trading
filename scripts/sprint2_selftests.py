@@ -539,12 +539,33 @@ def _module_level_kit_imports(path: Path) -> list[str]:
     return hits
 
 
+def _gate_invocations(lines: list[str]) -> list[int]:
+    """Line indices of the PRE-DEPLOY A2 gate invocations.
+
+    2026-11-22. refresh.sh calls the gate twice and the two calls do
+    different jobs: the first one guards the publish, and the second is the
+    post-deploy read-back (Item 4), which BY DESIGN runs after the deploy —
+    before the deploy, the live page is by definition the previous build.
+
+    Counting both calls as "the gate" made the ordering check impossible to
+    satisfy: it has been failing since Item 4 landed, and a guardrail that
+    always fails is a guardrail nobody reads. So the read-back call is
+    excluded here, and every caller asks THIS function, so the check and
+    the line numbers it reports cannot drift apart.
+
+    Excluding it cannot make the check vacuous: an empty result makes
+    _gate_before_deploy return False, which FAILS the guard.
+    """
+    return [i for i, l in enumerate(lines)
+            if "scripts/deploy_gate.py" in l and "python3" in l
+            and "--readback" not in l]
+
+
 def _gate_before_deploy(lines: list[str]) -> bool:
     """True when the A2 gate is invoked before the wrangler deploy, judged on
     the lines that actually INVOKE them rather than the first textual mention.
     """
-    gate_at = [i for i, l in enumerate(lines)
-               if "scripts/deploy_gate.py" in l and "python3" in l]
+    gate_at = _gate_invocations(lines)
     deploy_at = [i for i, l in enumerate(lines) if "pages deploy" in l]
     return bool(gate_at) and bool(deploy_at) and max(gate_at) < min(deploy_at)
 
@@ -644,11 +665,20 @@ def test_a2_flag_posture_and_production_wiring():
     # mention measures the comment, not the pipeline.
     rs_lines = (HERE / "refresh.sh").read_text(encoding="utf-8",
                                                 errors="replace").splitlines()
-    gate_at = [i for i, l in enumerate(rs_lines)
-               if "scripts/deploy_gate.py" in l and "python3" in l]
+    gate_at = _gate_invocations(rs_lines)
     deploy_at = [i for i, l in enumerate(rs_lines) if "pages deploy" in l]
     record("refresh.sh calls the A2 deploy gate", bool(gate_at),
            f"lines={[i + 1 for i in gate_at]}")
+    # The read-back call is a DIFFERENT job and it is supposed to sit after
+    # the deploy. Asserting that here means the exclusion above cannot
+    # quietly become "the read-back call disappeared" later.
+    readback_at = [i for i, l in enumerate(rs_lines)
+                   if "scripts/deploy_gate.py" in l and "--readback" in l]
+    record("refresh.sh runs the post-deploy read-back gate AFTER the deploy",
+           bool(readback_at) and bool(deploy_at)
+           and max(readback_at) > min(deploy_at),
+           f"read-back at line {[i + 1 for i in readback_at]}, "
+           f"deploy at line {[i + 1 for i in deploy_at]}")
     must_fail("the A2 gate runs BEFORE the wrangler deploy",
               _gate_before_deploy(rs_lines),
               f"gate at line {[i + 1 for i in gate_at]}, "
@@ -660,7 +690,20 @@ def test_a2_flag_posture_and_production_wiring():
     if gate_at and deploy_at:
         moved = list(rs_lines)
         call = moved.pop(max(gate_at))
-        moved.insert(min(deploy_at) + 1, call)
+        # Re-find the deploy line in the MOVED list: popping a line above it
+        # shifts its index, and inserting at a stale index would put the
+        # gate somewhere other than "right after the deploy".
+        moved_deploy = [i for i, l in enumerate(moved) if "pages deploy" in l]
+        moved.insert(min(moved_deploy) + 1, call)
+        # The control has to move the PRE-DEPLOY gate, not the read-back
+        # call — otherwise it would pass for the wrong reason, which is how
+        # a broken control looks like a working one.
+        ctrl_gate = _gate_invocations(moved)
+        record("the control moved the PRE-DEPLOY gate to after the deploy",
+               bool(ctrl_gate) and bool(moved_deploy)
+               and max(ctrl_gate) > min(moved_deploy),
+               f"gate at line {[i + 1 for i in ctrl_gate]}, "
+               f"deploy at line {[i + 1 for i in moved_deploy]}")
         must_fail("the ordering check rejects a gate that runs AFTER the deploy",
                   not _gate_before_deploy(moved),
                   "moving the gate call after the deploy did not change the "
