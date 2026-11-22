@@ -379,6 +379,10 @@ def test_production_untouched() -> None:
         "research.confirmation_cost", "research.gate_independence",
         "research.directional_coverage", "from research import",
         "import research_flags", "from research_flags import",
+        # 2026-11-22: the market filter study is research too, and the rule
+        # is the same in both directions - a production build path must not
+        # reach for it.
+        "research.market_filter_ab", "import market_filter_ab",
     ]
     rhits = []
     for name in PROD:
@@ -509,6 +513,191 @@ def test_item2_csv_evidence_is_complete() -> None:
            not bad, f"mismatched={bad}")
 
 
+def test_market_filter_ab() -> None:
+    print("\nMarket filter A/B — the two arms differ ONLY by the filter")
+    import csv
+    import gzip
+    import market_filter_ab as MFAB
+
+    out = REPO / "research" / "2026-11-22-market-filter-ab"
+    sp = out / "summary.json"
+    if not sp.exists():
+        record("the market filter A/B artifact exists", False, str(sp))
+        return
+    record("the market filter A/B artifact exists", True, "")
+    d = json.loads(sp.read_text(encoding="utf-8"))
+
+    def _rows(name: str) -> list[dict]:
+        with (out / name).open(encoding="utf-8") as fh:
+            return list(csv.DictReader(fh))
+
+    pt_rows = _rows("per_trade.csv")
+    pf_rows = _rows("portfolio.csv")
+    gap_rows = _rows("arm_gap.csv")
+
+    # ---- (1) the CSVs agree with the JSON ------------------------------
+    def _cmp_pt(rows: list[dict]) -> list[str]:
+        bad = []
+        for r in rows:
+            c = (d["markets"][r["market"]]["windows"][r["window"]]
+                 ["arms"][r["arm"]]["per_trade"])
+            if int(r["n_trades"]) != c["n"]:
+                bad.append(f"{r['market']}/{r['window']}/{r['arm']}:n")
+            elif float(r["avg_net_pct"]) != c["avg_net_pct"]:
+                bad.append(f"{r['market']}/{r['window']}/{r['arm']}:avg")
+            elif float(r["win_pct"]) != c["win_pct"]:
+                bad.append(f"{r['market']}/{r['window']}/{r['arm']}:win")
+        return bad
+
+    record("every per-trade CSV row equals the JSON cell",
+           not _cmp_pt(pt_rows), f"mismatched={_cmp_pt(pt_rows)[:5]}")
+    if pt_rows:
+        tampered = [dict(r) for r in pt_rows]
+        tampered[0]["avg_net_pct"] = str(float(tampered[0]["avg_net_pct"]) + 1.0)
+        must_fail("MUST-FAIL a tampered per-trade CSV row makes the check fail",
+                  bool(_cmp_pt(tampered)), "")
+
+    def _cmp_gap(rows: list[dict]) -> list[str]:
+        bad = []
+        for r in rows:
+            g = d["markets"][r["market"]]["windows"][r["window"]]["arm_gap"]
+            if r["cagr_pp_on_minus_off"] != str(g["cagr_pp"]):
+                bad.append(f"{r['market']}/{r['window']}:cagr")
+            elif int(r["trades_dropped_by_filter"]) != g["trades_dropped_by_filter"]:
+                bad.append(f"{r['market']}/{r['window']}:dropped")
+        return bad
+
+    record("every arm-gap CSV row equals the JSON cell",
+           not _cmp_gap(gap_rows), f"mismatched={_cmp_gap(gap_rows)[:5]}")
+    if gap_rows:
+        tampered = [dict(r) for r in gap_rows]
+        tampered[0]["trades_dropped_by_filter"] = "0"
+        must_fail("MUST-FAIL a tampered arm-gap CSV row makes the check fail",
+                  bool(_cmp_gap(tampered)), "")
+
+    # ---- (2) the ON arm IS the frozen baseline the site quotes ---------
+    base = json.loads((REPO / "data" / "ab_close_hold.json").read_text(encoding="utf-8"))
+    bad = []
+    for mkt in ("us200", "jp200"):
+        w = base["windows"][mkt]["B_close-hold"]
+        want = w["train"]["n"] + w["test"]["n"]
+        got = d["markets"][mkt]["windows"]["full_2016_2026"]["arms"]["filter_on"]["per_trade"]["n"]
+        if got != want:
+            bad.append(f"{mkt}: filter_on {got} != frozen {want}")
+    record("the filter-on arm IS the frozen baseline the site quotes",
+           not bad, f"mismatched={bad}")
+
+    # ---- (3)+(4) the independent 2026-11-15 study reproduces both arms --
+    # That study was written separately and measured the same engine at the
+    # SITE cost caliber (us200 0.05%, jp200 0.10%). Subtracting the cost
+    # difference must land exactly on this study's flat-0.25% numbers. If
+    # it does not, the two studies are measuring different rules.
+    ss = {}
+    with (REPO / "research" / "2026-11-15-short-side" /
+          "short_side_market_filter.csv").open(encoding="utf-8") as fh:
+        for r in csv.DictReader(fh):
+            if r["variant"] == "L-long-v2" and r["window"] == "full":
+                ss[r["market"]] = r
+    SITE_COST = {"us200": 0.0005, "jp200": 0.0010}
+    bad = []
+    for mkt, r in ss.items():
+        delta = (MFAB.COST_RT - SITE_COST[mkt]) * 100.0
+        cell_on = d["markets"][mkt]["windows"]["full_2016_2026"]["arms"]["filter_on"]["per_trade"]
+        cell_off = d["markets"][mkt]["windows"]["full_2016_2026"]["arms"]["filter_off"]["per_trade"]
+        if cell_on["n"] != int(r["n_with_filter"]):
+            bad.append(f"{mkt}: on count {cell_on['n']} != {r['n_with_filter']}")
+        if cell_off["n"] != int(r["n_without_filter"]):
+            bad.append(f"{mkt}: off count {cell_off['n']} != {r['n_without_filter']}")
+        if abs(cell_on["avg_net_pct"] - (float(r["avg%_with"]) - delta)) > 0.011:
+            bad.append(f"{mkt}: on avg {cell_on['avg_net_pct']} != "
+                       f"{float(r['avg%_with']) - delta:.3f}")
+        if abs(cell_off["avg_net_pct"] - (float(r["avg%_without"]) - delta)) > 0.011:
+            bad.append(f"{mkt}: off avg {cell_off['avg_net_pct']} != "
+                       f"{float(r['avg%_without']) - delta:.3f}")
+    record("both arms reproduce the independent 2026-11-15 study once the "
+           "cost caliber is adjusted", not bad, f"mismatched={bad}")
+    if ss:
+        tampered = {k: dict(v) for k, v in ss.items()}
+        first = next(iter(tampered))
+        tampered[first]["n_with_filter"] = str(int(tampered[first]["n_with_filter"]) + 1)
+        bad2 = []
+        for mkt, r in tampered.items():
+            cell_on = d["markets"][mkt]["windows"]["full_2016_2026"]["arms"]["filter_on"]["per_trade"]
+            if cell_on["n"] != int(r["n_with_filter"]):
+                bad2.append(mkt)
+        must_fail("MUST-FAIL a tampered independent-study count makes the check fail",
+                  bool(bad2), "")
+
+    # ---- (5) the filter only ever REMOVES trades, and each removed one
+    #          sat on a session the market filter refused ----------------
+    with gzip.open(out / "trades.csv.gz", "rt", encoding="utf-8") as fh:
+        trades = list(csv.DictReader(fh))
+    record("the trade ledger holds both arms", bool(trades), f"rows={len(trades)}")
+
+    def _cmp_arms(rows: list[dict]) -> list[str]:
+        bad = []
+        by_mkt: dict[str, dict[str, set]] = {}
+        for r in rows:
+            k = (r["sym"], r["date"])
+            by_mkt.setdefault(r["market"], {}).setdefault(r["arm"], set()).add(k)
+        for mkt, arms in by_mkt.items():
+            on = arms.get("filter_on", set())
+            off = arms.get("filter_off", set())
+            if not on <= off:
+                bad.append(f"{mkt}: {len(on - off)} trade(s) in the on arm are missing from the off arm")
+        off_only = {(r["market"], r["sym"], r["date"]) for r in rows
+                    if r["arm"] == "filter_off"
+                    and (r["sym"], r["date"]) not in
+                    by_mkt.get(r["market"], {}).get("filter_on", set())}
+        for r in rows:
+            if r["arm"] != "filter_off":
+                continue
+            if (r["market"], r["sym"], r["date"]) in off_only and r["market_verdict"] != "False":
+                bad.append(f"{r['market']}/{r['sym']}@{r['date']}: dropped on an ALLOWED session")
+        return bad
+
+    record("the filter only removes trades, and every removed one sat on a "
+           "session the filter refused", not _cmp_arms(trades),
+           f"problems={_cmp_arms(trades)[:5]}")
+    if trades:
+        tampered = [dict(r) for r in trades]
+        for r in tampered:
+            if r["arm"] == "filter_off" and r["market_verdict"] == "False":
+                r["market_verdict"] = "True"
+                break
+        must_fail("MUST-FAIL a tampered market verdict makes the arm check fail",
+                  bool(_cmp_arms(tampered)), "")
+
+    # ---- (6) the flat round trip is charged, and only once --------------
+    bad = [f"{r['sym']}@{r['date']}" for r in trades
+           if abs((float(r["gross_pct"]) - 0.25) - float(r["net_flat25_pct"])) > 0.002]
+    record("every trade's net is its gross minus the flat 0.25%",
+           not bad, f"n_bad={len(bad)}")
+    if trades:
+        r0 = trades[0]
+        must_fail("MUST-FAIL a trade with no round trip does not satisfy the cost check",
+                  abs((float(r0["gross_pct"]) - 0.0) - float(r0["net_flat25_pct"])) > 0.002,
+                  f"gross={r0['gross_pct']} net={r0['net_flat25_pct']}")
+
+    # ---- (7) the portfolio is compared with the benchmark, not alone ----
+    bad = []
+    for r in pf_rows:
+        win = d["markets"][r["market"]]["windows"][r["window"]]
+        arm = win["arms"][r["arm"]]
+        if r["portfolio_cagr_pct"] != str(arm["portfolio"]["cagr_pct"]):
+            bad.append(f"{r['market']}/{r['window']}/{r['arm']}:cagr")
+        elif r["ew_hold_cagr_pct"] != str(win["benchmark_equal_weight_hold"]["cagr_pct"]):
+            bad.append(f"{r['market']}/{r['window']}/{r['arm']}:ew")
+        elif r["gap_vs_ew_hold_pp"] != str(arm["gap_vs_equal_weight_hold_pp"]):
+            bad.append(f"{r['market']}/{r['window']}/{r['arm']}:gap")
+    record("every portfolio CSV row carries the benchmark and the gap",
+           not bad, f"mismatched={bad[:5]}")
+    # a portfolio number with no benchmark beside it would be a rumour
+    missing = [r for r in pf_rows if not r["ew_hold_cagr_pct"]]
+    record("no portfolio row ships without its equal-weight benchmark",
+           not missing, f"missing={len(missing)}")
+
+
 def main() -> int:
     print("=" * 72)
     print("RESEARCH SELF-TESTS — website-improvements-2026-11-11")
@@ -521,6 +710,7 @@ def main() -> int:
     test_item4()
     test_hard_gate_catches_a_missing_entry()
     test_item2_csv_evidence_is_complete()
+    test_market_filter_ab()
     test_production_untouched()
     print("\n" + "=" * 72)
     print(f"{PASS} passed, {FAIL} failed")

@@ -202,7 +202,8 @@ def market_verdicts(mkt: str) -> dict[str, bool]:
 
 
 def rerun_v2(mkt: str, mask_all: dict | None = None,
-             collect_candidates: bool = True) -> tuple[list[dict], list[dict], list[dict]]:
+             collect_candidates: bool = True,
+             use_market_filter: bool = True) -> tuple[list[dict], list[dict], list[dict]]:
     """Re-run the live v2 rule (close-hold) over the frozen store.
 
     Returns (trades, candidates, excluded):
@@ -258,7 +259,13 @@ def rerun_v2(mkt: str, mask_all: dict | None = None,
             # this module re-derives (2026-11-14: the frozen engine had no
             # market gate at all, so this mirror and the baseline it is
             # supposed to reproduce were measuring different rules).
-            if not mv.get(dstr):
+            # 2026-11-22: use_market_filter=False turns the gate off and
+            # changes NOTHING else. The market filter study measures the
+            # filter, so the two arms must be the same rule with one
+            # condition flipped - two separate implementations of the
+            # rule would measure the difference between the two
+            # implementations instead.
+            if use_market_filter and not mv.get(dstr):
                 continue
             s1v = float(s1[i])
             bar = raw.get(dstr)

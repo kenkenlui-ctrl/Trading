@@ -1,0 +1,572 @@
+{
+  "meta": {
+    "generated_at": "2026-11-22T22:42:33+08:00",
+    "cost_rt": 0.0025,
+    "cost_note": "flat 0.25% round trip, both markets, charged once per round trip",
+    "bars_dir": "/Users/kenken/dev/dsa-hk/data/bt10y2",
+    "rule": "v2 long: limit BUY at S1, close-hold confirmation, stop S1x(1-3xATR%), exit at the close of the 10th session after the fill",
+    "arm_difference": "the single flipped condition is the market gate (scripts/v2engine/market_filter.py); both arms run the same executability.rerun_v2() call path",
+    "portfolio_construction": "one position per symbol (no re-entry while held); each session's portfolio return is the equal-weighted average of the returns of the positions open on that session; daily returns compound; annualised by CALENDAR time",
+    "windows": {
+      "full_2016_2026": {
+        "lo": "2016-01-01",
+        "hi": "2027-01-01",
+        "label": "2016-26 (full)"
+      },
+      "early_2016_2020": {
+        "lo": "2016-01-01",
+        "hi": "2021-01-01",
+        "label": "2016-20"
+      },
+      "late_2021_2026": {
+        "lo": "2021-01-01",
+        "hi": "2027-01-01",
+        "label": "2021-26"
+      }
+    }
+  },
+  "markets": {
+    "us200": {
+      "windows": {
+        "full_2016_2026": {
+          "filter_coverage": {
+            "n_sessions": 2534,
+            "on_sessions": 1933,
+            "on_pct": 76.28
+          },
+          "benchmark_equal_weight_hold": {
+            "n_names": 177,
+            "start": "2016-09-01",
+            "end": "2026-10-01",
+            "years": 10.081,
+            "total_pct": 809.4,
+            "cagr_pct": 24.482,
+            "max_drawdown_pct": -34.15
+          },
+          "benchmark_index_buy_hold": {
+            "symbol": "SPY",
+            "start": "2016-09-01",
+            "end": "2026-10-01",
+            "years": 10.081,
+            "total_pct": 313.6,
+            "cagr_pct": 15.124,
+            "max_drawdown_pct": -33.72
+          },
+          "trades_removed_by_filter": {
+            "n": 769,
+            "win_pct": 59.04,
+            "avg_net_pct": 1.009,
+            "median_net_pct": 1.411,
+            "pf": 1.449,
+            "sum_net_pct": 775.54
+          },
+          "arms": {
+            "filter_on": {
+              "per_trade": {
+                "n": 5906,
+                "win_pct": 61.63,
+                "avg_net_pct": 1.739,
+                "median_net_pct": 1.524,
+                "pf": 2.085,
+                "sum_net_pct": 10271.28
+              },
+              "portfolio": {
+                "n_positions": 3644,
+                "n_sessions": 2534,
+                "start": "2016-09-01",
+                "end": "2026-10-01",
+                "years": 10.081,
+                "total_pct": 1841.61,
+                "cagr_pct": 34.21,
+                "max_drawdown_pct": -19.89,
+                "n_trades_booked": 5906,
+                "n_overlap_skipped": 2262
+              },
+              "gap_vs_equal_weight_hold_pp": 9.728,
+              "gap_vs_index_buy_hold_pp": 19.086
+            },
+            "filter_off": {
+              "per_trade": {
+                "n": 6675,
+                "win_pct": 61.33,
+                "avg_net_pct": 1.655,
+                "median_net_pct": 1.504,
+                "pf": 1.987,
+                "sum_net_pct": 11046.82
+              },
+              "portfolio": {
+                "n_positions": 4077,
+                "n_sessions": 2534,
+                "start": "2016-09-01",
+                "end": "2026-10-01",
+                "years": 10.081,
+                "total_pct": 2831.02,
+                "cagr_pct": 39.806,
+                "max_drawdown_pct": -25.27,
+                "n_trades_booked": 6675,
+                "n_overlap_skipped": 2598
+              },
+              "gap_vs_equal_weight_hold_pp": 15.324,
+              "gap_vs_index_buy_hold_pp": 24.682
+            }
+          },
+          "arm_gap": {
+            "cagr_pp": -5.596,
+            "avg_net_pp": 0.084,
+            "win_pp": 0.3,
+            "trades_dropped_by_filter": 769
+          }
+        },
+        "early_2016_2020": {
+          "filter_coverage": {
+            "n_sessions": 1091,
+            "on_sessions": 764,
+            "on_pct": 70.03
+          },
+          "benchmark_equal_weight_hold": {
+            "n_names": 177,
+            "start": "2016-09-01",
+            "end": "2020-12-31",
+            "years": 4.331,
+            "total_pct": 170.02,
+            "cagr_pct": 25.776,
+            "max_drawdown_pct": -34.15
+          },
+          "benchmark_index_buy_hold": {
+            "symbol": "SPY",
+            "start": "2016-09-01",
+            "end": "2020-12-31",
+            "years": 4.331,
+            "total_pct": 87.48,
+            "cagr_pct": 15.616,
+            "max_drawdown_pct": -33.72
+          },
+          "trades_removed_by_filter": {
+            "n": 200,
+            "win_pct": 54.0,
+            "avg_net_pct": -0.818,
+            "median_net_pct": 1.132,
+            "pf": 0.784,
+            "sum_net_pct": -163.56
+          },
+          "arms": {
+            "filter_on": {
+              "per_trade": {
+                "n": 2036,
+                "win_pct": 66.75,
+                "avg_net_pct": 2.223,
+                "median_net_pct": 2.113,
+                "pf": 2.682,
+                "sum_net_pct": 4526.72
+              },
+              "portfolio": {
+                "n_positions": 1305,
+                "n_sessions": 1091,
+                "start": "2016-09-01",
+                "end": "2020-12-31",
+                "years": 4.331,
+                "total_pct": 313.44,
+                "cagr_pct": 38.777,
+                "max_drawdown_pct": -19.89,
+                "n_trades_booked": 2036,
+                "n_overlap_skipped": 731
+              },
+              "gap_vs_equal_weight_hold_pp": 13.001,
+              "gap_vs_index_buy_hold_pp": 23.161
+            },
+            "filter_off": {
+              "per_trade": {
+                "n": 2236,
+                "win_pct": 65.61,
+                "avg_net_pct": 1.951,
+                "median_net_pct": 2.07,
+                "pf": 2.265,
+                "sum_net_pct": 4363.17
+              },
+              "portfolio": {
+                "n_positions": 1425,
+                "n_sessions": 1091,
+                "start": "2016-09-01",
+                "end": "2020-12-31",
+                "years": 4.331,
+                "total_pct": 338.8,
+                "cagr_pct": 40.697,
+                "max_drawdown_pct": -25.27,
+                "n_trades_booked": 2236,
+                "n_overlap_skipped": 811
+              },
+              "gap_vs_equal_weight_hold_pp": 14.921,
+              "gap_vs_index_buy_hold_pp": 25.081
+            }
+          },
+          "arm_gap": {
+            "cagr_pp": -1.92,
+            "avg_net_pp": 0.272,
+            "win_pp": 1.14,
+            "trades_dropped_by_filter": 200
+          }
+        },
+        "late_2021_2026": {
+          "filter_coverage": {
+            "n_sessions": 1443,
+            "on_sessions": 1169,
+            "on_pct": 81.01
+          },
+          "benchmark_equal_weight_hold": {
+            "n_names": 193,
+            "start": "2021-01-04",
+            "end": "2026-10-01",
+            "years": 5.739,
+            "total_pct": 243.16,
+            "cagr_pct": 23.97,
+            "max_drawdown_pct": -22.59
+          },
+          "benchmark_index_buy_hold": {
+            "symbol": "SPY",
+            "start": "2021-01-04",
+            "end": "2026-10-01",
+            "years": 5.739,
+            "total_pct": 123.66,
+            "cagr_pct": 15.059,
+            "max_drawdown_pct": -24.5
+          },
+          "trades_removed_by_filter": {
+            "n": 569,
+            "win_pct": 60.81,
+            "avg_net_pct": 1.65,
+            "median_net_pct": 1.42,
+            "pf": 1.967,
+            "sum_net_pct": 939.1
+          },
+          "arms": {
+            "filter_on": {
+              "per_trade": {
+                "n": 3870,
+                "win_pct": 58.94,
+                "avg_net_pct": 1.484,
+                "median_net_pct": 1.157,
+                "pf": 1.848,
+                "sum_net_pct": 5744.56
+              },
+              "portfolio": {
+                "n_positions": 2342,
+                "n_sessions": 1443,
+                "start": "2021-01-04",
+                "end": "2026-10-01",
+                "years": 5.739,
+                "total_pct": 368.32,
+                "cagr_pct": 30.873,
+                "max_drawdown_pct": -19.27,
+                "n_trades_booked": 3870,
+                "n_overlap_skipped": 1528
+              },
+              "gap_vs_equal_weight_hold_pp": 6.903,
+              "gap_vs_index_buy_hold_pp": 15.814
+            },
+            "filter_off": {
+              "per_trade": {
+                "n": 4439,
+                "win_pct": 59.18,
+                "avg_net_pct": 1.506,
+                "median_net_pct": 1.184,
+                "pf": 1.863,
+                "sum_net_pct": 6683.66
+              },
+              "portfolio": {
+                "n_positions": 2655,
+                "n_sessions": 1443,
+                "start": "2021-01-04",
+                "end": "2026-10-01",
+                "years": 5.739,
+                "total_pct": 566.11,
+                "cagr_pct": 39.159,
+                "max_drawdown_pct": -14.8,
+                "n_trades_booked": 4439,
+                "n_overlap_skipped": 1784
+              },
+              "gap_vs_equal_weight_hold_pp": 15.189,
+              "gap_vs_index_buy_hold_pp": 24.1
+            }
+          },
+          "arm_gap": {
+            "cagr_pp": -8.286,
+            "avg_net_pp": -0.022,
+            "win_pp": -0.24,
+            "trades_dropped_by_filter": 569
+          }
+        }
+      }
+    },
+    "jp200": {
+      "windows": {
+        "full_2016_2026": {
+          "filter_coverage": {
+            "n_sessions": 2481,
+            "on_sessions": 1729,
+            "on_pct": 69.69
+          },
+          "benchmark_equal_weight_hold": {
+            "n_names": 183,
+            "start": "2016-09-01",
+            "end": "2026-10-01",
+            "years": 10.081,
+            "total_pct": 427.67,
+            "cagr_pct": 17.939,
+            "max_drawdown_pct": -33.96
+          },
+          "benchmark_index_buy_hold": {
+            "symbol": "1306_T",
+            "start": "2016-09-01",
+            "end": "2026-10-01",
+            "years": 10.081,
+            "total_pct": 291.82,
+            "cagr_pct": 14.507,
+            "max_drawdown_pct": -91.01
+          },
+          "trades_removed_by_filter": {
+            "n": 705,
+            "win_pct": 59.57,
+            "avg_net_pct": 1.445,
+            "median_net_pct": 1.345,
+            "pf": 1.663,
+            "sum_net_pct": 1018.88
+          },
+          "arms": {
+            "filter_on": {
+              "per_trade": {
+                "n": 3871,
+                "win_pct": 59.34,
+                "avg_net_pct": 1.542,
+                "median_net_pct": 1.203,
+                "pf": 1.896,
+                "sum_net_pct": 5969.6
+              },
+              "portfolio": {
+                "n_positions": 2603,
+                "n_sessions": 2481,
+                "start": "2016-09-01",
+                "end": "2026-10-01",
+                "years": 10.081,
+                "total_pct": 1124.93,
+                "cagr_pct": 28.215,
+                "max_drawdown_pct": -26.43,
+                "n_trades_booked": 3871,
+                "n_overlap_skipped": 1268
+              },
+              "gap_vs_equal_weight_hold_pp": 10.276,
+              "gap_vs_index_buy_hold_pp": 13.708
+            },
+            "filter_off": {
+              "per_trade": {
+                "n": 4576,
+                "win_pct": 59.38,
+                "avg_net_pct": 1.527,
+                "median_net_pct": 1.22,
+                "pf": 1.853,
+                "sum_net_pct": 6988.48
+              },
+              "portfolio": {
+                "n_positions": 3065,
+                "n_sessions": 2481,
+                "start": "2016-09-01",
+                "end": "2026-10-01",
+                "years": 10.081,
+                "total_pct": 2333.1,
+                "cagr_pct": 37.248,
+                "max_drawdown_pct": -29.37,
+                "n_trades_booked": 4576,
+                "n_overlap_skipped": 1511
+              },
+              "gap_vs_equal_weight_hold_pp": 19.309,
+              "gap_vs_index_buy_hold_pp": 22.741
+            }
+          },
+          "arm_gap": {
+            "cagr_pp": -9.033,
+            "avg_net_pp": 0.015,
+            "win_pp": -0.04,
+            "trades_dropped_by_filter": 705
+          }
+        },
+        "early_2016_2020": {
+          "filter_coverage": {
+            "n_sessions": 1077,
+            "on_sessions": 507,
+            "on_pct": 47.08
+          },
+          "benchmark_equal_weight_hold": {
+            "n_names": 183,
+            "start": "2016-09-01",
+            "end": "2020-12-30",
+            "years": 4.329,
+            "total_pct": 100.61,
+            "cagr_pct": 17.449,
+            "max_drawdown_pct": -33.96
+          },
+          "benchmark_index_buy_hold": {
+            "symbol": "1306_T",
+            "start": "2016-09-01",
+            "end": "2020-12-30",
+            "years": 4.329,
+            "total_pct": 48.84,
+            "cagr_pct": 9.623,
+            "max_drawdown_pct": -32.68
+          },
+          "trades_removed_by_filter": {
+            "n": 413,
+            "win_pct": 53.03,
+            "avg_net_pct": 0.85,
+            "median_net_pct": 0.481,
+            "pf": 1.316,
+            "sum_net_pct": 350.91
+          },
+          "arms": {
+            "filter_on": {
+              "per_trade": {
+                "n": 983,
+                "win_pct": 52.39,
+                "avg_net_pct": 0.563,
+                "median_net_pct": 0.294,
+                "pf": 1.251,
+                "sum_net_pct": 553.51
+              },
+              "portfolio": {
+                "n_positions": 677,
+                "n_sessions": 1077,
+                "start": "2016-09-01",
+                "end": "2020-12-30",
+                "years": 4.329,
+                "total_pct": 53.84,
+                "cagr_pct": 10.464,
+                "max_drawdown_pct": -26.43,
+                "n_trades_booked": 983,
+                "n_overlap_skipped": 306
+              },
+              "gap_vs_equal_weight_hold_pp": -6.985,
+              "gap_vs_index_buy_hold_pp": 0.841
+            },
+            "filter_off": {
+              "per_trade": {
+                "n": 1396,
+                "win_pct": 52.58,
+                "avg_net_pct": 0.648,
+                "median_net_pct": 0.36,
+                "pf": 1.273,
+                "sum_net_pct": 904.42
+              },
+              "portfolio": {
+                "n_positions": 940,
+                "n_sessions": 1077,
+                "start": "2016-09-01",
+                "end": "2020-12-30",
+                "years": 4.329,
+                "total_pct": 134.19,
+                "cagr_pct": 21.725,
+                "max_drawdown_pct": -29.37,
+                "n_trades_booked": 1396,
+                "n_overlap_skipped": 456
+              },
+              "gap_vs_equal_weight_hold_pp": 4.276,
+              "gap_vs_index_buy_hold_pp": 12.102
+            }
+          },
+          "arm_gap": {
+            "cagr_pp": -11.261,
+            "avg_net_pp": -0.085,
+            "win_pp": -0.19,
+            "trades_dropped_by_filter": 413
+          }
+        },
+        "late_2021_2026": {
+          "filter_coverage": {
+            "n_sessions": 1404,
+            "on_sessions": 1222,
+            "on_pct": 87.04
+          },
+          "benchmark_equal_weight_hold": {
+            "n_names": 192,
+            "start": "2021-01-04",
+            "end": "2026-10-01",
+            "years": 5.739,
+            "total_pct": 184.88,
+            "cagr_pct": 20.013,
+            "max_drawdown_pct": -22.8
+          },
+          "benchmark_index_buy_hold": {
+            "symbol": "1306_T",
+            "start": "2021-01-04",
+            "end": "2026-10-01",
+            "years": 5.739,
+            "total_pct": 164.8,
+            "cagr_pct": 18.495,
+            "max_drawdown_pct": -91.01
+          },
+          "trades_removed_by_filter": {
+            "n": 292,
+            "win_pct": 68.84,
+            "avg_net_pct": 2.288,
+            "median_net_pct": 2.256,
+            "pf": 2.573,
+            "sum_net_pct": 667.98
+          },
+          "arms": {
+            "filter_on": {
+              "per_trade": {
+                "n": 2888,
+                "win_pct": 61.7,
+                "avg_net_pct": 1.875,
+                "median_net_pct": 1.432,
+                "pf": 2.216,
+                "sum_net_pct": 5416.09
+              },
+              "portfolio": {
+                "n_positions": 1927,
+                "n_sessions": 1404,
+                "start": "2021-01-04",
+                "end": "2026-10-01",
+                "years": 5.739,
+                "total_pct": 685.27,
+                "cagr_pct": 43.208,
+                "max_drawdown_pct": -24.77,
+                "n_trades_booked": 2888,
+                "n_overlap_skipped": 961
+              },
+              "gap_vs_equal_weight_hold_pp": 23.195,
+              "gap_vs_index_buy_hold_pp": 24.713
+            },
+            "filter_off": {
+              "per_trade": {
+                "n": 3180,
+                "win_pct": 62.36,
+                "avg_net_pct": 1.913,
+                "median_net_pct": 1.511,
+                "pf": 2.247,
+                "sum_net_pct": 6084.07
+              },
+              "portfolio": {
+                "n_positions": 2126,
+                "n_sessions": 1404,
+                "start": "2021-01-04",
+                "end": "2026-10-01",
+                "years": 5.739,
+                "total_pct": 924.65,
+                "cagr_pct": 50.004,
+                "max_drawdown_pct": -19.91,
+                "n_trades_booked": 3180,
+                "n_overlap_skipped": 1054
+              },
+              "gap_vs_equal_weight_hold_pp": 29.991,
+              "gap_vs_index_buy_hold_pp": 31.509
+            }
+          },
+          "arm_gap": {
+            "cagr_pp": -6.796,
+            "avg_net_pp": -0.038,
+            "win_pp": -0.66,
+            "trades_dropped_by_filter": 292
+          }
+        }
+      }
+    }
+  }
+}
