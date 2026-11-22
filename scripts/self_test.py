@@ -3807,6 +3807,20 @@ def t_v2_signals_are_gated_by_the_market_filter() -> None:
     sigs = payload.get("signals") or []
     screen = payload.get("screen") or {}
 
+    def _gated(v) -> bool:
+        """Did the market filter actually withhold this market?
+
+        2026-11-22. The filter became a flag. With the bypass off the payload
+        carries no "filter_gated" key and the verdict itself says whether the
+        market was withheld. With it on, the payload says so explicitly,
+        because the verdict is then allowed to be bearish while the market
+        still publishes — and a payload that says "up: false" next to a
+        published plan would otherwise read as a broken build.
+        """
+        if "filter_gated" in v:
+            return bool(v["filter_gated"])
+        return not bool(v.get("up"))
+
     record("the payload records a market state for every market it covers",
            bool(ms), "the payload has no market_state, so nothing can prove "
            "the filter ran")
@@ -3819,7 +3833,7 @@ def t_v2_signals_are_gated_by_the_market_filter() -> None:
            "count=" + str(payload.get("count")) + " signals=" + str(len(sigs)))
 
     # 2. no signal may come from a market the filter switched off.
-    off = sorted(m for m, v in ms.items() if not v.get("up"))
+    off = sorted(m for m, v in ms.items() if _gated(v))
     leaked = [s for s in sigs if s.get("market") in off]
     record("no published signal comes from a market the filter switched off",
            not leaked,
@@ -3828,7 +3842,7 @@ def t_v2_signals_are_gated_by_the_market_filter() -> None:
 
     # 3. every market that DID publish must have the filter on.
     contributing = sorted({str(s.get("market")) for s in sigs})
-    bad = [m for m in contributing if not (ms.get(m) or {}).get("up")]
+    bad = [m for m in contributing if _gated(ms.get(m) or {})]
     record("every market that published a signal had the filter on",
            not bad, "markets publishing without the filter: " + str(bad))
 
@@ -3862,12 +3876,16 @@ def t_v2_signals_are_gated_by_the_market_filter() -> None:
     def _leaked(payload: dict) -> list:
         ms2 = payload.get("market_state") or {}
         return [s for s in (payload.get("signals") or [])
-                if not (ms2.get(str(s.get("market"))) or {}).get("up")]
+                if _gated(ms2.get(str(s.get("market"))) or {})]
 
     if contributing:
         tampered = _json.loads(p.read_text(encoding="utf-8"))
         for m in contributing:
             tampered["market_state"][m]["up"] = False
+            # With the bypass on, "up: false" is allowed next to a published
+            # plan, so the control has to tamper with the GATE too.
+            if "filter_gated" in tampered["market_state"][m]:
+                tampered["market_state"][m]["filter_gated"] = True
         record("MUST-FAIL a tampered market state is rejected",
                bool(_leaked(tampered)),
                "the control for this gate does not discriminate: a payload "
@@ -3886,6 +3904,112 @@ def t_v2_signals_are_gated_by_the_market_filter() -> None:
            bool(_leaked(fixture)),
            "the control for this gate does not discriminate: a payload whose "
            "market state says the filter is off still passes the check")
+
+
+def t_market_filter_is_a_flag() -> None:
+    """The market filter is an operator decision, not a hard switch.
+
+    2026-11-22. The A/B study found the hard switch costs 5.60 pp/year
+    (us200) and 9.03 pp/year (jp200) and fails the preregistered criteria on
+    BOTH markets, so the switch became a production flag.
+
+    The flag is a BYPASS flag and it is OFF by default. OFF is today's
+    behaviour, which keeps the registry fail-closed AND keeps the published
+    payload byte-identical to the one from before the flag existed. A flag
+    named "the filter is on" would have to default ON to preserve behaviour,
+    and that would break the rule that a missing or corrupt config reads OFF.
+
+    The decision lives in a function of its own so both branches can be
+    driven without the network, and the MUST-FAIL below proves the predicate
+    can actually reject.
+    """
+    import json as _json
+
+    from integrity import flags as _F
+
+    record("the market filter bypass is a known production flag",
+           "market_filter_bypass_flag" in _F.ALL_FLAGS,
+           "known flags: " + str(list(_F.ALL_FLAGS)))
+    record("the market filter bypass defaults to OFF (today's behaviour)",
+           _F.flag("market_filter_bypass_flag") is False,
+           "the default must keep the filter gating")
+    record("a missing or corrupt config still fails closed to OFF",
+           not any(_F._DEFAULTS.values()))
+
+    try:
+        import build_v2_signals as BVS
+    except SystemExit as e:
+        record("the producer module imports", False, "import failed: " + str(e))
+        return
+
+    record("the producer exposes the market-filter decision",
+           hasattr(BVS, "market_filter_gate")
+           and hasattr(BVS, "market_filter_bypassed"),
+           "the decision is not a function of its own, so it cannot be "
+           "tested without the network")
+
+    def _withheld(r) -> bool:
+        """The one expression the OFF rows assert. The MUST-FAIL below
+        re-evaluates THIS expression, not a copy of it."""
+        return r[0] is False and r[1] == "us200:market-filter-off"
+
+    off = BVS.market_filter_gate("us200", False, None, False)
+    record("bypass OFF + index below its MA -> the market is withheld",
+           _withheld(off), str(off))
+    on = BVS.market_filter_gate("us200", False, None, True)
+    record("bypass ON + index below its MA -> the market still publishes",
+           on[0] is True and on[1] == "us200:market-filter-bypassed", str(on))
+    err_off = BVS.market_filter_gate("us200", None, "vendor down", False)
+    record("bypass OFF + unreadable index -> the market is withheld",
+           err_off[0] is False and err_off[1] == "us200:INDEX_UNAVAILABLE",
+           str(err_off))
+    err_on = BVS.market_filter_gate("us200", None, "vendor down", True)
+    record("bypass ON + unreadable index -> the market still publishes",
+           err_on[0] is True and err_on[1] == "us200:INDEX_UNAVAILABLE",
+           str(err_on))
+    up_off = BVS.market_filter_gate("us200", True, None, False)
+    record("an index above its MA publishes under either flag",
+           up_off[0] is True and up_off[1] is None, str(up_off))
+
+    # MUST-FAIL: the predicate has to be able to REJECT. A gate that never
+    # withholds anything passes the ON rows and fails the OFF rows, so the
+    # control must be able to move the result. The original function is
+    # restored in the finally block - a patch that is not undone leaks into
+    # every check after it.
+    real_gate = BVS.market_filter_gate
+    try:
+        BVS.market_filter_gate = lambda m, u, e, b: (True, None, None)
+        tampered_off = BVS.market_filter_gate("us200", False, None, False)
+    finally:
+        BVS.market_filter_gate = real_gate
+    record("MUST-FAIL a gate that never withholds is rejected",
+           not _withheld(tampered_off),
+           "the control for this gate does not discriminate: a gate that "
+           "always publishes still passes the OFF checks")
+
+    # The published payload must agree with the flag, and when the bypass is
+    # on it must say so in the rule text rather than claiming the filter
+    # gated the plans.
+    p = PUBLIC / "v2-signals.json"
+    record("the v2 signal payload exists", p.exists(),
+           "missing: " + str(p.relative_to(PUBLIC)))
+    if not p.exists():
+        return
+    payload = _json.loads(p.read_text(encoding="utf-8"))
+    declared = bool(payload.get("market_filter_bypass"))
+    record("the payload's bypass state agrees with the flag",
+           declared == _F.flag("market_filter_bypass_flag"),
+           "the payload says " + str(declared) + ", the flag says "
+           + str(_F.flag("market_filter_bypass_flag")))
+    ms = payload.get("market_state") or {}
+    gated = [m for m, v in ms.items() if v.get("filter_gated")]
+    record("no market is marked as gated while the bypass is on",
+           (not declared) or not gated,
+           "markets marked gated: " + str(gated))
+    rule = str((payload.get("rules") or {}).get("market_filter") or "")
+    record("the rule text says the filter does not gate while it is bypassed",
+           (not declared) or ("does NOT gate" in rule),
+           "the rule text still claims the filter gates: " + rule)
 
 
 def t_the_frozen_engine_requires_a_market_gate() -> None:
@@ -6900,6 +7024,7 @@ def main() -> int:
                t_no_withdrawn_figures_are_published,
                t_per_trade_stats_trace_to_source,
                t_v2_signals_are_gated_by_the_market_filter,
+               t_market_filter_is_a_flag,
                t_the_frozen_engine_requires_a_market_gate,
                t_methodology_provenance_names_every_source,
                t_staleness_states_are_derived_and_fail_loud,

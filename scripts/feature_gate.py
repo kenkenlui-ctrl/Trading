@@ -44,6 +44,13 @@ REPO = SCRIPTS.parent
 _PRODUCTION = {
     "presentation": "signal_presentation_flag",
     "forward": "forward_record_flag",
+    # 2026-11-22: the market filter (index T-1 close vs its 200d MA) stops
+    # being a hard publication switch and becomes an operator decision. The
+    # flag is a BYPASS flag, so OFF = today's behaviour — which keeps the
+    # registry's fail-closed default meaningful. A flag named "the filter is
+    # on" would have to default ON to preserve behaviour, and that would
+    # break the rule that a missing or corrupt config reads as OFF.
+    "market_bypass": "market_filter_bypass_flag",
 }
 
 _RESEARCH = {

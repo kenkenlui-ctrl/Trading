@@ -296,6 +296,87 @@ carries no label field at all and the homepage renders no badge.
 
 ---
 
+## B4 — `market_filter_bypass_flag` — **OFF (the filter still gates)**
+
+**What it does.** `build_v2_signals` used to read the market filter (index
+T-1 close vs its own 200-day MA) as a hard publication switch: when the
+index was below its MA, the whole market published nothing at all. This flag
+turns that switch into an operator decision. ON, the verdict is still read
+and still recorded in `market_state`, but it no longer withholds a market's
+plans.
+
+**Why it is a BYPASS flag.** The registry is fail-closed — a missing or
+malformed `config/integrity_flags.json` reads as every flag OFF. A flag
+named "the filter is on" would have to default ON to preserve today's
+behaviour, and that would break the fail-closed rule. A bypass flag keeps
+OFF = today's behaviour, so the safe default stays the safe direction.
+
+**OFF means byte-identical.** With the flag off the published payload
+carries no new field, no new screen key and the same rule text. Verified by
+rebuilding the producer and diffing `public/v2-signals.json` against the
+file produced before the flag existed: 4 lines changed, all of them inside
+`__receipt__` (git commit, input hashes, timestamp). `market_state`,
+`screen`, `rules.market_filter` and the signal list are untouched.
+
+**What the measurement said.** The A/B study on the frozen store
+(`research/2026-11-22-market-filter-ab/`) measured the switch ON against
+OFF on ONE code path (`executability.rerun_v2(use_market_filter=...)`), with
+the criteria preregistered before the run: the ON arm must beat an
+equal-weight hold in BOTH 2016-20 and 2021-26, and must not deepen the
+drawdown in either window. Both markets FAILED.
+
+| Market | filter costs (CAGR, per year) | ON vs equal-weight (full) | Drawdown: removed 2016-20 / deepened 2021-26 | Verdict |
+|---|---|---|---|---|
+| us200 | −5.60 pp | +9.73 pp | +5.38 pp / −4.47 pp | FAIL |
+| jp200 | −9.03 pp | +10.28 pp | +2.94 pp / −4.86 pp | FAIL |
+
+The filter rescued the 2016-20 bears (shallower drawdown) and then paid for
+it: in 2022 the US arm sat at 29.9% exposure and returned −1.92% while the
+OFF arm returned +22.88%. Reproduce with:
+
+```
+python3 scripts/research/run_market_filter_ab.py
+```
+
+**Caveats that must travel with the number.** The study's portfolio is
+"equal weight of open positions", NOT the live product's sizing (1% risk per
+trade, 10% notional cap); the bar store is a fixed universe of today's
+names, so both arms carry survivorship bias; and the rule needs 200 bars of
+warm-up, so the strategy starts with a cash period the benchmark did not
+have. Turning the flag ON is therefore a decision to re-measure, not a
+conclusion.
+
+**One thing the flag does NOT change.** The site's published per-trade
+numbers and win rate come from the frozen store, whose engine still REQUIRES
+a market verdict (`ab_close_hold.trades_for(market_ok=...)` is keyword-only
+and mandatory). Turning the bypass on changes which plans the LIVE product
+publishes; it does not change the backtest that justifies them. So with the
+bypass on, the live plan set stops matching the gated backtest it is quoted
+against — which is a reason to re-measure before shipping, not a reason to
+trust either number alone.
+
+**Turning it on.**
+
+```bash
+cd ~/dev/dsa-hk
+python3 -c "import sys;sys.path.insert(0,'scripts');from integrity import flags;print(flags.write_config(market_filter_bypass_flag=True))"
+```
+
+**Turning it off.**
+
+```bash
+python3 -c "import sys;sys.path.insert(0,'scripts');from integrity import flags;print(flags.write_config(market_filter_bypass_flag=False))"
+```
+
+**What a reader sees.** With the bypass on, the payload carries
+`market_filter_bypass: true`, each market's `market_state` gains
+`filter_gated: false`, and `rules.market_filter` says the verdict is
+recorded but does NOT gate publication. The screen gains a
+`<market>:market-filter-bypassed` marker for a market the filter would have
+withheld.
+
+---
+
 ## Not covered (explicitly parked by the spec)
 
 - **P1 fill-probability percentiles** — gated on FutuOpenD; do not start.

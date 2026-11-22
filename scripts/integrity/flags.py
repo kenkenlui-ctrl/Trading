@@ -46,6 +46,10 @@ FLAG_MEANING = {
         "D2: publish the site's OWN forward record — plans published, plans "
         "actually filled, realised forward return, against the backtest "
         "expectation"),
+    "market_filter_bypass_flag": (
+        "B4: do not let the market filter (index T-1 close vs its 200d MA) "
+        "gate publication — the market publishes plans even when the index is "
+        "below its MA. OFF keeps today's behaviour: the filter still gates."),
 }
 
 ALL_FLAGS = tuple(FLAG_MEANING)

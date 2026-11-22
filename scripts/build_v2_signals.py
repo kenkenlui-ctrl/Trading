@@ -323,6 +323,78 @@ def index_up(index_sym: str, fallback: list[str] | None = None
     return None, None, None, "全部候選取數失敗：" + ", ".join(errors), False
 
 
+# --------------------------------------------------------------------------
+# 2026-11-22 — the market filter is a flag, not a hard switch.
+#
+# Until now the filter was a hard publication switch: build_v2_signals
+# skipped a whole market when the index was below its 200d MA. The
+# 2026-11-22 study measured what that switch costs — 5.60 pp/year on us200
+# and 9.03 pp/year on jp200, failing the preregistered criteria on both
+# markets (research/2026-11-22-market-filter-ab/). So the switch became a
+# decision the operator can make, and the verdict is still read and still
+# recorded either way.
+#
+# The flag is a BYPASS flag, so its safe default is OFF = today's behaviour.
+# That is deliberate: the registry is fail-closed (a missing or corrupt
+# config reads as OFF), and a bypass flag keeps that property meaningful. A
+# flag named "the filter is on" would have to default ON to preserve
+# behaviour, which would break the fail-closed rule.
+#
+# OFF means byte-identical: no new payload field, no new screen key, the
+# same rule text. A flag that adds a field while OFF would change the
+# published payload for a feature nobody turned on.
+
+MARKET_FILTER_RULE = "index T-1 close > its 200d MA"
+MARKET_FILTER_RULE_BYPASSED = (
+    "index T-1 close vs its 200d MA — the verdict is recorded but does NOT "
+    "gate publication (the market filter bypass is on)")
+
+
+def market_filter_bypassed() -> bool:
+    """Is the market filter bypassed?
+
+    OFF (the default) keeps today's behaviour exactly: the filter still
+    withholds the whole market. The read is fail-closed — an unreadable
+    registry means OFF, so the filter keeps gating.
+    """
+    try:
+        import feature_gate as _FG
+        return bool(_FG.on("market_bypass"))
+    except Exception:
+        return False
+
+
+def market_filter_gate(mkt: str, up: bool | None, err: str | None,
+                       bypass: bool) -> tuple[bool, str | None, str | None]:
+    """Does the market filter withhold this market's plans?
+
+    Returns (publish, screen_key, note).
+
+    bypass OFF (the default) is today's behaviour: an unreadable index, or
+    an index below its 200d MA, withholds the whole market.
+
+    bypass ON: the filter does not gate publication at all. The verdict is
+    still read and still recorded, so a reader can see what the filter
+    would have said — but it never withholds a plan.
+
+    The decision lives outside the producer so a test can drive both
+    branches without the network.
+    """
+    if err:
+        if not bypass:
+            return False, f"{mkt}:INDEX_UNAVAILABLE", f"market filter unknown — {err}"
+        return True, f"{mkt}:INDEX_UNAVAILABLE", (
+            f"index unavailable ({err}) — the market filter is bypassed, so it "
+            f"does not withhold plans")
+    if not up:
+        if not bypass:
+            return False, f"{mkt}:market-filter-off", None
+        return True, f"{mkt}:market-filter-bypassed", (
+            "the index is below its 200d MA — the market filter is bypassed, "
+            "so it does not withhold plans")
+    return True, None, None
+
+
 def _read_index(index_sym: str) -> tuple[bool, str, float | None, None, bool]:
     """Read one symbol's 200d-MA verdict. Raises on any unusable data."""
     import yfinance as yf
@@ -1147,19 +1219,32 @@ def main() -> None:
         print("  context labels: ON (T1a <= %.1f%% of R1, F5 = 250d ROC vs index)"
               % LABEL_T1A_MAX_PCT)
 
+    # 2026-11-22 — the market filter is a flag now. OFF keeps today's
+    # behaviour exactly (the filter withholds the market); ON records the
+    # verdict without letting it withhold anything.
+    bypass = market_filter_bypassed()
+    if bypass:
+        print("  market filter: BYPASSED — the index verdict is recorded but "
+              "does not gate publication")
+
     for mkt in mkts:
         cfg = MARKETS[mkt]
         up, idx_date, idx_roc250, err, cached = index_up(cfg["index"], cfg.get("fallback"))
         market_state[mkt] = {"index": cfg["index"], "index_asof": idx_date,
                              "up": up, "error": err, "from_cache": cached}
-        if err:
-            # Do not publish "no signals" when the cause is our own data failure.
-            screen[f"{mkt}:INDEX_UNAVAILABLE"] = 1
-            print(f"  !! {mkt}: market filter unknown — {err}")
+        publish, gate_key, note = market_filter_gate(mkt, up, err, bypass)
+        if gate_key:
+            screen[gate_key] = 1
+        if note:
+            print(f"  !! {mkt}: {note}")
+        if not publish:
             continue
-        if not up:
-            screen[f"{mkt}:market-filter-off"] = 1
-            continue
+        if bypass:
+            # Say plainly that the filter did NOT gate this market, so a
+            # reader of the payload can tell "the filter said no" from
+            # "the filter was not asked". Absent while the flag is OFF, so
+            # the published payload stays byte-identical.
+            market_state[mkt]["filter_gated"] = False
         bars = bars_from_public(mkt)
 
         # Fail closed on stale bars. A limit price computed from an old bar is
@@ -1226,7 +1311,7 @@ def main() -> None:
             "target": "none",
             "exit": f"close of session {PARAMS['hold']} after fill",
             "stock_filter": "T-1 close > 200d MA and 200d MA rising over 20 sessions",
-            "market_filter": "index T-1 close > its 200d MA",
+            "market_filter": MARKET_FILTER_RULE,
             "guard_rails": "ATR% < 6%, 20d box width < 35%",
             "sizing": ("每單 1% 風險，單名上限 10% 名義；股數按交易所最小交易單位"
                        "（単元株数）向下取整，未能買到 1 個單位者標示為當日不落單。"
@@ -1243,6 +1328,13 @@ def main() -> None:
         "count": len(out_rows),
         "signals": out_rows,
     }
+    if bypass:
+        # The published rule text must tell the truth about what gated the
+        # plans. With the bypass on, the filter was read but did not gate,
+        # and the payload says so at the top level too.
+        payload["rules"]["market_filter"] = MARKET_FILTER_RULE_BYPASSED
+        payload["market_filter_bypass"] = True
+
     if labels_on:
         payload["rules"]["context_labels"] = {
             "t1a_max_ext_to_r1_pct": LABEL_T1A_MAX_PCT,

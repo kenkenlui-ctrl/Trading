@@ -517,7 +517,10 @@ KIT_NEEDLES = ("integrity", "sprint2", "deploy_gate_flag",
                # 2026-11-22: the two new production features. They live in
                # the same registry as the rest, so the scan that keeps flag
                # names out of the build paths must know their names too.
-               "signal_presentation_flag", "forward_record_flag")
+               "signal_presentation_flag", "forward_record_flag",
+               # 2026-11-22: the market filter bypass. The scan that keeps
+               # flag names out of the build paths must know its name too.
+               "market_filter_bypass_flag")
 
 
 def _module_level_kit_imports(path: Path) -> list[str]:
