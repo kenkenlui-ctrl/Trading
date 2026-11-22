@@ -67,7 +67,13 @@ def load_universe(market: str | None) -> list[str]:
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", default=date.today().isoformat(), help="report_date label (YYYY-MM-DD)")
-    ap.add_argument("--market", choices=["HK", "US"], default=None)
+    # 2026-11-20. Default is HK, not both. Futu's 资金面异动 covers the HK
+    # market only: a US code comes back err_code=1 "无异常" with an empty
+    # content, i.e. the feature has nothing to say about it. Asking it about
+    # 200 US names produced 200 guaranteed no-data answers and made the
+    # ok/err counters unreadable. Pass --market US explicitly if the vendor
+    # ever covers that market.
+    ap.add_argument("--market", choices=["HK", "US"], default="HK")
     ap.add_argument("--time-range", type=int, default=7, help="days window for unusual scan")
     args = ap.parse_args()
 
@@ -99,15 +105,27 @@ def main():
                 err += 1
                 continue
             # get_financial_unusual returns a dict: {err_code, retMsg, time_range, content}
+            #
+            # 2026-11-20. err_code 1 does NOT mean the call failed. For a US
+            # code the API answers err_code=1, retMsg="资金面异动无异常" and an
+            # EMPTY content: the feature does not cover that market. The old
+            # code counted that as an ERROR, so every run reported err=445
+            # (245 HK + 200 US) with ok=0 — a number that says nothing about
+            # whether the step worked, printed next to a step whose output no
+            # published page reads.
+            #
+            # So the counters now mean what they say: an empty content is
+            # "no anomaly", and only a genuine failure is an error.
             if not isinstance(df, dict):
                 err += 1
                 continue
+            content = (df.get("content") or "").strip()
+            no_anomaly = (not content) or content in ("无异常", "nan")
+            if no_anomaly:
+                no_data += 1
+                continue
             if df.get("err_code") != 0:
                 err += 1
-                continue
-            content = (df.get("content") or "").strip()
-            if not content or content in ("无异常", "nan"):
-                no_data += 1
                 continue
 
             # Classify the free-text content by the three anomaly classes the

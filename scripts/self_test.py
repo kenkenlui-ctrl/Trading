@@ -89,6 +89,28 @@ def record(name: str, ok: bool, detail: str = "", pass_detail: str = "") -> None
     print(f"  {'PASS' if ok else 'FAIL'}  {name}" + (f"  — {shown}" if shown else ""))
 
 
+def record_skip(name: str, reason: str) -> None:
+    """A check whose PRECONDITION is absent: it did not run, and it did not pass.
+
+    2026-11-20. A probe that cannot run because the thing it probes does not
+    exist is not a pass, and it is not a failure either. The market filter
+    switched both markets off on 2026-11-19 — the rout put SPY and 1306.T
+    below their 200-day MA, which is the rule working — so there was no live
+    v2 signal page to mutate. The old code recorded that as a FAIL, which
+    blocked a legitimate build over a probe with nothing to probe, while a
+    sibling probe recorded the same absence as a PASS, which is worse: it
+    claimed a guarantee nobody had checked.
+
+    A skip is counted on its own line and printed, so the summary reads
+    "N/M passed, K skipped" instead of pretending the skipped checks ran.
+    The controls themselves were made self-contained, so a skip is now rare
+    and means "this particular evidence was not available", not "this
+    invariant is unchecked".
+    """
+    results.append({"name": name, "ok": None, "detail": reason})
+    print(f"  SKIP  {name}" + (f"  — {reason}" if reason else ""))
+
+
 # --------------------------------------------------------------------------
 # 13. every ASSET url the page fetches must be stamped with its content hash
 # --------------------------------------------------------------------------
@@ -3295,9 +3317,15 @@ def t_one_action_authority_per_page() -> None:
            f"{len(contexts)} distinct context(s)" if contexts else "no occurrence found")
 
     # 3./4. every page's action state agrees with the source
-    def page_agrees(market: str, sym: str, t: str) -> str:
-        """Return "" when the page's action state matches the source, else why."""
-        hit = by_key.get((market, sym))
+    def page_agrees(market: str, sym: str, t: str, source=None) -> str:
+        """Return "" when the page's action state matches the source, else why.
+
+        `source` defaults to the live payload's index. A control that has to
+        run whatever the market is doing passes its own source map, so the
+        expression is exercised even when no published page carries a signal.
+        """
+        src = by_key if source is None else source
+        hit = src.get((market, sym))
         if market == "hk200":
             if hit:
                 return "HK page unexpectedly has a v2 signal"
@@ -3377,6 +3405,32 @@ def t_one_action_authority_per_page() -> None:
     # Each guard mutates an in-memory COPY and re-runs one assertion, so a
     # check that cannot fail can never pass by accident.
 
+    # 2026-11-20. These controls used to REQUIRE a live page carrying a
+    # v2 signal. On 2026-11-19 the market filter switched both markets off —
+    # the rout put SPY and 1306.T below their 200-day MA, which is the rule
+    # working, not the rule breaking — so there was no such page:
+    #   * this guard recorded a FAIL, blocking a legitimate build over a
+    #     probe that had nothing to probe; and
+    #   * the market-state probe in the same suite recorded a PASS, because
+    #     its control could not move — a vacuous pass claiming a guarantee
+    #     nobody had checked.
+    #
+    # So the controls are now SELF-CONTAINED: they build their own page and
+    # their own source row and run the SAME expression against them. A live
+    # page, when there is one, is still probed — it is the stronger evidence
+    # — but it is no longer a precondition for the control running at all.
+
+    def _fixture_case() -> tuple[str, dict]:
+        """A synthetic page + source row for a control that must always run."""
+        row = {"market": "us200", "symbol": "FIXTURE",
+               "entry_s1": 123.45, "stop": 120.00}
+        page = ("<html><head><title>fixture</title></head><body>"
+                '<span class="cell-action">v2 Action: SIGNAL</span>'
+                "<p>唯一行動權威</p>"
+                "<table><tr><td>123.45</td><td>120.00</td></tr></table>"
+                "</body></html>")
+        return page, {("us200", "FIXTURE"): row}
+
     # Probe a page that actually HAS a signal — a no-signal page's agreement
     # test does not look at the action line, so mutating it proves nothing.
     probe_page = None
@@ -3387,39 +3441,46 @@ def t_one_action_authority_per_page() -> None:
         if "v2 Action:" in t:
             probe_page = (p, t)
             break
-    record("a us200 page with a live v2 signal exists to probe",
-           probe_page is not None,
-           probe_page[0].name if probe_page else "none found")
+
     if probe_page is None:
-        record("MUST-FAIL a page with its action line removed is detected", False,
-               "no page with a v2 action line to probe")
+        record_skip("a us200 page with a live v2 signal exists to probe",
+                    "no published us200 page carries a v2 signal (the market "
+                    "filter is off), so the control runs on a fixture instead")
+        t, src_map = _fixture_case()
+        sym = "FIXTURE"
+        which = "fixture"
     else:
+        record("a us200 page with a live v2 signal exists to probe", True, "",
+               probe_page[0].name)
         p, t = probe_page
         sym = p.stem
-        record("control: the unmutated probe page agrees with the source",
-               page_agrees("us200", sym, t) == "", f"probe {p.name}")
+        src_map = by_key
+        which = p.name
 
-        stripped = t.replace("v2 Action:", "removed label:")
-        record("MUST-FAIL a page with its action line removed is detected",
-               page_agrees("us200", sym, stripped) != "",
-               "stripping the action label left the agreement check passing")
+    record("control: the unmutated probe agrees with the source",
+           page_agrees("us200", sym, t, src_map) == "", which)
 
-        injected = t.replace(
-            "</title>",
-            '</title><span class="cell-action bull">WAIT</span>')
-        record("MUST-FAIL an injected retired verdict is caught",
-               bool(verdict_re.search(injected)) and not verdict_re.search(t),
-               "the verdict regex did not fire on the injected copy")
+    stripped = t.replace("v2 Action:", "removed label:")
+    record("MUST-FAIL a page with its action line removed is detected",
+           page_agrees("us200", sym, stripped, src_map) != "",
+           "stripping the action label left the agreement check passing")
 
-        flipped = t.replace("SIGNAL", "無訊號")
-        record("MUST-FAIL an action state that disagrees with the source is caught",
-               page_agrees("us200", sym, flipped) != "",
-               "flipping the state left the agreement check passing")
+    injected = t.replace(
+        "</title>",
+        '</title><span class="cell-action bull">WAIT</span>')
+    record("MUST-FAIL an injected retired verdict is caught",
+           bool(verdict_re.search(injected)) and not verdict_re.search(t),
+           "the verdict regex did not fire on the injected copy")
 
-        bad_stop = t.replace(f"{by_key[('us200', sym)]['stop']:,.2f}", "1.11")
-        record("MUST-FAIL a wrong stop level is caught",
-               page_agrees("us200", sym, bad_stop) != "",
-               "a tampered stop level passed the agreement check")
+    flipped = t.replace("SIGNAL", "無訊號")
+    record("MUST-FAIL an action state that disagrees with the source is caught",
+           page_agrees("us200", sym, flipped, src_map) != "",
+           "flipping the state left the agreement check passing")
+
+    bad_stop = t.replace(f"{src_map[('us200', sym)]['stop']:,.2f}", "1.11")
+    record("MUST-FAIL a wrong stop level is caught",
+           page_agrees("us200", sym, bad_stop, src_map) != "",
+           "a tampered stop level passed the agreement check")
 
 
 
@@ -3784,13 +3845,45 @@ def t_v2_signals_are_gated_by_the_market_filter() -> None:
            "the payload no longer says what the market filter is")
 
     # MUST-FAIL: flip the market state and the same predicate must reject it.
-    tampered = _json.loads(p.read_text(encoding="utf-8"))
-    for m in contributing:
-        tampered["market_state"][m]["up"] = False
-    bad_probe = [s for s in tampered["signals"]
-                 if not (tampered["market_state"].get(str(s.get("market")))
-                         or {}).get("up")]
-    record("MUST-FAIL a tampered market state is rejected", bool(bad_probe),
+    #
+    # 2026-11-20. The old control flipped `up` to False for every market
+    # that PUBLISHED. When the market filter switched both markets off, that
+    # set was empty, so the control could not move and the probe reported a
+    # failure of itself ("the control for this gate does not discriminate").
+    # A control that cannot move is not a check that passed; it is a check
+    # that never ran, printed as if it had.
+    #
+    # So the control is now self-contained: a synthetic payload that
+    # publishes a signal from a market it also claims the filter switched
+    # off. The predicate must reject it, whatever the market is doing. The
+    # live payload is probed as well when it has a market that published,
+    # because a real payload is the stronger evidence.
+
+    def _leaked(payload: dict) -> list:
+        ms2 = payload.get("market_state") or {}
+        return [s for s in (payload.get("signals") or [])
+                if not (ms2.get(str(s.get("market"))) or {}).get("up")]
+
+    if contributing:
+        tampered = _json.loads(p.read_text(encoding="utf-8"))
+        for m in contributing:
+            tampered["market_state"][m]["up"] = False
+        record("MUST-FAIL a tampered market state is rejected",
+               bool(_leaked(tampered)),
+               "the control for this gate does not discriminate: a payload "
+               "whose market state says the filter is off still passes the check")
+    else:
+        record_skip("MUST-FAIL a tampered market state is rejected",
+                    "no market published a signal, so the live payload has "
+                    "nothing to tamper with; the fixture control below proves "
+                    "the predicate can fail")
+
+    fixture = {
+        "market_state": {"us200": {"up": False}},
+        "signals": [{"market": "us200", "symbol": "FIXTURE"}],
+    }
+    record("MUST-FAIL a tampered market state is rejected (fixture)",
+           bool(_leaked(fixture)),
            "the control for this gate does not discriminate: a payload whose "
            "market state says the filter is off still passes the check")
 
@@ -5889,10 +5982,14 @@ def main() -> int:
             record(f"{fn.__name__} raised", False, f"{type(e).__name__}: {e}")
 
     n = len(results)
-    bad = [r for r in results if not r["ok"]]
-    print(f"\n{'='*60}\n{n - len(bad)}/{n} passed")
+    bad = [r for r in results if r.get("ok") is False]
+    skipped = [r for r in results if r.get("ok") is None]
+    print(f"\n{'='*60}\n{n - len(bad) - len(skipped)}/{n} passed"
+          + (f", {len(skipped)} skipped" if skipped else ""))
     for r in bad:
         print(f"  FAILED: {r['name']}  {r['detail']}")
+    for r in skipped:
+        print(f"  SKIPPED: {r['name']}  {r['detail']}")
     return 1 if bad else 0
 
 

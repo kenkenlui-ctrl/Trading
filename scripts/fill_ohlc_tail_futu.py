@@ -56,6 +56,8 @@ from pathlib import Path
 SKILL_DIR = Path("/Users/kenken/.minimax/skills/daily-sr-chart/scripts")
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO / "scripts"))
+# 2026-11-22: the bar rule lives in one place now (scripts/ohlc_guard.py).
+import ohlc_guard  # noqa: E402
 
 PRICE_COLS = ("open", "high", "low", "close")
 COLS = ("date", "open", "high", "low", "close", "volume")
@@ -123,11 +125,42 @@ def read_series(path: Path) -> list[dict]:
     return [r for r in rows if isinstance(r, dict) and "date" in r]
 
 
-def futu_daily(ctx, code: str, start: str, end: str) -> list[dict]:
-    """Futu daily bars, raw prices (autype=NONE), fully paged."""
+def _bar_is_valid(b: dict) -> tuple[bool, str]:
+    """A bar needs four finite positive prices and a finite volume.
+
+    2026-11-20. A bar whose close was NaN for 3003.T and 6723.T on
+    2026-11-19 reached the published tree, and the site's self-test caught
+    it and refused to deploy - the gate working. The bar's author turned out
+    to be the JP writer (fetch_jp_charts.py, yfinance), NOT this script:
+    yfinance had a row for that session and had not settled the close, and
+    three days later it had the settled close (3003.T 1985.5, 6723.T 2608.0)
+    on the same open/high/low/volume the NaN row carried. So it was one
+    vendor at one moment, not a market fact.
+
+    What this script lacked was a price check of its own, and worse: a NaN
+    close disarms every guard downstream, because abs(nan) > MAX_JUMP_PCT is
+    False. An invalid bar sails through the jump check, the basis check and
+    the append, and only a separate test notices.
+
+    2026-11-22: the rule now lives in scripts/ohlc_guard.py, so the three
+    writers of a bar (this one, update_ohlc.py, fetch_jp_charts.py) apply
+    ONE definition. A guard that exists in one writer and not in the next is
+    how a NaN reaches a published chart.
+    """
+    return ohlc_guard.bar_is_valid(b)
+
+
+def futu_daily(ctx, code: str, start: str, end: str) -> tuple[list[dict], list[dict]]:
+    """Futu daily bars, raw prices (autype=NONE), fully paged.
+
+    Returns the usable bars and the rejected ones. A row with no price is not
+    a bar, and dropping it silently would turn a vendor's hole into a
+    quietly shorter series that nobody can see.
+    """
     from futu import KLType, RET_OK, AuType
 
     out: list[dict] = []
+    rejected: list[dict] = []
     page_key = None
     for _ in range(10):  # a window longer than max_count is paged, not looped
         ret, data, page_key = ctx.request_history_kline(
@@ -138,18 +171,27 @@ def futu_daily(ctx, code: str, start: str, end: str) -> list[dict]:
             raise RuntimeError(f"futu error: {data}")
         for _, r in data.iterrows():
             ds = str(r["time_key"])[:10]
-            out.append({
-                "date": ds,
-                "open": float(r["open"]),
-                "high": float(r["high"]),
-                "low": float(r["low"]),
-                "close": float(r["close"]),
-                "volume": int(float(r["volume"])),
-            })
+            try:
+                bar = {
+                    "date": ds,
+                    "open": float(r["open"]),
+                    "high": float(r["high"]),
+                    "low": float(r["low"]),
+                    "close": float(r["close"]),
+                    "volume": int(float(r["volume"])),
+                }
+            except (TypeError, ValueError):
+                rejected.append({"date": ds, "why": "row is not numeric"})
+                continue
+            ok, why = _bar_is_valid(bar)
+            if not ok:
+                rejected.append({"date": ds, "why": why})
+                continue
+            out.append(bar)
         if page_key is None:
             break
     out.sort(key=lambda b: b["date"])
-    return out
+    return out, rejected
 
 
 def basis_ok(stored_close: float, vendor_close: float) -> tuple[bool, str]:
@@ -205,7 +247,8 @@ def main() -> int:
             except Exception:
                 manifest = {}
 
-        patched, skipped, refused = [], [], []
+        patched, skipped, refused, rejected = [], [], [], []
+        quarantined: list = []
         for mkt in [m.strip() for m in a.markets.split(",") if m.strip()]:
             mkt_asof = getattr(a, f"asof_{mkt}", None) or a.asof
             upath, out_dir = markets()[mkt]
@@ -234,10 +277,15 @@ def main() -> int:
                     refused.append((tk, f"cannot map to a Futu code: {e}"))
                     continue
                 try:
-                    bars = futu_daily(ctx, futu_code, stored_last, mkt_asof)
+                    bars, bad_bars = futu_daily(ctx, futu_code, stored_last, mkt_asof)
                 except Exception as e:
                     refused.append((tk, f"fetch failed: {type(e).__name__} {e}"))
                     continue
+                for bad in bad_bars:
+                    rejected.append((tk, f"{bad['date']}: {bad['why']}"))
+                    quarantined.append({"ticker": tk, "date": bad["date"],
+                                        "why": bad["why"], "source": "futu",
+                                        "surface": "series"})
 
                 by_date = {b["date"]: b for b in bars}
                 overlap = by_date.get(stored_last)
@@ -253,6 +301,20 @@ def main() -> int:
                 new_bars = [b for b in bars if stored_last < b["date"] <= mkt_asof]
                 if not new_bars:
                     refused.append((tk, f"futu has no bar after {stored_last} up to {a.asof}"))
+                    continue
+
+                # Second gate, on the bars that are about to be written. The
+                # fetch already rejects a row with no price; this one exists so
+                # that a future change to the fetch cannot reintroduce it at
+                # the point where the write happens.
+                for b in new_bars:
+                    ok_b, why_b = _bar_is_valid(b)
+                    if not ok_b:
+                        refused.append((tk, f"refusing to write an invalid bar "
+                                            f"for {b['date']}: {why_b}"))
+                        new_bars = []
+                        break
+                if not new_bars:
                     continue
 
                 prev_close = float(rows[-1]["close"])
@@ -290,11 +352,15 @@ def main() -> int:
     finally:
         ctx.close()
 
-    print(f"\nfilled={len(patched)} already_current={len(skipped)} refused={len(refused)}")
+    ohlc_guard.record(quarantined)
+    print(f"\nfilled={len(patched)} already_current={len(skipped)} "
+          f"refused={len(refused)} rejected_rows={len(rejected)}")
     for tk, old, new, nb, total in patched:
         print(f"  ✓ {tk}: {old} -> {new} (+{nb} bar(s), {total} bars total)")
     for tk, why in refused:
         print(f"  ✗ {tk}: {why}")
+    for tk, why in rejected:
+        print(f"  ⚠ {tk}: dropped a vendor row — {why}")
     if a.dry_run:
         print("\n(dry run — nothing written)")
     return 0

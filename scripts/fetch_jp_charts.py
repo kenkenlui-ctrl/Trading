@@ -42,9 +42,41 @@ def _jp_name(code: str) -> str:
 # Add daily_sr.py to path
 sys.path.insert(0, str(Path("/Users/kenken/.minimax/skills/daily-sr-chart/scripts")))
 import daily_sr  # type: ignore
+# 2026-11-22: one definition of what counts as a bar, shared by every writer
+# (update_ohlc.py, fill_ohlc_tail_futu.py, this file).
+import ohlc_guard  # noqa: E402
 import yfinance as yf  # type: ignore
 import pandas as pd  # type: ignore
 
+
+def _drop_rows_without_a_price(df, code: str):
+    """Rows without a settled price are not bars.
+
+    2026-11-22. Yahoo hands back a ROW for a session it has not settled a
+    PRICE for: 3003.T and 6723.T on 2026-11-19 came back with a volume, an
+    open, a high and a low, and a NULL close. Both came back complete three
+    days later, so this is a vendor timing problem, not a market one - but the
+    site cannot publish a row it cannot price. The row goes, and the removal
+    is written down rather than looking like a hole nobody noticed.
+    """
+    keep, dropped = [], []
+    for idx, r in df.iterrows():
+        bar = {"open": r.get("open"), "high": r.get("high"), "low": r.get("low"),
+               "close": r.get("close"),
+               "volume": float(r["volume"]) if "volume" in r else 0.0,
+               "date": pd.Timestamp(idx).strftime("%Y-%m-%d")}
+        ok, why = ohlc_guard.bar_is_valid(bar)
+        if ok:
+            keep.append(idx)
+        else:
+            dropped.append({"ticker": code, "date": bar["date"], "why": why,
+                            "source": "yfinance", "surface": "jp200_series"})
+    if not dropped:
+        return df
+    ohlc_guard.record(dropped)
+    print("  %s: dropped %d row(s) with no settled price (e.g. %s: %s)"
+          % (code, len(dropped), dropped[0]["date"], dropped[0]["why"]))
+    return df.loc[keep]
 
 def fetch_jp_ohlc(ticker: str, days: int = 200, asof: str | None = None) -> pd.DataFrame | None:
     """Fetch OHLC from yfinance, return JST-trading-day-indexed df.
@@ -123,6 +155,12 @@ def process_one(code: str, asof: str | None = None) -> tuple[str, bool]:
         df = fetch_jp_ohlc(code, days=400, asof=asof)
         if df is None or len(df) == 0:
             df = None
+        # 2026-11-22: this file writes BOTH the published JP series and the
+        # analysis snapshot every JP page reads, so a row with no price used
+        # to become a NaN candle on the site. Drop it before either file
+        # sees it. See _drop_rows_without_a_price.
+        if df is not None and len(df):
+            df = _drop_rows_without_a_price(df, code)
         close = float(df["close"].iloc[-1]) if df is not None and len(df) else 0.0
         chg_pct = (float(df["close"].pct_change().iloc[-1] * 100) if df is not None and len(df) > 1 else 0)
         # 2026-10-05: stamp the real session from the data instead of echoing

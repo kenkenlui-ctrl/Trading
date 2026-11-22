@@ -41,6 +41,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -53,6 +54,13 @@ COLS = ("date", "open", "high", "low", "close", "volume")
 # The snapshot rounds C to 2dp, so a stored close may differ by half a cent
 # without the two files disagreeing.
 CLOSE_TOL = 0.006
+
+
+# The PNG a market's page shows does not live next to its series for JP:
+# the series is data/jp200/, the published chart is charts/jp200/. The
+# snapshot and the PNG must be derived from the SAME series, or the page
+# shows one session in the analysis and another in the picture.
+PNG_DIR = {"jp": REPO / "charts" / "jp200"}
 
 
 def market_dirs() -> dict:
@@ -86,7 +94,15 @@ def snapshot_is_current(snap_path: Path, rows: list[dict], days: int = 200) -> b
     if lb.get("date") != rows[-1]["date"]:
         return False
     try:
-        if abs(float(lb.get("C")) - float(rows[-1]["close"])) > CLOSE_TOL:
+        c = float(lb.get("C"))
+        # 2026-11-22: a NaN close compares False against every
+        # threshold, so the old check read a broken snapshot as
+        # CURRENT and skipped it - 92 JP snapshots carried a nan close
+        # for months. A snapshot whose last price is not a number is not
+        # current, whatever the date says.
+        if not math.isfinite(c):
+            return False
+        if abs(c - float(rows[-1]["close"])) > CLOSE_TOL:
             return False
     except (TypeError, ValueError):
         return False
@@ -158,7 +174,7 @@ def main() -> int:
             patched_fetch._name = name
             daily_sr.fetch_ohlc = patched_fetch
             try:
-                png = out_dir / f"{safe}.png"
+                png = PNG_DIR.get(mkt, out_dir) / f"{safe}.png"
                 snap = daily_sr.run(tk, str(png) if not a.no_png else "/dev/null",
                                     days=a.days, source=label, asof=None)
                 # Keep any extra key the market's own writer added (JP's

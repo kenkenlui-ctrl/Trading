@@ -61,7 +61,36 @@ fi
 
 : "${CLOUDFLARE_API_TOKEN:?set CLOUDFLARE_API_TOKEN in .env or the environment}"
 
-DATA_DATE="${DATA_DATE:-2026-08-22}"  # T-1 default
+# --- Which session does each market get? ---------------------------------
+# 2026-11-20. The default was DATA_DATE=2026-08-22 — a hard-coded date that
+# is three months stale and looks like a real value. Anyone running
+# refresh.sh directly (not through nightly_refresh.sh) fetched that date,
+# published it, and every freshness guard said "current", because the guards
+# compare the build against ITSELF. It was also wrong on its own terms: the
+# three markets do not share a calendar, so there is no single date that is
+# right for all three.
+#
+# So: if the caller did not state the sessions, ask the VENDOR for them and
+# refuse to guess if it cannot be reached. A stale default is the worst of the
+# three options (guess / stale / refuse) because it looks like a date.
+#
+# The vendor is asked here, not read from the previous run's
+# data/market_sessions.json — that file is the LAST answer, and using it would
+# reproduce the stale-cap bug this block exists to remove.
+if [ -z "${ASOF_HK:-}" ] || [ -z "${ASOF_US:-}" ] || [ -z "${ASOF_JP:-}" ]; then
+  echo "no session dates given — asking the vendor for each market's last closed session..."
+  python3 scripts/market_sessions.py 2>&1 | tail -4
+  IFS='|' read -r _w9_behind _w9_hk _w9_us _w9_jp _w9_data <<< "$(python3 scripts/nightly_dates.py 2>/dev/null || true)"
+  if [ -z "${_w9_hk:-}" ] || [ -z "${_w9_us:-}" ] || [ -z "${_w9_jp:-}" ]; then
+    echo "!!! the vendor did not report a closed session for every market — refusing to guess" >&2
+    echo "!!! pass ASOF_HK=... ASOF_US=... ASOF_JP=... explicitly" >&2
+    exit 1
+  fi
+  ASOF_HK="${ASOF_HK:-$_w9_hk}"
+  ASOF_US="${ASOF_US:-$_w9_us}"
+  ASOF_JP="${ASOF_JP:-$_w9_jp}"
+  DATA_DATE="${DATA_DATE:-$_w9_data}"
+fi
 
 # Per-market session dates. Defined BEFORE step 1 because the HK batch now needs
 # one (see below); previously only step 1b consumed them, which was one step too
@@ -76,11 +105,13 @@ DATA_DATE="${DATA_DATE:-2026-08-22}"  # T-1 default
 # asks for a refresh, and I pass it straight through. Nothing here infers or
 # auto-derives a session — an inferred "T-1" is a guess, and a guess that is
 # one session ahead silently asks the vendor for data that does not exist yet.
-# Set ASOF_HK / ASOF_US / ASOF_JP explicitly when the markets differ; any market
-# left unset falls back to DATA_DATE.
-ASOF_HK="${ASOF_HK:-$DATA_DATE}"
-ASOF_US="${ASOF_US:-$DATA_DATE}"
-ASOF_JP="${ASOF_JP:-$DATA_DATE}"
+# Set ASOF_HK / ASOF_US / ASOF_JP explicitly when the markets differ.
+#
+# The generic cap is the NEWEST of the three, because it is the ceiling every
+# market's fetch is allowed to reach.
+if [ -z "${DATA_DATE:-}" ]; then
+  DATA_DATE="$(printf '%s\n%s\n%s\n' "$ASOF_HK" "$ASOF_US" "$ASOF_JP" | sort | tail -1)"
+fi
 # Exported so self_test.py's freshness guard compares the built bars against the
 # SAME session this run was told to fetch, instead of a date frozen in its own
 # source. A guard that derives its own idea of "today" cannot notice that a
@@ -105,7 +136,7 @@ python3 /Users/kenken/dev/dsa-hk/charts/hk200/batch_hk200_fresh.py --asof "$ASOF
 # reading the wrong variable — it honoured ASOF_US everywhere else and ignored
 # it in exactly the one place that refetched the US universe. Same class of
 # defect as the single --asof that stamped one date onto three markets.
-python3 /Users/kenken/dev/dsa-hk/charts/us200/batch_us200.py --date "$ASOF_US" 2>&1 | tail -3 || echo "  US200 batch (continue anyway)"
+python3 /Users/kenken/dev/dsa-hk/charts/us200/batch_us200.py --asof "$ASOF_US" 2>&1 | tail -3 || echo "  US200 batch (continue anyway)"
 
 # --- Step 1a: JP charts + snapshots ------------------------------------------
 # 2026-10-13. JP was never in this pipeline. Step 1 refreshes the HK and US
@@ -173,6 +204,22 @@ python3 scripts/fill_ohlc_tail_futu.py \
   --asof "$DATA_DATE" --asof-hk "$ASOF_HK" --asof-us "$ASOF_US" --asof-jp "$ASOF_JP" \
   --markets hk,us,jp 2>&1 | tail -8
 
+# --- Step 1b3: take any bar without a price OUT of the tree ----------------
+# 2026-11-22. The 2026-11-19 refresh published a NaN candle for 3003.T and
+# 6723.T and the self-test blocked the deploy. A guard AT THE WRITER stops
+# new bad bars, but it cannot reach a bar that is already sitting in the
+# tree: if the next fetch fails for that ticker the stored file is kept - and
+# the stored file is the bad one. So the tree is cleaned as a step, on every
+# run, before anything is published.
+#
+# The step also re-points any analysis snapshot that was built on a bar with
+# no price, because a snapshot may not claim a session its own candles do
+# not have. It removes a bar only when the BAR is invalid: a ticker that is
+# merely behind is left alone, and the page says so in its own banner.
+echo
+echo "[1b3/7] Removing any bar without a settled price (and re-pointing snapshots)..."
+python3 scripts/sanitize_ohlc_bars.py --markets hk,us,jp 2>&1 | tail -8
+
 # --- Step 1c: record what each market has most recently closed ---------------
 # 2026-10-25. The site's staleness banner (Sprint 2 A1) needs to know the
 # market's latest CLOSED session, measured independently of the 200 names we
@@ -220,8 +267,18 @@ python3 scripts/market_sessions.py 2>&1 | tail -5
 # advance keeps its own levels instead of being handed a foreign price
 # basis. The PNG is rewritten alongside it.
 echo
-echo "[2/7] Rebuilding the HK analysis snapshots from the stored series..."
-python3 scripts/rebuild_snapshots.py --markets hk --days 200 2>&1 | tail -8
+# 2026-11-22. JP joins the list, and the reason is the JP snapshot
+# used to be written by a SECOND, independent fetch (fetch_jp_charts.py,
+# step 1a) while the series was written by update_ohlc.py (step 1b). Two
+# fetches of the same ticker minutes apart do not agree: on 2026-11-19
+# the first fetch came back with an unsettled close for 92 JP names
+# and wrote a snapshot whose last_bar was nan, while the second fetch
+# wrote a valid series for the same session. The chart and the analysis
+# were then computed from different frames, and the page could show a
+# price it had no candle for. Deriving BOTH from the stored series
+# makes them the same session by construction.
+echo "[2/7] Rebuilding the HK + JP analysis snapshots from the stored series..."
+python3 scripts/rebuild_snapshots.py --markets hk,jp --days 200 2>&1 | tail -8
 
 # --- Step 3: Backtest per ticker (futu) ---
 echo

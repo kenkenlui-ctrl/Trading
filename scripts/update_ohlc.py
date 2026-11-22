@@ -26,6 +26,9 @@ from pathlib import Path
 
 SKILL_DIR = Path("/Users/kenken/.minimax/skills/daily-sr-chart/scripts")
 sys.path.insert(0, str(SKILL_DIR))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+# 2026-11-22: one definition of what counts as a bar, shared by every writer.
+import ohlc_guard  # noqa: E402
 REPO = Path("/Users/kenken/dev/dsa-hk")
 
 MARKETS = {
@@ -82,6 +85,7 @@ def one(tk: str, safe: str, out_dir: Path, asof: str, days: int, source: str):
         return False, f"{tk}: nothing at or before {asof}"
     rows = []
     dropped = 0
+    quarantined: list = []
     for _, r in df.iterrows():
         d = r["date"]
         # daily_sr returns a pandas Timestamp for the date column; the rest of
@@ -93,31 +97,38 @@ def one(tk: str, safe: str, out_dir: Path, asof: str, days: int, source: str):
             if c == "date":
                 continue
             v = r[c]
-            # 2026-10-07: yfinance hands back a NaN close for 16 of the 200 HK
-            # names on sessions it has a row for but no settled price (72800,
-            # 7709, 2882 …). Those rows have a real DATE, so the old
-            # `last != asof` guard saw 2026-10-06 and passed — and the file it
-            # wrote carried a NaN candle. canvas-chart.js drew that candle, so
-            # the page showed a bar the market never printed, and the "數據未
-            # 更新" banner sat directly above a chart that claimed to be
-            # fresher. daily_sr.fetch_ohlc rejects exactly these names
-            # (last_bar=2026-10-02), which is why the analysis payload and the
-            # chart disagreed. A bar is only a bar if it has a price.
-            if c in PRICE_COLS:
-                if v is None or not math.isfinite(float(v)) or float(v) <= 0:
-                    bad = True
-                    break
-            elif v is None or not math.isfinite(float(v)) or float(v) < 0:
-                # volume: must be a real number, but zero is allowed
+            try:
+                vals[c] = float(v)
+            except (TypeError, ValueError):
                 bad = True
                 break
-            vals[c] = float(v)
+        # 2026-10-07: yfinance hands back a NaN close for 16 of the 200 HK
+        # names on sessions it has a row for but no settled price (72800,
+        # 7709, 2882 ...). Those rows have a real DATE, so the old
+        # "last != asof" guard saw 2026-10-06 and passed - and the file it
+        # wrote carried a NaN candle. canvas-chart.js drew that candle, so
+        # the page showed a bar the market never printed. A bar is only a bar
+        # if it has a price.
+        #
+        # 2026-11-22: the rule now lives in scripts/ohlc_guard.py so that all
+        # three writers of a bar apply ONE definition. It used to live only
+        # here, which is how a NaN still reached the published site - through
+        # the JP writer, which had no guard at all (2026-11-19: 3003.T,
+        # 6723.T), and through the Futu tail-fill, whose jump and basis
+        # checks a NaN disarms.
+        if not bad:
+            ok, why = ohlc_guard.bar_is_valid(vals)
+            if not ok:
+                bad = True
+                quarantined.append({"ticker": tk, "date": ds, "why": why,
+                                    "source": source, "surface": "series"})
         if bad:
             dropped += 1
             continue
         rows.append({**vals, "date": ds})
     if not rows:
         return False, f"{tk}: every bar was null"
+    ohlc_guard.record(quarantined)
     last = rows[-1]["date"]
     note = f" (dropped {dropped} null bar(s))" if dropped else ""
 

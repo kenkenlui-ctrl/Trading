@@ -11,10 +11,12 @@ Pipeline:
   6. Output to /Users/kenken/dev/dsa-hk/charts/us200/
 """
 from __future__ import annotations
+import argparse
 import json
 import logging
 import subprocess
 import sys
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime
@@ -138,33 +140,111 @@ def fetch_all_turnover(tickers: list[str], max_workers: int = 8) -> list[tuple[s
     return [r for r in results if r is not None]
 
 
-def run_one(ticker: str) -> dict | None:
-    """Run daily-sr-chart for one ticker (yfinance source)."""
+def run_one(ticker: str, asof: str | None = None,
+            stats: dict | None = None, lock=None) -> dict | None:
+    """Run daily-sr-chart for one ticker (yfinance source), capped at asof.
+
+    2026-11-20. This function had three defects, and together they are why
+    the 2026-11-19/20 build failed its own gate:
+
+      1. NO SESSION CAP. daily_sr.py was called with no --asof, so it used its
+         default ("T-1 / yesterday's close") — a guess. The build started at
+         22:00 HKT on 11-19, which is 10:00 ET: the US session was OPEN.
+         yfinance serves the in-progress session as the last row, so the charts
+         were built on 2026-11-19 — a session that had not closed — while the
+         ohlc step, correctly capped at the last CLOSED session (11-18), built
+         the plan from 11-18. The site's own self-test caught the seam:
+         "156 pairs compared, 156 disagree — charts=2026-11-19 ohlc=2026-11-18".
+         The HK batch has had this cap since 2026-10-13; the US batch never
+         did, and refresh.sh's --date was never even read by this script.
+
+      2. NO SKIP. The HK batch skips the subprocess when the ticker is already
+         at the target session (2026-10-14). Without a cap there was no target
+         to compare against, so the US batch re-ran daily_sr.py for all 244
+         published names on every single run, forever.
+
+      3. SEQUENTIAL, AND THE TIMEOUT WAS THE FLOOR. The analysis loop was a
+         plain for-loop and each subprocess had timeout=60; the build took
+         five hours, which is longer than a build can be left running before
+         the market moves on under it — which is exactly how defect 1 became
+         a published inconsistency. The turnover fetch directly above this
+         function already runs ten threads against the same vendor.
+    """
     safe = ticker.replace(".", "_")
     png = OUT_DIR / f"{safe}.png"
     jsn = OUT_DIR / f"{safe}.json"
+
+    # Skip when this ticker is ALREADY at the target session. Same rule as
+    # charts/hk200/batch_hk200_fresh.py: a snapshot at the target date implies
+    # its PNG came from that same run, and png.exists() covers the case where
+    # someone deleted the image out from under a current snapshot.
+    #
+    # Only ever skip when the target date was GIVEN. With no --asof there is
+    # no date to compare against, and guessing "yesterday" here would freeze
+    # whatever happened to be on disk — the exact silent-staleness class this
+    # pipeline keeps having to be repaired for.
+    if asof and jsn.exists() and png.exists():
+        try:
+            cached = json.loads(jsn.read_text(encoding="utf-8"))
+        except Exception:
+            cached = None
+        if cached and (cached.get("last_bar") or {}).get("date") == asof:
+            if stats is not None:
+                if lock is not None:
+                    with lock:
+                        stats["skipped"] = stats.get("skipped", 0) + 1
+                else:
+                    stats["skipped"] = stats.get("skipped", 0) + 1
+            return cached
+
+    cmd = [
+        "python3",
+        "/Users/kenken/.minimax/skills/daily-sr-chart/scripts/daily_sr.py",
+        "-t", ticker,
+        "-o", str(png),
+        "--json", str(jsn),
+        "--source", "yfinance",
+    ]
+    if asof:
+        cmd += ["--asof", asof]
     try:
         result = subprocess.run(
-            [
-                "python3",
-                "/Users/kenken/.minimax/skills/daily-sr-chart/scripts/daily_sr.py",
-                "-t", ticker,
-                "-o", str(png),
-                "--json", str(jsn),
-                "--source", "yfinance",
-            ],
-            capture_output=True, text=True, timeout=60,
+            cmd,
+            capture_output=True, text=True, timeout=180,
         )
         if result.returncode == 0 and jsn.exists():
             return json.loads(jsn.read_text(encoding="utf-8"))
+        log.warning(f"failed {ticker}: rc={result.returncode} "
+                    f"{(result.stderr or '').strip()[:160]}")
     except Exception as e:
         log.warning(f"failed {ticker}: {e}")
     return None
 
 
 def main():
+    # 2026-11-20. refresh.sh owns the session date per market (ASOF_US) and
+    # has to be able to hand it to this script. Before this, the script had NO
+    # argparse at all: refresh.sh passed --date and it was silently ignored,
+    # so daily_sr.py fell back to its own "T-1 / yesterday" guess — which, on
+    # a run that starts while the US market is open, is the in-progress
+    # session. --date is kept as an alias so an older caller still works.
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--asof", help="US close date YYYY-MM-DD — a HARD cap on "
+                                   "the chart series, not a hint")
+    ap.add_argument("--date", help="alias of --asof (older refresh.sh call)")
+    ap.add_argument("--workers", type=int, default=6,
+                    help="parallel daily-sr-chart subprocesses (default 6)")
+    args = ap.parse_args()
+    asof = args.asof or args.date
+    workers = max(1, args.workers)
+
     log.info("=" * 60)
     log.info(f"US 200 FRESH batch start @ {datetime.now().isoformat()}")
+    log.info(f"  session cap: {asof or '(NONE — daily_sr will guess T-1)'}")
+    if not asof:
+        log.warning("  !! no session cap given: daily_sr.py will derive an "
+                    "implicit T-1 per ticker, and the charts can land on an "
+                    "unclosed session")
     log.info("=" * 60)
 
     pool = load_pool()
@@ -214,12 +294,32 @@ def main():
     log.info(f"  published set → {PUBLISHED_FILE} ({len(codes)} tickers)")
 
     # Step 3: run analysis on each
-    log.info(f"STEP 2: run daily-sr-chart on {len(codes)} tickers (yfinance source)")
+    log.info(f"STEP 2: run daily-sr-chart on {len(codes)} tickers "
+             f"(yfinance source, cap {asof}, {workers} workers)")
     summary_rows = []
     total = len(codes)
+    stats: dict = {}
+    lock = threading.Lock()
+    turnover_map = dict(turnover_data)
+    snaps: list[dict | None] = [None] * len(codes)
+    t0 = time.time()
+    with ThreadPoolExecutor(max_workers=workers) as pool_exec:
+        futures = {pool_exec.submit(run_one, tk, asof, stats, lock): i
+                   for i, tk in enumerate(codes)}
+        done = 0
+        for fut in as_completed(futures):
+            i = futures[fut]
+            try:
+                snaps[i] = fut.result()
+            except Exception as e:
+                log.warning(f"failed {codes[i]}: {e}")
+            done += 1
+            if done % 20 == 0:
+                log.info(f"  analysis: {done}/{total} "
+                         f"({sum(1 for s in snaps if s)} ok) "
+                         f"in {time.time() - t0:.0f}s")
     for i, ticker in enumerate(codes, 1):
-        _tn = next((v for k, v in turnover_data if k == ticker), 0.0)
-        snap = run_one(ticker)
+        snap = snaps[i]
         if snap:
             summary_rows.append({
                 "rank": i,
@@ -243,15 +343,16 @@ def main():
                 "s1": snap["supports"][0]["level"] if snap["supports"] else None,
                 "r1": snap["resistances"][0]["level"] if snap["resistances"] else None,
                 "r3": next((r["level"] for r in snap["resistances"] if r["label"].startswith("R3")), None),
-                "turnover_5d_usd": dict(turnover_data)[ticker],
+                "turnover_5d_usd": turnover_map.get(ticker, 0.0),
             })
-        if i % 20 == 0:
-            log.info(f"  analysis: {i}/{total} ({len(summary_rows)} ok)")
-            pd.DataFrame(summary_rows).to_csv(OUT_DIR / "top200_summary.csv", index=False)
 
     df = pd.DataFrame(summary_rows)
     df.to_csv(OUT_DIR / "top200_summary.csv", index=False)
     log.info(f"  summary → {OUT_DIR / 'top200_summary.csv'}")
+    if stats.get("skipped"):
+        log.info(f"  reuse: {stats['skipped']}/{total} tickers were already at "
+                 f"{asof} — skipped the chart+analysis subprocess")
+    log.info(f"  analysis took {time.time() - t0:.0f}s")
 
     # Highlights
     log.info("=" * 60)
