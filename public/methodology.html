@@ -7,13 +7,13 @@
 <link rel="icon" type="image/png" sizes="64x64" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>Methodology · v2 訊號規則 · Leeks Terminal</title>
-<meta name="description" content="現行 v2 訊號規則：只做多 · S1 限價入場 · 3×ATR 止損 · 10 個交易日時間離場 · 200 天線 + 大市過濾。附 2026-10 第三方 10 年審計之修正記錄。OHLC-only，零 LLM 幻覺。">
+<meta name="description" content="現行 v2 訊號規則：只做多 · S1 限價入場 · 3×ATR 止損 · 10 個交易日時間離場 · 200 天線 + 大市過濾（只記錄，不攔截）。附 2026-10 第三方 10 年審計之修正記錄。OHLC-only，零 LLM 幻覺。">
 <meta name="theme-color" content="#0a0e1a">
 <link rel="canonical" href="https://www.win9you.com/methodology">
 <meta property="og:site_name" content="Leeks Terminal">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Methodology · v2 訊號規則 · Leeks Terminal">
-<meta property="og:description" content="現行 v2 訊號規則：只做多 · S1 限價入場 · 3×ATR 止損 · 10 個交易日時間離場 · 200 天線 + 大市過濾。附 2026-10 第三方 10 年審計之修正記錄。OHLC-only，零 LLM 幻覺。">
+<meta property="og:description" content="現行 v2 訊號規則：只做多 · S1 限價入場 · 3×ATR 止損 · 10 個交易日時間離場 · 200 天線 + 大市過濾（只記錄，不攔截）。附 2026-10 第三方 10 年審計之修正記錄。OHLC-only，零 LLM 幻覺。">
 <meta property="og:url" content="https://www.win9you.com/methodology">
 <meta property="og:image" content="https://www.win9you.com/og-image.svg">
 <meta property="og:image:type" content="image/svg+xml">
@@ -221,7 +221,7 @@ function toggleTheme(){
       <span>Engine: <b>rule-based (Python)</b></span>
       <span>規則版本: <b>v2（只做多）</b></span>
       <span>數據: <b>Yahoo Finance · T-1 OHLC</b></span>
-      <span>最後更新: <b><span id="meth-updated" data-w9-built="2026-11-23T00:32:35+08:00">2026-11-23</span></b></span>
+      <span>最後更新: <b><span id="meth-updated" data-w9-built="2026-11-23T00:50:14+08:00">2026-11-23</span></b></span>
     </div>
   </div>
 
@@ -444,7 +444,7 @@ function toggleTheme(){
     <tbody>
       <tr><td><b>方向</b></td><td>只做多（no short）</td></tr>
       <tr><td><b>個股篩選</b></td><td>T-1 收市價 &gt; 200 天線，且 200 天線喺 20 個交易日內向上</td></tr>
-      <tr><td><b>大市過濾</b></td><td>指數 T-1 收市價 &gt; 佢自己嘅 200 天線（美股 SPY／日股 1306.T）</td></tr>
+      <!--w9:market-filter-bypass:on--><tr><td><b>大市過濾</b></td><td>指數 T-1 收市價對其 200 天線（美股 SPY／日股 1306.T）<b>—— 判斷照樣記錄落每個市場，但唔再攔住出訊號</b></td></tr>
       <tr><td><b>入場</b></td><td>下一個交易日以 S1 掛限價買入；開市價低過或等於 S1 就跳過（唔追）</td></tr>
       <tr><td><b>止損</b></td><td>S1 × (1 − 3 × ATR%)</td></tr>
       <tr><td><b>目標價</b></td><td>無</td></tr>
@@ -454,6 +454,21 @@ function toggleTheme(){
       <tr><td><b>Guard rails</b></td><td>ATR% ≥ 6% 或 20 日 box 寬度 ≥ 35% → 不出訊號</td></tr>
     </tbody>
   </table>
+  <p>
+    <b>2026-11-23 — 大市過濾唔再攔住出訊號。</b>
+    閘嘅判斷照樣讀、照樣記錄落每個市場（每個市場嘅 <code>market_state</code>
+    帶住原始 up/down 同 <code>filter_gated: false</code>），但唔再攔住任何計劃。
+    <b>有一件事要講清楚</b>：下面所有逐單數字、勝率同回報，都係由<b>凍結引擎</b>出，
+    而凍結引擎仍然<b>要求</b>市場閘（<code>ab_close_hold.trades_for(market_ok=...)</code>
+    係 keyword-only 必填）。所以站上出嘅計劃集，會比引嚟呢啲數字嘅母體更闊 ——
+    讀者用實際成交去對呢啲勝率，對嘅係一個唔完全一樣嘅樣本。
+    2026-11-22 嘅對比研究（同一條規則、只翻轉市場閘、判定標準預先寫低）量到：
+    唔設閘嗰條路每年代價少 5.60（美股）／9.03（日股）個百分點，
+    但 2021–26 嗰段回撤深 4.47（美股）／4.86（日股）個百分點；
+    兩個市場都唔過預先寫低嘅判定標準。所以呢個係一個<b>要重新量度</b>嘅決定，
+    唔係一個「已證實」嘅結論。研究：
+    <code>research/2026-11-22-market-filter-ab/</code>
+  </p>
   <p>
     每個門檻都係用 2016–2022 選定，再喺 2023–2026 只測一次（樣本外）。
     選出嚟嘅組合（3×ATR 止損、無目標、10 日持有）喺樣本外同時都係最好嗰個。
