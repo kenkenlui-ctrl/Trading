@@ -1,6 +1,6 @@
 # Market filter: ON vs OFF
 
-Generated 2026-11-22T22:59:33+08:00 · research only · nothing deployed, nothing pushed.
+Generated 2026-11-22T23:00:01+08:00 · research only · nothing deployed, nothing pushed.
 
 ## The question
 
