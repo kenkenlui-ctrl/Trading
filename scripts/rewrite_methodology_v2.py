@@ -851,6 +851,123 @@ def _confirm_cost_block() -> str:
     return "\n" + body.rstrip("\n")
 
 
+def _directional_coverage_block() -> str:
+    """Section 4.5c — the site-wide directional coverage.
+
+    Off by default: the feature gate is the only switch, and when it is
+    off this returns an empty string, so the published page is
+    byte-identical to the version without the section.
+
+    Every number is MEASURED at build time from the published payload and
+    the published ticker pages. Nothing here is typed.
+
+    The denominator is EVERY published plan, not the 40 the hub table
+    lists, and each plan is judged on its OWN page. Two different numbers
+    answer two different questions, and mixing them is how a page ends up
+    claiming a coverage it never measured.
+    """
+    try:
+        import feature_gate as _FG
+        if not _FG.on("directional"):
+            return ""
+    except Exception:
+        return ""
+    try:
+        import sys as _sys
+        _vp = str(REPO / "scripts" / "v2engine")
+        if _vp not in _sys.path:
+            _sys.path.insert(0, _vp)
+        import directional as _D
+    except Exception:
+        return ""
+
+    payload = None
+    try:
+        payload = json.loads((REPO / "public" / "v2-signals.json")
+                             .read_text(encoding="utf-8"))
+    except Exception:
+        return ""
+    plans = payload.get("signals") or []
+    if not plans:
+        return ""
+
+    def _page_text(plan: dict) -> str:
+        f = (REPO / "public" / str(plan.get("market") or "")
+             / "ticker" / f"{plan.get('symbol')}.html")
+        try:
+            return _D.visible_text(f.read_text(encoding="utf-8", errors="replace"))
+        except Exception:
+            return ""
+
+    mkt_label = {"us200": "美股", "jp200": "日股", "hk200": "港股"}
+    rows = []
+    n_pub = n_wc = n_cr = 0
+    missing_all = []
+    for mk in ("us200", "jp200", "hk200"):
+        sub = [p for p in plans if p.get("market") == mk]
+        if not sub:
+            continue
+        try:
+            c = _D.own_page_coverage(sub, _page_text)
+        except Exception:
+            continue
+        rows.append(
+            f"<tr><td>{mkt_label[mk]}</td>"
+            f'<td class="mono">{_cc_num(c.get("n_published"))}</td>'
+            f'<td class="mono">{_cc_num(c.get("n_with_caution"))}</td>'
+            f'<td class="mono">{_cc_num(c.get("n_caution_rendered"))}</td></tr>')
+        n_pub += int(c.get("n_published") or 0)
+        n_wc += int(c.get("n_with_caution") or 0)
+        n_cr += int(c.get("n_caution_rendered") or 0)
+        for m in (c.get("missing") or []):
+            missing_all.append(f"{mkt_label[mk]} {m.get('symbol')}")
+    if not rows:
+        return ""
+
+    asof = ""
+    for p in plans:
+        a = str(p.get("asof") or "")[:10]
+        if a > asof:
+            asof = a
+    miss_txt = ("；未見到嘅：" + "、".join(missing_all[:12]) if missing_all else "")
+
+    return f"""  <h3>4.5c 方向覆蓋：矛盾嗰半有冇同樂觀嗰半一齊到達讀者</h3>
+  <p>
+    一個 v2 訊號同時帶兩樣嘢：入場位 S1 / 止損 3×ATR / 離場規則（樂觀嗰半），
+    同埋「貼近箱頂 / 弱過大盤 / 未判定 / 本日唔落單」（警示嗰半）。兩邊都係事實。
+    呢一節量嘅係：<b>警示嗰半有冇同樂觀嗰半一齊到達讀者</b>。
+  </p>
+  <p>
+    呢個唔係命中率，命中率答唔到呢個問題 —— 一個淨係印入場／止損／離場嘅頁面，
+    命中率可以係 100%，但讀者從來冇見過風險嗰半。
+  </p>
+  <p>
+    <b>量度單位係一張已發佈計劃（唔係一筆交易）。</b>每張計劃睇<b>自己嘅頁面</b>
+    （<code>/us200/ticker/XXX.html</code>）有冇印出佢嘅警示；印出 = 讀者見到。
+    分母係每個市場已發佈嘅<b>全部</b>計劃，唔係 plan 表列出嗰 40 張 —— 兩個數唔同，
+    唔可以溝埋。
+  </p>
+  <table class="data-table method-prose">
+    <thead>
+      <tr><th>市場</th><th>已發佈計劃</th><th>帶警示</th><th>自己頁見到警示</th></tr>
+    </thead>
+    <tbody>
+      {''.join(rows)}
+    </tbody>
+  </table>
+  <p>
+    截至 {asof} 收市，全站已發佈 <b>{_cc_num(n_pub)}</b> 張計劃，當中
+    <b>{_cc_num(n_wc)}</b> 張帶警示，<b>{_cc_num(n_cr)}</b> 張喺自己嘅頁面見到警示{miss_txt}。
+  </p>
+  <p>
+    <b>點解要逐張計劃、逐張自己嘅頁去量。</b>hub 頁嘅 plan 表只列 40 張，
+    所以「本頁覆蓋率」只係頁面層嘅數。再用「全頁包含」去量更加唔得：警示標籤
+    得四種，只要有一行印過「貼近箱頂」，其餘未列出嘅計劃都會被當成「見到」——
+    個數會永遠係 100%，睇落完美但冇任何資訊量。
+  </p>
+"""
+
+
 def build_body() -> str:
     rows_fix = [
         ("SELL_R1（升到 R1 沽空至 box 中位）",
@@ -1411,7 +1528,7 @@ def build_body() -> str:
     每一格交易筆數 {_ab_n_range()}，遠高於本項目「1,000 單先可以出貨」嘅門檻。
     代價係交易量減半 —— 呢個規則賺錢嘅方式係<em>唔做錯單</em>，唔係做多啲單。
   </p>
-  {_close_hold_control_note()}{_confirm_cost_block()}
+  {_close_hold_control_note()}{_confirm_cost_block()}{_directional_coverage_block()}
   <h3>4.6 對照組測試：S1 入場係咪真係有選時價值？</h3>
   <p>
     要分清楚「揀上升趨勢股持有」同「等佢跌到 S1 先入」呢兩件事，

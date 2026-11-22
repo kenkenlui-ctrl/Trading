@@ -339,6 +339,52 @@ def caution_labels_not_shown(sig: dict, shown) -> list[str]:
     return [label for label in caution_labels(sig) if label not in already]
 
 
+# ---------------------------------------------------------------------------
+# the site-wide measure: one published plan, its OWN page
+#
+# The hub table can only show 40 of a market's plans, so a page-level
+# number can never be the site-wide one. The site-wide measure asks a
+# different question, and it is the one Item 5 is really about: for EVERY
+# published plan, does a reader who opens THAT plan's own page get both
+# sides of the signal?
+#
+# read_page(plan) returns the visible text of the page that carries the
+# plan. A plan's caution counts as delivered only when the text is on
+# that plan's page — never because another plan's page happens to carry
+# the same label.
+# ---------------------------------------------------------------------------
+
+def own_page_coverage(plans: list, read_page) -> dict:
+    """Per-plan coverage over each plan's OWN published page.
+
+    Returns n_published, n_with_caution, n_caution_rendered and the list
+    of plans whose caution did not reach their page.
+    """
+    n_published = 0
+    n_with_caution = 0
+    n_rendered = 0
+    missing: list[dict] = []
+    for p in plans or []:
+        n_published += 1
+        facts = classify(p)
+        if is_noise_only(facts):
+            continue
+        if not facts["cautionary"]:
+            continue
+        n_with_caution += 1
+        try:
+            text = read_page(p) or ""
+        except Exception:
+            text = ""
+        gone = [label for label in facts["cautionary"] if label not in text]
+        if gone:
+            missing.append({"symbol": p.get("symbol"), "missing": gone})
+        else:
+            n_rendered += 1
+    return {"n_published": n_published, "n_with_caution": n_with_caution,
+            "n_caution_rendered": n_rendered, "missing": missing}
+
+
 __all__ = [
     "NOISE_LABEL",
     "BULLISH_ENTRY",
@@ -354,4 +400,5 @@ __all__ = [
     "coverage",
     "caution_labels",
     "caution_labels_not_shown",
+    "own_page_coverage",
 ]

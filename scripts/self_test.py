@@ -6712,6 +6712,120 @@ def t_the_cautionary_side_reaches_the_reader() -> None:
            "可成交分級" not in off_block, "")
 
 
+def t_the_site_states_its_own_directional_coverage() -> None:
+    """2026-11-22: the site states how much of the cautionary side arrived.
+
+    Two numbers, two scopes, and both are stated:
+      * the hub plan table — of the plans THIS table shows, how many have
+        their caution printed in their own row;
+      * the market's whole published set — of every published plan, how
+        many have their caution on their OWN page.
+
+    The second is the site-wide question. The first must not be allowed
+    to masquerade as it: the hub table lists 40 of a market's plans, and
+    with four caution labels a whole-page containment check would call
+    every one of them rendered no matter what the renderer did.
+    """
+    import build_dashboard as BD
+    import directional as D
+    import feature_gate as FG
+    import mobile_nav as MN
+    import rewrite_methodology_v2 as RM
+
+    repo = Path(__file__).resolve().parent.parent
+    orig_on = FG.on
+
+    record("the directional-coverage feature is off by default",
+           FG.on("directional") is False, str(FG.enabled()))
+
+    def _plan(symbol, label):
+        return {"market": "us200", "symbol": symbol, "asof": "2026-11-20",
+                "entry_s1": 100.0, "stop": 95.0, "exit_rule": "x",
+                "last_close": 102.0, "dist_to_entry_pct": -2.0,
+                "stop_dist_pct": -5.0, "ret_5d_pct": 1.0,
+                "shares_at_1pct_risk": 10, "lot_size": 1, "notional_pct": 5.0,
+                "risk_pct_actual": 0.5, "size_note": "",
+                "caution": {"labels": [label], "noise": False}}
+
+    # --- 1. the per-plan measurement -------------------------------------
+    # AAA's own page carries its caution; BBB's own page does NOT, even
+    # though AAA's page does. A plan's caution counts only on its own page.
+    pages = {"AAA": "入場位 S1 貼近箱頂", "BBB": "入場位 S1 止損"}
+    plans = [_plan("AAA", "貼近箱頂"), _plan("BBB", "弱過大盤")]
+    cov = D.own_page_coverage(plans, lambda p: pages.get(p["symbol"], ""))
+    record("the per-plan coverage counts only each plan's own page",
+           cov["n_published"] == 2 and cov["n_with_caution"] == 2
+           and cov["n_caution_rendered"] == 1
+           and [m["symbol"] for m in cov["missing"]] == ["BBB"],
+           str(cov))
+
+    # MUST-FAIL: BBB's caution appears on ANOTHER plan's page and must
+    # still not count for BBB.
+    pages2 = {"AAA": "入場位 S1 弱過大盤", "BBB": "入場位 S1 止損"}
+    cov2 = D.own_page_coverage(plans, lambda p: pages2.get(p["symbol"], ""))
+    record("MUST-FAIL another plan's page does not deliver this plan's caution",
+           cov2["n_caution_rendered"] == 0
+           and [m["symbol"] for m in cov2["missing"]] == ["AAA", "BBB"],
+           str(cov2))
+
+    # --- 2. the hub table states both scopes ----------------------------
+    FG.on = lambda feature: feature == "directional"
+    try:
+        blk = MN.render_v2_block("US", payload={"signals": plans},
+                                 own_cov=cov)
+    finally:
+        FG.on = orig_on
+    record("the hub table states the page scope and the market scope",
+           "方向覆蓋" in blk
+           and "本頁列出嘅 2 張限價單（美股共 2 張已發佈計劃）" in blk
+           and "2 張嘅警示印喺同一行" in blk
+           and "美股全部 2 張已發佈計劃" in blk
+           and "1 張喺自己嘅頁面見到警示" in blk,
+           blk[-400:] if "方向覆蓋" in blk else "no line")
+
+    # --- 3. the methodology page states the site-wide total -------------
+    import json as _json
+    import shutil as _shutil
+    tmp = Path("/tmp") / "w9_cov_fixture"
+    if tmp.exists():
+        _shutil.rmtree(tmp)
+    (tmp / "public" / "us200" / "ticker").mkdir(parents=True, exist_ok=True)
+    (tmp / "public" / "v2-signals.json").write_text(
+        _json.dumps({"signals": [
+            dict(plans[0], caution={"labels": ["貼近箱頂"], "noise": False}),
+            dict(plans[1], caution={"labels": ["弱過大盤"], "noise": False}),
+        ]}), encoding="utf-8")
+    (tmp / "public" / "us200" / "ticker" / "AAA.html").write_text(
+        "<html><body>入場位 S1 貼近箱頂</body></html>", encoding="utf-8")
+    (tmp / "public" / "us200" / "ticker" / "BBB.html").write_text(
+        "<html><body>入場位 S1 止損</body></html>", encoding="utf-8")
+    orig_repo = RM.REPO
+    RM.REPO = tmp
+    FG.on = lambda feature: feature == "directional"
+    try:
+        meth = RM._directional_coverage_block()
+    finally:
+        FG.on = FG.on
+        RM.REPO = orig_repo
+    record("the methodology page states the site-wide total",
+           "4.5c" in meth
+           and "全站已發佈 <b>2</b> 張計劃" in meth
+           and "<b>2</b> 張帶警示" in meth
+           and "<b>1</b> 張喺自己嘅頁面見到警示" in meth,
+           meth[-500:] if meth else "empty")
+    record("the methodology page names the plan whose caution did not arrive",
+           "未見到嘅" in meth and "BBB" in meth,
+           "")
+    record("the methodology page is empty when the feature is off",
+           RM._directional_coverage_block() == "",
+           "")
+
+    # --- 4. the hub block is empty when there is nothing to say ----------
+    no_cov = MN.render_v2_block("US", payload={"signals": []})
+    record("the hub table states nothing when the market published no plans",
+           "方向覆蓋" not in no_cov, "")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--json", action="store_true")
@@ -6770,7 +6884,8 @@ def main() -> int:
                t_every_signal_carries_an_executability_tier,
                t_the_deploy_gate_reads_the_live_page_back,
                t_the_methodology_states_the_confirmation_cost,
-               t_the_cautionary_side_reaches_the_reader):
+               t_the_cautionary_side_reaches_the_reader,
+               t_the_site_states_its_own_directional_coverage):
         print(f"\n{fn.__doc__.splitlines()[0] if fn.__doc__ else fn.__name__}")
         try:
             fn()

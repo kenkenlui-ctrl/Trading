@@ -530,6 +530,9 @@ def build_dashboard_page(
     # pre-JS fallback — but a fallback that contradicts the table is a wrong
     # number on the page for as long as the script has not run.
     color_theme: str = "bull",
+    # Item 5: the market's own-page coverage, measured on each plan's
+    # own page. None when the market published no plans.
+    own_cov: dict | None = None,
 ) -> str:
     nav_links = f'''
       <a href="/">Home</a>
@@ -621,7 +624,7 @@ def build_dashboard_page(
     # HTML; this is what catches a site that was built once and then
     # sat there while the market moved on.
     _fresh_meta = staleness.client_meta([market])
-    v2_block = render_v2_block(market)
+    v2_block = render_v2_block(market, own_cov=own_cov)
     return f"""<!DOCTYPE html>
 <html lang="zh-Hant-HK">
 <head>
@@ -834,6 +837,57 @@ def _v2_presentation() -> dict:
                 blk = {}
         _V2_PRES = blk if isinstance(blk, dict) else {}
     return _V2_PRES
+
+
+def _plan_page_text(plan: dict) -> str:
+    """The visible text of the page that carries this published plan.
+
+    2026-11-22 (Item 5): the site-wide question is whether a reader who
+    opens THIS plan's page gets both sides of the signal, so the
+    measurement has to read the page the plan is actually published on.
+    A page that does not exist counts as no text — a plan with no page is
+    a plan whose caution reached nobody.
+    """
+    try:
+        import sys as _sys
+        from pathlib import Path as _Path
+        p = str(_Path(__file__).resolve().parent / "v2engine")
+        if p not in _sys.path:
+            _sys.path.insert(0, p)
+        import directional as _D
+    except Exception:
+        return ""
+    f = PUBLIC / str(plan.get("market") or "") / "ticker" / f"{plan.get('symbol')}.html"
+    try:
+        return _D.visible_text(f.read_text(encoding="utf-8", errors="replace"))
+    except Exception:
+        return ""
+
+
+def _own_page_coverage(market_key: str) -> dict | None:
+    """Item 5: this market's whole published set, measured per plan.
+
+    The hub table lists 40 of the market's plans, so the table's own
+    number is a page number. This is the one that answers whether every
+    published plan's caution reached its OWN page. None when the market
+    published no plans — then there is nothing to measure.
+    """
+    try:
+        import sys as _sys
+        from pathlib import Path as _Path
+        p = str(_Path(__file__).resolve().parent / "v2engine")
+        if p not in _sys.path:
+            _sys.path.insert(0, p)
+        import directional as _D
+    except Exception:
+        return None
+    plans = [r for (mkt, _sym), r in _v2_index().items() if mkt == market_key]
+    if not plans:
+        return None
+    try:
+        return _D.own_page_coverage(plans, _plan_page_text)
+    except Exception:
+        return None
 
 
 def v2_signal_for(market: str, symbol: str) -> dict | None:
@@ -1748,6 +1802,11 @@ def build_for_market(market: str):
     label = {"HK": "港股", "US": "美股", "JP": "日股"}[market]
     title_main = f"{label} {n}"
 
+    # 2026-11-22 — Item 5: the market's own-page coverage. The detail
+    # pages are written above, so each plan's own page can now be
+    # read back.
+    _own_cov = _own_page_coverage(market_name.lower() + "200")
+
     html = build_dashboard_page(
         market=market_name,
         universe=universe,
@@ -1757,6 +1816,7 @@ def build_for_market(market: str):
         title_lede=title_lede,
         hero_meta_extra=hero_meta_extra,
         n_names=n,
+        own_cov=_own_cov,
     )
     out_index.write_text(html, encoding="utf-8")
     print(f"  → {out_index} ({out_index.stat().st_size:,} bytes)")

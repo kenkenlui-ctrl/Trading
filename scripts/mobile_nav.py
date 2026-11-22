@@ -164,28 +164,47 @@ def _row_coverage(row_html: list) -> dict:
     return {"n_with_caution": n_with, "n_caution_rendered": n_rendered,
             "missing": missing}
 
-
 def _coverage_line(block: str, row_html: list, total: int = 0,
-                   market: str = "") -> str:
-    """Measure and state how much of the cautionary side reached the reader."""
+                   market: str = "", own_cov: dict | None = None) -> str:
+    """Measure and state how much of the cautionary side reached the reader.
+
+    Two numbers, two scopes, and both of them are stated:
+      * per row — of the plans THIS table shows, how many carry a caution
+        and how many have that caution printed in their own row;
+      * per plan — of the market's whole published set, how many have
+        their caution on their OWN page. The table only lists 40 of them,
+        so this is the number that answers the site-wide question.
+    """
     token = "<!--w9:directional-coverage-->"
     if token not in block:
         return block
     cov = _row_coverage(row_html)
-    if not cov.get("n_with_caution"):
+    if not cov.get("n_with_caution") and not own_cov:
         return block.replace(token, "")
-    gone = cov.get("missing") or []
-    line = (
-        chr(10) + '    <p style="font-size:0.75rem;opacity:0.75;margin-top:8px">'
-        "<b>方向覆蓋</b>：本頁列出嘅 {shown} 張限價單（{mkt}共 {total} 張已發佈計劃）入面，"
-        "{wc} 張帶警示，{cr} 張嘅警示印喺同一行"
-        + ("；未印到嘅：" + "、".join(str(x) for x in gone) if gone else "")
-        + "。</p>"
-    ).format(shown=len(row_html), total=total or len(row_html),
-             mkt=_MKT_LABEL.get(market, market),
-             wc=cov["n_with_caution"], cr=cov["n_caution_rendered"])
+    mkt = _MKT_LABEL.get(market, market)
+    parts = []
+    if cov.get("n_with_caution"):
+        gone = cov.get("missing") or []
+        parts.append(
+            "本頁列出嘅 {shown} 張限價單（{mkt}共 {total} 張已發佈計劃）入面，"
+            "{wc} 張帶警示，{cr} 張嘅警示印喺同一行".format(
+                shown=len(row_html), total=total or len(row_html),
+                mkt=mkt, wc=cov["n_with_caution"],
+                cr=cov["n_caution_rendered"])
+            + ("；未印到嘅：" + "、".join(str(x) for x in gone) if gone else ""))
+    if own_cov:
+        parts.append(
+            "{mkt}全部 {pub} 張已發佈計劃，{wc} 張帶警示，"
+            "{cr} 張喺自己嘅頁面見到警示".format(
+                mkt=mkt, pub=own_cov.get("n_published", 0),
+                wc=own_cov.get("n_with_caution", 0),
+                cr=own_cov.get("n_caution_rendered", 0)))
+    line = (chr(10)
+            + '    <p style="font-size:0.75rem;opacity:0.75;margin-top:8px">'
+            + "<b>方向覆蓋</b>：" + "。".join(parts) + "。</p>")
     return block.replace(token, line)
-def render_v2_block(market: str, payload: dict | None = None) -> str:
+def render_v2_block(market: str, payload: dict | None = None,
+                   own_cov: dict | None = None) -> str:
     """Primary v2 limit-buy plan block for a hub page.
 
     `payload` is the published v2-signals document. It is read from disk
@@ -417,7 +436,8 @@ def render_v2_block(market: str, payload: dict | None = None) -> str:
   </div>
 </div>
 """
-    return _coverage_line(block, _row_html, total=len(rows), market=key)
+    return _coverage_line(block, _row_html, total=len(rows), market=key,
+                          own_cov=own_cov)
 
 
 def render_v2_status_for_ticker(market: str, safe: str,
