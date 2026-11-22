@@ -346,8 +346,9 @@ def index_up(index_sym: str, fallback: list[str] | None = None
 
 MARKET_FILTER_RULE = "index T-1 close > its 200d MA"
 MARKET_FILTER_RULE_BYPASSED = (
-    "index T-1 close vs its 200d MA — the verdict is recorded but does NOT "
-    "gate publication (the market filter bypass is on)")
+    "index T-1 close vs its 200d MA — the market filter was tested against "
+    "equal weight, did not earn its place, and was REMOVED (2026-11-23); the "
+    "verdict is still recorded but does NOT gate publication")
 
 
 def market_filter_bypassed() -> bool:
@@ -397,14 +398,14 @@ def market_filter_gate(mkt: str, up: bool | None, err: str | None,
         if not bypass:
             return False, f"{mkt}:INDEX_UNAVAILABLE", f"market filter unknown — {err}"
         return True, f"{mkt}:INDEX_UNAVAILABLE", (
-            f"index unavailable ({err}) — the market filter is bypassed, so it "
-            f"does not withhold plans")
+            f"index unavailable ({err}) — the market filter was tested and "
+            f"removed, so it does not withhold plans")
     if not up:
         if not bypass:
             return False, f"{mkt}:market-filter-off", None
         return True, f"{mkt}:market-filter-bypassed", (
-            "the index is below its 200d MA — the market filter is bypassed, "
-            "so it does not withhold plans")
+            "the index is below its 200d MA — the market filter was tested "
+            "and removed, so it does not withhold plans")
     return True, None, None
 
 

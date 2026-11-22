@@ -2202,6 +2202,9 @@ def t_p0_site_figures_match_the_artifact() -> None:
     ab_p = REPO / "data" / "ab_close_hold.json"
     sig_p = PUBLIC / "v2-signals.json"
     og_p = REPO / "scripts" / "generate_og_image.py"
+    mfab_p = REPO / "research" / "2026-11-22-market-filter-ab" / "summary.json"
+    mfd_p = (REPO / "research" / "2026-11-23-construction-decomposition"
+             / "summary.json")
     files = {
         "llms": PUBLIC / "llms.txt",
         "methodology": PUBLIC / "methodology.html",
@@ -2211,7 +2214,9 @@ def t_p0_site_figures_match_the_artifact() -> None:
     }
     gone = [n for n, p in files.items() if not p.exists()]
     for n, p in (("hk_retest_summary.json", src_p), ("ab_close_hold.json", ab_p),
-                 ("v2-signals.json", sig_p), ("generate_og_image.py", og_p)):
+                 ("v2-signals.json", sig_p), ("generate_og_image.py", og_p),
+                 ("market-filter-ab summary.json", mfab_p),
+                 ("construction-decomposition summary.json", mfd_p)):
         if not p.exists():
             gone.append(n)
     record("every artifact and page the P0 check needs is present", not gone,
@@ -2220,6 +2225,8 @@ def t_p0_site_figures_match_the_artifact() -> None:
         return
     src = _json.loads(src_p.read_text(encoding="utf-8"))
     ab = _json.loads(ab_p.read_text(encoding="utf-8"))
+    mfab = _json.loads(mfab_p.read_text(encoding="utf-8"))
+    mfd = _json.loads(mfd_p.read_text(encoding="utf-8"))
     oos = (_json.loads(sig_p.read_text(encoding="utf-8")).get("setup_oos") or {})
     og_src = og_p.read_text(encoding="utf-8", errors="replace")
     T = {n: p.read_text(encoding="utf-8", errors="replace") for n, p in files.items()}
@@ -2229,6 +2236,8 @@ def t_p0_site_figures_match_the_artifact() -> None:
         vals = set()
 
         def add(v):
+            if v is None:
+                return
             for dp in (1, 2):
                 vals.add(f"{abs(float(v)):.{dp}f}")
         for k in ("US_GAP", "US_GAP_EARLY", "US_GAP_LATE", "JP_GAP",
@@ -2242,6 +2251,24 @@ def t_p0_site_figures_match_the_artifact() -> None:
         for cell in ab["placebo"]["cells"].values():
             for d in cell.values():
                 add(d["gap_vs_null_pp"])
+        # 2026-11-23: the methodology page now cites the market-filter A/B
+        # study and the construction decomposition, so their GAP values are
+        # traceable too. Only gap-shaped fields are added — a per-trade
+        # average or a drawdown is not a gap claim, and adding one would let
+        # it become quotable by accident.
+        for m in mfab["markets"].values():
+            for win in m["windows"].values():
+                for arm in win["arms"].values():
+                    add(arm["gap_vs_equal_weight_hold_pp"])
+                    add(arm["gap_vs_index_buy_hold_pp"])
+                add(win["arm_gap"]["cagr_pp"])
+        for m in mfd["markets"].values():
+            for win in m["windows"].values():
+                for arm in win["arms"].values():
+                    for g in arm["gaps_vs_static_equal_weight_pp"].values():
+                        add(g)
+                    for e in (arm.get("effects") or {}).values():
+                        add(e)
         return vals
 
     # The 2026-10-06 retracted Japan claim (+6.9) and the figures it left
@@ -4077,18 +4104,17 @@ def t_the_published_rule_description_matches_the_filter_state() -> None:
            + ("bypassed" if bypass else "gating")
            + " but the page's marker says otherwise")
     if bypass:
-        record("a bypassed filter does not claim to gate publication",
-               ("唔再攔住出訊號" in txt) or ("不攔截" in txt),
-               "the page still claims the index gates the plans")
+        record("a removed filter is published as tested and removed",
+               ("已經剔走" in txt) and ("只記錄、不攔截" not in txt),
+               "the page still frames the filter as a temporary bypass")
 
     h = PUBLIC / "index.html"
     if h.exists():
         htxt = h.read_text(encoding="utf-8")
         if bypass:
-            record("the homepage lede says the filter does not gate",
-                   ("唔攔截" in htxt) or ("不攔截" in htxt),
-                   "the homepage still claims the index must be above its "
-                   "200-day MA")
+            record("the homepage lede says the filter was tested and removed",
+                   ("已經剔走" in htxt) and ("只記錄、不攔截" not in htxt),
+                   "the homepage still frames the filter as a temporary bypass")
 
 
 def t_the_frozen_engine_requires_a_market_gate() -> None:

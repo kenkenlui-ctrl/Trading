@@ -13,6 +13,15 @@ So the rule is written HERE, once, and the four surfaces ask for it. The
 market filter's own wording is derived from the LIVE flag, so the published
 rule cannot claim a gate the product is not applying.
 
+2026-11-23, later the same day. The bypass stopped being a temporary state
+and became a DECISION: the market filter was measured against equal weight
+in both sub-windows on both markets, failed the pre-registered criteria, and
+was removed. So the published wording says "tested and removed", NOT
+"recorded but not gated" — a site that keeps describing a rule it has
+already dropped is publishing a rule it does not follow. The FLAG stays
+(the registry is fail-closed and the operator still decides the live
+state), but the WORDING is no longer framed as a temporary bypass.
+
 HOW THE MARKERS WORK
 ---------------------
 A clause may wrap part of itself in **double stars**. Each renderer converts
@@ -32,10 +41,10 @@ if str(SCRIPTS) not in sys.path:
 # The market filter's two possible wordings. Which one is published depends
 # on the LIVE flag, never on what a page happened to be written against.
 _MF_GATED_ZH = "大市指數都要喺自己嘅 200 天線之上"
-_MF_BYPASSED_ZH = "大市過濾只記錄、不攔截（2026-11-23 起）"
+_MF_BYPASSED_ZH = "大市過濾已經測試過、判定唔及格，已經剔走（2026-11-23 起）"
 _MF_GATED_EN = "the market index's T-1 close above its own 200-day average"
-_MF_BYPASSED_EN = ("the market index's T-1 close vs its own 200-day average is RECORDED "
-                   "but does NOT gate publication (bypass on since 2026-11-23)")
+_MF_BYPASSED_EN = ("the market filter was tested against equal weight, did not earn its "
+                   "place, and was removed — it no longer gates publication (2026-11-23)")
 
 
 def market_filter_bypassed() -> bool:
@@ -107,7 +116,7 @@ _FUNNEL_LABELS_ZH = {
     "guard rail (ATR/box)": "護欄擋住（ATR / 20 日箱幅）",
     "degenerate risk": "風險數值唔合理",
     "dropped from universe": "唔喺選股範圍",
-    "market-filter-bypassed": "大市過濾：只記錄，未攔截",
+    "market-filter-bypassed": "大市過濾：已測試、已剔走",
     "market-filter-off": "大市過濾：喺 200 天線之下，冇出訊號",
     "INDEX_UNAVAILABLE": "大市指數數據讀唔到",
     "BARS_STALE": "數據唔夠新，唔出訊號",
@@ -119,7 +128,7 @@ _FUNNEL_LABELS_EN = {
     "guard rail (ATR/box)": "blocked by a guard rail (ATR / 20-day box)",
     "degenerate risk": "degenerate risk numbers",
     "dropped from universe": "not in the investable universe",
-    "market-filter-bypassed": "market filter: recorded, not gated",
+    "market-filter-bypassed": "market filter: tested and removed",
     "market-filter-off": "market filter: below the 200-day MA, no plan published",
     "INDEX_UNAVAILABLE": "market index could not be read",
     "BARS_STALE": "bars too stale to publish",
@@ -181,13 +190,14 @@ def market_filter_statement(lang: str = "zh", bypassed: bool | None = None) -> s
         bypassed = market_filter_bypassed()
     if lang == "en":
         if bypassed:
-            return ("The market filter is RECORDED but does NOT gate publication "
-                    "(bypass on since 2026-11-23): a plan is published even while "
-                    "the index sits below its own 200-day average.")
+            return ("The market filter was tested against equal weight, did not "
+                    "earn its place, and was removed (2026-11-23): a plan is "
+                    "published even while the index sits below its own "
+                    "200-day average.")
         return ("While the market index is below its own 200-day average, no "
                 "plan is published for that market.")
     if bypassed:
-        return ("大市過濾只記錄、不攔截（2026-11-23 起）："
+        return ("大市過濾已經測試過、判定唔及格，已經剔走（2026-11-23 起）："
                 "指數喺自己嘅 200 天線之下，照樣出訊號。")
     return "大市唔喺自己嘅 200 天線之上，就唔出訊號。"
 

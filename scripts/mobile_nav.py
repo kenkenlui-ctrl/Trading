@@ -178,13 +178,13 @@ def _market_filter_bypassed() -> bool:
 def _market_filter_line() -> str:
     if _market_filter_bypassed():
         return ("<b>大市過濾：</b>指數 T-1 收市價對其 200 天線"
-                "（判斷照記，唔攔截出訊號） ·")
+                "（已測試、已剔走，唔攔截出訊號） ·")
     return "<b>大市過濾：</b>指數 T-1 收市價 &gt; 其 200 天線 ·"
 
 
 def _market_filter_short() -> str:
     if _market_filter_bypassed():
-        return "大市過濾只記錄唔攔截"
+        return "大市過濾已剔走"
     return "大市過濾"
 
 def _row_coverage(row_html: list) -> dict:

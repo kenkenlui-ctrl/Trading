@@ -2,6 +2,18 @@
 
 Generated 2026-11-22T23:00:01+08:00 · research only · nothing deployed, nothing pushed.
 
+> **READ THIS FIRST (2026-11-23).** The portfolio this study measures is NOT the
+> site's capital construction: it holds 100% of capital, equal-weighted across
+> every open position, rebalanced every session, against a static equal-weight
+> hold of the universe. The same trades under the site's own rules (10 slots,
+> 1% of equity risked per trade, 10% notional per name, idle cash at zero) do
+> NOT beat equal weight — the +15.32pp/yr (US) headline below is a construction
+> artefact, not a selection edge, and the "2021-26 the filter deepened the
+> drawdown" reading does not survive the site's capital rules either. Read
+> `research/2026-11-23-construction-decomposition/` before quoting anything from
+> this file. The VERDICT (FAIL, both markets) does survive that decomposition
+> unchanged.
+
 ## The question
 
 The v2 rule publishes long-only plans, and the published rule text also lists a market filter: the market index must be above its own 200-day MA or the market publishes nothing. What is that filter worth?
