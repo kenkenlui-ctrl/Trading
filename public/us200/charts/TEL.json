@@ -3,20 +3,20 @@
   "ticker_user": "TEL",
   "name": "TE Connectivity plc",
   "data_source": "yfinance",
-  "data_range": "2026-02-05 → 2026-11-19 (200 daily bars)",
+  "data_range": "2026-02-06 → 2026-11-20 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-19",
-    "O": 214.8,
-    "H": 217.71,
-    "L": 210.0,
-    "C": 213.65,
-    "prev_close": 212.09,
-    "chg_pct": 0.74
+    "date": "2026-11-20",
+    "O": 208.4,
+    "H": 211.45,
+    "L": 198.48,
+    "C": 199.97,
+    "prev_close": 211.21,
+    "chg_pct": -5.32
   },
   "phase": "base_building",
-  "adx": 11.29,
-  "plus_di": 19.96,
-  "minus_di": 23.32,
+  "adx": 12.49,
+  "plus_di": 17.5,
+  "minus_di": 31.23,
   "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 252.56 (2026-04-21), trough 190.27 (2026-07-22), box top 230.0 (2026-10-28)",
@@ -32,35 +32,23 @@
     "top": 230.0,
     "top_date": "2026-10-28",
     "bottom": 190.27,
-    "period": "2026-07-22 to 2026-11-19"
+    "period": "2026-07-22 to 2026-11-20"
   },
-  "drop_from_peak_pct": 15.4,
-  "recovery_from_crash_pct": 12.3,
+  "drop_from_peak_pct": 20.8,
+  "recovery_from_crash_pct": 5.1,
   "supports": [
     {
-      "level": 208.0,
-      "label": "S1 KEY",
-      "touches": 17,
-      "evidence": "tested 17x in base period; 2.6% below current"
-    },
-    {
-      "level": 204.0,
-      "label": "S2",
-      "touches": 17,
-      "evidence": "mid-base support, tested 17x"
-    },
-    {
-      "level": 200.0,
-      "label": "S3 bottom",
-      "touches": 16,
+      "level": 192.0,
+      "label": "S1 bottom",
+      "touches": 0,
       "evidence": "structural bottom, near crash low 190.27"
     }
   ],
   "resistances": [
     {
-      "level": 217.71,
+      "level": 211.45,
       "label": "R1 today high",
-      "evidence": "today's high 217.7100067138672"
+      "evidence": "today's high 211.4499969482422"
     },
     {
       "level": 230.0,
@@ -69,28 +57,28 @@
     }
   ],
   "position": {
-    "current": 213.65,
-    "in_box_pct": 45.5,
-    "nearest_support": "S1 KEY (208.0)",
-    "nearest_resistance": "R1 today high (217.71)"
+    "current": 199.97,
+    "in_box_pct": 21.0,
+    "nearest_support": "S1 bottom (192.0)",
+    "nearest_resistance": "R1 today high (211.45)"
   },
   "kline_today": {
-    "type": "bearish_rejection",
+    "type": "bearish_pullback",
     "touched_R1": true,
     "touched_S1": false,
     "close_position": "lower_half",
-    "O": 214.8,
-    "H": 217.71,
-    "L": 210.0,
-    "C": 213.65,
-    "body_pct": 14.9,
-    "upper_wick_pct": 37.7,
-    "lower_wick_pct": 47.3
+    "O": 208.4,
+    "H": 211.45,
+    "L": 198.48,
+    "C": 199.97,
+    "body_pct": 65.0,
+    "upper_wick_pct": 23.5,
+    "lower_wick_pct": 11.5
   },
   "bias": {
     "short": {
       "bias": "bearish_cautious",
-      "reason": "rejection at R1 + near support (46% of box)"
+      "reason": "rejection at R1 + near support (21% of box)"
     },
     "mid": {
       "bias": "neutral_consolidation",
@@ -103,19 +91,19 @@
   },
   "scenarios": [
     {
-      "if": "hold 208.0 (KEY support)",
-      "then": "still range; watch 217.71 for next test"
+      "if": "hold 192.0 (KEY support)",
+      "then": "still range; watch 211.45 for next test"
     },
     {
-      "if": "break 208.0 on close",
-      "then": "target 204.0 → 200.0 (short-term bearish)"
+      "if": "break 192.0 on close",
+      "then": "target next S → lower (short-term bearish)"
     },
     {
-      "if": "break 200.0 (crash low)",
+      "if": "break 192.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 217.71 on close",
+      "if": "reclaim 211.45 on close",
       "then": "short-term bullish; next test 230.0"
     },
     {
@@ -142,24 +130,24 @@
     }
   ],
   "action_plan": {
-    "verdict": "WAIT",
-    "strategy": "WAIT_RANGE",
-    "trigger_price": null,
-    "target_price": null,
-    "stop_price": null,
-    "risk_pct": 0.0,
-    "reward_pct": 0.0,
-    "rr_ratio": 0.0,
+    "verdict": "BUY",
+    "strategy": "BUY_S1",
+    "trigger_price": 198.48,
+    "target_price": 214.24,
+    "stop_price": 187.19,
+    "risk_pct": 5.69,
+    "reward_pct": 7.94,
+    "rr_ratio": 1.4,
     "phase_match": true,
     "r1": 230.0,
-    "s1": 204.63,
+    "s1": 198.48,
     "s2": 199.82,
     "r2": 223.52,
     "r3": 223.76,
     "s3": 190.27,
     "s4": 191.12,
-    "current_position_pct": 35.6,
-    "notes": "WAIT_RANGE: in box (205-230), pos 36%, no clear setup"
+    "current_position_pct": 4.7,
+    "notes": "BUY_S1: in box (198-230), entry at S1 198, target mid 214, stop 187 ｜ 52.2 條規則（BUY plan，support 198.48）：① 跌到 198.48、收市守住喺 198.48 上面 → 照 BUY 條 plan 做（入場 198.48，止蝕 187.19，目標 214.24）。② 收市跌穿 198.48 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 198.48 上面』。"
   },
   "patterns": [
     {
@@ -168,7 +156,7 @@
       "date": "2026-10-30",
       "low": 212.0,
       "high": 219.6699981689453,
-      "i": 185
+      "i": 184
     },
     {
       "name": "上升三法",
@@ -176,7 +164,7 @@
       "date": "2026-10-08",
       "low": 210.08999633789062,
       "high": 214.94000244140625,
-      "i": 169
+      "i": 168
     },
     {
       "name": "烏雲蓋頂",
@@ -184,7 +172,7 @@
       "date": "2026-10-02",
       "low": 217.47000122070312,
       "high": 222.5399932861328,
-      "i": 165
+      "i": 164
     },
     {
       "name": "利好反擊線",
@@ -192,7 +180,7 @@
       "date": "2026-09-10",
       "low": 200.5,
       "high": 205.1300048828125,
-      "i": 149
+      "i": 148
     },
     {
       "name": "烏雲蓋頂",
@@ -200,7 +188,7 @@
       "date": "2026-08-10",
       "low": 212.8000030517578,
       "high": 216.8800048828125,
-      "i": 127
+      "i": 126
     }
   ]
 }

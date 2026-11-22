@@ -3,21 +3,21 @@
   "ticker_user": "1379.T",
   "name": "Hokuto Corporation",
   "data_source": "yfinance",
-  "data_range": "2026-01-26 → 2026-11-19 (200 daily bars)",
+  "data_range": "2026-01-27 → 2026-11-20 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-19",
-    "O": 2150.0,
-    "H": 2160.0,
+    "date": "2026-11-20",
+    "O": 2158.0,
+    "H": 2173.0,
     "L": 2141.0,
-    "C": 2158.0,
-    "prev_close": 2150.0,
-    "chg_pct": 0.37209302325580396
+    "C": 2149.0,
+    "prev_close": 2158.0,
+    "chg_pct": -0.41705282669137755
   },
-  "phase": "uptrend",
-  "adx": 19.97,
-  "plus_di": 24.69,
-  "minus_di": 13.52,
-  "regime": "range",
+  "phase": "base_building",
+  "adx": 20.96,
+  "plus_di": 25.64,
+  "minus_di": 12.71,
+  "regime": "dead",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 2182.0 (2026-09-01), trough 1980.0 (2026-10-08), box top 2182.0 (2026-11-17)",
   "peak": {
@@ -32,16 +32,16 @@
     "top": 2182.0,
     "top_date": "2026-11-17",
     "bottom": 1980.0,
-    "period": "2026-10-08 to 2026-11-19"
+    "period": "2026-10-08 to 2026-11-20"
   },
-  "drop_from_peak_pct": 1.1,
-  "recovery_from_crash_pct": 9.0,
+  "drop_from_peak_pct": 1.5,
+  "recovery_from_crash_pct": 8.5,
   "supports": [
     {
       "level": 2096.0,
       "label": "S1 KEY",
       "touches": 4,
-      "evidence": "tested 4x in base period; 2.9% below current"
+      "evidence": "tested 4x in base period; 2.5% below current"
     },
     {
       "level": 2080.0,
@@ -58,34 +58,29 @@
   ],
   "resistances": [
     {
-      "level": 2160.0,
+      "level": 2173.0,
       "label": "R1 today high",
-      "evidence": "today's high 2160.0"
-    },
-    {
-      "level": 2182.0,
-      "label": "R3 Nov high",
-      "evidence": "box top 2182.0, base period high"
+      "evidence": "today's high 2173.0"
     }
   ],
   "position": {
-    "current": 2158.0,
-    "in_box_pct": 78.2,
+    "current": 2149.0,
+    "in_box_pct": 76.2,
     "nearest_support": "S1 KEY (2096.0)",
-    "nearest_resistance": "R1 today high (2160.0)"
+    "nearest_resistance": "R1 today high (2173.0)"
   },
   "kline_today": {
-    "type": "neutral",
+    "type": "bearish_rejection",
     "touched_R1": true,
     "touched_S1": false,
-    "close_position": "upper_half",
-    "O": 2150.0,
-    "H": 2160.0,
+    "close_position": "lower_half",
+    "O": 2158.0,
+    "H": 2173.0,
     "L": 2141.0,
-    "C": 2158.0,
-    "body_pct": 42.1,
-    "upper_wick_pct": 10.5,
-    "lower_wick_pct": 47.4
+    "C": 2149.0,
+    "body_pct": 28.1,
+    "upper_wick_pct": 46.9,
+    "lower_wick_pct": 25.0
   },
   "bias": {
     "short": {
@@ -93,8 +88,8 @@
       "reason": "mid-box, no clear signal"
     },
     "mid": {
-      "bias": "bullish_continuation",
-      "reason": "higher highs / higher lows"
+      "bias": "neutral_consolidation",
+      "reason": "consolidating after big move"
     },
     "long": {
       "bias": "below_peak_recovery",
@@ -104,7 +99,7 @@
   "scenarios": [
     {
       "if": "hold 2096.0 (KEY support)",
-      "then": "still range; watch 2160.0 for next test"
+      "then": "still range; watch 2173.0 for next test"
     },
     {
       "if": "break 2096.0 on close",
@@ -115,12 +110,8 @@
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 2160.0 on close",
-      "then": "short-term bullish; next test 2182.0"
-    },
-    {
-      "if": "break 2182.0 (box top)",
-      "then": "leave consolidation; mid-term recovery, watch next R"
+      "if": "reclaim 2173.0 on close",
+      "then": "short-term bullish; next test next R"
     }
   ],
   "common_misjudgments": [
@@ -142,33 +133,41 @@
     }
   ],
   "action_plan": {
-    "verdict": "WAIT",
-    "strategy": "WAIT_RANGE",
-    "trigger_price": null,
-    "target_price": null,
-    "stop_price": null,
-    "risk_pct": 0.0,
-    "reward_pct": 0.0,
-    "rr_ratio": 0.0,
-    "phase_match": false,
+    "verdict": "SELL",
+    "strategy": "SELL_R1",
+    "trigger_price": 2182.0,
+    "target_price": 2102.5,
+    "stop_price": 2246.51,
+    "risk_pct": 2.96,
+    "reward_pct": 3.64,
+    "rr_ratio": 1.23,
+    "phase_match": true,
     "r1": 2182.0,
     "s1": 2023.0,
     "s2": 1980.0,
     "r2": 2182.0,
-    "r3": 2109.0,
+    "r3": 2122.0,
     "s3": 1779.0,
-    "s4": 1810.0,
-    "current_position_pct": 84.9,
-    "notes": "WAIT_RANGE: in box (2023-2182), pos 85%, no clear setup"
+    "s4": 1808.0,
+    "current_position_pct": 79.2,
+    "notes": "SELL_R1: in box (2023-2182), entry at R1 2182, target mid 2102, stop 2247 ｜ 52.2 條規則（SELL plan，resistance 2182.00）：① 跌到 2182.00、收市守住喺 2182.00 上面 → 照 BUY 條 plan 做（入場 2182.00，止蝕 2246.51，目標 2102.50）。② 收市跌穿 2182.00 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 2182.00 上面』。"
   },
   "patterns": [
+    {
+      "name": "利淡吞噬",
+      "bias": "bearish",
+      "date": "2026-11-20",
+      "low": 2141.0,
+      "high": 2173.0,
+      "i": 199
+    },
     {
       "name": "烏雲蓋頂",
       "bias": "bearish",
       "date": "2026-10-23",
       "low": 2096.0,
       "high": 2144.0,
-      "i": 181
+      "i": 180
     },
     {
       "name": "三個白武士",
@@ -176,15 +175,15 @@
       "date": "2026-10-09",
       "low": 2005.0,
       "high": 2027.0,
-      "i": 172
+      "i": 171
     },
     {
-      "name": "利淡吞噬",
+      "name": "利淡反擊線",
       "bias": "bearish",
-      "date": "2026-09-28",
-      "low": 2090.0,
-      "high": 2136.0,
-      "i": 163
+      "date": "2026-09-24",
+      "low": 2101.0,
+      "high": 2130.0,
+      "i": 160
     },
     {
       "name": "錘頭",
@@ -192,31 +191,23 @@
       "date": "2026-09-14",
       "low": 2062.0,
       "high": 2100.0,
-      "i": 156
-    },
-    {
-      "name": "利淡吞噬",
-      "bias": "bearish",
-      "date": "2026-07-23",
-      "low": 1920.0,
-      "high": 1940.0,
-      "i": 120
+      "i": 155
     }
   ],
-  "asof": "2026-11-19",
-  "close": 2158.0,
-  "chg_pct": 0.37209302325580396,
+  "asof": "2026-11-20",
+  "close": 2149.0,
+  "chg_pct": -0.41705282669137755,
   "kline": {
-    "type": "neutral",
+    "type": "bearish_rejection",
     "touched_R1": true,
     "touched_S1": false,
-    "close_position": "upper_half",
-    "O": 2150.0,
-    "H": 2160.0,
+    "close_position": "lower_half",
+    "O": 2158.0,
+    "H": 2173.0,
     "L": 2141.0,
-    "C": 2158.0,
-    "body_pct": 42.1,
-    "upper_wick_pct": 10.5,
-    "lower_wick_pct": 47.4
+    "C": 2149.0,
+    "body_pct": 28.1,
+    "upper_wick_pct": 46.9,
+    "lower_wick_pct": 25.0
   }
 }

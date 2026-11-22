@@ -3,42 +3,42 @@
   "ticker_user": "4661.T",
   "name": "Oriental Land Co., Ltd.",
   "data_source": "yfinance",
-  "data_range": "2026-01-26 → 2026-11-18 (199 daily bars)",
+  "data_range": "2026-01-27 → 2026-11-20 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-19",
-    "O": 3921.0,
-    "H": 3992.0,
-    "L": 3895.0,
-    "C": NaN,
-    "prev_close": 3902.0,
-    "chg_pct": NaN
+    "date": "2026-11-20",
+    "O": 3864.0,
+    "H": 3913.0,
+    "L": 3818.0,
+    "C": 3850.0,
+    "prev_close": 3925.0,
+    "chg_pct": -1.9108280254777066
   },
-  "phase": "uptrend",
-  "adx": 44.58,
-  "plus_di": 35.37,
-  "minus_di": 13.88,
+  "phase": "range",
+  "adx": 44.11,
+  "plus_di": 34.9,
+  "minus_di": 17.0,
   "regime": "trend",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
-  "phase_evidence": "Peak 3931.0 (2026-11-17), trough 3114.0 (2026-10-29), box top 3931.0 (2026-11-17)",
+  "phase_evidence": "Peak 3992.0 (2026-11-19), trough 3114.0 (2026-10-29), box top 3992.0 (2026-11-19)",
   "peak": {
-    "date": "2026-11-17",
-    "price": 3931.0
+    "date": "2026-11-19",
+    "price": 3992.0
   },
   "trough": {
     "date": "2026-10-29",
     "price": 3114.0
   },
   "box": {
-    "top": 3931.0,
-    "top_date": "2026-11-17",
+    "top": 3992.0,
+    "top_date": "2026-11-19",
     "bottom": 3114.0,
-    "period": "2026-10-29 to 2026-11-18"
+    "period": "2026-10-29 to 2026-11-20"
   },
-  "drop_from_peak_pct": 0.7,
-  "recovery_from_crash_pct": 25.3,
+  "drop_from_peak_pct": 3.6,
+  "recovery_from_crash_pct": 23.6,
   "supports": [
     {
-      "level": 3784.0,
+      "level": 3736.0,
       "label": "S1 KEY",
       "touches": 0,
       "evidence": "structural level near current; 3.0% below current"
@@ -52,29 +52,34 @@
   ],
   "resistances": [
     {
-      "level": 3925.0,
+      "level": 3913.0,
       "label": "R1 today high",
-      "evidence": "today's high 3925.0"
+      "evidence": "rejection at 3913.0 (long upper wick, close weak)"
+    },
+    {
+      "level": 3992.0,
+      "label": "R3 Nov high",
+      "evidence": "box top 3992.0, base period high"
     }
   ],
   "position": {
-    "current": 3902.0,
-    "in_box_pct": 97.2,
-    "nearest_support": "S1 KEY (3784.0)",
-    "nearest_resistance": "R1 today high (3925.0)"
+    "current": 3850.0,
+    "in_box_pct": 83.8,
+    "nearest_support": "S1 KEY (3736.0)",
+    "nearest_resistance": "R1 today high (3913.0)"
   },
   "kline_today": {
-    "type": "neutral",
+    "type": "bearish_rejection",
     "touched_R1": true,
-    "touched_S1": true,
-    "close_position": "upper_half",
-    "O": 3765.0,
-    "H": 3925.0,
-    "L": 3756.0,
-    "C": 3902.0,
-    "body_pct": 81.1,
-    "upper_wick_pct": 13.6,
-    "lower_wick_pct": 5.3
+    "touched_S1": false,
+    "close_position": "lower_half",
+    "O": 3864.0,
+    "H": 3913.0,
+    "L": 3818.0,
+    "C": 3850.0,
+    "body_pct": 14.7,
+    "upper_wick_pct": 51.6,
+    "lower_wick_pct": 33.7
   },
   "bias": {
     "short": {
@@ -82,21 +87,21 @@
       "reason": "mid-box, no clear signal"
     },
     "mid": {
-      "bias": "bullish_continuation",
-      "reason": "higher highs / higher lows"
+      "bias": "neutral",
+      "reason": "no clear direction"
     },
     "long": {
-      "bias": "near_peak",
-      "reason": "near all-time peak"
+      "bias": "below_peak_recovery",
+      "reason": "still well below all-time peak"
     }
   },
   "scenarios": [
     {
-      "if": "hold 3784.0 (KEY support)",
-      "then": "still range; watch 3925.0 for next test"
+      "if": "hold 3736.0 (KEY support)",
+      "then": "still range; watch 3913.0 for next test"
     },
     {
-      "if": "break 3784.0 on close",
+      "if": "break 3736.0 on close",
       "then": "target 3114.0 → lower (short-term bearish)"
     },
     {
@@ -104,8 +109,12 @@
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 3925.0 on close",
-      "then": "short-term bullish; next test next R"
+      "if": "reclaim 3913.0 on close",
+      "then": "short-term bullish; next test 3992.0"
+    },
+    {
+      "if": "break 3992.0 (box top)",
+      "then": "leave consolidation; mid-term recovery, watch next R"
     }
   ],
   "common_misjudgments": [
@@ -128,7 +137,7 @@
   ],
   "action_plan": {
     "verdict": "WAIT",
-    "strategy": "WAIT_RANGE",
+    "strategy": "WAIT_REGIME",
     "trigger_price": null,
     "target_price": null,
     "stop_price": null,
@@ -136,15 +145,15 @@
     "reward_pct": 0.0,
     "rr_ratio": 0.0,
     "phase_match": false,
-    "r1": 3931.0,
+    "r1": 3992.0,
     "s1": 3114.0,
     "s2": 2796.0,
-    "r2": 3293.0,
+    "r2": 3295.0,
     "r3": 3167.0,
-    "s3": 2116.0,
+    "s3": 2139.0,
     "s4": 2103.0,
-    "current_position_pct": 96.5,
-    "notes": "WAIT_RANGE: in box (3114-3931), pos 96%, no clear setup"
+    "current_position_pct": 83.8,
+    "notes": "WAIT_RANGE: in box (3114-3992), pos 84%, no clear setup"
   },
   "patterns": [
     {
@@ -153,7 +162,7 @@
       "date": "2026-10-23",
       "low": 3264.0,
       "high": 3376.0,
-      "i": 181
+      "i": 180
     },
     {
       "name": "刺穿線",
@@ -161,7 +170,7 @@
       "date": "2026-10-05",
       "low": 2796.0,
       "high": 2849.0,
-      "i": 168
+      "i": 167
     },
     {
       "name": "上升三法",
@@ -169,7 +178,7 @@
       "date": "2026-09-17",
       "low": 3003.0,
       "high": 3078.0,
-      "i": 159
+      "i": 158
     },
     {
       "name": "烏雲蓋頂",
@@ -177,7 +186,7 @@
       "date": "2026-08-14",
       "low": 2957.5,
       "high": 3009.0,
-      "i": 135
+      "i": 134
     },
     {
       "name": "黃昏之星",
@@ -185,23 +194,23 @@
       "date": "2026-08-05",
       "low": 2847.0,
       "high": 2943.0,
-      "i": 129
+      "i": 128
     }
   ],
-  "asof": "2026-11-19",
-  "close": NaN,
-  "chg_pct": NaN,
+  "asof": "2026-11-20",
+  "close": 3850.0,
+  "chg_pct": -1.9108280254777066,
   "kline": {
-    "type": "neutral",
+    "type": "bearish_rejection",
     "touched_R1": true,
-    "touched_S1": true,
-    "close_position": "upper_half",
-    "O": 3765.0,
-    "H": 3925.0,
-    "L": 3756.0,
-    "C": 3902.0,
-    "body_pct": 81.1,
-    "upper_wick_pct": 13.6,
-    "lower_wick_pct": 5.3
+    "touched_S1": false,
+    "close_position": "lower_half",
+    "O": 3864.0,
+    "H": 3913.0,
+    "L": 3818.0,
+    "C": 3850.0,
+    "body_pct": 14.7,
+    "upper_wick_pct": 51.6,
+    "lower_wick_pct": 33.7
   }
 }
