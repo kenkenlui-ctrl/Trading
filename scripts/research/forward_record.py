@@ -173,6 +173,35 @@ def register(plans: list[dict], when: str) -> list[str]:
     return out
 
 
+def plan_gaps(registered: list[dict], published_session: str) -> dict:
+    """Is there a published session the record has not registered?
+
+    The record is run by hand, so a session can be published without the
+    plan being copied in. That would leave a hole in the middle of the
+    record, and a hole in a forward record is a cherry-pick: the missing
+    session could be the one that flatters or the one that hurts. So the
+    hole is stated, loudly, rather than left to be noticed later.
+
+    Only the NEWEST published session can be checked this way — a session
+    that was published and then superseded is not visible from the current
+    payload. That is why the plan files are copied under research/ the
+    first time a session is seen.
+    """
+    newest = max((p.get("plan_session") or "" for p in registered), default="")
+    missing = bool(published_session) and bool(newest) and published_session > newest
+    return {
+        "published_session": published_session,
+        "newest_registered": newest,
+        "missing": missing,
+        "note": ("a session was published and is not registered here; run this "
+                 "script now, or recover the plan from the repository history "
+                 "(public/v2-signals.json is committed every session)"
+                 if missing else
+                 "every session the site has published since the record started "
+                 "is registered here"),
+    }
+
+
 def load_registered_plans() -> list[dict]:
     """Every plan already registered, oldest first."""
     if not PLANS_DIR.is_dir():
@@ -405,7 +434,8 @@ def cohort_state(rows: list[dict]) -> str:
 # --------------------------------------------------------------------------
 # The record
 # --------------------------------------------------------------------------
-def build_record(plans: list[dict], when: str) -> dict:
+def build_record(plans: list[dict], when: str,
+                  published_session: str = "") -> dict:
     """Score every registered cohort and assemble the record."""
     cohort_rows = []
     totals = {"n_plans": 0, "n_judged": 0, "n_filled_shipped": 0,
@@ -457,6 +487,7 @@ def build_record(plans: list[dict], when: str) -> dict:
         "method": METHOD,
         "cohorts": cohort_rows,
         "totals": totals,
+        "gaps": plan_gaps(plans, published_session),
     }
 
 
@@ -536,14 +567,27 @@ def build_summary(record: dict) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--selftest", action="store_true")
+    ap.add_argument("--from-plan", default=None,
+                    help="register this plan JSON instead of the current "
+                         "published one — how a session that was published "
+                         "while nobody ran the script is recovered")
     a = ap.parse_args()
     if a.selftest:
         return selftest()
     when = datetime.now(timezone.utc).isoformat(timespec="seconds")
     plan = published_plan()
+    if a.from_plan:
+        p_in = Path(a.from_plan).resolve()
+        plan = json.loads(p_in.read_text(encoding="utf-8"))
+        if not plan.get("signals"):
+            print("  !! the plan file carries no signals — nothing registered")
+            return 1
+        plan = dict(plan)
+        plan["plan_session"] = max(str(s.get("asof") or "")[:10]
+                                   for s in plan["signals"])
     new = register([plan], when)
     plans = load_registered_plans()
-    record = build_record(plans, when)
+    record = build_record(plans, when, published_session=plan["plan_session"])
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     RECORD.write_text(json.dumps(record, ensure_ascii=False, indent=1),
                       encoding="utf-8")
@@ -551,6 +595,13 @@ def main() -> int:
     print(f"→ {RECORD} ({RECORD.stat().st_size:,} bytes)")
     print(f"→ {SUMMARY}")
     print(f"cohorts={len(record['cohorts'])} newly registered={new}")
+    gaps = record.get("gaps") or {}
+    if gaps.get("missing"):
+        print(f"  !! GAP: the site has published session "
+              f"{gaps['published_session']} and the newest session registered "
+              f"here is {gaps['newest_registered']}. Run this script now, or "
+              f"recover the plan with --from-plan. A hole in a forward record "
+              f"is a cherry-pick.")
     for c in record["cohorts"]:
         print(f"  {c['plan_session']} entry={c['entry_session']} "
               f"state={c['state']} "
@@ -699,7 +750,15 @@ def selftest() -> int:
           cohort_state([{"shipped": {"status": F.STATUS_FILLED},
                          "implementable": {"status": F.STATUS_FILLED}}]) == "COMPLETE")
 
-    # --- 7. the shipped arm must not drift from the production scorer ---
+    # --- 7. a published session that was never registered is a GAP ------
+    g_ok = plan_gaps([{"plan_session": "2026-11-20"}], "2026-11-20")
+    g_bad = plan_gaps([{"plan_session": "2026-11-20"}], "2026-11-23")
+    check("a published session that is registered is not a gap",
+          g_ok["missing"] is False, str(g_ok))
+    check("MUST-FAIL a published session that is NOT registered is a gap",
+          g_bad["missing"] is True, str(g_bad))
+
+    # --- 8. the shipped arm must not drift from the production scorer ---
     prod = F.fill_and_forward(held, "2026-11-23", 100, 95, "us200")
     check("the shipped arm is the production scorer's own result",
           prod == ah[F.ARM_SHIPPED], f"{prod} != {ah[F.ARM_SHIPPED]}")

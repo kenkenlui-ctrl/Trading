@@ -381,6 +381,19 @@ def build_body() -> str:
                      for k, v in sorted(cohort["n_by_market"].items()))
           + f'），entry session {esc(cohort["entry_session"] or "（未到）")}，'
           f'狀態 <b>{esc(cohort["state"])}</b>。</p>')
+    gaps = fw.get("gaps") or {}
+    if gaps.get("missing"):
+        A("<p><b>有一個 session 未登記：</b>網站最新發佈嘅計劃 session 係 "
+          + esc(str(gaps.get("published_session") or ""))
+          + "，但 forward record 註冊到 "
+          + esc(str(gaps.get("newest_registered") or ""))
+          + " 為止。記錄中間嘅一個洞就係一個 cherry-pick，所以呢個狀態會公開出嚟，"
+          "唔會靜靜哋漏咗一個 session。</p>")
+    elif gaps:
+        A(f'<p style="font-size:.85rem;opacity:.8;max-width:74ch">'
+          f'覆蓋：網站最新發佈嘅計劃 session 係 {esc(str(gaps.get("published_session")))}，'
+          f'forward record 註冊到 {esc(str(gaps.get("newest_registered")))} 為止 —— '
+          f'冇未登記嘅 session。</p>')
     A("<p>兩條臂嘅規則：</p>")
     A("<ul class='md-bullets'>")
     A("<li><b>shipped</b>：entry session 開市價要高過 S1、"

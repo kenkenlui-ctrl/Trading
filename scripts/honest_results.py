@@ -773,4 +773,5 @@ def forward_record() -> dict:
         "method": d.get("method"),
         "cohorts": d.get("cohorts") or [],
         "totals": d.get("totals"),
+        "gaps": d.get("gaps") or {},
     }
