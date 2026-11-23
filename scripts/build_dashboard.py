@@ -547,6 +547,7 @@ def build_dashboard_page(
       <a href="/research/negative-results/">Negative results</a>
       <a href="/research/selection-dead/">Selection test</a>
       <a href="/research/fill-rate/">Fill model</a>
+      <a href="/research/forward-record/">Forward record</a>
       <a href="/disclaimer/">Disclaimer</a>
       <a href="/privacy.html">Privacy</a>
     '''
@@ -1413,6 +1414,7 @@ def render_detail_page(t: dict, prev_row: dict | None = None, next_row: dict | N
       <a href="/research/negative-results/">Negative results</a>
       <a href="/research/selection-dead/">Selection test</a>
       <a href="/research/fill-rate/">Fill model</a>
+      <a href="/research/forward-record/">Forward record</a>
       <a href="/disclaimer/">Disclaimer</a>
       <a href="/privacy.html">Privacy</a>
     </div>

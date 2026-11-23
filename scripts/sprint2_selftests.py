@@ -512,7 +512,11 @@ PROD_SCRIPTS = ["build_static.py", "build_home.py", "build_v2_signals.py",
                 # 2026-11-23: the fill-rate research page builder. It writes
                 # into public/, so the scan that keeps flag names out of the
                 # build paths has to cover it like the others.
-                "build_fill_rate_page.py"]
+                "build_fill_rate_page.py",
+                # 2026-11-23: the forward-record research page builder. Same
+                # reason as the fill-rate builder above — it writes into
+                # public/, so the needle scan covers it too.
+                "build_forward_record_page.py"]
 A2_WIRED = {"build_v2_signals.py", "refresh.sh", "self_test.py", "deploy_gate.py"}
 KIT_NEEDLES = ("integrity", "sprint2", "deploy_gate_flag",
                "staleness_banner_flag", "crossval_flag", "restatement_flag",

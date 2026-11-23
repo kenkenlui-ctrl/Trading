@@ -1302,6 +1302,11 @@ def nav_html(active_path: str) -> str:
         # edge; this page says the bigger number is the entry fill, and
         # publishes the three honest baselines.
         ("/research/fill-rate/", "Fill model", "Fill model"),
+        # 2026-11-23: the forward record — the site's own published plans,
+        # scored on what the market did next, with the shipped rule and the
+        # implementable rule side by side on the same cohort. The fill-rate
+        # page above explains why the record exists; this page is the record.
+        ("/research/forward-record/", "Forward record", "Forward record"),
         ("/disclaimer/", "Disclaimer", "Disclaimer"),
         ("/privacy.html", "Privacy", "Privacy"),
     ]

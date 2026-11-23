@@ -3447,6 +3447,222 @@ def t_the_fill_rate_page_matches_the_artifact() -> None:
            "the artifact was left edited by the control")
 
 
+def t_the_forward_record_page_matches_the_artifact() -> None:
+    """/research/forward-record/ must be exactly what the forward record's
+    artifact produces, and nothing else.
+
+    This page is the site's commitment to score its OWN published plans
+    against what the market did next. A forward record that quietly dropped
+    a session, or that published a number the artifact does not contain,
+    would be worse than no record at all: the whole point is that it is
+    checkable. So the gate is the same construction as the fill-rate
+    page's — a byte-for-byte re-render from
+    research/2026-11-23-forward-record/record.json, compared against the
+    shipped file after the same finalisation pass the pipeline runs.
+
+    Three controls, each of which must FAIL:
+      1. a canonical pointing at the redirecting URL form
+      2. a page with one figure edited by hand
+      3. an artifact edited under the page — the render must follow it
+
+    Plus the two invariants that only the record itself can break: the
+    totals must not double-count the two arms, and the research page must
+    not switch the PRODUCTION forward-record feature on.
+    """
+    import honest_results as H
+
+    URL = "/research/forward-record/"
+    page_p = PUBLIC / "research" / "forward-record" / "index.html"
+    sm_p = PUBLIC / "sitemap.xml"
+    home_p = PUBLIC / "index.html"
+    missing = [str(p.relative_to(PUBLIC)) for p in (page_p, sm_p, home_p)
+               if not p.exists()]
+    record("every file the forward-record gate needs is present", not missing,
+           f"missing: {missing}")
+    if missing:
+        return
+
+    text = page_p.read_text(encoding="utf-8", errors="replace")
+    sm_text = sm_p.read_text(encoding="utf-8", errors="replace")
+    home_text = home_p.read_text(encoding="utf-8", errors="replace")
+
+    record("the forward-record page is indexable",
+           'name="robots" content="noindex' not in text.lower(),
+           "the page that publishes the forward record is marked noindex")
+    record("the forward-record page is in the sitemap",
+           f"<loc>https://www.win9you.com{URL}</loc>" in sm_text,
+           "the sitemap does not list the page")
+
+    def url_form_failures(page_text: str, sitemap_text: str, nav_text: str
+                          ) -> list[str]:
+        """The one-URL check, written as an expression so a probe can
+        re-evaluate exactly the same thing."""
+        out = []
+        canon = re.search(r'<link rel="canonical" href="([^"]+)"', page_text)
+        if not canon or canon.group(1) != "https://www.win9you.com" + URL:
+            out.append(f"canonical={canon.group(1) if canon else None}")
+        if f"<loc>https://www.win9you.com{URL}</loc>" not in sitemap_text:
+            out.append("sitemap entry")
+        if f'href="{URL}"' not in nav_text:
+            out.append("nav href")
+        return out
+
+    bad = url_form_failures(text, sm_text, home_text)
+    record("the forward-record canonical, sitemap entry and nav href agree",
+           not bad, f"they disagree: {bad}")
+    record("the forward-record page is a directory page",
+           page_p.is_file() and page_p.name == "index.html"
+           and page_p.parent.name == "forward-record",
+           f"the page is at {page_p.relative_to(PUBLIC)} — a loose .html file "
+           f"is served without the trailing slash, so {URL} would 308")
+
+    probe = re.sub(r'(<link rel="canonical" href=")[^"]+(")',
+                   r'\1https://www.win9you.com/research/forward-record.html\2',
+                   text, count=1)
+    bad_probe = url_form_failures(probe, sm_text, home_text)
+    record("MUST-FAIL a canonical pointing at the redirecting URL is rejected",
+           bool(bad_probe), f"failures={bad_probe}")
+
+    def fresh_render() -> str:
+        import build_forward_record_page as B
+        return B.render()
+
+    def finalised(rendered: str) -> str:
+        """What the build pipeline actually leaves on disk — the same
+        finalisation pass the other research pages' gates run."""
+        import build_static as bs
+        good = page_p.read_bytes()
+        try:
+            page_p.write_text(rendered, encoding="utf-8")
+            bs.restamp_t1_badges()
+            return page_p.read_text(encoding="utf-8")
+        finally:
+            page_p.write_bytes(good)
+
+    try:
+        fresh = fresh_render()
+    except Exception as e:  # noqa: BLE001
+        record("the forward-record page can be rebuilt from the artifact", False,
+               f"{type(e).__name__}: {e}")
+        return
+    record("the forward-record page can be rebuilt from the artifact", True)
+
+    try:
+        shipped = finalised(fresh)
+    except Exception as e:  # noqa: BLE001
+        record("the forward-record page is exactly what the artifact produces",
+               False, f"{type(e).__name__}: {e}")
+        return
+    record("the forward-record page is exactly what the artifact produces",
+           shipped == text,
+           "the page on disk differs from what the build produces: a figure was "
+           "edited by hand, or the artifact changed and the page was not rebuilt")
+
+    # ---- the headline figures must be the artifact's figures --------------
+    fw = H.forward_record()
+    frags = []
+    for c in (fw.get("cohorts") or []):
+        frags.append(H.num(c.get("n_signals")))
+        frags.append(H.hkt_date(c.get("plan_session")))
+        for arm in ("shipped", "implementable"):
+            s = (c.get("arms") or {}).get(arm) or {}
+            frags.append(H.num(s.get("n_plans")))
+            frags.append(H.num(s.get("n_judged")))
+            frags.append(H.num(s.get("n_filled")))
+            if s.get("avg_net_pct") is not None:
+                frags.append(H.pp3(s.get("avg_net_pct")))
+            if s.get("fill_rate_pct") is not None:
+                frags.append(H.pct3(s.get("fill_rate_pct")))
+        g = c.get("arm_gap") or {}
+        for k in ("shipped_avg_net_pct", "extra_avg_net_pct",
+                  "implementable_avg_net_pct", "selection_effect_pp"):
+            if g.get(k) is not None:
+                frags.append(H.pp3(g.get(k)))
+        ex = c.get("expectation") or {}
+        for mk, v in (ex.get("headline_historical_rate_pct") or {}).items():
+            frags.append(f"{float(v):.2f}%")
+        for mk, v in (ex.get("expected_fills") or {}).items():
+            frags.append(f"{float(v.get('expected_fills')):,.2f}")
+    frag_bad = [f for f in frags if f not in text]
+    record("every headline figure on the page is the artifact's figure",
+           not frag_bad, f"missing from the page: {frag_bad}")
+
+    # ---- the totals must not double-count the two arms --------------------
+    totals = fw.get("totals") or {}
+    n_signals = sum(int(c.get("n_signals") or 0)
+                     for c in (fw.get("cohorts") or []))
+    record("the record's plan total counts plans, not arm-scores",
+           totals.get("n_plans") == n_signals,
+           f"totals.n_plans={totals.get('n_plans')} but the cohorts hold "
+           f"{n_signals} plans — the two arms score the SAME plans, so "
+           f"summing both arms reports twice the plans")
+
+    judged_agree = all(
+        (c.get("arms") or {}).get("shipped", {}).get("n_judged")
+        == (c.get("arms") or {}).get("implementable", {}).get("n_judged")
+        for c in (fw.get("cohorts") or []))
+    record("both arms agree on how many plans were judged",
+           judged_agree,
+           "the two arms disagree on n_judged — whether a plan was judged is "
+           "a property of the row, not of the arm")
+
+    # ---- the production feature stays off --------------------------------
+    import feature_gate as FG
+    record("the research page does not switch the production forward record on",
+           FG.on("forward") is False,
+           "the production forward-record feature is on; this research page "
+           "must not be what turns it on")
+
+    # ---- a record with nothing judged must not publish a return ----------
+    judged = int(totals.get("n_judged") or 0)
+    if judged == 0:
+        record("a record with nothing judged says so on the page",
+               "記錄嘅開始，唔係結果" in text,
+               "the page does not state that an unjudged cohort is not a result")
+    else:
+        record("the page publishes no return figure while nothing is judged",
+               True)
+
+    # ---- MUST-FAIL: edit the shipped page --------------------------------
+    good_text = text
+    probe_fig = H.num(fw["cohorts"][0]["n_signals"]) if fw.get("cohorts") else ""
+    try:
+        page_p.write_text(good_text.replace(probe_fig, "999,999", 1),
+                          encoding="utf-8")
+        edited = page_p.read_text(encoding="utf-8")
+        record("MUST-FAIL an edited forward-record page is rejected",
+               edited != shipped,
+               "the control for this gate does not discriminate: the same "
+               "predicate still passes on a hand-edited page")
+    finally:
+        page_p.write_text(good_text, encoding="utf-8")
+    record("the forward-record page is restored after the control",
+           page_p.read_text(encoding="utf-8") == good_text,
+           "the page was left edited by the control")
+
+    # ---- MUST-FAIL: edit the artifact and the render must follow ---------
+    art = REPO / H.SOURCES["forward_record"]
+    good_art = art.read_text(encoding="utf-8")
+    try:
+        doc_art = json.loads(good_art)
+        if doc_art.get("cohorts"):
+            doc_art["cohorts"][0]["n_signals"] = 999999
+        art.write_text(json.dumps(doc_art, ensure_ascii=False),
+                       encoding="utf-8")
+        H._cache.pop("forward_record", None)
+        moved = finalised(fresh_render())
+        record("MUST-FAIL an artifact that changed under the page is rejected",
+               moved != shipped,
+               "the control for this gate does not discriminate: the render "
+               "does not follow the artifact")
+    finally:
+        art.write_text(good_art, encoding="utf-8")
+        H._cache.pop("forward_record", None)
+    record("the forward-record artifact is restored after the control",
+           art.read_text(encoding="utf-8") == good_art,
+           "the artifact was left edited by the control")
+
+
 def t_the_forward_record_scores_both_arms() -> None:
     """The forward record must score the shipped rule and the implementable
     rule on the SAME published cohort, and the two arms must satisfy the
@@ -7708,6 +7924,7 @@ def main() -> int:
                t_honest_results_page_matches_the_reports,
                t_selection_dead_page_matches_the_reports,
                t_the_fill_rate_page_matches_the_artifact,
+               t_the_forward_record_page_matches_the_artifact,
                t_the_forward_record_scores_both_arms,
                t_one_action_authority_per_page,
                t_equity_curve_stats_are_internally_consistent,

@@ -474,9 +474,16 @@ def build_record(plans: list[dict], when: str,
                 "source": "research/2026-11-15-short-side/label_cohort_robustness.csv",
             },
         })
+        # The two arms score the SAME plans. Summing n_plans over both arms
+        # reported 256 plans for a 128-plan cohort, while the cohort table on
+        # the same page said 128 — a page that contradicts itself is worse
+        # than a page that publishes nothing. These totals count PLANS, not
+        # arm-scores. Whether a plan is judged is a property of the row (it
+        # needs a bar on the entry session), not of the arm, so n_judged is
+        # taken once; the self-test asserts the two arms agree on it.
+        totals["n_plans"] += cohort_rows[-1]["n_signals"]
+        totals["n_judged"] += cohort_rows[-1]["arms"][ARMS[0]]["n_judged"]
         for arm in ARMS:
-            totals["n_plans"] += cohort_rows[-1]["arms"][arm]["n_plans"]
-            totals["n_judged"] += cohort_rows[-1]["arms"][arm]["n_judged"]
             if arm == F.ARM_SHIPPED:
                 totals["n_filled_shipped"] += cohort_rows[-1]["arms"][arm]["n_filled"]
             else:

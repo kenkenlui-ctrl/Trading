@@ -141,8 +141,9 @@ def build_body() -> str:
     jp_arm = jpd["arms"]["filter_off"]
 
     # The page's own date is the newest evidence it quotes.
-    last_updated = max(str(fr["generated_at"])[:10], str(dc["generated_at"])[:10],
-                        str(fw.get("generated_at") or "")[:10])
+    last_updated = max(H.hkt_date(fr["generated_at"]),
+                        H.hkt_date(dc["generated_at"]),
+                        H.hkt_date(fw.get("generated_at")))
 
     p = []
     A = p.append
@@ -183,7 +184,8 @@ def build_body() -> str:
     A("<li><b>呢個要靠前瞻記錄先至證實得。</b>回測就係被質疑嗰個嘢，"
       "回測分唔到。網站由今日開始記低自己發佈過嘅計劃，"
       "<b>同一批 cohort、同一個 entry session，兩條臂並排計</b> —— "
-      "詳見下面第七節。</li>")
+      "詳見 <a href=\"/research/forward-record/\">前瞻記錄</a>，"
+      "或者下面第七節。</li>")
     A("</ul>")
     A("</div>")
 
@@ -394,6 +396,8 @@ def build_body() -> str:
           f'覆蓋：網站最新發佈嘅計劃 session 係 {esc(str(gaps.get("published_session")))}，'
           f'forward record 註冊到 {esc(str(gaps.get("newest_registered")))} 為止 —— '
           f'冇未登記嘅 session。</p>')
+    A("<p>完整記錄 —— 每個 cohort、每條臂、覆蓋度同期望值 —— 見 "
+      "<a href=\"/research/forward-record/\">前瞻記錄 · Forward record</a>。</p>")
     A("<p>兩條臂嘅規則：</p>")
     A("<ul class='md-bullets'>")
     A("<li><b>shipped</b>：entry session 開市價要高過 S1、"

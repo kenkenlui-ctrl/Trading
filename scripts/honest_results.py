@@ -99,7 +99,32 @@ def num(v) -> str:
     return f"{int(v):,}"
 
 
+def hkt_date(v) -> str:
+    """An artifact timestamp as a Hong Kong calendar date.
+
+    The artifacts stamp UTC, and the site speaks HKT everywhere else.
+    Slicing the string shows the UTC date, which puts an evening HKT
+    record on the previous day — the forward record started 2026-11-23
+    07:01 HKT and read as 2026-11-22. Every page that prints an evidence
+    date goes through here, so two pages cannot disagree about the same
+    artifact's date.
+    """
+    if not v:
+        return ""
+    try:
+        import datetime as _dt
+        from zoneinfo import ZoneInfo
+
+        d = _dt.datetime.fromisoformat(str(v))
+        if d.tzinfo is None:
+            return d.date().isoformat()
+        return d.astimezone(ZoneInfo("Asia/Hong_Kong")).date().isoformat()
+    except Exception:
+        return str(v)[:10]
+
+
 def num1(v) -> str:
+
     """One decimal, thousands-separated.
 
     2026-10-21: the firing-day decomposition reports 3.802 names per firing

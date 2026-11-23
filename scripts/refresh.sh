@@ -401,6 +401,7 @@ python3 scripts/build_honest_results_page.py 2>&1 | tail -1
 # plausible placeholder.
 python3 scripts/build_selection_dead_page.py 2>&1 | tail -1
 python3 scripts/build_fill_rate_page.py 2>&1 | tail -1
+python3 scripts/build_forward_record_page.py 2>&1 | tail -1
 # /track-record/ — the measured bar (read from data/control_test.csv) beside the
 # user's own logged trades (data/track_record.json). Writes HTML, so it has to
 # sit before finalize.py below, like every other writer.

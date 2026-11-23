@@ -100,6 +100,20 @@
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
+/* 2026-11-23: the reset above zeroes EVERY element's padding, and a list's
+   marker is drawn OUTSIDE the list's content box. With padding-left at 0
+   the marker landed on top of the text inside a card, or off the left edge
+   of the viewport in bare prose — every bullet on the site was either
+   clipped or jammed against the border. Lists that are pure layout reset
+   their own padding explicitly (.hub-cta ul, .scenario-list). */
+ul, ol { padding-left: 1.25rem; }
+
+/* The research pages' bullet lists: same indent, plus room between the
+   items so a list of full sentences does not run together. */
+.md-bullets { padding-left: 1.25rem; }
+.md-bullets li { margin-bottom: 0.4rem; }
+.md-bullets li:last-child { margin-bottom: 0; }
+
 html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 
 body {
@@ -1176,7 +1190,13 @@ section h2 .em { font-style: italic; color: var(--blue); font-variation-settings
   }
   .mobile-bottom-nav a.active { color: var(--blue); }
   .mobile-bottom-nav a svg { width: 20px; height: 20px; margin-bottom: 2px; }
-  main { padding-bottom: 60px; }
+  /* 2026-11-23 (A6): the bar above is position:fixed and ~69px tall, and
+     <footer> is a SIBLING of <main> — so main's padding never protected it
+     and the copyright line sat exactly under the bar on every phone-width
+     page. Both now clear the bar, plus the device's home-indicator inset
+     (the bar adds that inset to its OWN height, so the offset has to too). */
+  main { padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
+  footer { padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
 }
 @media (min-width: 769px) {
   .mobile-bottom-nav { display: none !important; }
@@ -1230,7 +1250,10 @@ input:hover, select:hover, textarea:hover { border-color: var(--blue); }
 .mobile-bottom-nav .mob-more > summary svg { width: 20px; height: 20px; }
 .mobile-bottom-nav .mob-more[open] > summary { color: var(--blue); }
 .mobile-bottom-nav .mob-more-panel {
-  position: fixed; left: 8px; right: 8px; bottom: 76px;
+  /* 2026-11-23: the bar's own height grows with the home-indicator inset,
+     so a flat 76px left this panel sitting ON the bar on iPhones. */
+  position: fixed; left: 8px; right: 8px;
+  bottom: calc(76px + env(safe-area-inset-bottom, 0px));
   background: var(--panel); border: 1px solid var(--border);
   border-radius: 12px; padding: 6px; display: grid; gap: 2px;
   box-shadow: 0 12px 32px rgba(0,0,0,.35); z-index: 1001;

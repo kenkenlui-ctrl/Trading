@@ -656,7 +656,40 @@ def _market_filter_note() -> str:
         "  </p>\n")
 
 
+def _forward_record_note() -> str:
+    """The pointer to the forward record.
+
+    Short on purpose, like the fill-model note above. The record itself
+    lives on its own page and grows every session; a paragraph of numbers
+    here would be stale the moment it was written. What belongs on the
+    methodology page is the fact that the site now scores its own
+    published plans, and where to read that.
+
+    The start date is read from the artifact, not typed, so the page and
+    the record cannot disagree about when the record began.
+    """
+    try:
+        import sys as _sys
+        _sys.path.insert(0, str(Path(__file__).resolve().parent))
+        import honest_results as _H
+        _fw = _H.forward_record()
+        _started = _H.hkt_date(_fw.get("started_at"))
+    except Exception:
+        _started = ""
+    if not _started:
+        return ""
+    return (
+        "  <p>\n"
+        "    <b>前瞻記錄</b>：由 " + _started + " 開始，網站每發佈一批計劃，就留低一份\n"
+        "    逐字副本，之後用真實市場數據評分 —— 同一批 cohort、同一個 entry session，\n"
+        "    現行規則同可執行版兩條臂並排計。記錄本身（每個 cohort、每條臂、覆蓋度）見\n"
+        "    <a href=\"/research/forward-record/\">前瞻記錄 · Forward record</a>。\n"
+        "  </p>\n"
+    )
+
+
 def _fill_model_note() -> str:
+
     """The pointer to the fill-model research page.
 
     Short on purpose. The full disclosure lives on its own page
@@ -1664,7 +1697,7 @@ def build_body() -> str:
 {_rule_rows()}
     </tbody>
   </table>
-{_market_filter_note()}{_fill_model_note()}  <p>
+{_market_filter_note()}{_fill_model_note()}{_forward_record_note()}  <p>
     每個門檻都係用 2016–2022 選定，再喺 2023–2026 只測一次（樣本外）。
     選出嚟嘅組合（3×ATR 止損、無目標、10 日持有）喺樣本外同時都係最好嗰個。
   </p>
