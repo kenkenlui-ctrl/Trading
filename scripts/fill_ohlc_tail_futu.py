@@ -273,6 +273,9 @@ def judge_big_move(mkt: str, safe: str, bar: dict, prev_close: float) -> tuple[s
         who = str(rec.get("verified_by") or "").strip()
         src = str(rec.get("verification_source") or "").strip()
         when = str(rec.get("verified_at") or "").strip()
+        rep = str(rec.get("reported_by") or "").strip()
+        rep_at = str(rec.get("reported_at") or "").strip()
+        rep_basis = str(rec.get("reported_basis") or "").strip()
         if not who or not src:
             # 2026-11-27: a record that does not say WHO verified it and
             # WHERE that verification came from cannot be published as one.
@@ -281,6 +284,15 @@ def judge_big_move(mkt: str, safe: str, bar: dict, prev_close: float) -> tuple[s
             # prevent. So the record has to carry it as fields.
             return ("the verified-jump record does not say who verified it "
                     "or where that verification came from"), ""
+        if src.lower() == "thread" and not (rep and rep_basis):
+            # 2026-11-27: a THREAD verification is a report by someone in the
+            # working session, so the record has to name the reporter and say
+            # what the report was based on. "reported by" and "verified by"
+            # are not the same role - the person who reported a price and the
+            # one who checked it against the vendor are often not the same,
+            # and the published trail has to say which was which.
+            return ("a thread verification must name who reported it and "
+                    "what that report was based on"), ""
         try:
             want = float(rec.get("close"))
         except Exception:
@@ -303,14 +315,21 @@ def judge_big_move(mkt: str, safe: str, bar: dict, prev_close: float) -> tuple[s
             return "the verified-jump record states no reason", ""
         # 2026-11-27: the provenance is BUILT from the record's fields, not
         # from its prose, so it cannot be edited into a different claim than
-        # the record makes. "thread" means the named person reported in the
-        # working session that they had checked outside this site; it does
-        # NOT mean this pipeline measured anything.
-        indep = bool(rec.get("independently_verified_by_pipeline"))
-        prov = (f"（核實來源：{src}；核實人：{who}"
-                + (f" {when}" if when else "")
-                + ("；pipeline 已獨立重驗" if indep else "；pipeline 未獨立重驗")
-                + "）")
+        # the record makes. Two roles, named separately: who REPORTED the
+        # facts in the session, and who actually VERIFIED them. The pipeline
+        # says what it checked on its own - usually the PRICE, against a
+        # second source and the previous close - and never claims to have
+        # re-checked a story.
+        parts = [f"核實來源：{src}"]
+        if rep:
+            parts.append(f"報名人：{rep}" + (f" {rep_at}" if rep_at else "")
+                         + f"（{rep_basis}）")
+        parts.append(f"實際核實：{who}" + (f" {when}" if when else ""))
+        indep = bool(rec.get("price_independently_verified_by_pipeline"))
+        parts.append(str(rec.get("pipeline_checked") or "").strip()
+                     or ("pipeline 已獨立重驗價格" if indep
+                         else "pipeline 未獨立重驗價格"))
+        prov = "（" + "；".join(p for p in parts if p) + "）"
         why = why.rstrip().rstrip("。") + "。" + prov
         if continuity:
             return "accepted", (why + "；新 bar 低位 " + str(lo) + " 觸及前收 "

@@ -7968,6 +7968,20 @@ def t_verified_jump_provenance() -> None:
         base.update(kw)
         return base
 
+    def _full(**kw):
+        # 2026-11-27: the reporter and the verifier are two roles. The
+        # reporter put the facts into the session; the verifier checked them
+        # against the vendor before anything was published.
+        base = {"verified_by": "Mavis (session agent)",
+                "verified_at": "2026-11-27",
+                "verification_source": "thread",
+                "reported_by": "Kenneth",
+                "reported_at": "2026-11-27",
+                "reported_basis": "報稱已喺站外查核",
+                "price_independently_verified_by_pipeline": True}
+        base.update(kw)
+        return _rec(**base)
+
     try:
         # A record that names nobody is refused, even though the close agrees.
         F._verified_jump_record = lambda *a, **k: _rec()
@@ -7976,10 +7990,19 @@ def t_verified_jump_provenance() -> None:
                state != "accepted", f"state={state} why={rwhy[:140]}",
                "refused")
 
-        # A record whose close disagrees with the vendor is refused.
-        F._verified_jump_record = lambda *a, **k: _rec(
-            close=180.0, verified_by="Kenneth", verified_at="2026-11-27",
-            verification_source="thread")
+        # A thread record with no reporter is refused: the published trail
+        # has to say whose report it is publishing.
+        F._verified_jump_record = lambda *a, **k: _full(
+            reported_by="", reported_basis="")
+        state, rwhy = F.judge_big_move("hk", "GAP_HK", gap, 112.5)
+        record("jump/a thread record that names no reporter is refused",
+               state != "accepted", f"state={state} why={rwhy[:140]}",
+               "refused")
+
+        # A record whose close disagrees with the vendor is refused. It is a
+        # COMPLETE record here, so it is refused for the mismatch and not for
+        # a missing field.
+        F._verified_jump_record = lambda *a, **k: _full(close=180.0)
         state, rwhy = F.judge_big_move("hk", "GAP_HK", gap, 112.5)
         record("jump/a record that disagrees with the vendor is refused",
                state != "accepted", f"state={state} why={rwhy[:140]}",
@@ -7988,9 +8011,7 @@ def t_verified_jump_provenance() -> None:
         # MUST-FAIL: the reason may not carry a verification of its own. The
         # attribution is published from the fields, so a prose claim could
         # only ever contradict them.
-        F._verified_jump_record = lambda *a, **k: _rec(
-            verified_by="Kenneth", verified_at="2026-11-27",
-            verification_source="thread",
+        F._verified_jump_record = lambda *a, **k: _full(
             reason="真升幅（張三核實）。")
         state, rwhy = F.judge_big_move("hk", "GAP_HK", gap, 112.5)
         record("jump/a reason that claims its own verifier is refused",
@@ -7998,21 +8019,25 @@ def t_verified_jump_provenance() -> None:
                "refused")
 
         # A complete record is accepted, and the PUBLISHED reason is built
-        # from the provenance fields.
-        F._verified_jump_record = lambda *a, **k: _rec(
-            verified_by="Kenneth", verified_at="2026-11-27",
-            verification_source="thread",
-            independently_verified_by_pipeline=False)
+        # from the provenance fields - with the reporter and the verifier
+        # named as the two different roles they are.
+        F._verified_jump_record = lambda *a, **k: _full()
         state, rwhy = F.judge_big_move("hk", "GAP_HK", gap, 112.5)
         record("jump/a complete record is accepted", state == "accepted",
                f"state={state}", "accepted")
         record("jump/the published reason names the verification source",
-               "核實來源：thread" in rwhy, rwhy[:200], "核實來源：thread")
-        record("jump/the published reason names the verifier",
-               "Kenneth" in rwhy, rwhy[:200], "核實人：Kenneth")
-        record("jump/the published reason says the pipeline did not verify it",
-               "pipeline 未獨立重驗" in rwhy, rwhy[:200],
-               "pipeline 未獨立重驗")
+               "核實來源：thread" in rwhy, rwhy[:240], "核實來源：thread")
+        record("jump/the published reason names the REPORTER",
+               "報名人：Kenneth" in rwhy, rwhy[:240], "報名人：Kenneth")
+        record("jump/the published reason names the VERIFIER",
+               "實際核實：Mavis (session agent)" in rwhy, rwhy[:240],
+               "實際核實：Mavis (session agent)")
+        record("jump/Kenneth is the reporter, not the verifier",
+               ("報名人：Kenneth" in rwhy) and ("實際核實：Kenneth" not in rwhy),
+               rwhy[:240], "報名人：Kenneth")
+        record("jump/the published reason says what the pipeline checked",
+               "pipeline 已獨立重驗價格" in rwhy, rwhy[:240],
+               "pipeline 已獨立重驗價格")
     finally:
         F._verified_jump_record = orig
 

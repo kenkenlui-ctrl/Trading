@@ -29,6 +29,14 @@ NARRATIVE_NEW = "2026-09-03"
 # market - it has no session of its own and is never lag-checked.
 SERIES = [
     ("^HSI", "HSI 恒生指數", "hk"),
+    # 2026-11-27: the HK home market, two indices deeper. Futu carries both
+    # and each one MATCHES Yahoo on the session they share - ^HSCE 7,384.94
+    # and HSTECH.HK 3,417.38 - so the same basis test the HSI card uses
+    # applies unchanged. (Yahoo's HSTECH.HK carries only the newest bar,
+    # which is why it needs no fallback today; if it ever lags, the overlap
+    # session is simply the last one Yahoo has.)
+    ("^HSCE", "HSCEI 國企指數", "hk"),
+    ("HSTECH.HK", "HSTECH 恒生科技指數", "hk"),
     ("^GSPC", "S&P 500", "us"),
     ("^N225", "Nikkei 日經", "jp"),
     ("JPY=X", "USD/JPY", "fx"),
@@ -39,11 +47,20 @@ SERIES = [
 # data - the reader saw HSI 21,966 (the 25th) beside signals computed from
 # the 26th. Futu has the settled close (HK.800000), and its close for the
 # OVERLAP session matches Yahoo's to the point, so the two are the same index
-# on the same basis - the same test the tail fill uses on a stock. Only HSI
-# is wired: Futu does not carry the Nikkei ("未知股票 N225") and does not
-# support the US indices at all ("暫不支援美股指數"), so those keep Yahoo's
-# close AND their own date, and the card says which vendor it came from.
-FUTU_INDEX = {"^HSI": ("HK.800000", "hk")}
+# on the same basis - the same test the tail fill uses on a stock.
+#
+# 2026-11-27: Futu also carries the two HK sub-indices, and both clear the
+# same basis test against Yahoo (HSCEI: 7,384.94 on the 25th; HSTECH:
+# 3,417.38 on the 26th), so the HK home market is three indices deep.
+# Futu does NOT carry the Nikkei ("未知股票 N225", and JP.NI225 is unknown
+# too) and does not support the US indices at all ("暫不支援美股指數", and
+# US.SPX / US.DJI / US.IXIC are all unknown), so those keep Yahoo's close
+# AND their own date, and the card says which vendor it came from.
+FUTU_INDEX = {
+    "^HSI": ("HK.800000", "hk"),
+    "^HSCE": ("HK.800100", "hk"),
+    "HSTECH.HK": ("HK.800700", "hk"),
+}
 
 # 2026-10-05: FX is not an exchange series. Yahoo returns a JPY=X bar dated
 # 2026-10-04 — a Sunday, because the FX week opens Sunday evening UTC. Three

@@ -1,13 +1,17 @@
 {
   "_comment": "config/, not data/: this file decides whether a PRICE gets published, so it has to live in the repo - a record that only exists on one machine cannot be checked by the next one. Key: <market>:<safe_name>, the same key the tail manifest uses. The pipeline does NOT take this record's word for it: the vendor's close must match the recorded close (0.5%), and if it does not, the bar is refused - a stale ticker is better than a wrong price.",
-  "_provenance": "A record here is a HUMAN VERIFICATION, and verification_source says where that verification came from. 'thread' means: the named person reported in the working session that they had checked OUTSIDE this site, and this file records that report. It does NOT mean this pipeline measured anything - independently_verified_by_pipeline says whether it did. The reason states the MARKET FACTS only: the attribution published in config/ohlc_tail_futu.json is BUILT from these fields, and a reason that claims a verification of its own is refused rather than published.",
+  "_provenance": "A record here is a HUMAN VERIFICATION, and it keeps the roles that are easy to confuse apart. reported_by is who REPORTED the facts in the working session; verified_by is who actually VERIFIED them; verification_source says where the facts came from; price_independently_verified_by_pipeline says whether the pipeline re-verified the PRICE against a second source on its own. verification_source = 'thread' means the facts came from a report in the working session, so reported_by and reported_basis are both required. The reason states the MARKET FACTS only: the attribution published in config/ohlc_tail_futu.json is BUILT from these fields, and a reason that claims a verification of its own is refused rather than published.",
   "hk:02272_HK": {
     "session": "2026-11-26",
     "close": 188.2,
-    "verified_by": "Kenneth",
+    "verified_by": "Mavis (session agent)",
     "verified_at": "2026-11-27",
     "verification_source": "thread",
-    "independently_verified_by_pipeline": false,
+    "reported_by": "Kenneth",
+    "reported_at": "2026-11-27",
+    "reported_basis": "報稱已喺站外查核",
+    "price_independently_verified_by_pipeline": true,
+    "pipeline_checked": "pipeline 已獨立重驗價格（Futu 對 stored series 嘅重疊日 basis、新 bar 對前收嘅連續性、vendor close 對記錄 close 0.5%），未重查事實敘述",
     "reason": "科拓股份（02272.HK）2026-11-26 真升 67.29%：收 188.2、高 190.6、低 112.5（即前收）、成交 1,829,410 股；2026-06-26 上市，發行價 39.55，7 個交易日累升逾 220%（AI 停車概念）。真升幅，非拆股、非壞 tick。"
   }
 }
