@@ -398,11 +398,13 @@ python3 scripts/build_seo.py 2>&1 | tail -2
 # USD/JPY 142.8) written on 2026-09-03 while the real closes were 24,613 /
 # 157.95 — a 25% error on a site that claims "zero LLM hallucination".
 # This re-fetches the index strip from Yahoo Finance on every build.
-python3 scripts/build_insights_index.py 2>&1 | tail -1
+python3 scripts/build_insights_index.py \
+  --asof-hk "$ASOF_HK" --asof-us "$ASOF_US" --asof-jp "$ASOF_JP" 2>&1 | tail -1
 # Market Radar on the same page. Must run after build_insights_index so the
 # top strip and the cards below it are stamped from the same session — they
 # used to disagree (strip 23,972 vs a hand-typed card reading 18,420).
-python3 scripts/build_insights_radar.py 2>&1 | tail -1
+python3 scripts/build_insights_radar.py \
+  --asof-hk "$ASOF_HK" --asof-us "$ASOF_US" --asof-jp "$ASOF_JP" 2>&1 | tail -1
 # The v2 limit-buy plan moved UP to step 4b: it has to exist BEFORE the
 # pages that quote it are rendered, not after. See the note at step 4b.
 python3 scripts/build_backtest_page.py 2>&1 | tail -1

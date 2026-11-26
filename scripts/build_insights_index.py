@@ -23,13 +23,27 @@ MARK_END = "<!-- INDEX_SNAPSHOT:END -->"
 NARRATIVE_OLD = "September 3rd"
 NARRATIVE_NEW = "2026-09-03"
 
-# yfinance Ticker -> display label
+# yfinance Ticker -> display label -> market key.
+# The market key is the market whose T-1 the card must not fall behind, so a
+# card can say so instead of quietly quoting an older session. "fx" is not a
+# market - it has no session of its own and is never lag-checked.
 SERIES = [
-    ("^HSI", "HSI 恒生指數"),
-    ("^GSPC", "S&P 500"),
-    ("^N225", "Nikkei 日經"),
-    ("JPY=X", "USD/JPY"),
+    ("^HSI", "HSI 恒生指數", "hk"),
+    ("^GSPC", "S&P 500", "us"),
+    ("^N225", "Nikkei 日經", "jp"),
+    ("JPY=X", "USD/JPY", "fx"),
 ]
+
+# 2026-11-27: Yahoo answers the newest HK session with a ROW whose close is
+# NULL, so ^HSI's last settled close was a whole session behind the site's
+# data - the reader saw HSI 21,966 (the 25th) beside signals computed from
+# the 26th. Futu has the settled close (HK.800000), and its close for the
+# OVERLAP session matches Yahoo's to the point, so the two are the same index
+# on the same basis - the same test the tail fill uses on a stock. Only HSI
+# is wired: Futu does not carry the Nikkei ("未知股票 N225") and does not
+# support the US indices at all ("暫不支援美股指數"), so those keep Yahoo's
+# close AND their own date, and the card says which vendor it came from.
+FUTU_INDEX = {"^HSI": ("HK.800000", "hk")}
 
 # 2026-10-05: FX is not an exchange series. Yahoo returns a JPY=X bar dated
 # 2026-10-04 — a Sunday, because the FX week opens Sunday evening UTC. Three
@@ -41,13 +55,100 @@ SERIES = [
 FX_SYMBOLS = {"JPY=X"}
 
 
-def fetch() -> tuple[list[tuple[str, float, str]], str | None]:
+def lag_note(day: str | None, target: str | None) -> str:
+    """How the quoted session compares with the market's own published session.
+
+    Both directions matter. A card that quotes an OLDER session than the
+    market it describes is the defect this whole change exists to remove. A
+    card that quotes a NEWER one means the market closed a session the
+    site's data has not caught up with yet - also worth saying, because the
+    reader is looking at an index and signals side by side.
+    """
+    if not day or not target:
+        return ""
+    if day < target:
+        return " · 慢於本站數據"
+    if day > target:
+        return " · 快於本站數據"
+    return ""
+
+
+def futu_index_bars(code: str, from_day: str, to_day: str) -> list[dict]:
+    """Futu's daily closes for an index code: [{"date","close"}], oldest first.
+
+    Returns [] on any failure - a missing second vendor is not a reason to
+    break the build, it is a reason to keep the first vendor's number.
+    """
+    try:
+        import socket
+        from datetime import date as _date, timedelta as _td
+        probe = socket.socket()
+        probe.settimeout(2)
+        try:
+            probe.connect(("127.0.0.1", 11111))
+        finally:
+            probe.close()
+        import sys as _sys
+        _sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from fill_ohlc_tail_futu import futu_daily
+        from futu import OpenQuoteContext
+        start = (_date.fromisoformat(from_day) - _td(days=14)).isoformat()
+        ctx = OpenQuoteContext(host="127.0.0.1", port=11111)
+        try:
+            bars, _bad = futu_daily(ctx, code, start, to_day)
+        finally:
+            ctx.close()
+        out = []
+        for b in bars:
+            try:
+                out.append({"date": str(b["date"]), "close": float(b["close"])})
+            except Exception:
+                continue
+        out.sort(key=lambda x: x["date"])
+        return out
+    except Exception:
+        return []
+
+
+def basis_verified_index_close(code: str, y_day: str, y_close: float,
+                               target_day: str):
+    """Futu's newest close for an index - but only if the two vendors agree on
+    the session they SHARE.
+
+    2026-11-27: the first version compared Futu's NEWEST bar against Yahoo's
+    OLDER bar. The diff was then the day's move (260.87 points on the HSI),
+    the tolerance was 10.98, and the check always failed - so the fallback was
+    dead code and the strip stayed a session behind the site's own data.
+
+    A basis has to be tested where two series overlap. Futu's bar dated
+    y_day must equal Yahoo's close for y_day; only then is Futu's newer bar
+    accepted as the same index on the same basis.
+
+    Returns (close, day) or None.
+    """
+    bars = futu_index_bars(code, y_day, target_day)
+    if not bars:
+        return None
+    overlap = next((b for b in bars if b["date"] == y_day), None)
+    if overlap is None:
+        return None
+    if abs(overlap["close"] - y_close) > max(0.5, abs(y_close) * 0.0005):
+        return None
+    newest = bars[-1]
+    if newest["date"] <= y_day:
+        return None
+    return float(newest["close"]), str(newest["date"])
+
+
+def fetch(targets):
     import yfinance as yf
     import pandas as pd
 
-    out: list[tuple[str, float, str]] = []
-    equity_days: list[str] = []
-    for sym, label in SERIES:
+    out = []
+    equity_days = []
+    for sym, label, mkt in SERIES:
+        y_close = None
+        y_day = None
         try:
             d = yf.Ticker(sym).history(period="1mo", auto_adjust=True)
             if d is None or d.empty:
@@ -57,15 +158,36 @@ def fetch() -> tuple[list[tuple[str, float, str]], str | None]:
                 d = d[[ts.weekday() < 5 for ts in d.index]]
                 if d.empty:
                     continue
+            # 2026-11-27: Yahoo sometimes answers with a row whose close is
+            # NULL. Taking the last row blindly published "nan" as an index
+            # level, so unusable rows are dropped and the last SETTLED close
+            # wins.
+            d = d[d["Close"].notna()]
+            if d.empty:
+                continue
             row = d.iloc[-1]
-            day = d.index[-1].strftime("%Y-%m-%d")
-            out.append((label, float(row["Close"]), day))
-            if sym not in FX_SYMBOLS:
-                equity_days.append(day)
+            y_day = d.index[-1].strftime("%Y-%m-%d")
+            y_close = float(row["Close"])
         except Exception:
             continue
-    # Strip-level date = the session the equity indices actually closed on.
-    asof = max(set(equity_days), key=equity_days.count) if equity_days else None
+        close, day, src = y_close, y_day, "Yahoo Finance"
+        target = targets.get(mkt)
+        code = FUTU_INDEX.get(sym)
+        if code and target and y_day < target:
+            got = basis_verified_index_close(code[0], y_day, y_close, target)
+            if got:
+                close, day, src = got[0], got[1], "Futu"
+        out.append({
+            "label": label, "val": close, "day": day, "src": src,
+            "target": target, "lag": lag_note(day, target),
+        })
+        if sym not in FX_SYMBOLS:
+            equity_days.append(day)
+    # The strip date is the NEWEST session quoted, not the most common one.
+    # The three markets have three calendars; the most common session was
+    # the one two vendors agreed on, which left the freshest card looking
+    # like it lagged the page. Every card carries its own date anyway.
+    asof = max(equity_days) if equity_days else None
     return out, asof
 
 
@@ -77,15 +199,23 @@ def build_strip(rows, asof) -> str:
             "為免顯示過時或臆造數字，此處留空）。</div>\n" + MARK_END
         )
     cards = []
-    for label, val, day in rows:
+    for r in rows:
+        label, val, day, src = r["label"], r["val"], r["day"], r["src"]
         if label == "USD/JPY":
             shown = f"{val:,.1f}"
         else:
             shown = f"{val:,.0f}"
+        # A card that does not quote the market's own session has to say
+        # so. The reader must never see a stale index sitting next to fresher
+        # signals and read it as current.
+        lag = r.get("lag") or ""
         cards.append(
             f'<div class="idx-card"><div class="idx-name">{label}</div>'
             f'<div class="idx-val">{shown}</div>'
-            f'<div class="idx-asof">{day} 收市</div></div>'
+            f'<div class="idx-asof">{day} 收市'
+            + (f' · {src}' if src != "Yahoo Finance" else "")
+            + lag
+            + '</div></div>'
         )
     return (
         f"{MARK_START}\n"
@@ -97,18 +227,25 @@ def build_strip(rows, asof) -> str:
         + "".join(cards)
         + "</div>"
         f'<div style="font-size:0.72rem;opacity:0.55;margin-top:10px">'
-        f"數據源 Yahoo Finance · 最後更新 {asof} · 每次 build 自動重取</div>"
+        f"數據源 {' · '.join(sorted({r['src'] for r in rows}))} · 最後更新 {asof} · 每次 build 自動重取</div>"
         "</div>\n" + MARK_END
     )
 
 
 def main() -> None:
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--asof-hk")
+    ap.add_argument("--asof-us")
+    ap.add_argument("--asof-jp")
+    args = ap.parse_args()
+    targets = {"hk": args.asof_hk, "us": args.asof_us, "jp": args.asof_jp}
     if not PAGE.exists():
         print("insights.html not found, skip")
         return
     html = PAGE.read_text(encoding="utf-8", errors="ignore")
 
-    rows, asof = fetch()
+    rows, asof = fetch(targets)
     # 2026-10-05: fail loudly rather than publish a non-trading day. A weekend
     # asof means an upstream series leaked an FX/Future-session bar into an
     # equity label again — the exact failure this strip was built to prevent.

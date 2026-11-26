@@ -201,6 +201,80 @@ def basis_ok(stored_close: float, vendor_close: float) -> tuple[bool, str]:
     return ok, f"stored={stored_close} futu={vendor_close} diff={diff:.4f} ({pct:.3f}%)"
 
 
+def _verified_jump_record(mkt: str, safe: str, session: str) -> dict | None:
+    """The tracked record of a jump a human verified as real.
+
+    config/, not data/: a provenance record that only exists on one machine
+    cannot be checked by the next one, and this one decides whether a price
+    gets published.
+    """
+    path = REPO / "config" / "verified_jumps.json"
+    try:
+        rec = json.loads(path.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+    entry = rec.get(f"{mkt}:{safe}")
+    if not isinstance(entry, dict):
+        return None
+    if str(entry.get("session") or "") != str(session):
+        return None
+    return entry
+
+
+def judge_big_move(mkt: str, safe: str, bar: dict, prev_close: float) -> tuple[str, str]:
+    """Is a move this big a real session, or a wrong series?
+
+    Two doors, and the vendor's word is not one of them.
+
+    1. CONTINUITY. The new bar's range must CONTAIN the previous close
+       (low <= prev_close <= high): a real session traded through the level
+       the market was at yesterday. A wrong series (another security), a
+       scale error (10x) and a split all put the new bar's whole range on
+       the other side of the old close - and the basis check cannot catch
+       them, because they agree on the OVERLAP session. 02272.HK on
+       2026-11-26: O 117.0 H 190.6 L 112.5 C 188.2 - it traded back to the
+       old close, so it is the same stock on a wild day (科拓股份, +67.29%).
+
+    2. A HUMAN CHECK, recorded. config/verified_jumps.json is tracked, so the
+       next machine can read what was verified and why. It names the close
+       that was verified; the vendor's close must MATCH it or the record was
+       wrong and the bar is refused. This is the door for a genuine gap-up,
+       where the session never traded back to the old close and continuity
+       cannot speak either way.
+
+    Returns (state, reason): "accepted" plus why, or why it was not.
+    """
+    lo = float(bar.get("low") or bar.get("close") or 0)
+    hi = float(bar.get("high") or bar.get("close") or 0)
+    op = float(bar.get("open") or bar.get("close") or 0)
+    cl = float(bar.get("close") or 0)
+    vol = float(bar.get("volume") or 0)
+    continuity = lo <= prev_close <= hi
+    coherent = hi >= max(op, cl) and lo <= min(op, cl)
+    rec = _verified_jump_record(mkt, safe, str(bar.get("date") or ""))
+    if rec:
+        try:
+            want = float(rec.get("close"))
+        except Exception:
+            return "the verified-jump record cannot be read", ""
+        if abs(cl - want) > max(0.02, want * 0.005):
+            return ("the verified-jump record disagrees with the vendor "
+                    f"(recorded {want}, vendor {cl})"), ""
+        why = str(rec.get("reason") or "verified by hand")
+        if continuity:
+            return "accepted", (why + "；新 bar 低位 " + str(lo) + " 觸及前收 "
+                                + str(prev_close) + "，session 連續")
+        return "accepted", (why + "；人手核實嘅真升幅（新 bar 範圍唔含前收，屬跳空）")
+    if continuity and coherent and vol > 0:
+        return "accepted", ("新 bar 範圍含前收 " + str(prev_close) + "（低位 "
+                            + str(lo) + "）且有成交 — 同一隻股嘅真 session")
+    if continuity and coherent:
+        return ("continuity holds but the bar has no turnover - needs a "
+                "verified-jump record"), ""
+    return ("no continuity and no verified-jump record "
+            f"(low {lo} vs prev close {prev_close})"), ""
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--asof", required=True, help="target session YYYY-MM-DD")
@@ -341,9 +415,12 @@ def main() -> int:
                 prev_close = float(rows[-1]["close"])
                 jump = (new_bars[0]["close"] - prev_close) / prev_close * 100
                 if abs(jump) > MAX_JUMP_PCT:
-                    refused.append((tk, f"first new bar moves {jump:+.1f}% from the stored "
-                                        f"close {prev_close} — refusing (wrong series?)"))
-                    continue
+                    state, why = judge_big_move(mkt, safe, new_bars[0], prev_close)
+                    if state != "accepted":
+                        refused.append((tk, f"first new bar moves {jump:+.1f}% from the stored "
+                                            f"close {prev_close} — refusing ({state})"))
+                        continue
+                    print(f"  ! {tk}: {jump:+.1f}% move ACCEPTED — {why}")
                 if abs(jump) > WARN_JUMP_PCT:
                     print(f"  ! {tk}: first new bar moves {jump:+.1f}% (check)")
 

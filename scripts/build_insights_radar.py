@@ -58,6 +58,19 @@ except Exception:  # pragma: no cover - never break the build over a guard
             "name": tj.get("name") or "",
         }
 
+# 2026-11-27: the index strip above the radar and the radar cards have to
+# read the SAME session, so there is one implementation of the Futu fallback
+# and both call it. The basis test lives with it.
+try:
+    from build_insights_index import (FUTU_INDEX, basis_verified_index_close,
+                                     lag_note)
+except Exception:  # pragma: no cover - never break the build over a guard
+    FUTU_INDEX = {}
+    def basis_verified_index_close(code, y_day, y_close, target_day):
+        return None
+    def lag_note(day, target):
+        return ""
+
 MARK_START = "<!-- RADAR:START -->"
 MARK_END = "<!-- RADAR:END -->"
 
@@ -186,7 +199,7 @@ def market_stats(mkey: str) -> dict:
     }
 
 
-def fetch_indices() -> dict:
+def fetch_indices(targets=None) -> dict:
     import warnings
     warnings.filterwarnings("ignore")
     import yfinance as yf
@@ -207,9 +220,33 @@ def fetch_indices() -> dict:
                 d = d[[ts.weekday() < 5 for ts in d.index]]
                 if d.empty:
                     continue
+            # 2026-11-27: Yahoo can answer with a row whose close is NULL.
+            # Taking the last row blindly published "nan" as an index level,
+            # so unusable rows are dropped and the last SETTLED close wins.
+            d = d[d["Close"].notna()]
+            if d.empty:
+                continue
+            y_val = float(d["Close"].iloc[-1])
+            y_day = d.index[-1].strftime("%Y-%m-%d")
+            val, day, src = y_val, y_day, "Yahoo Finance"
+            # 2026-11-27: Yahoo's newest HSI bar is a session behind the
+            # site's own data, so the radar quoted the previous session
+            # while the signals on the same page came from the newest one.
+            # Futu has the settled close, and its close for the OVERLAP
+            # session matches Yahoo's - the same basis test the tail fill
+            # uses on a stock. Only HSI is wired: Futu does not carry the
+            # Nikkei and does not support the US indices, so those keep
+            # Yahoo's close AND their own date, and the card says so.
+            code = FUTU_INDEX.get(sym)
+            if code and targets and targets.get(code[1]) and y_day < targets[code[1]]:
+                got = basis_verified_index_close(code[0], y_day, y_val, targets[code[1]])
+                if got:
+                    val, day, src = got[0], got[1], "Futu"
             out[key] = {
-                "val": float(d["Close"].iloc[-1]),
-                "day": d.index[-1].strftime("%Y-%m-%d"),
+                "val": val,
+                "day": day,
+                "src": src,
+                "target": targets.get(code[1]) if code else None,
             }
             if key == "USDJPY" and len(d) >= 6:
                 out["JPY5"] = (float(d["Close"].iloc[-1] / d["Close"].iloc[-6] - 1) * 100)
@@ -262,6 +299,20 @@ def fmt(v: float, dp: int = 0) -> str:
     return f"{v:,.{dp}f}"
 
 
+def _idx_sub(rec: dict | None, target: str | None = None) -> str:
+    """The session a card's number belongs to, its vendor when that vendor is
+    not the default one, and an explicit note when the number is older than
+    the market's own session - a stale index next to fresher signals must
+    never read as current.
+    """
+    if not rec:
+        return ""
+    day = rec.get("day", "")
+    src = rec.get("src", "")
+    s = f"{day} · {src}" if src and src != "Yahoo Finance" else day
+    return s + lag_note(day, target)
+
+
 def _metric(key: str, val: str, color: str = "", sub: str = "") -> str:
     style = f' style="color: var(--{color})"' if color else ""
     s = f'<div class="metric"><span class="key">{key}</span><span class="val"{style}>{val}</span>'
@@ -270,7 +321,9 @@ def _metric(key: str, val: str, color: str = "", sub: str = "") -> str:
     return s + "</div>"
 
 
-def build_radar(idx: dict, st: dict, asof: str, vhsi_box: dict | None = None) -> str:
+def build_radar(idx: dict, st: dict, asof: str, vhsi_box: dict | None = None,
+                 targets: dict | None = None) -> str:
+    targets = targets or {}
     cards = []
 
     # ---- Hong Kong ----
@@ -278,13 +331,16 @@ def build_radar(idx: dict, st: dict, asof: str, vhsi_box: dict | None = None) ->
     badge, bcls = PHASE_BADGE.get(hk["phase"], ("—", ""))
     vhsi = vhsi_box or {}
     vhsi_val = vhsi.get("val")
-    # Only quote VHSI if its bar is the same session as everything else —
-    # a lagging feed must show a gap, not a plausible wrong number.
-    vhsi_ok = vhsi_val is not None and vhsi.get("day") == asof
+    # Only quote VHSI if its bar is the same session as everything else -
+    # a lagging feed must show a gap, not a plausible wrong number. VHSI is
+    # a HK index, so it is gated against the HK session specifically, not
+    # against a page-level date that belongs to a different calendar.
+    vhsi_session = targets.get("hk") or asof
+    vhsi_ok = vhsi_val is not None and vhsi.get("day") == vhsi_session
     hk_metrics = [
         _metric("HSI Close", fmt(idx["HSI"]["val"]) if "HSI" in idx else "—",
                 "bear" if hk["phase"] == "downtrend_active" else "bull",
-                idx.get("HSI", {}).get("day", "")),
+                _idx_sub(idx.get("HSI"), targets.get("hk"))),
         _metric("Signal Count", f"BUY {hk['buy']} / SELL {hk['sell']}",
                 "bull" if hk["buy"] >= hk["sell"] else "bear"),
         _metric("Avg R:R", f"{hk['avg_rr']:.2f}" if hk["avg_rr"] else "—"),
@@ -305,7 +361,7 @@ def build_radar(idx: dict, st: dict, asof: str, vhsi_box: dict | None = None) ->
     vix_col = "bull" if vix is not None and vix < 20 else ("amber" if vix is not None else "")
     us_metrics = [
         _metric("SPX Close", fmt(idx["SPX"]["val"]) if "SPX" in idx else "—",
-                "bull", idx.get("SPX", {}).get("day", "")),
+                "bull", _idx_sub(idx.get("SPX"), targets.get("us"))),
         _metric("Signal Count", f"BUY {us['buy']} / SELL {us['sell']}",
                 "bull" if us["buy"] >= us["sell"] else "bear"),
         _metric("Avg R:R", f"{us['avg_rr']:.2f}" if us["avg_rr"] else "—"),
@@ -333,7 +389,7 @@ def build_radar(idx: dict, st: dict, asof: str, vhsi_box: dict | None = None) ->
     jp_metrics = [
         _metric("NKY Close", fmt(idx["NKY"]["val"]) if "NKY" in idx else "—",
                 "bear" if jp["phase"] == "downtrend_active" else "bull",
-                idx.get("NKY", {}).get("day", "")),
+                _idx_sub(idx.get("NKY"), targets.get("jp"))),
         _metric("Signal Count", f"BUY {jp['buy']} / SELL {jp['sell']}",
                 "bull" if jp["buy"] >= jp["sell"] else "bear"),
         _metric("Avg R:R", f"{jp['avg_rr']:.2f}" if jp["avg_rr"] else "—"),
@@ -346,9 +402,15 @@ def build_radar(idx: dict, st: dict, asof: str, vhsi_box: dict | None = None) ->
         f'<span class="regime {bcls}">{badge}</span>' + "".join(jp_metrics) + "</div>"
     )
 
+    # The footer names the vendors the cards actually used. When the HSI
+    # came from Futu, a footer that still said "Yahoo Finance" would be
+    # wrong about where the number on the page came from.
+    srcs = sorted({v.get("src", "Yahoo Finance") for v in idx.values()
+                   if isinstance(v, dict) and v.get("src")})
+    idx_src = " / ".join(srcs) if srcs else "Yahoo Finance"
     foot = (
         f'<div style="grid-column:1/-1;font-size:0.72rem;opacity:0.55;margin-top:4px">'
-        f"指數 · Yahoo Finance ｜ VHSI · J.P. Morgan 公開圖表 API ｜ 訊號 / R:R / 市場闊度 / 成交量 · 本站 T-1 快照 ｜ "
+        f"指數 · {idx_src} ｜ VHSI · J.P. Morgan 公開圖表 API ｜ 訊號 / R:R / 市場闊度 / 成交量 · 本站 T-1 快照 ｜ "
         f"最後更新 {asof} · 每次 build 自動重取</div>"
     )
     return (
@@ -358,25 +420,37 @@ def build_radar(idx: dict, st: dict, asof: str, vhsi_box: dict | None = None) ->
 
 
 def main() -> None:
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--asof-hk")
+    ap.add_argument("--asof-us")
+    ap.add_argument("--asof-jp")
+    args = ap.parse_args()
+    targets = {"hk": args.asof_hk, "us": args.asof_us, "jp": args.asof_jp}
+
     if not PAGE.exists():
         print("insights.html not found, skip")
         return
     html = PAGE.read_text(encoding="utf-8", errors="ignore")
 
-    idx = fetch_indices()
+    idx = fetch_indices(targets)
     st = {k: market_stats(k) for k in MARKETS}
 
     days = [v["day"] for k, v in idx.items() if k in ("HSI", "SPX", "NKY")]
     if not days:
         print("! no index data — leaving Market Radar untouched rather than blanking it")
         return
-    asof = max(set(days), key=days.count)
+    # The NEWEST session quoted, not the most common one. The three markets
+    # have three calendars: picking the most common session left the freshest
+    # card looking stale, and it also gated a perfectly good VHSI bar out of
+    # the page (the feed is one session ahead of the old pick).
+    asof = max(days)
     if date.fromisoformat(asof).weekday() >= 5:
         print(f"! refusing to stamp non-trading day asof={asof}")
         return
 
     vhsi_box = fetch_vhsi()
-    radar = build_radar(idx, st, asof, vhsi_box)
+    radar = build_radar(idx, st, asof, vhsi_box, targets=targets)
 
     if MARK_START in html:
         html = re.sub(
