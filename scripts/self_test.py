@@ -7911,6 +7911,112 @@ def t_every_indexable_page_declares_one_canonical() -> None:
            not dotted, f"{dotted[:3]}")
 
 
+def t_verified_jump_provenance() -> None:
+    """A jump the pipeline lets through has to say who verified it.
+
+    2026-11-27. The record for 02272.HK's +67.29% session read "Kenneth
+    2026-11-27 核實" in prose. That is a claim about WHO checked a price, and
+    the only thing behind it was a line of prose anybody could edit into a
+    different claim. The attribution is now fields - who, when, where the
+    verification came from, and whether the pipeline measured anything itself
+    - and the published reason is BUILT from them. A record that names no
+    verifier is refused rather than published, and a record whose own reason
+    claims a verification the fields do not back is refused too.
+    """
+    sys.path.insert(0, str(REPO / "scripts"))
+    import fill_ohlc_tail_futu as F
+
+    # The file itself: every record names a verifier and a source.
+    rec, ok, why = {}, True, ""
+    try:
+        rec = json.loads((REPO / "config" / "verified_jumps.json")
+                         .read_text(encoding="utf-8"))
+    except Exception as e:
+        ok, why = False, str(e)
+    record("jump/the verified-jump record file is readable", ok, why)
+    entries = {k: v for k, v in (rec or {}).items() if not k.startswith("_")}
+    unnamed = [k for k, v in entries.items()
+               if not str((v or {}).get("verified_by") or "").strip()
+               or not str((v or {}).get("verification_source") or "").strip()]
+    record("jump/every record names who verified it and where from",
+           not unnamed,
+           f"{len(entries)} record(s); unnamed: {unnamed}",
+           f"{len(entries)} record(s), all named")
+
+    # A real +67% session that traded back to the old close: continuity alone
+    # lets it through. This is 02272.HK's 2026-11-26 bar shape.
+    bar = {"date": "2026-11-26", "open": 117.0, "high": 190.6, "low": 112.5,
+           "close": 188.2, "volume": 1829410}
+    state, rwhy = F.judge_big_move("hk", "CONTINUITY_HK", bar, 112.5)
+    record("jump/continuity alone accepts a session that traded back to the old close",
+           state == "accepted", f"state={state} why={rwhy[:140]}",
+           "accepted on continuity alone")
+
+    # A genuine gap-up: the new bar never trades back to the old close, so
+    # continuity cannot speak and only a recorded verification can.
+    gap = {"date": "2026-11-26", "open": 150.0, "high": 200.0, "low": 145.0,
+           "close": 190.0, "volume": 500000}
+    state, rwhy = F.judge_big_move("hk", "GAP_HK", gap, 112.5)
+    record("jump/a gap-up with no record is refused", state != "accepted",
+           f"state={state}", "refused without a record")
+
+    orig = F._verified_jump_record
+
+    def _rec(**kw):
+        base = {"session": "2026-11-26", "close": 190.0,
+                "reason": "真升幅，非拆股、非壞 tick。"}
+        base.update(kw)
+        return base
+
+    try:
+        # A record that names nobody is refused, even though the close agrees.
+        F._verified_jump_record = lambda *a, **k: _rec()
+        state, rwhy = F.judge_big_move("hk", "GAP_HK", gap, 112.5)
+        record("jump/a record that names no verifier is refused",
+               state != "accepted", f"state={state} why={rwhy[:140]}",
+               "refused")
+
+        # A record whose close disagrees with the vendor is refused.
+        F._verified_jump_record = lambda *a, **k: _rec(
+            close=180.0, verified_by="Kenneth", verified_at="2026-11-27",
+            verification_source="thread")
+        state, rwhy = F.judge_big_move("hk", "GAP_HK", gap, 112.5)
+        record("jump/a record that disagrees with the vendor is refused",
+               state != "accepted", f"state={state} why={rwhy[:140]}",
+               "refused")
+
+        # MUST-FAIL: the reason may not carry a verification of its own. The
+        # attribution is published from the fields, so a prose claim could
+        # only ever contradict them.
+        F._verified_jump_record = lambda *a, **k: _rec(
+            verified_by="Kenneth", verified_at="2026-11-27",
+            verification_source="thread",
+            reason="真升幅（張三核實）。")
+        state, rwhy = F.judge_big_move("hk", "GAP_HK", gap, 112.5)
+        record("jump/a reason that claims its own verifier is refused",
+               state != "accepted", f"state={state} why={rwhy[:140]}",
+               "refused")
+
+        # A complete record is accepted, and the PUBLISHED reason is built
+        # from the provenance fields.
+        F._verified_jump_record = lambda *a, **k: _rec(
+            verified_by="Kenneth", verified_at="2026-11-27",
+            verification_source="thread",
+            independently_verified_by_pipeline=False)
+        state, rwhy = F.judge_big_move("hk", "GAP_HK", gap, 112.5)
+        record("jump/a complete record is accepted", state == "accepted",
+               f"state={state}", "accepted")
+        record("jump/the published reason names the verification source",
+               "核實來源：thread" in rwhy, rwhy[:200], "核實來源：thread")
+        record("jump/the published reason names the verifier",
+               "Kenneth" in rwhy, rwhy[:200], "核實人：Kenneth")
+        record("jump/the published reason says the pipeline did not verify it",
+               "pipeline 未獨立重驗" in rwhy, rwhy[:200],
+               "pipeline 未獨立重驗")
+    finally:
+        F._verified_jump_record = orig
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--json", action="store_true")
@@ -7921,7 +8027,8 @@ def main() -> int:
     for fn in (t_quote_never_zero, t_badge_is_data_driven, t_no_zero_prices,
                t_badges_agree, t_restamp_idempotent, t_sitemap_guard, t_v2_bars_fresh,
                t_no_retired_jp_claims,
-               t_glitch_mask, t_css_cachebuster, t_no_retired_v1_claims,
+               t_glitch_mask, t_verified_jump_provenance,
+               t_css_cachebuster, t_no_retired_v1_claims,
                t_candles_have_prices, t_track_record_page,
                t_short_settlement_arithmetic,
                t_no_ai_engine_claim,

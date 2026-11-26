@@ -201,6 +201,17 @@ def basis_ok(stored_close: float, vendor_close: float) -> tuple[bool, str]:
     return ok, f"stored={stored_close} futu={vendor_close} diff={diff:.4f} ({pct:.3f}%)"
 
 
+# 2026-11-27: the words a record's OWN reason may not contain. The
+# attribution of a verification is published from the record's FIELDS
+# (verified_by / verification_source / independently_verified_by_pipeline),
+# so the reason states the market facts only. A reason that names its own
+# verifier could contradict the fields - and then the published trail would
+# say two different things about who checked the price. Prose is the one part
+# of the record somebody can edit into a different story, so it is not
+# allowed to carry the claim at all.
+_VERIFICATION_WORDS = ("核實", "核對", "核過", "人手", "獨立重驗", "verified by")
+
+
 def _verified_jump_record(mkt: str, safe: str, session: str) -> dict | None:
     """The tracked record of a jump a human verified as real.
 
@@ -242,6 +253,12 @@ def judge_big_move(mkt: str, safe: str, bar: dict, prev_close: float) -> tuple[s
        where the session never traded back to the old close and continuity
        cannot speak either way.
 
+       It also has to say WHO verified it and WHERE that verification came
+       from (verified_by / verification_source). The reason that gets
+       published is built from those fields, so the trail cannot end up
+       claiming a verification the record does not actually name, and a
+       record without them is refused rather than published.
+
     Returns (state, reason): "accepted" plus why, or why it was not.
     """
     lo = float(bar.get("low") or bar.get("close") or 0)
@@ -253,6 +270,17 @@ def judge_big_move(mkt: str, safe: str, bar: dict, prev_close: float) -> tuple[s
     coherent = hi >= max(op, cl) and lo <= min(op, cl)
     rec = _verified_jump_record(mkt, safe, str(bar.get("date") or ""))
     if rec:
+        who = str(rec.get("verified_by") or "").strip()
+        src = str(rec.get("verification_source") or "").strip()
+        when = str(rec.get("verified_at") or "").strip()
+        if not who or not src:
+            # 2026-11-27: a record that does not say WHO verified it and
+            # WHERE that verification came from cannot be published as one.
+            # The provenance is the whole point of the record; a prose claim
+            # the record cannot name is the exact failure it exists to
+            # prevent. So the record has to carry it as fields.
+            return ("the verified-jump record does not say who verified it "
+                    "or where that verification came from"), ""
         try:
             want = float(rec.get("close"))
         except Exception:
@@ -260,7 +288,30 @@ def judge_big_move(mkt: str, safe: str, bar: dict, prev_close: float) -> tuple[s
         if abs(cl - want) > max(0.02, want * 0.005):
             return ("the verified-jump record disagrees with the vendor "
                     f"(recorded {want}, vendor {cl})"), ""
-        why = str(rec.get("reason") or "verified by hand")
+        why = str(rec.get("reason") or "")
+        # 2026-11-27: the reason states the MARKET FACTS only. If it also
+        # claims a verification of its own, the record makes a claim the
+        # fields do not back - two statements about who checked what is the
+        # exact failure this record exists to prevent.
+        for w in _VERIFICATION_WORDS:
+            if w in why:
+                return ("the record's reason claims a verification of its own "
+                        f"(found '{w}'); state the market facts only - who "
+                        "verified it and where that verification came from "
+                        "are published from the record's fields"), ""
+        if not why:
+            return "the verified-jump record states no reason", ""
+        # 2026-11-27: the provenance is BUILT from the record's fields, not
+        # from its prose, so it cannot be edited into a different claim than
+        # the record makes. "thread" means the named person reported in the
+        # working session that they had checked outside this site; it does
+        # NOT mean this pipeline measured anything.
+        indep = bool(rec.get("independently_verified_by_pipeline"))
+        prov = (f"（核實來源：{src}；核實人：{who}"
+                + (f" {when}" if when else "")
+                + ("；pipeline 已獨立重驗" if indep else "；pipeline 未獨立重驗")
+                + "）")
+        why = why.rstrip().rstrip("。") + "。" + prov
         if continuity:
             return "accepted", (why + "；新 bar 低位 " + str(lo) + " 觸及前收 "
                                 + str(prev_close) + "，session 連續")
