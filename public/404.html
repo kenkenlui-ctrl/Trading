@@ -108,6 +108,62 @@ a:hover { color: var(--fg); }
 .site-footer .row { display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--sp-4); align-items: center; }
 .site-footer a { color: var(--fg-2); }
 .site-footer a:hover { color: var(--fg); }
+/* 2026-11-27: MOBILE NAV (copied from /static/leeks.css)
+   This page carries its own inline stylesheet and does not load
+   /static/leeks.css, so leeks.css's mobile rules never applied to it: at
+   390px the desktop nav (913px of links) stayed on screen and the page
+   scrolled sideways, while the mobile bottom bar - whose markup is already
+   in this file - had no CSS to style it at all. The rules below are
+   leeks.css's own, unchanged. */
+@media (max-width: 768px) {
+  .nav { display: none !important; }
+  .mobile-bottom-nav {
+    display: flex; position: fixed; bottom: 0; left: 0; right: 0;
+    background: var(--panel); border-top: 1px solid var(--border);
+    z-index: 50; padding: 6px 0 calc(env(safe-area-inset-bottom, 0) + 6px);
+    justify-content: space-around;
+  }
+  .mobile-bottom-nav a {
+    flex: 1; display: flex; flex-direction: column; align-items: center;
+    padding: 6px 4px; color: var(--fg-2); text-decoration: none; font-size: 0.65rem;
+    font-family: var(--font-mono);
+  }
+  .mobile-bottom-nav a.active { color: var(--blue); }
+  .mobile-bottom-nav a svg { width: 20px; height: 20px; margin-bottom: 2px; }
+  main { padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
+  footer { padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px)); }
+}
+@media (min-width: 769px) {
+  .mobile-bottom-nav { display: none !important; }
+}
+.mobile-bottom-nav .mob-more { position: relative; flex: 1; }
+.mobile-bottom-nav .mob-more > summary {
+  list-style: none;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2px; padding: 6px 4px; color: var(--fg-2);
+  cursor: pointer; min-height: 44px;
+}
+.mobile-bottom-nav .mob-more > summary::-webkit-details-marker { display: none; }
+.mobile-bottom-nav .mob-more > summary svg { width: 20px; height: 20px; }
+.mobile-bottom-nav .mob-more[open] > summary { color: var(--blue); }
+.mobile-bottom-nav .mob-more-panel {
+  position: fixed; left: 8px; right: 8px;
+  bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  background: var(--panel); border: 1px solid var(--border);
+  border-radius: 12px; padding: 6px; display: grid; gap: 2px;
+  box-shadow: 0 12px 32px rgba(0,0,0,.35); z-index: 1001;
+}
+.mobile-bottom-nav .mob-more-panel a {
+  display: block; padding: 12px 14px; font-size: 15px; color: var(--fg);
+  border-radius: 8px; text-decoration: none;
+}
+.mobile-bottom-nav .mob-more-panel a:hover,
+.mobile-bottom-nav .mob-more-panel a:focus { background: var(--panel-2, rgba(255,255,255,.04)); }
+@media (min-width: 769px) {
+  .mobile-bottom-nav .mob-more-panel { display: none; }
+}
+.mono { font-family: var(--font-mono); }
+.text-dim { color: var(--dim); }
 </style>
 <script>
 (function(){
