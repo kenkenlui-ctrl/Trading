@@ -213,6 +213,19 @@ def main() -> int:
     ap.add_argument("--markets", default="hk")
     ap.add_argument("--tickers", help="comma list to limit the run")
     ap.add_argument("--dry-run", action="store_true")
+    # 2026-11-27: Futu allows 60 history requests per 30 seconds. One request
+    # per ticker with no pacing walks straight into that limit and loses the
+    # rest of the market - 399 refusals in one run on 2026-11-27. The pause
+    # keeps the run inside the window instead of failing most of it, so a
+    # refresh can finish the tail on its own.
+    ap.add_argument("--batch-size", type=int, default=25,
+                    help="requests between pauses (Futu allows 60 per 30s)")
+    ap.add_argument("--pause", type=int, default=20,
+                    help="seconds to pause between batches")
+    ap.add_argument("--check-floor", action="store_true",
+                    help="judge each market on the FINAL state of its series "
+                         "and refuse below the floor - run this on the LAST "
+                         "pass, not the first")
     a = ap.parse_args()
 
     only = {t.strip() for t in a.tickers.split(",")} if a.tickers else None
@@ -249,6 +262,8 @@ def main() -> int:
 
         patched, skipped, refused, rejected = [], [], [], []
         quarantined: list = []
+        import time
+        n_req = 0
         for mkt in [m.strip() for m in a.markets.split(",") if m.strip()]:
             mkt_asof = getattr(a, f"asof_{mkt}", None) or a.asof
             upath, out_dir = markets()[mkt]
@@ -276,6 +291,12 @@ def main() -> int:
                 except Exception as e:
                     refused.append((tk, f"cannot map to a Futu code: {e}"))
                     continue
+                # Futu allows 60 history requests per 30 seconds. The pause
+                # keeps this run inside the window; without it most of the
+                # market is lost to the rate limiter.
+                n_req += 1
+                if a.batch_size > 0 and n_req % a.batch_size == 0:
+                    time.sleep(a.pause)
                 try:
                     bars, bad_bars = futu_daily(ctx, futu_code, stored_last, mkt_asof)
                 except Exception as e:
@@ -363,6 +384,49 @@ def main() -> int:
         print(f"  ⚠ {tk}: dropped a vendor row — {why}")
     if a.dry_run:
         print("\n(dry run — nothing written)")
+    # ---- the floor, judged on the FINAL state of the series ---------------
+    # The refresh step refuses a market it could not fetch; this one refuses
+    # a market the tail fill could not complete. Same floor, same question -
+    # would the page publish mostly-stale bars? - asked AFTER the session was
+    # filled instead of before. Only the published universe counts: a name
+    # with no page is not a published surface.
+    if a.check_floor:
+        try:
+            from update_ohlc import MIN_OK_RATE
+        except Exception:
+            MIN_OK_RATE = 0.9
+        floor_bad = []
+        for mkt in [m.strip() for m in a.markets.split(",") if m.strip()]:
+            mkt_asof = getattr(a, f"asof_{mkt}", None) or a.asof
+            upath, out_dir = markets()[mkt]
+            pub = published_stems(mkt)
+            at = tot = 0
+            behind = []
+            for tk, safe in universe_for(mkt):
+                if pub is not None and safe not in pub:
+                    continue
+                rows = read_series(out_dir / f"{safe}_ohlc.json")
+                if not rows:
+                    continue
+                tot += 1
+                if rows[-1]["date"] >= mkt_asof:
+                    at += 1
+                else:
+                    behind.append(f"{tk}({rows[-1]['date']})")
+            if not tot:
+                continue
+            rate = at / tot
+            print(f"  floor {mkt}: {at}/{tot} published series at {mkt_asof} ({rate:.1%})")
+            if rate < MIN_OK_RATE:
+                floor_bad.append((mkt, at, tot, rate, behind[:8]))
+        if floor_bad:
+            for mkt, at, tot, rate, behind in floor_bad:
+                print(f"  X {mkt}: only {at}/{tot} published series reached their "
+                      f"target session ({rate:.0%}) - below the {MIN_OK_RATE:.0%} "
+                      f"floor; that market would publish mostly-stale bars")
+                print(f"    behind: {', '.join(behind)}")
+            return 1
+        print("  floor: every published market reached its target session")
     return 0
 
 

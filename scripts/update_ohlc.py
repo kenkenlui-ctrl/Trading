@@ -254,6 +254,19 @@ def main() -> None:
     # fewer bars. Keep this above the 260 gate with room to spare.
     ap.add_argument("--days", type=int, default=400)
     ap.add_argument("--source", default="yfinance", choices=["yfinance", "futu", "auto"])
+    # 2026-11-27: Yahoo answers the newest HK/JP session with a ROW whose
+    # close is NULL, so those markets can never reach the target session from
+    # Yahoo alone. The refresh floor was therefore fatal on EVERY fresh
+    # session for those markets - and refresh.sh runs with set -eo pipefail,
+    # so the pipeline died at THIS step, before the tail fill that exists to
+    # complete the session. The site could not publish at all and sat on
+    # 2026-11-20 for 153 hours. With --defer-floor the floor becomes the tail
+    # fill's problem: it completes the session from Futu and then judges the
+    # market on the FINAL state of the series. The default still refuses -
+    # the opt-in is what the pipeline uses.
+    ap.add_argument("--defer-floor", action="store_true",
+                    help="do not refuse on a market below the refresh floor - "
+                         "the tail fill completes the session and judges it")
     a = ap.parse_args()
 
     g_ok = g_fail = 0
@@ -305,6 +318,12 @@ def main() -> None:
             print(f"  ✗ {mkt}: only {ok}/{ok+fail} series refreshed ({rate:.0%}) "
                   f"— below the {MIN_OK_RATE:.0%} floor; that market would publish "
                   f"mostly-stale bars")
+        if a.defer_floor:
+            print("  → floor DEFERRED to the tail-fill step (Futu completes "
+                  "the session; it judges the market on the final series)")
+            for mkt, ok, fail, rate in broken:
+                print(f"  → {mkt} must reach its target session in the tail fill")
+            sys.exit(0)
         sys.exit(1)
     if g_fail:
         print(f"  ({g_fail} ticker(s) kept their previous series — fetch failed or the "

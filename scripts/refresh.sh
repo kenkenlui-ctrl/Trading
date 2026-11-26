@@ -181,7 +181,7 @@ echo "[1b/7] Refreshing <market>/ohlc/*_ohlc.json (chart + v2 signal source)..."
 # request volume, not just concurrency, so leave room between full runs too.
 python3 scripts/update_ohlc.py \
   --asof "$DATA_DATE" --asof-hk "$ASOF_HK" --asof-us "$ASOF_US" --asof-jp "$ASOF_JP" \
-  --markets hk,us,jp --workers 4 2>&1 | tail -12
+  --markets hk,us,jp --workers 4 --defer-floor 2>&1 | tail -12
 
 # --- Step 1b2: fill a missing tail session from Futu -------------------------
 # 2026-11-14. Yahoo answers some HK ETFs with a ROW for the newest session
@@ -202,6 +202,14 @@ echo "[1b2/7] Filling any missing tail session from Futu..."
 python3 scripts/fill_ohlc_tail_futu.py \
   --asof "$DATA_DATE" --asof-hk "$ASOF_HK" --asof-us "$ASOF_US" --asof-jp "$ASOF_JP" \
   --markets hk,us,jp 2>&1 | tail -8
+# 2026-11-27: the tail fill runs TWICE. Futu allows 60 history requests per
+# 30 seconds, so the first pass fills what it can and the second collects
+# the rest (the fill script paces itself: 25 requests, then a 20s pause).
+# The second pass is the one that judges the floor - on the FINAL state of
+# the series, which is the only state that matters for what gets published.
+python3 scripts/fill_ohlc_tail_futu.py \
+  --asof "$DATA_DATE" --asof-hk "$ASOF_HK" --asof-us "$ASOF_US" --asof-jp "$ASOF_JP" \
+  --markets hk,us,jp --check-floor 2>&1 | tail -12
 
 # --- Step 1b3: take any bar without a price OUT of the tree ----------------
 # 2026-11-22. The 2026-11-19 refresh published a NaN candle for 3003.T and
@@ -494,6 +502,23 @@ fi
 tail -6 "$SELFTEST_LOG"
 echo "  ✓ self-test green"
 
+# --- Step 5c: commit BEFORE the gate ---------------------------------------
+# 2026-11-27: the commit used to happen AFTER the deploy gate. The gate
+# writes a receipt that names the commit it cleared (git_commit), and the
+# receipt from the 11-27 run said c42441e6a while the tree that was
+# actually published was 3bd93177b - the published artefact claimed a
+# commit that was not the commit it came from. The gate is the thing that
+# says "this exact commit is what I cleared"; a gate that runs before the
+# commit it clears cleared a different tree. Committing does not change
+# public/, so the tree the gate judges is identical either way - but now
+# the receipt names the commit that is about to be published.
+echo
+echo "[5c] Committing the tree the gate is about to judge..."
+bash scripts/git_housekeeping.sh 2>&1 | tail -2
+git add -A
+git commit -m "chore: refresh T-1 data ($DATA_DATE)" || echo "  no changes to commit"
+echo "  HEAD: $(git log --oneline -1)"
+
 # --- Step 5e: A2 deploy gate (fail-closed) ----------------------------------
 # 2026-10-20. The self-test above proves the tree is internally consistent.
 # The A2 gate proves the artefact that is about to be published says WHERE it
@@ -521,10 +546,9 @@ echo "  ✓ A2 deploy gate green"
 # Finder drops .DS_Store into .git/refs/heads/, which git reads as a ref and
 # reports as badRefName. A junk ref also breaks `git bundle --all`. Clear it
 # before the commit so fsck output stays readable and backups keep working.
-bash scripts/git_housekeeping.sh 2>&1 | tail -2
-
-git add -A
-git commit -m "chore: refresh T-1 data ($DATA_DATE)" || echo "  no changes to commit"
+# The commit moved UP, to step 5c, above the deploy gate: the gate must
+# judge the exact commit that is about to be published, and the receipt it
+# writes names that commit. Nothing to do here but the optional push.
 # 2026-10-20: the push used to be unconditional, and it pushed a FIXED branch
 # name — `main` — regardless of which branch the build actually ran on. A
 # refresh executed on a feature branch therefore published a different branch
