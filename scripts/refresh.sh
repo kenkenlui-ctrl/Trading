@@ -276,8 +276,18 @@ echo
 # were then computed from different frames, and the page could show a
 # price it had no candle for. Deriving BOTH from the stored series
 # makes them the same session by construction.
-echo "[2/7] Rebuilding the HK + JP analysis snapshots from the stored series..."
-python3 scripts/rebuild_snapshots.py --markets hk,jp --days 200 2>&1 | tail -8
+echo "[2/7] Rebuilding the HK + US + JP analysis snapshots from the stored series..."
+# 2026-11-27: US was missing here. The US analysis payload (charts/us200/
+# <sym>.json - the levels the ticker page quotes) is written by
+# batch_us200.py, which refresh.sh does NOT run because that script also
+# rotates the US universe, and the universe turns over on a weekly clock
+# that belongs to the cloud job, not to this pipeline. So the US payload
+# stayed on the 2026-11-20 session while the US series moved to 11-25 -
+# and the self-test caught it: "us200/chart series matches the published
+# analysis payload, 244 pairs disagree". rebuild_snapshots.py rebuilds the
+# payload FROM the stored series, so it refreshes the US payload without
+# touching the universe. US is in the list now.
+python3 scripts/rebuild_snapshots.py --markets hk,us,jp --days 200 2>&1 | tail -8
 
 # --- Step 3: Backtest per ticker (futu) ---
 echo

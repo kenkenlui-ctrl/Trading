@@ -2,22 +2,22 @@
   "ticker": "HK.00981",
   "ticker_user": "00981.HK",
   "name": "SMIC",
-  "data_source": "yfinance",
-  "data_range": "2026-01-29 → 2026-11-20 (200 daily bars)",
+  "data_source": "yfinance+futu",
+  "data_range": "2026-02-04 → 2026-11-26 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-20",
-    "O": 49.3,
-    "H": 51.5,
-    "L": 48.32,
-    "C": 49.12,
-    "prev_close": 50.5,
-    "chg_pct": -2.73
+    "date": "2026-11-26",
+    "O": 46.08,
+    "H": 47.66,
+    "L": 45.12,
+    "C": 45.88,
+    "prev_close": 45.3,
+    "chg_pct": 1.28
   },
   "phase": "downtrend_active",
-  "adx": 26.43,
-  "plus_di": 24.3,
-  "minus_di": 22.21,
-  "regime": "trend",
+  "adx": 22.59,
+  "plus_di": 20.97,
+  "minus_di": 27.98,
+  "regime": "dead",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 93.0 (2026-05-26), trough 41.06 (2026-11-03), box top 52.7 (2026-11-19)",
   "peak": {
@@ -32,22 +32,16 @@
     "top": 52.7,
     "top_date": "2026-11-19",
     "bottom": 41.06,
-    "period": "2026-11-03 to 2026-11-20"
+    "period": "2026-11-03 to 2026-11-26"
   },
-  "drop_from_peak_pct": 47.2,
-  "recovery_from_crash_pct": 19.6,
+  "drop_from_peak_pct": 50.7,
+  "recovery_from_crash_pct": 11.7,
   "supports": [
     {
-      "level": 48.0,
-      "label": "S1 KEY",
-      "touches": 8,
-      "evidence": "tested 8x in base period; 2.3% below current"
-    },
-    {
       "level": 44.0,
-      "label": "S2",
-      "touches": 18,
-      "evidence": "mid-base support, tested 18x"
+      "label": "S1 KEY",
+      "touches": 9,
+      "evidence": "tested 9x in base period; 4.1% below current"
     },
     {
       "level": 41.06,
@@ -58,9 +52,9 @@
   ],
   "resistances": [
     {
-      "level": 51.5,
+      "level": 47.66,
       "label": "R1 today high",
-      "evidence": "rejection at 51.5 (long upper wick, close weak)"
+      "evidence": "rejection at 47.66 (long upper wick, close weak)"
     },
     {
       "level": 52.7,
@@ -69,28 +63,28 @@
     }
   ],
   "position": {
-    "current": 49.12,
-    "in_box_pct": 69.2,
-    "nearest_support": "S1 KEY (48.0)",
-    "nearest_resistance": "R1 today high (51.5)"
+    "current": 45.88,
+    "in_box_pct": 41.4,
+    "nearest_support": "S1 KEY (44.0)",
+    "nearest_resistance": "R1 today high (47.66)"
   },
   "kline_today": {
     "type": "bearish_rejection",
     "touched_R1": true,
     "touched_S1": false,
     "close_position": "lower_half",
-    "O": 49.3,
-    "H": 51.5,
-    "L": 48.32,
-    "C": 49.12,
-    "body_pct": 5.7,
-    "upper_wick_pct": 69.2,
-    "lower_wick_pct": 25.2
+    "O": 46.08,
+    "H": 47.66,
+    "L": 45.12,
+    "C": 45.88,
+    "body_pct": 7.9,
+    "upper_wick_pct": 62.2,
+    "lower_wick_pct": 29.9
   },
   "bias": {
     "short": {
-      "bias": "neutral",
-      "reason": "mid-box, no clear signal"
+      "bias": "bearish_cautious",
+      "reason": "rejection at R1 + near support (41% of box)"
     },
     "mid": {
       "bias": "bearish_continuation",
@@ -103,19 +97,19 @@
   },
   "scenarios": [
     {
-      "if": "hold 48.0 (KEY support)",
-      "then": "still range; watch 51.5 for next test"
+      "if": "hold 44.0 (KEY support)",
+      "then": "still range; watch 47.66 for next test"
     },
     {
-      "if": "break 48.0 on close",
-      "then": "target 44.0 → 41.06 (short-term bearish)"
+      "if": "break 44.0 on close",
+      "then": "target 41.06 → lower (short-term bearish)"
     },
     {
       "if": "break 41.06 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 51.5 on close",
+      "if": "reclaim 47.66 on close",
       "then": "short-term bullish; next test 52.7"
     },
     {
@@ -143,7 +137,7 @@
   ],
   "action_plan": {
     "verdict": "WAIT",
-    "strategy": "WAIT_VOLATILE",
+    "strategy": "WAIT_RANGE",
     "trigger_price": null,
     "target_price": null,
     "stop_price": null,
@@ -154,29 +148,29 @@
     "r1": 52.7,
     "s1": 41.06,
     "s2": 44.1,
-    "r2": 72.9,
+    "r2": 69.3,
     "r3": 91.55,
     "s3": 61.3,
     "s4": 49.32,
-    "current_position_pct": 69.2,
-    "notes": "WAIT_VOLATILE: ATR14 6.4% / box width 24% — 波動太大（thresholds: ATR≥6% 或 box≥35%），range mean-reversion 暫停，等波動收窄先再睇。"
+    "current_position_pct": 41.4,
+    "notes": "WAIT_RANGE: in box (41-53), pos 41%, no clear setup"
   },
   "patterns": [
     {
       "name": "刺穿線",
       "bias": "bullish",
       "date": "2026-11-04",
-      "low": 42.52000045776367,
-      "high": 46.7599983215332,
-      "i": 187
+      "low": 42.52,
+      "high": 46.76,
+      "i": 183
     },
     {
       "name": "錘頭",
       "bias": "bullish",
       "date": "2026-09-29",
       "low": 60.0,
-      "high": 61.400001525878906,
-      "i": 163
+      "high": 61.4,
+      "i": 159
     },
     {
       "name": "利好吞噬",
@@ -184,23 +178,23 @@
       "date": "2026-09-18",
       "low": 62.75,
       "high": 65.5,
-      "i": 156
+      "i": 152
     },
     {
       "name": "利淡吞噬",
       "bias": "bearish",
       "date": "2026-08-24",
-      "low": 66.30000305175781,
-      "high": 72.44999694824219,
-      "i": 137
+      "low": 66.3,
+      "high": 72.45,
+      "i": 133
     },
     {
       "name": "早晨之星",
       "bias": "bullish",
       "date": "2026-08-05",
       "low": 65.5,
-      "high": 69.05000305175781,
-      "i": 124
+      "high": 69.05,
+      "i": 120
     }
   ]
 }

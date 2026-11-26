@@ -3,20 +3,20 @@
   "ticker_user": "QCOM",
   "name": "QUALCOMM Incorporated",
   "data_source": "yfinance",
-  "data_range": "2026-02-06 → 2026-11-20 (200 daily bars)",
+  "data_range": "2026-02-11 → 2026-11-25 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-20",
-    "O": 161.32,
-    "H": 162.54,
-    "L": 149.13,
-    "C": 149.94,
-    "prev_close": 162.01,
-    "chg_pct": -7.45
+    "date": "2026-11-25",
+    "O": 159.66,
+    "H": 168.95,
+    "L": 155.38,
+    "C": 168.66,
+    "prev_close": 164.96,
+    "chg_pct": 2.24
   },
-  "phase": "downtrend_recovery",
-  "adx": 11.7,
-  "plus_di": 19.77,
-  "minus_di": 31.43,
+  "phase": "base_building",
+  "adx": 12.83,
+  "plus_di": 17.99,
+  "minus_di": 27.54,
   "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 259.92 (2026-05-29), trough 142.89 (2026-08-03), box top 205.85 (2026-09-25)",
@@ -32,28 +32,35 @@
     "top": 205.85,
     "top_date": "2026-09-25",
     "bottom": 142.89,
-    "period": "2026-08-03 to 2026-11-20"
+    "period": "2026-08-03 to 2026-11-25"
   },
-  "drop_from_peak_pct": 42.3,
-  "recovery_from_crash_pct": 4.9,
+  "drop_from_peak_pct": 35.1,
+  "recovery_from_crash_pct": 18.0,
   "supports": [
     {
-      "level": 144.0,
-      "label": "S1 bottom",
-      "touches": 0,
+      "level": 164.0,
+      "label": "S1 KEY",
+      "touches": 14,
+      "evidence": "tested 14x in base period; 2.8% below current"
+    },
+    {
+      "level": 160.0,
+      "label": "S2",
+      "touches": 26,
+      "evidence": "mid-base support, tested 26x"
+    },
+    {
+      "level": 148.0,
+      "label": "S3 bottom",
+      "touches": 4,
       "evidence": "structural bottom, near crash low 142.89"
     }
   ],
   "resistances": [
     {
-      "level": 162.54,
+      "level": 168.95,
       "label": "R1 today high",
-      "evidence": "today's high 162.5399932861328"
-    },
-    {
-      "level": 180.0,
-      "label": "R4",
-      "evidence": "psychological round number, pre-crash zone 180"
+      "evidence": "today's high 168.95"
     },
     {
       "level": 200.0,
@@ -67,32 +74,32 @@
     }
   ],
   "position": {
-    "current": 149.94,
-    "in_box_pct": 9.6,
-    "nearest_support": "S1 bottom (144.0)",
-    "nearest_resistance": "R1 today high (162.54)"
+    "current": 168.66,
+    "in_box_pct": 35.7,
+    "nearest_support": "S1 KEY (164.0)",
+    "nearest_resistance": "R1 today high (168.95)"
   },
   "kline_today": {
-    "type": "bearish_pullback",
+    "type": "neutral",
     "touched_R1": true,
-    "touched_S1": false,
-    "close_position": "lower_half",
-    "O": 161.32,
-    "H": 162.54,
-    "L": 149.13,
-    "C": 149.94,
-    "body_pct": 84.9,
-    "upper_wick_pct": 9.1,
-    "lower_wick_pct": 6.0
+    "touched_S1": true,
+    "close_position": "upper_half",
+    "O": 159.66,
+    "H": 168.95,
+    "L": 155.38,
+    "C": 168.66,
+    "body_pct": 66.3,
+    "upper_wick_pct": 2.1,
+    "lower_wick_pct": 31.5
   },
   "bias": {
     "short": {
-      "bias": "bearish_cautious",
-      "reason": "rejection at R1 + near support (10% of box)"
+      "bias": "neutral",
+      "reason": "mid-box, no clear signal"
     },
     "mid": {
-      "bias": "neutral",
-      "reason": ""
+      "bias": "neutral_consolidation",
+      "reason": "consolidating after big move"
     },
     "long": {
       "bias": "below_peak_recovery",
@@ -101,20 +108,20 @@
   },
   "scenarios": [
     {
-      "if": "hold 144.0 (KEY support)",
-      "then": "still range; watch 162.54 for next test"
+      "if": "hold 164.0 (KEY support)",
+      "then": "still range; watch 168.95 for next test"
     },
     {
-      "if": "break 144.0 on close",
-      "then": "target next S → lower (short-term bearish)"
+      "if": "break 164.0 on close",
+      "then": "target 160.0 → 148.0 (short-term bearish)"
     },
     {
-      "if": "break 144.0 (crash low)",
+      "if": "break 148.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 162.54 on close",
-      "then": "short-term bullish; next test 180.0"
+      "if": "reclaim 168.95 on close",
+      "then": "short-term bullish; next test 200.0"
     },
     {
       "if": "break 205.85 (box top)",
@@ -141,64 +148,64 @@
   ],
   "action_plan": {
     "verdict": "WAIT",
-    "strategy": "WAIT_VOLATILE",
+    "strategy": "WAIT_RANGE",
     "trigger_price": null,
     "target_price": null,
     "stop_price": null,
     "risk_pct": 0.0,
     "reward_pct": 0.0,
     "rr_ratio": 0.0,
-    "phase_match": false,
+    "phase_match": true,
     "r1": 185.59,
     "s1": 148.25,
-    "s2": 161.9,
+    "s2": 164.88,
     "r2": 205.85,
-    "r3": 255.09,
+    "r3": 233.44,
     "s3": 142.89,
     "s4": 121.99,
-    "current_position_pct": 4.5,
-    "notes": "WAIT_VOLATILE: ATR14 7.0% / box width 25% — 波動太大（thresholds: ATR≥6% 或 box≥35%），range mean-reversion 暫停，等波動收窄先再睇。"
+    "current_position_pct": 54.7,
+    "notes": "WAIT_RANGE: in box (148-186), pos 55%, no clear setup"
   },
   "patterns": [
+    {
+      "name": "平頭底",
+      "bias": "bullish",
+      "date": "2026-11-25",
+      "low": 155.38,
+      "high": 168.95,
+      "i": 199
+    },
     {
       "name": "刺穿線",
       "bias": "bullish",
       "date": "2026-10-23",
-      "low": 171.47999572753906,
-      "high": 176.97999572753906,
-      "i": 179
+      "low": 171.48,
+      "high": 176.98,
+      "i": 176
     },
     {
       "name": "利好吞噬",
       "bias": "bullish",
       "date": "2026-10-15",
-      "low": 168.83999633789062,
-      "high": 179.2100067138672,
-      "i": 173
+      "low": 168.84,
+      "high": 179.21,
+      "i": 170
     },
     {
       "name": "上升三法",
       "bias": "bullish",
       "date": "2026-10-02",
-      "low": 183.36000061035156,
-      "high": 188.9499969482422,
-      "i": 164
+      "low": 183.36,
+      "high": 188.95,
+      "i": 161
     },
     {
       "name": "利淡反擊線",
       "bias": "bearish",
       "date": "2026-09-08",
-      "low": 172.0399932861328,
-      "high": 183.49000549316406,
-      "i": 146
-    },
-    {
-      "name": "利好身懷六甲",
-      "bias": "bullish",
-      "date": "2026-08-18",
-      "low": 156.72999572753906,
-      "high": 161.80999755859375,
-      "i": 132
+      "low": 172.04,
+      "high": 183.49,
+      "i": 143
     }
   ]
 }

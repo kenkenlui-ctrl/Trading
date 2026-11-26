@@ -1,22 +1,22 @@
 {
-  "ticker": "6925.T",
+  "ticker": "JP.6925",
   "ticker_user": "6925.T",
   "name": "Ushio Inc.",
-  "data_source": "yfinance",
-  "data_range": "2026-01-27 → 2026-11-20 (200 daily bars)",
+  "data_source": "yfinance+futu",
+  "data_range": "2026-01-30 → 2026-11-26 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-20",
-    "O": 2839.0,
-    "H": 2874.5,
-    "L": 2725.0,
-    "C": 2739.0,
-    "prev_close": 2989.0,
-    "chg_pct": -8.364001338240213
+    "date": "2026-11-26",
+    "O": 2580.0,
+    "H": 2670.5,
+    "L": 2570.0,
+    "C": 2618.0,
+    "prev_close": 2585.0,
+    "chg_pct": 1.28
   },
   "phase": "downtrend_active",
-  "adx": 32.28,
-  "plus_di": 19.03,
-  "minus_di": 38.25,
+  "adx": 33.45,
+  "plus_di": 17.69,
+  "minus_di": 37.96,
   "regime": "trend",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 5164.0 (2026-07-01), trough 2496.0 (2026-11-06), box top 3307.0 (2026-11-12)",
@@ -32,29 +32,23 @@
     "top": 3307.0,
     "top_date": "2026-11-12",
     "bottom": 2496.0,
-    "period": "2026-11-06 to 2026-11-20"
+    "period": "2026-11-06 to 2026-11-26"
   },
-  "drop_from_peak_pct": 47.0,
-  "recovery_from_crash_pct": 9.7,
+  "drop_from_peak_pct": 49.3,
+  "recovery_from_crash_pct": 4.9,
   "supports": [
     {
-      "level": 2656.0,
-      "label": "S1 KEY",
+      "level": 2540.0,
+      "label": "S1 bottom",
       "touches": 0,
-      "evidence": "structural level near current; 3.0% below current"
-    },
-    {
-      "level": 2496.0,
-      "label": "S4 crash low",
-      "touches": 1,
-      "evidence": "crash low 2026-11-06, structural bottom"
+      "evidence": "structural bottom, near crash low 2496.0"
     }
   ],
   "resistances": [
     {
-      "level": 2874.5,
+      "level": 2670.5,
       "label": "R1 today high",
-      "evidence": "today's high 2874.5"
+      "evidence": "today's high 2670.5"
     },
     {
       "level": 3307.0,
@@ -68,28 +62,28 @@
     }
   ],
   "position": {
-    "current": 2739.0,
-    "in_box_pct": 30.0,
-    "nearest_support": "S1 KEY (2656.0)",
-    "nearest_resistance": "R1 today high (2874.5)"
+    "current": 2618.0,
+    "in_box_pct": 10.2,
+    "nearest_support": "S1 bottom (2540.0)",
+    "nearest_resistance": "R1 today high (2670.5)"
   },
   "kline_today": {
-    "type": "bearish_pullback",
+    "type": "neutral",
     "touched_R1": true,
     "touched_S1": false,
     "close_position": "lower_half",
-    "O": 2839.0,
-    "H": 2874.5,
-    "L": 2725.0,
-    "C": 2739.0,
-    "body_pct": 66.9,
-    "upper_wick_pct": 23.7,
-    "lower_wick_pct": 9.4
+    "O": 2580.0,
+    "H": 2670.5,
+    "L": 2570.0,
+    "C": 2618.0,
+    "body_pct": 37.8,
+    "upper_wick_pct": 52.2,
+    "lower_wick_pct": 10.0
   },
   "bias": {
     "short": {
-      "bias": "bearish_cautious",
-      "reason": "rejection at R1 + near support (30% of box)"
+      "bias": "defensive",
+      "reason": "near box bottom (10% of box)"
     },
     "mid": {
       "bias": "bearish_continuation",
@@ -102,19 +96,19 @@
   },
   "scenarios": [
     {
-      "if": "hold 2656.0 (KEY support)",
-      "then": "still range; watch 2874.5 for next test"
+      "if": "hold 2540.0 (KEY support)",
+      "then": "still range; watch 2670.5 for next test"
     },
     {
-      "if": "break 2656.0 on close",
-      "then": "target 2496.0 → lower (short-term bearish)"
+      "if": "break 2540.0 on close",
+      "then": "target next S → lower (short-term bearish)"
     },
     {
-      "if": "break 2496.0 (crash low)",
+      "if": "break 2540.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 2874.5 on close",
+      "if": "reclaim 2670.5 on close",
       "then": "short-term bullish; next test 3307.0"
     },
     {
@@ -152,22 +146,30 @@
     "phase_match": false,
     "r1": 3467.0,
     "s1": 2496.0,
-    "s2": 3365.0,
+    "s2": 3095.0,
     "r2": 4380.0,
     "r3": 5164.0,
     "s3": 3513.0,
     "s4": 2699.0,
-    "current_position_pct": 25.0,
-    "notes": "WAIT_RANGE: in box (2496-3467), pos 25%, no clear setup"
+    "current_position_pct": 12.6,
+    "notes": "WAIT_RANGE: in box (2496-3467), pos 13%, no clear setup"
   },
   "patterns": [
+    {
+      "name": "刺穿線",
+      "bias": "bullish",
+      "date": "2026-11-26",
+      "low": 2570.0,
+      "high": 2670.5,
+      "i": 199
+    },
     {
       "name": "利好吞噬",
       "bias": "bullish",
       "date": "2026-10-27",
       "low": 3307.0,
       "high": 3385.0,
-      "i": 182
+      "i": 179
     },
     {
       "name": "烏雲蓋頂",
@@ -175,7 +177,7 @@
       "date": "2026-10-13",
       "low": 4092.0,
       "high": 4258.0,
-      "i": 172
+      "i": 169
     },
     {
       "name": "上升三法",
@@ -183,23 +185,23 @@
       "date": "2026-08-19",
       "low": 3750.0,
       "high": 3947.0,
-      "i": 137
+      "i": 134
     }
   ],
-  "asof": "2026-11-20",
+  "asof": "2026-11-26",
   "close": 2739.0,
   "chg_pct": -8.364001338240213,
   "kline": {
-    "type": "bearish_pullback",
+    "type": "neutral",
     "touched_R1": true,
     "touched_S1": false,
     "close_position": "lower_half",
-    "O": 2839.0,
-    "H": 2874.5,
-    "L": 2725.0,
-    "C": 2739.0,
-    "body_pct": 66.9,
-    "upper_wick_pct": 23.7,
-    "lower_wick_pct": 9.4
+    "O": 2580.0,
+    "H": 2670.5,
+    "L": 2570.0,
+    "C": 2618.0,
+    "body_pct": 37.8,
+    "upper_wick_pct": 52.2,
+    "lower_wick_pct": 10.0
   }
 }

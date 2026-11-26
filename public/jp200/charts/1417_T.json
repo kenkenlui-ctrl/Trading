@@ -1,22 +1,22 @@
 {
-  "ticker": "1417.T",
+  "ticker": "JP.1417",
   "ticker_user": "1417.T",
   "name": "MIRAIT ONE Corporation",
-  "data_source": "yfinance",
-  "data_range": "2026-01-27 → 2026-11-20 (200 daily bars)",
+  "data_source": "yfinance+futu",
+  "data_range": "2026-01-30 → 2026-11-26 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-20",
-    "O": 3255.0,
-    "H": 3298.0,
-    "L": 3230.0,
-    "C": 3240.0,
-    "prev_close": 3307.0,
-    "chg_pct": -2.026005442999701
+    "date": "2026-11-26",
+    "O": 3304.0,
+    "H": 3336.0,
+    "L": 3272.0,
+    "C": 3291.0,
+    "prev_close": 3282.0,
+    "chg_pct": 0.27
   },
   "phase": "downtrend_active",
-  "adx": 16.47,
-  "plus_di": 25.68,
-  "minus_di": 30.8,
+  "adx": 14.21,
+  "plus_di": 26.09,
+  "minus_di": 26.68,
   "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 4351.0 (2026-05-12), trough 2995.5 (2026-11-06), box top 3478.0 (2026-11-13)",
@@ -32,23 +32,29 @@
     "top": 3478.0,
     "top_date": "2026-11-13",
     "bottom": 2995.5,
-    "period": "2026-11-06 to 2026-11-20"
+    "period": "2026-11-06 to 2026-11-26"
   },
-  "drop_from_peak_pct": 25.5,
-  "recovery_from_crash_pct": 8.2,
+  "drop_from_peak_pct": 24.4,
+  "recovery_from_crash_pct": 9.9,
   "supports": [
     {
-      "level": 3144.0,
-      "label": "S1 bottom",
+      "level": 3192.0,
+      "label": "S1 KEY",
       "touches": 0,
-      "evidence": "structural bottom, near crash low 2995.5"
+      "evidence": "structural level near current; 3.0% below current"
+    },
+    {
+      "level": 2995.5,
+      "label": "S4 crash low",
+      "touches": 1,
+      "evidence": "crash low 2026-11-06, structural bottom"
     }
   ],
   "resistances": [
     {
-      "level": 3298.0,
+      "level": 3336.0,
       "label": "R1 today high",
-      "evidence": "rejection at 3298.0 (long upper wick, close weak)"
+      "evidence": "today's high 3336.0"
     },
     {
       "level": 3478.0,
@@ -57,28 +63,28 @@
     }
   ],
   "position": {
-    "current": 3240.0,
-    "in_box_pct": 28.7,
-    "nearest_support": "S1 bottom (3144.0)",
-    "nearest_resistance": "R1 today high (3298.0)"
+    "current": 3291.0,
+    "in_box_pct": 61.2,
+    "nearest_support": "S1 KEY (3192.0)",
+    "nearest_resistance": "R1 today high (3336.0)"
   },
   "kline_today": {
     "type": "bearish_rejection",
     "touched_R1": true,
     "touched_S1": false,
     "close_position": "lower_half",
-    "O": 3255.0,
-    "H": 3298.0,
-    "L": 3230.0,
-    "C": 3240.0,
-    "body_pct": 22.1,
-    "upper_wick_pct": 63.2,
-    "lower_wick_pct": 14.7
+    "O": 3304.0,
+    "H": 3336.0,
+    "L": 3272.0,
+    "C": 3291.0,
+    "body_pct": 20.3,
+    "upper_wick_pct": 50.0,
+    "lower_wick_pct": 29.7
   },
   "bias": {
     "short": {
-      "bias": "bearish_cautious",
-      "reason": "rejection at R1 + near support (29% of box)"
+      "bias": "neutral",
+      "reason": "mid-box, no clear signal"
     },
     "mid": {
       "bias": "bearish_continuation",
@@ -91,19 +97,19 @@
   },
   "scenarios": [
     {
-      "if": "hold 3144.0 (KEY support)",
-      "then": "still range; watch 3298.0 for next test"
+      "if": "hold 3192.0 (KEY support)",
+      "then": "still range; watch 3336.0 for next test"
     },
     {
-      "if": "break 3144.0 on close",
-      "then": "target next S → lower (short-term bearish)"
+      "if": "break 3192.0 on close",
+      "then": "target 2995.5 → lower (short-term bearish)"
     },
     {
-      "if": "break 3144.0 (crash low)",
+      "if": "break 2995.5 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 3298.0 on close",
+      "if": "reclaim 3336.0 on close",
       "then": "short-term bullish; next test 3478.0"
     },
     {
@@ -130,24 +136,24 @@
     }
   ],
   "action_plan": {
-    "verdict": "WAIT",
-    "strategy": "WAIT_RANGE",
-    "trigger_price": null,
-    "target_price": null,
-    "stop_price": null,
-    "risk_pct": 0.0,
-    "reward_pct": 0.0,
-    "rr_ratio": 0.0,
-    "phase_match": false,
+    "verdict": "SELL",
+    "strategy": "SELL_R1",
+    "trigger_price": 3478.0,
+    "target_price": 3236.75,
+    "stop_price": 3637.71,
+    "risk_pct": 4.59,
+    "reward_pct": 6.94,
+    "rr_ratio": 1.51,
+    "phase_match": true,
     "r1": 3478.0,
     "s1": 2995.5,
     "s2": 3274.0,
     "r2": 3698.0,
-    "r3": 3966.0,
+    "r3": 3942.0,
     "s3": 3407.0,
     "s4": 3457.0,
-    "current_position_pct": 50.7,
-    "notes": "WAIT_RANGE: in box (2996-3478), pos 51%, no clear setup"
+    "current_position_pct": 61.2,
+    "notes": "SELL_R1: in box (2996-3478), entry at R1 3478, target mid 3237, stop 3638 ｜ 52.2 條規則（SELL plan，resistance 3478.00）：① 跌到 3478.00、收市守住喺 3478.00 上面 → 照 BUY 條 plan 做（入場 3478.00，止蝕 3637.71，目標 3236.75）。② 收市跌穿 3478.00 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 3478.00 上面』。"
   },
   "patterns": [
     {
@@ -156,7 +162,7 @@
       "date": "2026-09-16",
       "low": 3510.0,
       "high": 3577.0,
-      "i": 157
+      "i": 154
     },
     {
       "name": "上升三法",
@@ -164,7 +170,7 @@
       "date": "2026-09-08",
       "low": 3535.0,
       "high": 3586.0,
-      "i": 151
+      "i": 148
     },
     {
       "name": "倒錘頭",
@@ -172,7 +178,7 @@
       "date": "2026-08-18",
       "low": 3505.0,
       "high": 3580.0,
-      "i": 136
+      "i": 133
     },
     {
       "name": "利好吞噬",
@@ -180,7 +186,7 @@
       "date": "2026-08-10",
       "low": 3407.0,
       "high": 3494.0,
-      "i": 131
+      "i": 128
     },
     {
       "name": "利好反擊線",
@@ -188,10 +194,10 @@
       "date": "2026-07-27",
       "low": 3618.0,
       "high": 3678.0,
-      "i": 121
+      "i": 118
     }
   ],
-  "asof": "2026-11-20",
+  "asof": "2026-11-26",
   "close": 3240.0,
   "chg_pct": -2.026005442999701,
   "kline": {
@@ -199,12 +205,12 @@
     "touched_R1": true,
     "touched_S1": false,
     "close_position": "lower_half",
-    "O": 3255.0,
-    "H": 3298.0,
-    "L": 3230.0,
-    "C": 3240.0,
-    "body_pct": 22.1,
-    "upper_wick_pct": 63.2,
-    "lower_wick_pct": 14.7
+    "O": 3304.0,
+    "H": 3336.0,
+    "L": 3272.0,
+    "C": 3291.0,
+    "body_pct": 20.3,
+    "upper_wick_pct": 50.0,
+    "lower_wick_pct": 29.7
   }
 }

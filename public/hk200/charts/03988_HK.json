@@ -2,21 +2,21 @@
   "ticker": "HK.03988",
   "ticker_user": "03988.HK",
   "name": "BANK OF CHINA",
-  "data_source": "yfinance",
-  "data_range": "2026-01-29 → 2026-11-20 (200 daily bars)",
+  "data_source": "yfinance+futu",
+  "data_range": "2026-02-04 → 2026-11-26 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-20",
+    "date": "2026-11-26",
     "O": 6.18,
-    "H": 6.22,
-    "L": 6.11,
-    "C": 6.14,
-    "prev_close": 6.22,
-    "chg_pct": -1.13
+    "H": 6.33,
+    "L": 6.18,
+    "C": 6.29,
+    "prev_close": 6.17,
+    "chg_pct": 1.94
   },
   "phase": "range",
-  "adx": 17.1,
-  "plus_di": 24.18,
-  "minus_di": 25.49,
+  "adx": 14.51,
+  "plus_di": 26.65,
+  "minus_di": 22.99,
   "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 6.42 (2026-11-16), trough 5.77 (2026-11-03), box top 6.42 (2026-11-16)",
@@ -32,23 +32,29 @@
     "top": 6.42,
     "top_date": "2026-11-16",
     "bottom": 5.77,
-    "period": "2026-11-03 to 2026-11-20"
+    "period": "2026-11-03 to 2026-11-26"
   },
-  "drop_from_peak_pct": 4.3,
-  "recovery_from_crash_pct": 6.5,
+  "drop_from_peak_pct": 2.0,
+  "recovery_from_crash_pct": 9.0,
   "supports": [
     {
+      "level": 8.0,
+      "label": "S1 KEY",
+      "touches": 20,
+      "evidence": "tested 20x in base period; -27.2% below current"
+    },
+    {
       "level": 4.0,
-      "label": "S1 bottom",
+      "label": "S2 bottom",
       "touches": 12,
       "evidence": "structural bottom, near crash low 5.77"
     }
   ],
   "resistances": [
     {
-      "level": 6.22,
+      "level": 6.33,
       "label": "R1 today high",
-      "evidence": "today's high 6.215000152587891"
+      "evidence": "today's high 6.335"
     },
     {
       "level": 6.42,
@@ -57,23 +63,23 @@
     }
   ],
   "position": {
-    "current": 6.14,
-    "in_box_pct": 88.6,
-    "nearest_support": "S1 bottom (4.0)",
-    "nearest_resistance": "R1 today high (6.22)"
+    "current": 6.29,
+    "in_box_pct": 94.6,
+    "nearest_support": "S1 KEY (8.0)",
+    "nearest_resistance": "R1 today high (6.33)"
   },
   "kline_today": {
-    "type": "bearish_pullback",
+    "type": "neutral",
     "touched_R1": true,
-    "touched_S1": false,
-    "close_position": "lower_half",
+    "touched_S1": true,
+    "close_position": "upper_half",
     "O": 6.18,
-    "H": 6.22,
-    "L": 6.11,
-    "C": 6.14,
-    "body_pct": 35.0,
-    "upper_wick_pct": 35.0,
-    "lower_wick_pct": 30.0
+    "H": 6.33,
+    "L": 6.18,
+    "C": 6.29,
+    "body_pct": 71.0,
+    "upper_wick_pct": 29.0,
+    "lower_wick_pct": 0.0
   },
   "bias": {
     "short": {
@@ -85,25 +91,25 @@
       "reason": "no clear direction"
     },
     "long": {
-      "bias": "below_peak_recovery",
-      "reason": "still well below all-time peak"
+      "bias": "near_peak",
+      "reason": "near all-time peak"
     }
   },
   "scenarios": [
     {
-      "if": "hold 4.0 (KEY support)",
-      "then": "still range; watch 6.22 for next test"
+      "if": "hold 8.0 (KEY support)",
+      "then": "still range; watch 6.33 for next test"
     },
     {
-      "if": "break 4.0 on close",
-      "then": "target next S → lower (short-term bearish)"
+      "if": "break 8.0 on close",
+      "then": "target 4.0 → lower (short-term bearish)"
     },
     {
       "if": "break 4.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 6.22 on close",
+      "if": "reclaim 6.33 on close",
       "then": "short-term bullish; next test 6.42"
     },
     {
@@ -130,41 +136,41 @@
     }
   ],
   "action_plan": {
-    "verdict": "WAIT",
-    "strategy": "WAIT_RANGE",
-    "trigger_price": null,
-    "target_price": null,
-    "stop_price": null,
-    "risk_pct": 0.0,
-    "reward_pct": 0.0,
-    "rr_ratio": 0.0,
+    "verdict": "SELL",
+    "strategy": "SELL_R1",
+    "trigger_price": 6.42,
+    "target_price": 6.09,
+    "stop_price": 6.6,
+    "risk_pct": 2.86,
+    "reward_pct": 5.06,
+    "rr_ratio": 1.77,
     "phase_match": true,
     "r1": 6.42,
     "s1": 5.77,
-    "s2": 5.45,
+    "s2": 5.83,
     "r2": 6.29,
-    "r3": 5.62,
+    "r3": 5.98,
     "s3": 4.75,
     "s4": 4.39,
-    "current_position_pct": 57.7,
-    "notes": "WAIT_RANGE: in box (6-6), pos 58%, no clear setup"
+    "current_position_pct": 80.0,
+    "notes": "SELL_R1: in box (6-6), entry at R1 6, target mid 6, stop 7 ｜ 52.2 條規則（SELL plan，resistance 6.42）：① 跌到 6.42、收市守住喺 6.42 上面 → 照 BUY 條 plan 做（入場 6.42，止蝕 6.60，目標 6.09）。② 收市跌穿 6.42 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 6.42 上面』。"
   },
   "patterns": [
     {
       "name": "射擊之星",
       "bias": "bearish",
       "date": "2026-11-19",
-      "low": 6.215000152587891,
-      "high": 6.300000190734863,
-      "i": 198
+      "low": 6.215,
+      "high": 6.3,
+      "i": 194
     },
     {
       "name": "利淡反擊線",
       "bias": "bearish",
       "date": "2026-11-11",
-      "low": 6.195000171661377,
-      "high": 6.284999847412109,
-      "i": 192
+      "low": 6.195,
+      "high": 6.285,
+      "i": 188
     },
     {
       "name": "早晨之星",
@@ -172,23 +178,23 @@
       "date": "2026-11-05",
       "low": 5.875,
       "high": 6.125,
-      "i": 188
+      "i": 184
     },
     {
       "name": "黃昏之星",
       "bias": "bearish",
       "date": "2026-10-15",
-      "low": 6.085000038146973,
-      "high": 6.244999885559082,
-      "i": 174
+      "low": 6.085,
+      "high": 6.245,
+      "i": 170
     },
     {
       "name": "烏雲蓋頂",
       "bias": "bearish",
       "date": "2026-10-02",
-      "low": 5.889999866485596,
+      "low": 5.89,
       "high": 6.0,
-      "i": 165
+      "i": 161
     }
   ]
 }

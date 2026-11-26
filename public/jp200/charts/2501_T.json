@@ -1,47 +1,47 @@
 {
-  "ticker": "2501.T",
+  "ticker": "JP.2501",
   "ticker_user": "2501.T",
   "name": "Sapporo Breweries Limited",
-  "data_source": "yfinance",
-  "data_range": "2026-01-27 → 2026-11-20 (200 daily bars)",
+  "data_source": "yfinance+futu",
+  "data_range": "2026-01-30 → 2026-11-26 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-20",
-    "O": 2272.5,
-    "H": 2293.5,
-    "L": 2190.0,
-    "C": 2191.0,
-    "prev_close": 2287.5,
-    "chg_pct": -4.218579234972674
+    "date": "2026-11-26",
+    "O": 2300.0,
+    "H": 2303.0,
+    "L": 2204.0,
+    "C": 2237.0,
+    "prev_close": 2295.0,
+    "chg_pct": -2.53
   },
   "phase": "base_building",
-  "adx": 25.52,
-  "plus_di": 28.15,
-  "minus_di": 23.64,
-  "regime": "trend",
+  "adx": 22.68,
+  "plus_di": 29.35,
+  "minus_di": 21.85,
+  "regime": "dead",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
-  "phase_evidence": "Peak 2376.0 (2026-11-18), trough 1811.5 (2026-10-08), box top 2376.0 (2026-11-18)",
+  "phase_evidence": "Peak 2376.0 (2026-11-18), trough 1866.5 (2026-10-14), box top 2376.0 (2026-11-18)",
   "peak": {
     "date": "2026-11-18",
     "price": 2376.0
   },
   "trough": {
-    "date": "2026-10-08",
-    "price": 1811.5
+    "date": "2026-10-14",
+    "price": 1866.5
   },
   "box": {
     "top": 2376.0,
     "top_date": "2026-11-18",
-    "bottom": 1811.5,
-    "period": "2026-10-08 to 2026-11-20"
+    "bottom": 1866.5,
+    "period": "2026-10-14 to 2026-11-26"
   },
-  "drop_from_peak_pct": 7.8,
-  "recovery_from_crash_pct": 20.9,
+  "drop_from_peak_pct": 5.9,
+  "recovery_from_crash_pct": 19.8,
   "supports": [
     {
       "level": 2140.0,
       "label": "S1 KEY",
       "touches": 4,
-      "evidence": "tested 4x in base period; 2.3% below current"
+      "evidence": "tested 4x in base period; 4.3% below current"
     },
     {
       "level": 2004.0,
@@ -50,17 +50,17 @@
       "evidence": "mid-base support, tested 4x"
     },
     {
-      "level": 1811.5,
+      "level": 1866.5,
       "label": "S4 crash low",
       "touches": 1,
-      "evidence": "crash low 2026-10-08, structural bottom"
+      "evidence": "crash low 2026-10-14, structural bottom"
     }
   ],
   "resistances": [
     {
-      "level": 2293.5,
+      "level": 2303.0,
       "label": "R1 today high",
-      "evidence": "today's high 2293.5"
+      "evidence": "today's high 2303.0"
     },
     {
       "level": 2376.0,
@@ -69,23 +69,23 @@
     }
   ],
   "position": {
-    "current": 2191.0,
-    "in_box_pct": 67.2,
+    "current": 2237.0,
+    "in_box_pct": 72.7,
     "nearest_support": "S1 KEY (2140.0)",
-    "nearest_resistance": "R1 today high (2293.5)"
+    "nearest_resistance": "R1 today high (2303.0)"
   },
   "kline_today": {
     "type": "bearish_pullback",
     "touched_R1": true,
     "touched_S1": false,
     "close_position": "lower_half",
-    "O": 2272.5,
-    "H": 2293.5,
-    "L": 2190.0,
-    "C": 2191.0,
-    "body_pct": 78.7,
-    "upper_wick_pct": 20.3,
-    "lower_wick_pct": 1.0
+    "O": 2300.0,
+    "H": 2303.0,
+    "L": 2204.0,
+    "C": 2237.0,
+    "body_pct": 63.6,
+    "upper_wick_pct": 3.0,
+    "lower_wick_pct": 33.3
   },
   "bias": {
     "short": {
@@ -104,18 +104,18 @@
   "scenarios": [
     {
       "if": "hold 2140.0 (KEY support)",
-      "then": "still range; watch 2293.5 for next test"
+      "then": "still range; watch 2303.0 for next test"
     },
     {
       "if": "break 2140.0 on close",
-      "then": "target 2004.0 → 1811.5 (short-term bearish)"
+      "then": "target 2004.0 → 1866.5 (short-term bearish)"
     },
     {
-      "if": "break 1811.5 (crash low)",
+      "if": "break 1866.5 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 2293.5 on close",
+      "if": "reclaim 2303.0 on close",
       "then": "short-term bullish; next test 2376.0"
     },
     {
@@ -142,33 +142,41 @@
     }
   ],
   "action_plan": {
-    "verdict": "WAIT",
-    "strategy": "WAIT_REGIME",
-    "trigger_price": null,
-    "target_price": null,
-    "stop_price": null,
-    "risk_pct": 0.0,
-    "reward_pct": 0.0,
-    "rr_ratio": 0.0,
-    "phase_match": false,
+    "verdict": "SELL",
+    "strategy": "SELL_R1",
+    "trigger_price": 2376.0,
+    "target_price": 2128.5,
+    "stop_price": 2560.41,
+    "risk_pct": 7.76,
+    "reward_pct": 10.42,
+    "rr_ratio": 1.34,
+    "phase_match": true,
     "r1": 2376.0,
     "s1": 1881.0,
     "s2": 1771.5,
-    "r2": 2006.0,
+    "r2": 2105.5,
     "r3": 2198.5,
     "s3": 1533.0,
     "s4": 1470.0,
-    "current_position_pct": 62.6,
-    "notes": "WAIT_RANGE: in box (1881-2376), pos 63%, no clear setup"
+    "current_position_pct": 71.9,
+    "notes": "SELL_R1: in box (1881-2376), entry at R1 2376, target mid 2128, stop 2560 ｜ 52.2 條規則（SELL plan，resistance 2376.00）：① 跌到 2376.00、收市守住喺 2376.00 上面 → 照 BUY 條 plan 做（入場 2376.00，止蝕 2560.41，目標 2128.50）。② 收市跌穿 2376.00 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 2376.00 上面』。"
   },
   "patterns": [
+    {
+      "name": "烏雲蓋頂",
+      "bias": "bearish",
+      "date": "2026-11-26",
+      "low": 2204.0,
+      "high": 2303.0,
+      "i": 199
+    },
     {
       "name": "上升三法",
       "bias": "bullish",
       "date": "2026-11-20",
       "low": 2190.0,
       "high": 2293.5,
-      "i": 199
+      "i": 196
     },
     {
       "name": "利淡吞噬",
@@ -176,15 +184,7 @@
       "date": "2026-11-10",
       "low": 2179.5,
       "high": 2269.0,
-      "i": 191
-    },
-    {
-      "name": "烏雲蓋頂",
-      "bias": "bearish",
-      "date": "2026-10-27",
-      "low": 1985.0,
-      "high": 2030.0,
-      "i": 182
+      "i": 188
     },
     {
       "name": "刺穿線",
@@ -192,7 +192,7 @@
       "date": "2026-09-29",
       "low": 1782.5,
       "high": 1808.5,
-      "i": 163
+      "i": 160
     },
     {
       "name": "利好反擊線",
@@ -200,10 +200,10 @@
       "date": "2026-09-11",
       "low": 1821.5,
       "high": 1845.5,
-      "i": 154
+      "i": 151
     }
   ],
-  "asof": "2026-11-20",
+  "asof": "2026-11-26",
   "close": 2191.0,
   "chg_pct": -4.218579234972674,
   "kline": {
@@ -211,12 +211,12 @@
     "touched_R1": true,
     "touched_S1": false,
     "close_position": "lower_half",
-    "O": 2272.5,
-    "H": 2293.5,
-    "L": 2190.0,
-    "C": 2191.0,
-    "body_pct": 78.7,
-    "upper_wick_pct": 20.3,
-    "lower_wick_pct": 1.0
+    "O": 2300.0,
+    "H": 2303.0,
+    "L": 2204.0,
+    "C": 2237.0,
+    "body_pct": 63.6,
+    "upper_wick_pct": 3.0,
+    "lower_wick_pct": 33.3
   }
 }

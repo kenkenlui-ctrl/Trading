@@ -3,25 +3,25 @@
   "ticker_user": "AXP",
   "name": "American Express Company",
   "data_source": "yfinance",
-  "data_range": "2026-02-06 → 2026-11-20 (200 daily bars)",
+  "data_range": "2026-02-11 → 2026-11-25 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-20",
-    "O": 311.23,
-    "H": 314.72,
-    "L": 300.9,
-    "C": 301.7,
-    "prev_close": 311.11,
-    "chg_pct": -3.02
+    "date": "2026-11-25",
+    "O": 304.16,
+    "H": 313.73,
+    "L": 302.35,
+    "C": 312.39,
+    "prev_close": 308.63,
+    "chg_pct": 1.22
   },
-  "phase": "downtrend_recovery",
-  "adx": 16.82,
-  "plus_di": 18.27,
-  "minus_di": 27.89,
+  "phase": "base_building",
+  "adx": 17.46,
+  "plus_di": 15.37,
+  "minus_di": 24.12,
   "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
-  "phase_evidence": "Peak 369.5 (2026-02-10), trough 290.97 (2026-03-20), box top 363.14 (2026-07-16)",
+  "phase_evidence": "Peak 369.5 (2026-02-11), trough 290.97 (2026-03-20), box top 363.14 (2026-07-16)",
   "peak": {
-    "date": "2026-02-10",
+    "date": "2026-02-11",
     "price": 369.5
   },
   "trough": {
@@ -32,23 +32,35 @@
     "top": 363.14,
     "top_date": "2026-07-16",
     "bottom": 290.97,
-    "period": "2026-03-20 to 2026-11-20"
+    "period": "2026-03-20 to 2026-11-25"
   },
-  "drop_from_peak_pct": 18.3,
-  "recovery_from_crash_pct": 3.7,
+  "drop_from_peak_pct": 15.5,
+  "recovery_from_crash_pct": 7.4,
   "supports": [
     {
-      "level": 292.0,
-      "label": "S1 bottom",
-      "touches": 4,
+      "level": 304.0,
+      "label": "S1 KEY",
+      "touches": 17,
+      "evidence": "tested 17x in base period; 2.7% below current"
+    },
+    {
+      "level": 300.0,
+      "label": "S2",
+      "touches": 12,
+      "evidence": "mid-base support, tested 12x"
+    },
+    {
+      "level": 296.0,
+      "label": "S3 bottom",
+      "touches": 6,
       "evidence": "structural bottom, near crash low 290.97"
     }
   ],
   "resistances": [
     {
-      "level": 314.72,
+      "level": 313.73,
       "label": "R1 today high",
-      "evidence": "today's high 314.7200012207031"
+      "evidence": "today's high 313.73"
     },
     {
       "level": 363.14,
@@ -57,32 +69,32 @@
     }
   ],
   "position": {
-    "current": 301.7,
-    "in_box_pct": 13.6,
-    "nearest_support": "S1 bottom (292.0)",
-    "nearest_resistance": "R1 today high (314.72)"
+    "current": 312.39,
+    "in_box_pct": 24.4,
+    "nearest_support": "S1 KEY (304.0)",
+    "nearest_resistance": "R1 today high (313.73)"
   },
   "kline_today": {
-    "type": "bearish_pullback",
+    "type": "neutral",
     "touched_R1": true,
-    "touched_S1": false,
-    "close_position": "lower_half",
-    "O": 311.23,
-    "H": 314.72,
-    "L": 300.9,
-    "C": 301.7,
-    "body_pct": 69.0,
-    "upper_wick_pct": 25.3,
-    "lower_wick_pct": 5.8
+    "touched_S1": true,
+    "close_position": "upper_half",
+    "O": 304.16,
+    "H": 313.73,
+    "L": 302.35,
+    "C": 312.39,
+    "body_pct": 72.3,
+    "upper_wick_pct": 11.8,
+    "lower_wick_pct": 15.9
   },
   "bias": {
     "short": {
-      "bias": "bearish_cautious",
-      "reason": "rejection at R1 + near support (14% of box)"
+      "bias": "defensive",
+      "reason": "near box bottom (24% of box)"
     },
     "mid": {
-      "bias": "neutral",
-      "reason": ""
+      "bias": "neutral_consolidation",
+      "reason": "consolidating after big move"
     },
     "long": {
       "bias": "below_peak_recovery",
@@ -91,19 +103,19 @@
   },
   "scenarios": [
     {
-      "if": "hold 292.0 (KEY support)",
-      "then": "still range; watch 314.72 for next test"
+      "if": "hold 304.0 (KEY support)",
+      "then": "still range; watch 313.73 for next test"
     },
     {
-      "if": "break 292.0 on close",
-      "then": "target next S → lower (short-term bearish)"
+      "if": "break 304.0 on close",
+      "then": "target 300.0 → 296.0 (short-term bearish)"
     },
     {
-      "if": "break 292.0 (crash low)",
+      "if": "break 296.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 314.72 on close",
+      "if": "reclaim 313.73 on close",
       "then": "short-term bullish; next test 363.14"
     },
     {
@@ -133,62 +145,62 @@
     "verdict": "BUY",
     "strategy": "BUY_S1",
     "trigger_price": 300.9,
-    "target_price": 322.4,
-    "stop_price": 289.1,
-    "risk_pct": 3.92,
+    "target_price": 322.39,
+    "stop_price": 290.59,
+    "risk_pct": 3.42,
     "reward_pct": 7.14,
-    "rr_ratio": 1.82,
+    "rr_ratio": 2.09,
     "phase_match": true,
     "r1": 343.89,
     "s1": 300.9,
     "s2": 297.2,
-    "r2": 336.56,
+    "r2": 335.0,
     "r3": 363.14,
-    "s3": 300.03,
+    "s3": 309.64,
     "s4": 290.97,
-    "current_position_pct": 1.9,
-    "notes": "BUY_S1: in box (301-344), entry at S1 301, target mid 322, stop 289 ｜ 52.2 條規則（BUY plan，support 300.90）：① 跌到 300.90、收市守住喺 300.90 上面 → 照 BUY 條 plan 做（入場 300.90，止蝕 289.10，目標 322.40）。② 收市跌穿 300.90 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 300.90 上面』。"
+    "current_position_pct": 26.7,
+    "notes": "BUY_S1: in box (301-344), entry at S1 301, target mid 322, stop 291 ｜ 52.2 條規則（BUY plan，support 300.90）：① 跌到 300.90、收市守住喺 300.90 上面 → 照 BUY 條 plan 做（入場 300.90，止蝕 290.59，目標 322.39）。② 收市跌穿 300.90 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 300.90 上面』。"
   },
   "patterns": [
     {
       "name": "利淡反擊線",
       "bias": "bearish",
       "date": "2026-11-11",
-      "low": 319.45001220703125,
+      "low": 319.45,
       "high": 323.25,
-      "i": 192
+      "i": 189
     },
     {
       "name": "烏雲蓋頂",
       "bias": "bearish",
       "date": "2026-11-03",
-      "low": 324.29998779296875,
-      "high": 328.989990234375,
-      "i": 186
+      "low": 324.3,
+      "high": 328.99,
+      "i": 183
     },
     {
       "name": "利好反擊線",
       "bias": "bullish",
       "date": "2026-10-08",
-      "low": 300.4700012207031,
-      "high": 308.1000061035156,
-      "i": 168
+      "low": 300.47,
+      "high": 308.1,
+      "i": 165
     },
     {
       "name": "刺穿線",
       "bias": "bullish",
       "date": "2026-09-10",
-      "low": 318.3500061035156,
-      "high": 321.95001220703125,
-      "i": 148
+      "low": 318.35,
+      "high": 321.95,
+      "i": 145
     },
     {
       "name": "刺穿線",
       "bias": "bullish",
       "date": "2026-08-03",
       "low": 340.0,
-      "high": 345.1600036621094,
-      "i": 121
+      "high": 345.16,
+      "i": 118
     }
   ]
 }

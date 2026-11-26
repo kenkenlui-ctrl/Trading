@@ -2,21 +2,21 @@
   "ticker": "HK.01021",
   "ticker_user": "01021.HK",
   "name": "華沿機器人",
-  "data_source": "yfinance",
-  "data_range": "2026-03-30 → 2026-11-20 (161 daily bars)",
+  "data_source": "yfinance+futu",
+  "data_range": "2026-03-30 → 2026-11-26 (165 daily bars)",
   "last_bar": {
-    "date": "2026-11-20",
-    "O": 6.43,
-    "H": 6.49,
-    "L": 6.09,
-    "C": 6.27,
-    "prev_close": 6.63,
-    "chg_pct": -5.5
+    "date": "2026-11-26",
+    "O": 6.08,
+    "H": 6.17,
+    "L": 5.92,
+    "C": 6.13,
+    "prev_close": 5.94,
+    "chg_pct": 3.2
   },
   "phase": "downtrend_active",
-  "adx": 10.2,
-  "plus_di": 16.71,
-  "minus_di": 21.14,
+  "adx": 11.43,
+  "plus_di": 14.34,
+  "minus_di": 20.55,
   "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 25.12 (2026-04-23), trough 5.75 (2026-11-04), box top 7.3 (2026-11-13)",
@@ -32,29 +32,23 @@
     "top": 7.3,
     "top_date": "2026-11-13",
     "bottom": 5.75,
-    "period": "2026-11-04 to 2026-11-20"
+    "period": "2026-11-04 to 2026-11-26"
   },
-  "drop_from_peak_pct": 75.0,
-  "recovery_from_crash_pct": 9.0,
+  "drop_from_peak_pct": 75.6,
+  "recovery_from_crash_pct": 6.6,
   "supports": [
     {
-      "level": 8.0,
-      "label": "S1 KEY",
-      "touches": 5,
-      "evidence": "tested 5x in base period; -27.6% below current"
-    },
-    {
       "level": 4.0,
-      "label": "S2 bottom",
-      "touches": 3,
+      "label": "S1 bottom",
+      "touches": 9,
       "evidence": "structural bottom, near crash low 5.75"
     }
   ],
   "resistances": [
     {
-      "level": 6.49,
+      "level": 6.17,
       "label": "R1 today high",
-      "evidence": "today's high 6.485"
+      "evidence": "today's high 6.165"
     },
     {
       "level": 7.3,
@@ -63,23 +57,23 @@
     }
   ],
   "position": {
-    "current": 6.27,
-    "in_box_pct": 68.8,
-    "nearest_support": "S1 KEY (8.0)",
-    "nearest_resistance": "R1 today high (6.49)"
+    "current": 6.13,
+    "in_box_pct": 64.5,
+    "nearest_support": "S1 bottom (4.0)",
+    "nearest_resistance": "R1 today high (6.17)"
   },
   "kline_today": {
-    "type": "neutral",
+    "type": "bullish_hold",
     "touched_R1": true,
-    "touched_S1": true,
-    "close_position": "lower_half",
-    "O": 6.43,
-    "H": 6.49,
-    "L": 6.09,
-    "C": 6.27,
-    "body_pct": 42.3,
-    "upper_wick_pct": 12.8,
-    "lower_wick_pct": 44.9
+    "touched_S1": false,
+    "close_position": "upper_half",
+    "O": 6.08,
+    "H": 6.17,
+    "L": 5.92,
+    "C": 6.13,
+    "body_pct": 18.4,
+    "upper_wick_pct": 14.3,
+    "lower_wick_pct": 67.3
   },
   "bias": {
     "short": {
@@ -97,19 +91,19 @@
   },
   "scenarios": [
     {
-      "if": "hold 8.0 (KEY support)",
-      "then": "still range; watch 6.49 for next test"
+      "if": "hold 4.0 (KEY support)",
+      "then": "still range; watch 6.17 for next test"
     },
     {
-      "if": "break 8.0 on close",
-      "then": "target 4.0 → lower (short-term bearish)"
+      "if": "break 4.0 on close",
+      "then": "target next S → lower (short-term bearish)"
     },
     {
       "if": "break 4.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 6.49 on close",
+      "if": "reclaim 6.17 on close",
       "then": "short-term bullish; next test 7.3"
     },
     {
@@ -149,13 +143,21 @@
     "s1": 5.75,
     "s2": 6.11,
     "r2": 17.45,
-    "r3": 22.0,
+    "r3": 20.68,
     "s3": 8.6,
     "s4": 16.2,
-    "current_position_pct": 33.5,
-    "notes": "WAIT_RANGE: in box (6-7), pos 34%, no clear setup"
+    "current_position_pct": 24.5,
+    "notes": "WAIT_RANGE: in box (6-7), pos 25%, no clear setup"
   },
   "patterns": [
+    {
+      "name": "刺穿線",
+      "bias": "bullish",
+      "date": "2026-11-23",
+      "low": 5.98,
+      "high": 6.555,
+      "i": 161
+    },
     {
       "name": "倒錘頭",
       "bias": "bullish",
@@ -173,12 +175,12 @@
       "i": 119
     },
     {
-      "name": "刺穿線",
+      "name": "錘頭",
       "bias": "bullish",
-      "date": "2026-08-31",
-      "low": 8.935,
-      "high": 9.68,
-      "i": 103
+      "date": "2026-08-26",
+      "low": 9.145,
+      "high": 9.65,
+      "i": 100
     },
     {
       "name": "早晨之星",
@@ -187,14 +189,6 @@
       "low": 9.415,
       "high": 10.61,
       "i": 84
-    },
-    {
-      "name": "利好吞噬",
-      "bias": "bullish",
-      "date": "2026-07-23",
-      "low": 11.2,
-      "high": 12.22,
-      "i": 76
     }
   ]
 }

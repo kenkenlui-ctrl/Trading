@@ -1,23 +1,23 @@
 {
-  "ticker": "1376.T",
+  "ticker": "JP.1376",
   "ticker_user": "1376.T",
   "name": "Kaneko Seeds Co., Ltd.",
-  "data_source": "yfinance",
-  "data_range": "2026-01-27 → 2026-11-20 (200 daily bars)",
+  "data_source": "yfinance+futu",
+  "data_range": "2026-01-30 → 2026-11-26 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-20",
-    "O": 1410.0,
-    "H": 1422.0,
-    "L": 1410.0,
-    "C": 1421.0,
-    "prev_close": 1429.0,
-    "chg_pct": -0.5598320503848897
+    "date": "2026-11-26",
+    "O": 1448.0,
+    "H": 1455.0,
+    "L": 1437.0,
+    "C": 1445.0,
+    "prev_close": 1448.0,
+    "chg_pct": -0.21
   },
   "phase": "downtrend_active",
-  "adx": 25.97,
-  "plus_di": 18.8,
-  "minus_di": 33.8,
-  "regime": "trend",
+  "adx": 22.71,
+  "plus_di": 25.46,
+  "minus_di": 27.83,
+  "regime": "dead",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 1664.0 (2026-08-24), trough 1401.0 (2026-10-28), box top 1473.0 (2026-11-16)",
   "peak": {
@@ -32,23 +32,29 @@
     "top": 1473.0,
     "top_date": "2026-11-16",
     "bottom": 1401.0,
-    "period": "2026-10-28 to 2026-11-20"
+    "period": "2026-10-28 to 2026-11-26"
   },
-  "drop_from_peak_pct": 14.6,
-  "recovery_from_crash_pct": 1.4,
+  "drop_from_peak_pct": 13.2,
+  "recovery_from_crash_pct": 3.1,
   "supports": [
     {
-      "level": 1380.0,
-      "label": "S1 bottom",
-      "touches": 0,
+      "level": 1408.0,
+      "label": "S1 KEY",
+      "touches": 6,
+      "evidence": "tested 6x in base period; 2.6% below current"
+    },
+    {
+      "level": 1400.0,
+      "label": "S2 bottom",
+      "touches": 6,
       "evidence": "structural bottom, near crash low 1401.0"
     }
   ],
   "resistances": [
     {
-      "level": 1422.0,
+      "level": 1455.0,
       "label": "R1 today high",
-      "evidence": "today's high 1422.0"
+      "evidence": "today's high 1455.0"
     },
     {
       "level": 1473.0,
@@ -57,23 +63,23 @@
     }
   ],
   "position": {
-    "current": 1421.0,
-    "in_box_pct": 44.1,
-    "nearest_support": "S1 bottom (1380.0)",
-    "nearest_resistance": "R1 today high (1422.0)"
+    "current": 1445.0,
+    "in_box_pct": 61.6,
+    "nearest_support": "S1 KEY (1408.0)",
+    "nearest_resistance": "R1 today high (1455.0)"
   },
   "kline_today": {
-    "type": "bullish_reclaim",
+    "type": "bearish_rejection",
     "touched_R1": true,
     "touched_S1": false,
-    "close_position": "upper_half",
-    "O": 1410.0,
-    "H": 1422.0,
-    "L": 1410.0,
-    "C": 1421.0,
-    "body_pct": 91.7,
-    "upper_wick_pct": 8.3,
-    "lower_wick_pct": 0.0
+    "close_position": "lower_half",
+    "O": 1448.0,
+    "H": 1455.0,
+    "L": 1437.0,
+    "C": 1445.0,
+    "body_pct": 16.7,
+    "upper_wick_pct": 38.9,
+    "lower_wick_pct": 44.4
   },
   "bias": {
     "short": {
@@ -91,19 +97,19 @@
   },
   "scenarios": [
     {
-      "if": "hold 1380.0 (KEY support)",
-      "then": "still range; watch 1422.0 for next test"
+      "if": "hold 1408.0 (KEY support)",
+      "then": "still range; watch 1455.0 for next test"
     },
     {
-      "if": "break 1380.0 on close",
-      "then": "target next S → lower (short-term bearish)"
+      "if": "break 1408.0 on close",
+      "then": "target 1400.0 → lower (short-term bearish)"
     },
     {
-      "if": "break 1380.0 (crash low)",
+      "if": "break 1400.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 1422.0 on close",
+      "if": "reclaim 1455.0 on close",
       "then": "short-term bullish; next test 1473.0"
     },
     {
@@ -130,24 +136,24 @@
     }
   ],
   "action_plan": {
-    "verdict": "WAIT",
-    "strategy": "WAIT_RANGE",
-    "trigger_price": null,
-    "target_price": null,
-    "stop_price": null,
-    "risk_pct": 0.0,
-    "reward_pct": 0.0,
-    "rr_ratio": 0.0,
-    "phase_match": false,
-    "r1": 1477.0,
+    "verdict": "SELL",
+    "strategy": "SELL_R1",
+    "trigger_price": 1473.0,
+    "target_price": 1437.0,
+    "stop_price": 1502.82,
+    "risk_pct": 2.02,
+    "reward_pct": 2.44,
+    "rr_ratio": 1.21,
+    "phase_match": true,
+    "r1": 1473.0,
     "s1": 1401.0,
-    "s2": 1450.0,
-    "r2": 1664.0,
-    "r3": 1644.0,
+    "s2": 1433.0,
+    "r2": 1652.0,
+    "r3": 1664.0,
     "s3": 1364.0,
-    "s4": 1388.0,
-    "current_position_pct": 26.3,
-    "notes": "WAIT_RANGE: in box (1401-1477), pos 26%, no clear setup"
+    "s4": 1366.0,
+    "current_position_pct": 61.1,
+    "notes": "SELL_R1: in box (1401-1473), entry at R1 1473, target mid 1437, stop 1503 ｜ 52.2 條規則（SELL plan，resistance 1473.00）：① 跌到 1473.00、收市守住喺 1473.00 上面 → 照 BUY 條 plan 做（入場 1473.00，止蝕 1502.82，目標 1437.00）。② 收市跌穿 1473.00 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 1473.00 上面』。"
   },
   "patterns": [
     {
@@ -156,7 +162,7 @@
       "date": "2026-10-16",
       "low": 1476.0,
       "high": 1497.0,
-      "i": 175
+      "i": 172
     },
     {
       "name": "吊頸",
@@ -164,7 +170,7 @@
       "date": "2026-09-25",
       "low": 1590.0,
       "high": 1625.0,
-      "i": 161
+      "i": 158
     },
     {
       "name": "倒錘頭",
@@ -172,7 +178,7 @@
       "date": "2026-09-15",
       "low": 1563.0,
       "high": 1588.0,
-      "i": 156
+      "i": 153
     },
     {
       "name": "黃昏之星",
@@ -180,7 +186,7 @@
       "date": "2026-09-08",
       "low": 1594.0,
       "high": 1609.0,
-      "i": 151
+      "i": 148
     },
     {
       "name": "利淡反擊線",
@@ -188,23 +194,23 @@
       "date": "2026-08-25",
       "low": 1620.0,
       "high": 1647.0,
-      "i": 141
+      "i": 138
     }
   ],
-  "asof": "2026-11-20",
+  "asof": "2026-11-26",
   "close": 1421.0,
   "chg_pct": -0.5598320503848897,
   "kline": {
-    "type": "bullish_reclaim",
+    "type": "bearish_rejection",
     "touched_R1": true,
     "touched_S1": false,
-    "close_position": "upper_half",
-    "O": 1410.0,
-    "H": 1422.0,
-    "L": 1410.0,
-    "C": 1421.0,
-    "body_pct": 91.7,
-    "upper_wick_pct": 8.3,
-    "lower_wick_pct": 0.0
+    "close_position": "lower_half",
+    "O": 1448.0,
+    "H": 1455.0,
+    "L": 1437.0,
+    "C": 1445.0,
+    "body_pct": 16.7,
+    "upper_wick_pct": 38.9,
+    "lower_wick_pct": 44.4
   }
 }

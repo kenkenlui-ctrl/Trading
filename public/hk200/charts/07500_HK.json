@@ -2,24 +2,24 @@
   "ticker": "HK.07500",
   "ticker_user": "07500.HK",
   "name": "FI2 CSOP HSI",
-  "data_source": "yfinance",
-  "data_range": "2026-01-29 → 2026-11-20 (200 daily bars)",
+  "data_source": "yfinance+futu",
+  "data_range": "2026-02-04 → 2026-11-26 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-20",
-    "O": 2.08,
-    "H": 2.1,
+    "date": "2026-11-26",
+    "O": 2.11,
+    "H": 2.11,
     "L": 2.05,
-    "C": 2.09,
-    "prev_close": 2.01,
-    "chg_pct": 3.68
+    "C": 2.11,
+    "prev_close": 2.17,
+    "chg_pct": -2.68
   },
-  "phase": "base_building",
-  "adx": 23.14,
-  "plus_di": 43.65,
-  "minus_di": 16.96,
-  "regime": "dead",
+  "phase": "uptrend",
+  "adx": 28.2,
+  "plus_di": 37.01,
+  "minus_di": 16.07,
+  "regime": "trend",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
-  "phase_evidence": "Peak 2.18 (2026-06-26), trough 1.59 (2026-08-04), box top 2.1 (2026-11-20)",
+  "phase_evidence": "Peak 2.18 (2026-06-26), trough 1.59 (2026-08-04), box top 2.18 (2026-11-25)",
   "peak": {
     "date": "2026-06-26",
     "price": 2.18
@@ -29,46 +29,51 @@
     "price": 1.59
   },
   "box": {
-    "top": 2.1,
-    "top_date": "2026-11-20",
+    "top": 2.18,
+    "top_date": "2026-11-25",
     "bottom": 1.59,
-    "period": "2026-08-04 to 2026-11-20"
+    "period": "2026-08-04 to 2026-11-26"
   },
-  "drop_from_peak_pct": 4.4,
-  "recovery_from_crash_pct": 31.4,
+  "drop_from_peak_pct": 3.4,
+  "recovery_from_crash_pct": 32.7,
   "supports": [
     {
       "level": 0.0,
       "label": "S1 bottom",
-      "touches": 105,
+      "touches": 101,
       "evidence": "structural bottom, near crash low 1.59"
     }
   ],
   "resistances": [
     {
-      "level": 2.1,
+      "level": 2.11,
       "label": "R1 today high",
-      "evidence": "today's high 2.1040000915527344"
+      "evidence": "today's high 2.114"
+    },
+    {
+      "level": 2.18,
+      "label": "R3 Nov high",
+      "evidence": "box top 2.18, base period high"
     }
   ],
   "position": {
-    "current": 2.09,
-    "in_box_pct": 99.3,
+    "current": 2.11,
+    "in_box_pct": 96.7,
     "nearest_support": "S1 bottom (0.0)",
-    "nearest_resistance": "R1 today high (2.1)"
+    "nearest_resistance": "R1 today high (2.11)"
   },
   "kline_today": {
-    "type": "bullish_hold",
+    "type": "neutral",
     "touched_R1": true,
     "touched_S1": false,
     "close_position": "upper_half",
-    "O": 2.08,
-    "H": 2.1,
+    "O": 2.11,
+    "H": 2.11,
     "L": 2.05,
-    "C": 2.09,
-    "body_pct": 16.0,
-    "upper_wick_pct": 36.0,
-    "lower_wick_pct": 48.0
+    "C": 2.11,
+    "body_pct": 0.0,
+    "upper_wick_pct": 8.8,
+    "lower_wick_pct": 91.2
   },
   "bias": {
     "short": {
@@ -76,8 +81,8 @@
       "reason": "mid-box, no clear signal"
     },
     "mid": {
-      "bias": "neutral_consolidation",
-      "reason": "consolidating after big move"
+      "bias": "bullish_continuation",
+      "reason": "higher highs / higher lows"
     },
     "long": {
       "bias": "near_peak",
@@ -87,7 +92,7 @@
   "scenarios": [
     {
       "if": "hold 0.0 (KEY support)",
-      "then": "still range; watch 2.1 for next test"
+      "then": "still range; watch 2.11 for next test"
     },
     {
       "if": "break 0.0 on close",
@@ -98,8 +103,12 @@
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 2.1 on close",
-      "then": "short-term bullish; next test next R"
+      "if": "reclaim 2.11 on close",
+      "then": "short-term bullish; next test 2.18"
+    },
+    {
+      "if": "break 2.18 (box top)",
+      "then": "leave consolidation; mid-term recovery, watch next R"
     }
   ],
   "common_misjudgments": [
@@ -121,65 +130,65 @@
     }
   ],
   "action_plan": {
-    "verdict": "SELL",
-    "strategy": "SELL_R1",
-    "trigger_price": 2.1,
-    "target_price": 1.9,
-    "stop_price": 2.2,
-    "risk_pct": 4.65,
-    "reward_pct": 9.6,
-    "rr_ratio": 2.06,
-    "phase_match": true,
-    "r1": 2.1,
+    "verdict": "WAIT",
+    "strategy": "WAIT_RANGE",
+    "trigger_price": null,
+    "target_price": null,
+    "stop_price": null,
+    "risk_pct": 0.0,
+    "reward_pct": 0.0,
+    "rr_ratio": 0.0,
+    "phase_match": false,
+    "r1": 2.18,
     "s1": 1.7,
     "s2": 1.62,
     "r2": 2.04,
     "r3": 2.18,
     "s3": 1.59,
-    "s4": 1.52,
-    "current_position_pct": 95.5,
-    "notes": "SELL_R1: in box (2-2), entry at R1 2, target mid 2, stop 2 ｜ 52.2 條規則（SELL plan，resistance 2.10）：① 跌到 2.10、收市守住喺 2.10 上面 → 照 BUY 條 plan 做（入場 2.10，止蝕 2.20，目標 1.90）。② 收市跌穿 2.10 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 2.10 上面』。"
+    "s4": 1.58,
+    "current_position_pct": 85.7,
+    "notes": "WAIT_RANGE: in box (2-2), pos 86%, no clear setup"
   },
   "patterns": [
     {
       "name": "上升三法",
       "bias": "bullish",
       "date": "2026-11-05",
-      "low": 1.7000000476837158,
-      "high": 1.8079999685287476,
-      "i": 188
+      "low": 1.7,
+      "high": 1.808,
+      "i": 184
     },
     {
       "name": "烏雲蓋頂",
       "bias": "bearish",
       "date": "2026-10-05",
-      "low": 1.8600000143051147,
-      "high": 1.8880000114440918,
-      "i": 166
+      "low": 1.86,
+      "high": 1.888,
+      "i": 162
     },
     {
       "name": "射擊之星",
       "bias": "bearish",
       "date": "2026-09-18",
-      "low": 1.7380000352859497,
-      "high": 1.7640000581741333,
-      "i": 156
+      "low": 1.738,
+      "high": 1.764,
+      "i": 152
     },
     {
       "name": "刺穿線",
       "bias": "bullish",
       "date": "2026-08-27",
-      "low": 1.6299999952316284,
-      "high": 1.6660000085830688,
-      "i": 140
+      "low": 1.63,
+      "high": 1.666,
+      "i": 136
     },
     {
       "name": "利好吞噬",
       "bias": "bullish",
       "date": "2026-08-06",
-      "low": 1.6460000276565552,
-      "high": 1.6859999895095825,
-      "i": 125
+      "low": 1.646,
+      "high": 1.686,
+      "i": 121
     }
   ]
 }

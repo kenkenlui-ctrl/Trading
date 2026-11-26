@@ -3,26 +3,26 @@
   "ticker_user": "FOXA",
   "name": "Fox Corporation",
   "data_source": "yfinance",
-  "data_range": "2026-02-06 → 2026-11-20 (200 daily bars)",
+  "data_range": "2026-02-11 → 2026-11-25 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-20",
-    "O": 64.3,
-    "H": 65.31,
-    "L": 62.69,
-    "C": 62.91,
-    "prev_close": 63.72,
-    "chg_pct": -1.27
+    "date": "2026-11-25",
+    "O": 64.69,
+    "H": 65.86,
+    "L": 63.71,
+    "C": 64.63,
+    "prev_close": 65.22,
+    "chg_pct": -0.9
   },
   "phase": "base_building",
-  "adx": 14.11,
-  "plus_di": 16.92,
-  "minus_di": 24.73,
+  "adx": 13.23,
+  "plus_di": 18.97,
+  "minus_di": 20.83,
   "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
-  "phase_evidence": "Peak 69.18 (2026-06-11), trough 48.34 (2026-06-25), box top 70.95 (2026-08-18)",
+  "phase_evidence": "Peak 69.17 (2026-06-11), trough 48.34 (2026-06-25), box top 70.95 (2026-08-18)",
   "peak": {
     "date": "2026-06-11",
-    "price": 69.18
+    "price": 69.17
   },
   "trough": {
     "date": "2026-06-25",
@@ -32,28 +32,28 @@
     "top": 70.95,
     "top_date": "2026-08-18",
     "bottom": 48.34,
-    "period": "2026-06-25 to 2026-11-20"
+    "period": "2026-06-25 to 2026-11-25"
   },
-  "drop_from_peak_pct": 9.1,
-  "recovery_from_crash_pct": 30.1,
+  "drop_from_peak_pct": 6.6,
+  "recovery_from_crash_pct": 33.7,
   "supports": [
     {
-      "level": 60.0,
+      "level": 64.0,
       "label": "S1 KEY",
-      "touches": 10,
-      "evidence": "tested 10x in base period; 4.6% below current"
+      "touches": 28,
+      "evidence": "tested 28x in base period; 1.0% below current"
+    },
+    {
+      "level": 60.0,
+      "label": "S2",
+      "touches": 12,
+      "evidence": "mid-base support, tested 12x"
     },
     {
       "level": 56.0,
-      "label": "S2",
+      "label": "S3",
       "touches": 19,
       "evidence": "mid-base support, tested 19x"
-    },
-    {
-      "level": 52.0,
-      "label": "S3",
-      "touches": 6,
-      "evidence": "mid-base support, tested 6x"
     },
     {
       "level": 48.34,
@@ -64,9 +64,9 @@
   ],
   "resistances": [
     {
-      "level": 65.31,
+      "level": 65.86,
       "label": "R1 today high",
-      "evidence": "today's high 65.30999755859375"
+      "evidence": "rejection at 65.86 (long upper wick, close weak)"
     },
     {
       "level": 70.95,
@@ -75,23 +75,23 @@
     }
   ],
   "position": {
-    "current": 62.91,
-    "in_box_pct": 64.4,
-    "nearest_support": "S1 KEY (60.0)",
-    "nearest_resistance": "R1 today high (65.31)"
+    "current": 64.63,
+    "in_box_pct": 72.0,
+    "nearest_support": "S1 KEY (64.0)",
+    "nearest_resistance": "R1 today high (65.86)"
   },
   "kline_today": {
-    "type": "bearish_pullback",
+    "type": "bearish_rejection",
     "touched_R1": true,
-    "touched_S1": false,
+    "touched_S1": true,
     "close_position": "lower_half",
-    "O": 64.3,
-    "H": 65.31,
-    "L": 62.69,
-    "C": 62.91,
-    "body_pct": 53.1,
-    "upper_wick_pct": 38.5,
-    "lower_wick_pct": 8.4
+    "O": 64.69,
+    "H": 65.86,
+    "L": 63.71,
+    "C": 64.63,
+    "body_pct": 2.8,
+    "upper_wick_pct": 54.4,
+    "lower_wick_pct": 42.8
   },
   "bias": {
     "short": {
@@ -109,19 +109,19 @@
   },
   "scenarios": [
     {
-      "if": "hold 60.0 (KEY support)",
-      "then": "still range; watch 65.31 for next test"
+      "if": "hold 64.0 (KEY support)",
+      "then": "still range; watch 65.86 for next test"
     },
     {
-      "if": "break 60.0 on close",
-      "then": "target 56.0 → 52.0 (short-term bearish)"
+      "if": "break 64.0 on close",
+      "then": "target 60.0 → 56.0 (short-term bearish)"
     },
     {
       "if": "break 48.34 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 65.31 on close",
+      "if": "reclaim 65.86 on close",
       "then": "short-term bullish; next test 70.95"
     },
     {
@@ -149,64 +149,64 @@
   ],
   "action_plan": {
     "verdict": "WAIT",
-    "strategy": "WAIT_RR_TOO_THIN",
+    "strategy": "WAIT_RANGE",
     "trigger_price": null,
     "target_price": null,
     "stop_price": null,
     "risk_pct": 0.0,
     "reward_pct": 0.0,
     "rr_ratio": 0.0,
-    "phase_match": false,
+    "phase_match": true,
     "r1": 70.47,
     "s1": 62.1,
     "s2": 60.26,
-    "r2": 69.11,
+    "r2": 68.74,
     "r3": 70.95,
     "s3": 48.34,
     "s4": 53.03,
-    "current_position_pct": 9.7,
-    "notes": "WAIT_RR_TOO_THIN: stop 已加闊到 1.5×ATR 但 R:R 唔夠 — 等更好嘅位置先入場。 ｜ 52.2 條規則（BUY plan，support 62.10）：① 跌到 62.10、收市守住喺 62.10 上面 → 照 BUY 條 plan 做（入場 62.10，止蝕 58.08，目標 66.28）。② 收市跌穿 62.10 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 62.10 上面』。 ｜ rr_floor: stop 加闊到 1.5×ATR 後 R:R < 1.2，賠率唔夠，降級 WAIT。等價格更近 trigger 或者波動收窄先再睇。"
+    "current_position_pct": 30.2,
+    "notes": "WAIT_RANGE: in box (62-70), pos 30%, no clear setup"
   },
   "patterns": [
     {
       "name": "上升三法",
       "bias": "bullish",
       "date": "2026-11-20",
-      "low": 62.689998626708984,
-      "high": 65.30999755859375,
-      "i": 199
+      "low": 62.69,
+      "high": 65.31,
+      "i": 196
     },
     {
       "name": "烏雲蓋頂",
       "bias": "bearish",
       "date": "2026-10-23",
-      "low": 66.58000183105469,
+      "low": 66.58,
       "high": 68.25,
-      "i": 179
+      "i": 176
     },
     {
       "name": "利好吞噬",
       "bias": "bullish",
       "date": "2026-10-07",
-      "low": 61.540000915527344,
-      "high": 63.279998779296875,
-      "i": 167
+      "low": 61.54,
+      "high": 63.28,
+      "i": 164
     },
     {
       "name": "刺穿線",
       "bias": "bullish",
       "date": "2026-09-30",
-      "low": 62.47999954223633,
-      "high": 63.59000015258789,
-      "i": 162
+      "low": 62.48,
+      "high": 63.59,
+      "i": 159
     },
     {
       "name": "利淡反擊線",
       "bias": "bearish",
       "date": "2026-09-04",
-      "low": 65.16999816894531,
-      "high": 67.5199966430664,
-      "i": 145
+      "low": 65.17,
+      "high": 67.52,
+      "i": 142
     }
   ]
 }

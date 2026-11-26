@@ -1,23 +1,23 @@
 {
-  "ticker": "1459.T",
+  "ticker": "JP.1459",
   "ticker_user": "1459.T",
   "name": "Rakuten ETF-Nikkei 225 Double Inverse Index",
-  "data_source": "yfinance",
-  "data_range": "2026-01-27 → 2026-11-20 (200 daily bars)",
+  "data_source": "yfinance+futu",
+  "data_range": "2026-01-30 → 2026-11-26 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-20",
-    "O": 137.0,
-    "H": 143.0,
-    "L": 137.0,
-    "C": 143.0,
-    "prev_close": 130.0,
-    "chg_pct": 10.000000000000009
+    "date": "2026-11-26",
+    "O": 135.0,
+    "H": 138.0,
+    "L": 132.0,
+    "C": 137.0,
+    "prev_close": 139.0,
+    "chg_pct": -1.44
   },
   "phase": "base_building",
-  "adx": 25.03,
-  "plus_di": 37.07,
-  "minus_di": 16.06,
-  "regime": "trend",
+  "adx": 23.85,
+  "plus_di": 31.41,
+  "minus_di": 23.44,
+  "regime": "dead",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 220.0 (2026-03-23), trough 94.0 (2026-10-06), box top 143.0 (2026-11-06)",
   "peak": {
@@ -32,16 +32,16 @@
     "top": 143.0,
     "top_date": "2026-11-06",
     "bottom": 94.0,
-    "period": "2026-10-06 to 2026-11-20"
+    "period": "2026-10-06 to 2026-11-26"
   },
-  "drop_from_peak_pct": 35.0,
-  "recovery_from_crash_pct": 52.1,
+  "drop_from_peak_pct": 37.7,
+  "recovery_from_crash_pct": 45.7,
   "supports": [
     {
       "level": 128.0,
       "label": "S1 KEY",
-      "touches": 8,
-      "evidence": "tested 8x in base period; 10.5% below current"
+      "touches": 10,
+      "evidence": "tested 10x in base period; 6.6% below current"
     },
     {
       "level": 120.0,
@@ -64,39 +64,49 @@
   ],
   "resistances": [
     {
-      "level": 143.0,
+      "level": 138.0,
       "label": "R1 today high",
-      "evidence": "today's high 143.0"
+      "evidence": "today's high 138.0"
     },
     {
-      "level": 175.0,
+      "level": 140.0,
+      "label": "R2",
+      "evidence": "mid-box supply, round number 140"
+    },
+    {
+      "level": 143.0,
+      "label": "R3 Nov high",
+      "evidence": "box top 143.0, base period high"
+    },
+    {
+      "level": 165.0,
       "label": "R4",
-      "evidence": "psychological round number, pre-crash zone 175"
+      "evidence": "psychological round number, pre-crash zone 165"
     }
   ],
   "position": {
-    "current": 143.0,
-    "in_box_pct": 60.5,
+    "current": 137.0,
+    "in_box_pct": 87.8,
     "nearest_support": "S1 KEY (128.0)",
-    "nearest_resistance": "R4 (175.0)"
+    "nearest_resistance": "R1 today high (138.0)"
   },
   "kline_today": {
-    "type": "bullish_reclaim",
+    "type": "neutral",
     "touched_R1": true,
     "touched_S1": false,
     "close_position": "upper_half",
-    "O": 137.0,
-    "H": 143.0,
-    "L": 137.0,
-    "C": 143.0,
-    "body_pct": 100.0,
-    "upper_wick_pct": 0.0,
-    "lower_wick_pct": 0.0
+    "O": 135.0,
+    "H": 138.0,
+    "L": 132.0,
+    "C": 137.0,
+    "body_pct": 33.3,
+    "upper_wick_pct": 16.7,
+    "lower_wick_pct": 50.0
   },
   "bias": {
     "short": {
-      "bias": "bullish_trying",
-      "reason": "reclaim above mid-box"
+      "bias": "neutral",
+      "reason": "mid-box, no clear signal"
     },
     "mid": {
       "bias": "neutral_consolidation",
@@ -110,7 +120,7 @@
   "scenarios": [
     {
       "if": "hold 128.0 (KEY support)",
-      "then": "still range; watch 143.0 for next test"
+      "then": "still range; watch 138.0 for next test"
     },
     {
       "if": "break 128.0 on close",
@@ -121,8 +131,12 @@
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 143.0 on close",
-      "then": "short-term bullish; next test 175.0"
+      "if": "reclaim 138.0 on close",
+      "then": "short-term bullish; next test 140.0"
+    },
+    {
+      "if": "break 143.0 (box top)",
+      "then": "leave consolidation; mid-term recovery, watch next R"
     }
   ],
   "common_misjudgments": [
@@ -145,7 +159,7 @@
   ],
   "action_plan": {
     "verdict": "WAIT",
-    "strategy": "WAIT_REGIME",
+    "strategy": "WAIT_VOLATILE",
     "trigger_price": null,
     "target_price": null,
     "stop_price": null,
@@ -156,21 +170,21 @@
     "r1": 143.0,
     "s1": 111.0,
     "s2": 94.0,
-    "r2": 123.0,
+    "r2": 124.0,
     "r3": 135.0,
     "s3": 96.0,
-    "s4": 119.0,
-    "current_position_pct": 100.0,
-    "notes": "WAIT_RANGE: in box (111-143), pos 100%, no clear setup"
+    "s4": 116.0,
+    "current_position_pct": 81.2,
+    "notes": "WAIT_VOLATILE: ATR14 6.5% / box width 23% — 波動太大（thresholds: ATR≥6% 或 box≥35%），range mean-reversion 暫停，等波動收窄先再睇。"
   },
   "patterns": [
     {
       "name": "烏雲蓋頂",
       "bias": "bearish",
-      "date": "2026-11-02",
-      "low": 115.0,
-      "high": 120.0,
-      "i": 186
+      "date": "2026-11-24",
+      "low": 128.0,
+      "high": 136.0,
+      "i": 197
     },
     {
       "name": "倒錘頭",
@@ -178,7 +192,7 @@
       "date": "2026-10-15",
       "low": 107.0,
       "high": 114.0,
-      "i": 174
+      "i": 171
     },
     {
       "name": "平頭底",
@@ -186,7 +200,7 @@
       "date": "2026-10-08",
       "low": 97.0,
       "high": 99.0,
-      "i": 170
+      "i": 167
     },
     {
       "name": "三隻烏鴉",
@@ -194,7 +208,7 @@
       "date": "2026-09-16",
       "low": 118.0,
       "high": 121.0,
-      "i": 157
+      "i": 154
     },
     {
       "name": "利淡反擊線",
@@ -202,23 +216,23 @@
       "date": "2026-09-10",
       "low": 113.0,
       "high": 117.0,
-      "i": 153
+      "i": 150
     }
   ],
-  "asof": "2026-11-20",
+  "asof": "2026-11-26",
   "close": 143.0,
   "chg_pct": 10.000000000000009,
   "kline": {
-    "type": "bullish_reclaim",
+    "type": "neutral",
     "touched_R1": true,
     "touched_S1": false,
     "close_position": "upper_half",
-    "O": 137.0,
-    "H": 143.0,
-    "L": 137.0,
-    "C": 143.0,
-    "body_pct": 100.0,
-    "upper_wick_pct": 0.0,
-    "lower_wick_pct": 0.0
+    "O": 135.0,
+    "H": 138.0,
+    "L": 132.0,
+    "C": 137.0,
+    "body_pct": 33.3,
+    "upper_wick_pct": 16.7,
+    "lower_wick_pct": 50.0
   }
 }

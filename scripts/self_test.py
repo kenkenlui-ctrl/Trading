@@ -3721,19 +3721,36 @@ def t_the_forward_record_scores_both_arms() -> None:
            f"they do not: {bad}")
 
     # ---- the registered plan must be the published plan ------------------
-    c0 = cohorts[0]
-    plan_p = REPO / "research" / "2026-11-23-forward-record" / str(
-        c0.get("plan_file") or "")
+    # 2026-11-27: the record used to hold ONE cohort, so cohorts[0] WAS the
+    # published plan by construction. The site has since published a second
+    # session, so the record holds the older cohort first and the published
+    # one later. The published plan is the cohort for the PUBLISHED session;
+    # comparing cohorts[0] to the published payload measured the wrong
+    # cohort and failed a correct record. A record with no cohort for the
+    # published session has a hole in it, and that is its own failure.
     sig_p = PUBLIC / "v2-signals.json"
-    if not plan_p.is_file() or not sig_p.is_file():
+    if not sig_p.is_file():
         record("the forward record's plan and the published plan are present",
-               False, f"plan={plan_p.exists()} published={sig_p.exists()}")
+               False, f"published={sig_p.exists()}")
         return
-    record("the forward record's plan and the published plan are present", True)
-    plan = json.loads(plan_p.read_text(encoding="utf-8"))
     pub = json.loads(sig_p.read_text(encoding="utf-8"))
     pub_asof = max((str(s.get("asof") or "")[:10]
                     for s in (pub.get("signals") or [])), default="")
+    cands = [c for c in cohorts if c.get("plan_session") == pub_asof]
+    record("the forward record holds the published session's cohort",
+           bool(cands),
+           f"published session {pub_asof} has no cohort in the record"
+           if not cands else
+           f"cohort {pub_asof} with {cands[0].get('n_signals')} plans")
+    c0 = cands[0] if cands else (cohorts[0] if cohorts else {})
+    plan_p = REPO / "research" / "2026-11-23-forward-record" / str(
+        c0.get("plan_file") or "")
+    if not plan_p.is_file():
+        record("the forward record's plan and the published plan are present",
+               False, f"plan={plan_p.exists()}")
+        return
+    record("the forward record's plan and the published plan are present", True)
+    plan = json.loads(plan_p.read_text(encoding="utf-8"))
     if c0.get("plan_session") == pub_asof:
         record("the registered plan is the published plan, signal for signal",
                plan.get("signals") == pub.get("signals"),

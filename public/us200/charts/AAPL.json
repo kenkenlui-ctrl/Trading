@@ -3,20 +3,20 @@
   "ticker_user": "AAPL",
   "name": "Apple Inc.",
   "data_source": "yfinance",
-  "data_range": "2026-02-06 → 2026-11-20 (200 daily bars)",
+  "data_range": "2026-02-11 → 2026-11-25 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-20",
-    "O": 352.87,
-    "H": 354.34,
-    "L": 340.56,
-    "C": 342.56,
-    "prev_close": 349.21,
-    "chg_pct": -1.9
+    "date": "2026-11-25",
+    "O": 353.48,
+    "H": 356.75,
+    "L": 345.13,
+    "C": 355.58,
+    "prev_close": 354.07,
+    "chg_pct": 0.43
   },
-  "phase": "downtrend_active",
-  "adx": 16.33,
-  "plus_di": 22.28,
-  "minus_di": 25.53,
+  "phase": "uptrend",
+  "adx": 13.84,
+  "plus_di": 20.4,
+  "minus_di": 19.53,
   "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 360.83 (2026-11-13), trough 325.33 (2026-11-03), box top 360.83 (2026-11-13)",
@@ -32,23 +32,35 @@
     "top": 360.83,
     "top_date": "2026-11-13",
     "bottom": 325.33,
-    "period": "2026-11-03 to 2026-11-20"
+    "period": "2026-11-03 to 2026-11-25"
   },
-  "drop_from_peak_pct": 5.1,
-  "recovery_from_crash_pct": 5.3,
+  "drop_from_peak_pct": 1.5,
+  "recovery_from_crash_pct": 9.3,
   "supports": [
     {
-      "level": 332.0,
-      "label": "S1 bottom",
-      "touches": 0,
+      "level": 348.0,
+      "label": "S1 KEY",
+      "touches": 5,
+      "evidence": "tested 5x in base period; 2.1% below current"
+    },
+    {
+      "level": 344.0,
+      "label": "S2",
+      "touches": 14,
+      "evidence": "mid-base support, tested 14x"
+    },
+    {
+      "level": 340.0,
+      "label": "S3 bottom",
+      "touches": 12,
       "evidence": "structural bottom, near crash low 325.33"
     }
   ],
   "resistances": [
     {
-      "level": 354.34,
+      "level": 356.75,
       "label": "R1 today high",
-      "evidence": "today's high 354.3399963378906"
+      "evidence": "today's high 356.75"
     },
     {
       "level": 360.83,
@@ -57,32 +69,32 @@
     }
   ],
   "position": {
-    "current": 342.56,
-    "in_box_pct": 36.6,
-    "nearest_support": "S1 bottom (332.0)",
-    "nearest_resistance": "R1 today high (354.34)"
+    "current": 355.58,
+    "in_box_pct": 74.8,
+    "nearest_support": "S1 KEY (348.0)",
+    "nearest_resistance": "R1 today high (356.75)"
   },
   "kline_today": {
-    "type": "bearish_pullback",
+    "type": "bullish_hold",
     "touched_R1": true,
-    "touched_S1": false,
-    "close_position": "lower_half",
-    "O": 352.87,
-    "H": 354.34,
-    "L": 340.56,
-    "C": 342.56,
-    "body_pct": 74.8,
-    "upper_wick_pct": 10.7,
-    "lower_wick_pct": 14.5
+    "touched_S1": true,
+    "close_position": "upper_half",
+    "O": 353.48,
+    "H": 356.75,
+    "L": 345.13,
+    "C": 355.58,
+    "body_pct": 18.1,
+    "upper_wick_pct": 10.1,
+    "lower_wick_pct": 71.9
   },
   "bias": {
     "short": {
-      "bias": "bearish_cautious",
-      "reason": "rejection at R1 + near support (37% of box)"
+      "bias": "neutral",
+      "reason": "mid-box, no clear signal"
     },
     "mid": {
-      "bias": "bearish_continuation",
-      "reason": "making new lows"
+      "bias": "bullish_continuation",
+      "reason": "higher highs / higher lows"
     },
     "long": {
       "bias": "below_peak_recovery",
@@ -91,19 +103,19 @@
   },
   "scenarios": [
     {
-      "if": "hold 332.0 (KEY support)",
-      "then": "still range; watch 354.34 for next test"
+      "if": "hold 348.0 (KEY support)",
+      "then": "still range; watch 356.75 for next test"
     },
     {
-      "if": "break 332.0 on close",
-      "then": "target next S → lower (short-term bearish)"
+      "if": "break 348.0 on close",
+      "then": "target 344.0 → 340.0 (short-term bearish)"
     },
     {
-      "if": "break 332.0 (crash low)",
+      "if": "break 340.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 354.34 on close",
+      "if": "reclaim 356.75 on close",
       "then": "short-term bullish; next test 360.83"
     },
     {
@@ -146,49 +158,49 @@
     "r3": 344.57,
     "s3": 273.75,
     "s4": 245.51,
-    "current_position_pct": 48.5,
-    "notes": "WAIT_RANGE: in box (325-361), pos 49%, no clear setup"
+    "current_position_pct": 85.2,
+    "notes": "WAIT_RANGE: in box (325-361), pos 85%, no clear setup"
   },
   "patterns": [
     {
       "name": "利淡吞噬",
       "bias": "bearish",
       "date": "2026-11-19",
-      "low": 346.4700012207031,
-      "high": 355.2799987792969,
-      "i": 198
+      "low": 346.47,
+      "high": 355.28,
+      "i": 195
     },
     {
       "name": "利淡反擊線",
       "bias": "bearish",
       "date": "2026-11-13",
       "low": 355.75,
-      "high": 360.8299865722656,
-      "i": 194
+      "high": 360.83,
+      "i": 191
     },
     {
       "name": "烏雲蓋頂",
       "bias": "bearish",
       "date": "2026-10-30",
-      "low": 334.3500061035156,
-      "high": 349.19000244140625,
-      "i": 184
+      "low": 334.35,
+      "high": 349.19,
+      "i": 181
     },
     {
       "name": "烏雲蓋頂",
       "bias": "bearish",
       "date": "2026-09-28",
-      "low": 338.0400085449219,
-      "high": 342.989990234375,
-      "i": 160
+      "low": 338.04,
+      "high": 342.99,
+      "i": 157
     },
     {
       "name": "利好反擊線",
       "bias": "bullish",
       "date": "2026-08-10",
-      "low": 304.6099853515625,
-      "high": 308.260009765625,
-      "i": 126
+      "low": 304.61,
+      "high": 308.26,
+      "i": 123
     }
   ]
 }

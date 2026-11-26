@@ -2,78 +2,84 @@
   "ticker": "HK.00939",
   "ticker_user": "00939.HK",
   "name": "CCB",
-  "data_source": "yfinance",
-  "data_range": "2026-01-29 → 2026-11-20 (200 daily bars)",
+  "data_source": "yfinance+futu",
+  "data_range": "2026-02-04 → 2026-11-26 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-20",
-    "O": 10.44,
-    "H": 10.54,
-    "L": 10.36,
-    "C": 10.48,
-    "prev_close": 10.48,
-    "chg_pct": 0.0
+    "date": "2026-11-26",
+    "O": 10.24,
+    "H": 10.5,
+    "L": 10.23,
+    "C": 10.43,
+    "prev_close": 10.21,
+    "chg_pct": 2.15
   },
-  "phase": "downtrend_active",
-  "adx": 32.42,
-  "plus_di": 25.29,
-  "minus_di": 18.87,
-  "regime": "trend",
+  "phase": "base_building",
+  "adx": 24.61,
+  "plus_di": 19.8,
+  "minus_di": 17.76,
+  "regime": "dead",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
-  "phase_evidence": "Peak 10.73 (2026-11-10), trough 10.29 (2026-11-12), box top 10.69 (2026-11-17)",
+  "phase_evidence": "Peak 10.73 (2026-11-10), trough 9.61 (2026-10-22), box top 10.73 (2026-11-10)",
   "peak": {
     "date": "2026-11-10",
     "price": 10.73
   },
   "trough": {
-    "date": "2026-11-12",
-    "price": 10.29
+    "date": "2026-10-22",
+    "price": 9.61
   },
   "box": {
-    "top": 10.69,
-    "top_date": "2026-11-17",
-    "bottom": 10.29,
-    "period": "2026-11-12 to 2026-11-20"
+    "top": 10.73,
+    "top_date": "2026-11-10",
+    "bottom": 9.61,
+    "period": "2026-10-22 to 2026-11-26"
   },
-  "drop_from_peak_pct": 2.3,
-  "recovery_from_crash_pct": 1.8,
+  "drop_from_peak_pct": 2.8,
+  "recovery_from_crash_pct": 8.5,
   "supports": [
     {
+      "level": 12.0,
+      "label": "S1 KEY",
+      "touches": 14,
+      "evidence": "tested 14x in base period; -15.1% below current"
+    },
+    {
       "level": 8.0,
-      "label": "S1 bottom",
-      "touches": 60,
-      "evidence": "structural bottom, near crash low 10.29"
+      "label": "S2 bottom",
+      "touches": 18,
+      "evidence": "structural bottom, near crash low 9.61"
     }
   ],
   "resistances": [
     {
-      "level": 10.54,
+      "level": 10.5,
       "label": "R1 today high",
-      "evidence": "today's high 10.539999961853027"
+      "evidence": "today's high 10.5"
     },
     {
-      "level": 10.69,
+      "level": 10.73,
       "label": "R3 Nov high",
-      "evidence": "box top 10.69, base period high"
+      "evidence": "box top 10.73, base period high"
     }
   ],
   "position": {
-    "current": 10.48,
-    "in_box_pct": 92.2,
-    "nearest_support": "S1 bottom (8.0)",
-    "nearest_resistance": "R1 today high (10.54)"
+    "current": 10.43,
+    "in_box_pct": 89.0,
+    "nearest_support": "S1 KEY (12.0)",
+    "nearest_resistance": "R1 today high (10.5)"
   },
   "kline_today": {
-    "type": "bullish_hold",
+    "type": "neutral",
     "touched_R1": true,
-    "touched_S1": false,
+    "touched_S1": true,
     "close_position": "upper_half",
-    "O": 10.44,
-    "H": 10.54,
-    "L": 10.36,
-    "C": 10.48,
-    "body_pct": 22.2,
-    "upper_wick_pct": 33.3,
-    "lower_wick_pct": 44.4
+    "O": 10.24,
+    "H": 10.5,
+    "L": 10.23,
+    "C": 10.43,
+    "body_pct": 70.4,
+    "upper_wick_pct": 25.9,
+    "lower_wick_pct": 3.7
   },
   "bias": {
     "short": {
@@ -81,33 +87,33 @@
       "reason": "mid-box, no clear signal"
     },
     "mid": {
-      "bias": "bearish_continuation",
-      "reason": "making new lows"
+      "bias": "neutral_consolidation",
+      "reason": "consolidating after big move"
     },
     "long": {
-      "bias": "near_peak",
-      "reason": "near all-time peak"
+      "bias": "below_peak_recovery",
+      "reason": "still well below all-time peak"
     }
   },
   "scenarios": [
     {
-      "if": "hold 8.0 (KEY support)",
-      "then": "still range; watch 10.54 for next test"
+      "if": "hold 12.0 (KEY support)",
+      "then": "still range; watch 10.5 for next test"
     },
     {
-      "if": "break 8.0 on close",
-      "then": "target next S → lower (short-term bearish)"
+      "if": "break 12.0 on close",
+      "then": "target 8.0 → lower (short-term bearish)"
     },
     {
       "if": "break 8.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 10.54 on close",
-      "then": "short-term bullish; next test 10.69"
+      "if": "reclaim 10.5 on close",
+      "then": "short-term bullish; next test 10.73"
     },
     {
-      "if": "break 10.69 (box top)",
+      "if": "break 10.73 (box top)",
       "then": "leave consolidation; mid-term recovery, watch next R"
     }
   ],
@@ -130,57 +136,65 @@
     }
   ],
   "action_plan": {
-    "verdict": "WAIT",
-    "strategy": "WAIT_REGIME",
-    "trigger_price": null,
-    "target_price": null,
-    "stop_price": null,
-    "risk_pct": 0.0,
-    "reward_pct": 0.0,
-    "rr_ratio": 0.0,
-    "phase_match": false,
+    "verdict": "SELL",
+    "strategy": "SELL_R1",
+    "trigger_price": 10.73,
+    "target_price": 10.3,
+    "stop_price": 11.04,
+    "risk_pct": 2.89,
+    "reward_pct": 4.01,
+    "rr_ratio": 1.39,
+    "phase_match": true,
     "r1": 10.73,
-    "s1": 9.71,
-    "s2": 9.04,
-    "r2": 9.99,
-    "r3": 9.36,
+    "s1": 9.87,
+    "s2": 9.41,
+    "r2": 10.24,
+    "r3": 9.6,
     "s3": 7.69,
     "s4": 7.7,
-    "current_position_pct": 75.5,
-    "notes": "WAIT_RANGE: in box (10-11), pos 75%, no clear setup"
+    "current_position_pct": 65.1,
+    "notes": "SELL_R1: in box (10-11), entry at R1 11, target mid 10, stop 11 ｜ 52.2 條規則（SELL plan，resistance 10.73）：① 跌到 10.73、收市守住喺 10.73 上面 → 照 BUY 條 plan 做（入場 10.73，止蝕 11.04，目標 10.30）。② 收市跌穿 10.73 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 10.73 上面』。"
   },
   "patterns": [
     {
       "name": "平頭頂",
       "bias": "bearish",
       "date": "2026-10-22",
-      "low": 9.609999656677246,
-      "high": 9.779999732971191,
-      "i": 178
+      "low": 9.61,
+      "high": 9.78,
+      "i": 174
     },
     {
       "name": "烏雲蓋頂",
       "bias": "bearish",
       "date": "2026-10-16",
-      "low": 9.800000190734863,
-      "high": 9.989999771118164,
-      "i": 175
+      "low": 9.8,
+      "high": 9.99,
+      "i": 171
     },
     {
       "name": "烏雲蓋頂",
       "bias": "bearish",
       "date": "2026-09-07",
-      "low": 9.489999771118164,
-      "high": 9.880000114440918,
-      "i": 147
+      "low": 9.49,
+      "high": 9.88,
+      "i": 143
     },
     {
       "name": "利淡反擊線",
       "bias": "bearish",
       "date": "2026-08-26",
-      "low": 9.1899995803833,
-      "high": 9.345000267028809,
-      "i": 139
+      "low": 9.19,
+      "high": 9.345,
+      "i": 135
+    },
+    {
+      "name": "上升三法",
+      "bias": "bullish",
+      "date": "2026-08-06",
+      "low": 8.71,
+      "high": 8.91,
+      "i": 121
     }
   ]
 }
