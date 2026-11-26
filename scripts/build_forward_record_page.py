@@ -215,6 +215,11 @@ def build_body() -> str:
               + f'），entry session {_date(c.get("entry_session"))}，'
               f'狀態 <b>{esc(STATE_ZH.get(c.get("state"), c.get("state")))}</b>。'
               f'</p>')
+        A('<p style="font-size:.85rem;opacity:.8;max-width:74ch">'
+          '呢個 cohort 嘅計劃數，就係網站當日 publish 咗嘅訊號數。呢個係'
+          '<b>每日 live 數字</b> —— universe 或者 screen 結果一變就會郁；'
+          '而本頁引用嘅績效數字（成交率、每單淨、選擇效應）係 frozen artifact，'
+          '唔會郁。兩者唔好撈埋一齊講。</p>')
     else:
         A("<p>仲未有 cohort 登記。</p>")
 

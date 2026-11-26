@@ -656,6 +656,10 @@ def render() -> str:
         description=desc,
         json_ld=None,
         canonical=canonical,
+        # This page wraps each of its sections in .container itself; an outer
+        # one would double the side padding and make it wider-padded than
+        # every other page on the site.
+        container=False,
     )
     # inject JSON-LD blocks before </head>
     page = page.replace("</head>", ld_scripts() + "\n</head>", 1)

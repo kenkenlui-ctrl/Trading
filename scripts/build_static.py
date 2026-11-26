@@ -1490,7 +1490,8 @@ def build_learn_post(post: dict) -> str:
 def shell(title: str, body_html: str, active_path: str = "/",
           description: str = "", json_ld: dict | None = None,
           canonical: str = "https://www.win9you.com",
-          noindex: bool = False) -> str:
+          noindex: bool = False, container: bool = True) -> str:
+
     """Wrap content in full HTML doc with nav + light-theme CSS.
 
     Phase 9+ (2026-07-21) web-perf:
@@ -1515,6 +1516,15 @@ def shell(title: str, body_html: str, active_path: str = "/",
     # claiming an alternate that does not exist is a lie to a crawler.
     # x-default stays on the canonical URL.
     hreflang = "zh-Hant-HK" if _seo_head_on() else "zh-Hant"
+    # 2026-11-23: a body that already carries its OWN .container must not be
+    # wrapped again — two nested containers double the side padding and make
+    # the page wider-padded than every other page on the site. Most builders
+    # (build_home, build_dashboard, the backtest page) put their container in
+    # the body; the rest (the research pages, disclaimer, privacy, the intent
+    # pages) did not, and were rendering edge-to-edge with no max-width at all.
+    # So the wrap is automatic: only wrap a body that has no container of its
+    # own. container=False forces "never wrap" regardless.
+    wrap = container and 'class="container"' not in body_html
     html = f"""<!doctype html>
 <html lang="zh-Hant-HK">
 <head>
@@ -1546,8 +1556,10 @@ def shell(title: str, body_html: str, active_path: str = "/",
 <body>
 {nav_html(active_path)}
 <main>
+{'<div class="container">' if wrap else ''}
 {body_html}
 {"<p class=\"last-updated\">最後更新: " + datetime.now().strftime("%Y-%m-%d %H:%M HKT") + "</p>" if "last-updated" not in body_html else ""}
+{'</div>' if wrap else ''}
 </main>
 <footer>
   © {datetime.now().year} Leeks Terminal · For informational purposes only · Not investment advice · <a href="/disclaimer.html">Disclaimer</a>

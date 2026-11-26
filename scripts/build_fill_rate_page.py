@@ -353,6 +353,9 @@ def build_body() -> str:
       f'來源：<code>{esc(usd["published_site_numbers"]["source"])}</code>'
       f'（perf_figures.py 就係讀呢個檔）。'
       f'本頁只係披露底層假設，唔係改寫結論。</p>')
+    A("<p>同樣要講清楚：<b>每日 plan 嘅訊號數係 live 數字</b> —— universe refresh "
+      "會令今日嘅訊號數多一個少一個；同本頁講嘅績效數字唔係同一回事。"
+      "本頁承諾唔郁嘅係後面嗰類。</p>")
     A("<p>要講清楚一樣嘢：<b>上面第五節嗰四格嘅數字（"
       + "、".join(_pp(us_arm[c]["cagr_pct"], 3) for c in CELL_ORDER[:1])
       + " 等等）唔可以直接引用</b> —— 佢哋嘅資金規則、成交假設同基準，"
