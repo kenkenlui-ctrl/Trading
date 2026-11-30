@@ -3,20 +3,20 @@
   "ticker_user": "IBM",
   "name": "International Business Machines",
   "data_source": "yfinance",
-  "data_range": "2026-02-11 → 2026-11-25 (200 daily bars)",
+  "data_range": "2026-02-12 → 2026-11-27 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-25",
-    "O": 233.51,
-    "H": 246.24,
-    "L": 232.17,
-    "C": 243.47,
-    "prev_close": 235.62,
-    "chg_pct": 3.33
+    "date": "2026-11-27",
+    "O": 245.62,
+    "H": 248.94,
+    "L": 244.27,
+    "C": 248.08,
+    "prev_close": 243.47,
+    "chg_pct": 1.89
   },
   "phase": "base_building",
-  "adx": 19.87,
-  "plus_di": 24.18,
-  "minus_di": 24.75,
+  "adx": 18.75,
+  "plus_di": 25.49,
+  "minus_di": 23.45,
   "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 332.46 (2026-06-02), trough 199.19 (2026-07-23), box top 259.87 (2026-11-02)",
@@ -32,28 +32,28 @@
     "top": 259.87,
     "top_date": "2026-11-02",
     "bottom": 199.19,
-    "period": "2026-07-23 to 2026-11-25"
+    "period": "2026-07-23 to 2026-11-27"
   },
-  "drop_from_peak_pct": 26.8,
-  "recovery_from_crash_pct": 22.2,
+  "drop_from_peak_pct": 25.4,
+  "recovery_from_crash_pct": 24.5,
   "supports": [
     {
-      "level": 236.0,
+      "level": 240.0,
       "label": "S1 KEY",
       "touches": 8,
-      "evidence": "tested 8x in base period; 3.1% below current"
+      "evidence": "tested 8x in base period; 3.3% below current"
+    },
+    {
+      "level": 236.0,
+      "label": "S2",
+      "touches": 8,
+      "evidence": "mid-base support, tested 8x"
     },
     {
       "level": 232.0,
-      "label": "S2",
+      "label": "S3",
       "touches": 26,
       "evidence": "mid-base support, tested 26x"
-    },
-    {
-      "level": 228.0,
-      "label": "S3",
-      "touches": 20,
-      "evidence": "mid-base support, tested 20x"
     },
     {
       "level": 199.19,
@@ -64,9 +64,9 @@
   ],
   "resistances": [
     {
-      "level": 246.24,
+      "level": 248.94,
       "label": "R1 today high",
-      "evidence": "today's high 246.24"
+      "evidence": "today's high 248.94"
     },
     {
       "level": 259.87,
@@ -80,23 +80,23 @@
     }
   ],
   "position": {
-    "current": 243.47,
-    "in_box_pct": 73.0,
-    "nearest_support": "S1 KEY (236.0)",
-    "nearest_resistance": "R1 today high (246.24)"
+    "current": 248.08,
+    "in_box_pct": 80.6,
+    "nearest_support": "S1 KEY (240.0)",
+    "nearest_resistance": "R1 today high (248.94)"
   },
   "kline_today": {
     "type": "neutral",
     "touched_R1": true,
-    "touched_S1": true,
+    "touched_S1": false,
     "close_position": "upper_half",
-    "O": 233.51,
-    "H": 246.24,
-    "L": 232.17,
-    "C": 243.47,
-    "body_pct": 70.8,
-    "upper_wick_pct": 19.7,
-    "lower_wick_pct": 9.5
+    "O": 245.62,
+    "H": 248.94,
+    "L": 244.27,
+    "C": 248.08,
+    "body_pct": 52.7,
+    "upper_wick_pct": 18.4,
+    "lower_wick_pct": 28.9
   },
   "bias": {
     "short": {
@@ -114,19 +114,19 @@
   },
   "scenarios": [
     {
-      "if": "hold 236.0 (KEY support)",
-      "then": "still range; watch 246.24 for next test"
+      "if": "hold 240.0 (KEY support)",
+      "then": "still range; watch 248.94 for next test"
     },
     {
-      "if": "break 236.0 on close",
-      "then": "target 232.0 → 228.0 (short-term bearish)"
+      "if": "break 240.0 on close",
+      "then": "target 236.0 → 232.0 (short-term bearish)"
     },
     {
       "if": "break 199.19 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 246.24 on close",
+      "if": "reclaim 248.94 on close",
       "then": "short-term bullish; next test 259.87"
     },
     {
@@ -153,24 +153,24 @@
     }
   ],
   "action_plan": {
-    "verdict": "WAIT",
-    "strategy": "WAIT_RANGE",
-    "trigger_price": null,
-    "target_price": null,
-    "stop_price": null,
-    "risk_pct": 0.0,
-    "reward_pct": 0.0,
-    "rr_ratio": 0.0,
+    "verdict": "SELL",
+    "strategy": "SELL_R1",
+    "trigger_price": 259.87,
+    "target_price": 241.31,
+    "stop_price": 270.81,
+    "risk_pct": 4.21,
+    "reward_pct": 7.14,
+    "rr_ratio": 1.7,
     "phase_match": true,
     "r1": 259.87,
     "s1": 222.74,
     "s2": 217.8,
-    "r2": 256.3,
+    "r2": 258.33,
     "r3": 311.8,
     "s3": 199.19,
     "s4": 212.34,
-    "current_position_pct": 55.8,
-    "notes": "WAIT_RANGE: in box (223-260), pos 56%, no clear setup"
+    "current_position_pct": 68.2,
+    "notes": "SELL_R1: in box (223-260), entry at R1 260, target mid 241, stop 271 ｜ 52.2 條規則（SELL plan，resistance 259.87）：① 跌到 259.87、收市守住喺 259.87 上面 → 照 BUY 條 plan 做（入場 259.87，止蝕 270.81，目標 241.31）。② 收市跌穿 259.87 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 259.87 上面』。"
   },
   "patterns": [
     {
@@ -179,7 +179,7 @@
       "date": "2026-11-02",
       "low": 252.36,
       "high": 259.87,
-      "i": 182
+      "i": 181
     },
     {
       "name": "烏雲蓋頂",
@@ -187,7 +187,7 @@
       "date": "2026-10-16",
       "low": 230.25,
       "high": 236.98,
-      "i": 171
+      "i": 170
     }
   ]
 }

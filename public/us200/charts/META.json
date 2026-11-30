@@ -3,23 +3,23 @@
   "ticker_user": "META",
   "name": "Meta Platforms, Inc.",
   "data_source": "yfinance",
-  "data_range": "2026-02-11 → 2026-11-25 (200 daily bars)",
+  "data_range": "2026-02-12 → 2026-11-27 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-25",
-    "O": 575.34,
-    "H": 611.06,
-    "L": 567.75,
-    "C": 609.89,
-    "prev_close": 589.82,
-    "chg_pct": 3.4
+    "date": "2026-11-27",
+    "O": 628.39,
+    "H": 636.62,
+    "L": 620.8,
+    "C": 628.96,
+    "prev_close": 609.89,
+    "chg_pct": 3.13
   },
   "phase": "downtrend_active",
-  "adx": 27.06,
-  "plus_di": 14.41,
-  "minus_di": 33.19,
+  "adx": 26.55,
+  "plus_di": 20.5,
+  "minus_di": 30.7,
   "regime": "trend",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
-  "phase_evidence": "Peak 779.82 (2026-09-24), trough 558.68 (2026-11-20), box top 743.97 (2026-10-15)",
+  "phase_evidence": "Peak 779.82 (2026-09-24), trough 558.68 (2026-11-20), box top 636.62 (2026-11-27)",
   "peak": {
     "date": "2026-09-24",
     "price": 779.82
@@ -29,56 +29,63 @@
     "price": 558.68
   },
   "box": {
-    "top": 743.97,
-    "top_date": "2026-10-15",
+    "top": 636.62,
+    "top_date": "2026-11-27",
     "bottom": 558.68,
-    "period": "2026-11-20 to 2026-11-25"
+    "period": "2026-11-20 to 2026-11-27"
   },
-  "drop_from_peak_pct": 21.8,
-  "recovery_from_crash_pct": 9.2,
+  "drop_from_peak_pct": 19.3,
+  "recovery_from_crash_pct": 12.6,
   "supports": [
     {
+      "level": 612.0,
+      "label": "S1 KEY",
+      "touches": 8,
+      "evidence": "tested 8x in base period; 2.7% below current"
+    },
+    {
+      "level": 608.0,
+      "label": "S2",
+      "touches": 7,
+      "evidence": "mid-base support, tested 7x"
+    },
+    {
       "level": 584.0,
-      "label": "S1 bottom",
+      "label": "S3 bottom",
       "touches": 4,
       "evidence": "structural bottom, near crash low 558.68"
     }
   ],
   "resistances": [
     {
-      "level": 611.06,
+      "level": 636.62,
       "label": "R1 today high",
-      "evidence": "today's high 611.06"
-    },
-    {
-      "level": 743.97,
-      "label": "R3 Oct high",
-      "evidence": "box top 743.97, base period high"
+      "evidence": "today's high 636.62"
     }
   ],
   "position": {
-    "current": 609.89,
-    "in_box_pct": 16.2,
-    "nearest_support": "S1 bottom (584.0)",
-    "nearest_resistance": "R1 today high (611.06)"
+    "current": 628.96,
+    "in_box_pct": 85.4,
+    "nearest_support": "S1 KEY (612.0)",
+    "nearest_resistance": "R1 today high (636.62)"
   },
   "kline_today": {
-    "type": "neutral",
+    "type": "bullish_hold",
     "touched_R1": true,
-    "touched_S1": true,
+    "touched_S1": false,
     "close_position": "upper_half",
-    "O": 575.34,
-    "H": 611.06,
-    "L": 567.75,
-    "C": 609.89,
-    "body_pct": 79.8,
-    "upper_wick_pct": 2.7,
-    "lower_wick_pct": 17.5
+    "O": 628.39,
+    "H": 636.62,
+    "L": 620.8,
+    "C": 628.96,
+    "body_pct": 3.6,
+    "upper_wick_pct": 48.4,
+    "lower_wick_pct": 48.0
   },
   "bias": {
     "short": {
-      "bias": "defensive",
-      "reason": "near box bottom (16% of box)"
+      "bias": "neutral",
+      "reason": "mid-box, no clear signal"
     },
     "mid": {
       "bias": "bearish_continuation",
@@ -91,24 +98,20 @@
   },
   "scenarios": [
     {
-      "if": "hold 584.0 (KEY support)",
-      "then": "still range; watch 611.06 for next test"
+      "if": "hold 612.0 (KEY support)",
+      "then": "still range; watch 636.62 for next test"
     },
     {
-      "if": "break 584.0 on close",
-      "then": "target next S → lower (short-term bearish)"
+      "if": "break 612.0 on close",
+      "then": "target 608.0 → 584.0 (short-term bearish)"
     },
     {
       "if": "break 584.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 611.06 on close",
-      "then": "short-term bullish; next test 743.97"
-    },
-    {
-      "if": "break 743.97 (box top)",
-      "then": "leave consolidation; mid-term recovery, watch next R"
+      "if": "reclaim 636.62 on close",
+      "then": "short-term bullish; next test next R"
     }
   ],
   "common_misjudgments": [
@@ -131,7 +134,7 @@
   ],
   "action_plan": {
     "verdict": "WAIT",
-    "strategy": "WAIT_RANGE",
+    "strategy": "WAIT_REGIME",
     "trigger_price": null,
     "target_price": null,
     "stop_price": null,
@@ -141,13 +144,13 @@
     "phase_match": false,
     "r1": 648.45,
     "s1": 558.68,
-    "s2": 577.0,
+    "s2": 604.35,
     "r2": 779.82,
     "r3": 686.08,
     "s3": 524.49,
     "s4": 520.26,
-    "current_position_pct": 57.0,
-    "notes": "WAIT_RANGE: in box (559-648), pos 57%, no clear setup"
+    "current_position_pct": 78.3,
+    "notes": "WAIT_RANGE: in box (559-648), pos 78%, no clear setup"
   },
   "patterns": [
     {
@@ -156,7 +159,7 @@
       "date": "2026-11-03",
       "low": 610.1,
       "high": 624.84,
-      "i": 183
+      "i": 182
     },
     {
       "name": "上升三法",
@@ -164,7 +167,7 @@
       "date": "2026-10-12",
       "low": 727.64,
       "high": 752.24,
-      "i": 167
+      "i": 166
     },
     {
       "name": "烏雲蓋頂",
@@ -172,7 +175,7 @@
       "date": "2026-10-06",
       "low": 736.69,
       "high": 747.6,
-      "i": 163
+      "i": 162
     },
     {
       "name": "利淡吞噬",
@@ -180,7 +183,7 @@
       "date": "2026-09-30",
       "low": 721.3,
       "high": 738.25,
-      "i": 159
+      "i": 158
     },
     {
       "name": "利好反擊線",
@@ -188,7 +191,7 @@
       "date": "2026-08-07",
       "low": 585.62,
       "high": 598.74,
-      "i": 122
+      "i": 121
     }
   ]
 }

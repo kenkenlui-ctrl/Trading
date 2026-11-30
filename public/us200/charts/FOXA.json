@@ -3,20 +3,20 @@
   "ticker_user": "FOXA",
   "name": "Fox Corporation",
   "data_source": "yfinance",
-  "data_range": "2026-02-11 → 2026-11-25 (200 daily bars)",
+  "data_range": "2026-02-12 → 2026-11-27 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-25",
-    "O": 64.69,
-    "H": 65.86,
-    "L": 63.71,
-    "C": 64.63,
-    "prev_close": 65.22,
-    "chg_pct": -0.9
+    "date": "2026-11-27",
+    "O": 65.03,
+    "H": 66.13,
+    "L": 64.7,
+    "C": 65.62,
+    "prev_close": 64.63,
+    "chg_pct": 1.53
   },
   "phase": "base_building",
-  "adx": 13.23,
-  "plus_di": 18.97,
-  "minus_di": 20.83,
+  "adx": 12.46,
+  "plus_di": 18.93,
+  "minus_di": 19.84,
   "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 69.17 (2026-06-11), trough 48.34 (2026-06-25), box top 70.95 (2026-08-18)",
@@ -32,28 +32,28 @@
     "top": 70.95,
     "top_date": "2026-08-18",
     "bottom": 48.34,
-    "period": "2026-06-25 to 2026-11-25"
+    "period": "2026-06-25 to 2026-11-27"
   },
-  "drop_from_peak_pct": 6.6,
-  "recovery_from_crash_pct": 33.7,
+  "drop_from_peak_pct": 5.1,
+  "recovery_from_crash_pct": 35.7,
   "supports": [
     {
       "level": 64.0,
       "label": "S1 KEY",
-      "touches": 28,
-      "evidence": "tested 28x in base period; 1.0% below current"
-    },
-    {
-      "level": 60.0,
-      "label": "S2",
-      "touches": 12,
-      "evidence": "mid-base support, tested 12x"
+      "touches": 43,
+      "evidence": "tested 43x in base period; 2.5% below current"
     },
     {
       "level": 56.0,
-      "label": "S3",
+      "label": "S2",
       "touches": 19,
       "evidence": "mid-base support, tested 19x"
+    },
+    {
+      "level": 52.0,
+      "label": "S3",
+      "touches": 6,
+      "evidence": "mid-base support, tested 6x"
     },
     {
       "level": 48.34,
@@ -64,9 +64,9 @@
   ],
   "resistances": [
     {
-      "level": 65.86,
+      "level": 66.13,
       "label": "R1 today high",
-      "evidence": "rejection at 65.86 (long upper wick, close weak)"
+      "evidence": "today's high 66.13"
     },
     {
       "level": 70.95,
@@ -75,23 +75,23 @@
     }
   ],
   "position": {
-    "current": 64.63,
-    "in_box_pct": 72.0,
+    "current": 65.62,
+    "in_box_pct": 76.4,
     "nearest_support": "S1 KEY (64.0)",
-    "nearest_resistance": "R1 today high (65.86)"
+    "nearest_resistance": "R1 today high (66.13)"
   },
   "kline_today": {
-    "type": "bearish_rejection",
+    "type": "neutral",
     "touched_R1": true,
-    "touched_S1": true,
-    "close_position": "lower_half",
-    "O": 64.69,
-    "H": 65.86,
-    "L": 63.71,
-    "C": 64.63,
-    "body_pct": 2.8,
-    "upper_wick_pct": 54.4,
-    "lower_wick_pct": 42.8
+    "touched_S1": false,
+    "close_position": "upper_half",
+    "O": 65.03,
+    "H": 66.13,
+    "L": 64.7,
+    "C": 65.62,
+    "body_pct": 40.9,
+    "upper_wick_pct": 35.7,
+    "lower_wick_pct": 23.4
   },
   "bias": {
     "short": {
@@ -110,18 +110,18 @@
   "scenarios": [
     {
       "if": "hold 64.0 (KEY support)",
-      "then": "still range; watch 65.86 for next test"
+      "then": "still range; watch 66.13 for next test"
     },
     {
       "if": "break 64.0 on close",
-      "then": "target 60.0 → 56.0 (short-term bearish)"
+      "then": "target 56.0 → 52.0 (short-term bearish)"
     },
     {
       "if": "break 48.34 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 65.86 on close",
+      "if": "reclaim 66.13 on close",
       "then": "short-term bullish; next test 70.95"
     },
     {
@@ -164,17 +164,25 @@
     "r3": 70.95,
     "s3": 48.34,
     "s4": 53.03,
-    "current_position_pct": 30.2,
-    "notes": "WAIT_RANGE: in box (62-70), pos 30%, no clear setup"
+    "current_position_pct": 42.1,
+    "notes": "WAIT_RANGE: in box (62-70), pos 42%, no clear setup"
   },
   "patterns": [
+    {
+      "name": "利好吞噬",
+      "bias": "bullish",
+      "date": "2026-11-27",
+      "low": 64.7,
+      "high": 66.13,
+      "i": 199
+    },
     {
       "name": "上升三法",
       "bias": "bullish",
       "date": "2026-11-20",
       "low": 62.69,
       "high": 65.31,
-      "i": 196
+      "i": 195
     },
     {
       "name": "烏雲蓋頂",
@@ -182,23 +190,15 @@
       "date": "2026-10-23",
       "low": 66.58,
       "high": 68.25,
-      "i": 176
-    },
-    {
-      "name": "利好吞噬",
-      "bias": "bullish",
-      "date": "2026-10-07",
-      "low": 61.54,
-      "high": 63.28,
-      "i": 164
+      "i": 175
     },
     {
       "name": "刺穿線",
       "bias": "bullish",
-      "date": "2026-09-30",
-      "low": 62.48,
-      "high": 63.59,
-      "i": 159
+      "date": "2026-10-07",
+      "low": 61.54,
+      "high": 63.28,
+      "i": 163
     },
     {
       "name": "利淡反擊線",
@@ -206,7 +206,7 @@
       "date": "2026-09-04",
       "low": 65.17,
       "high": 67.52,
-      "i": 142
+      "i": 141
     }
   ]
 }

@@ -73,7 +73,7 @@
 </script>
 <link rel="stylesheet" href="/static/fonts-local.css">
 <link rel="stylesheet" href="/leeks.css?v=7834cab3c7">
-<meta name="w9-freshness" content='[{"market":"HK","session":"2026-11-26","close":"2026-11-26T16:00:00+08:00","next":"2026-11-27T16:00:00+08:00","limit":36},{"market":"US","session":"2026-11-25","close":"2026-11-26T05:00:00+08:00","next":"2026-11-27T05:00:00+08:00","limit":36},{"market":"JP","session":"2026-11-26","close":"2026-11-26T14:00:00+08:00","next":"2026-11-27T14:00:00+08:00","limit":36}]'>
+<meta name="w9-freshness" content='[{"market":"HK","session":"2026-11-27","close":"2026-11-27T16:00:00+08:00","next":"2026-11-30T16:00:00+08:00","limit":36},{"market":"US","session":"2026-11-27","close":"2026-11-28T05:00:00+08:00","next":"2026-12-01T05:00:00+08:00","limit":36},{"market":"JP","session":"2026-11-27","close":"2026-11-27T14:00:00+08:00","next":"2026-11-30T14:00:00+08:00","limit":36}]'>
 <script src="/static/staleness-core.js?v=04cdfebd" defer></script>
 <script src="/static/staleness.js?v=963e6bd8" defer></script>
 <script>
@@ -106,7 +106,7 @@
     <a class="lang-switch" href="/en/" title="View in English" aria-label="View in English">EN</a>
     <div class="nav-meta">
       <span class="live-dot"></span>
-      T-1 · 2026-11-26 · US 2026-11-25
+      T-1 · 2026-11-27
       <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">
         <span class="icon" id="themeIcon">●</span>
         <span id="themeLabel">DARK</span>
@@ -167,14 +167,14 @@ function toggleTheme(){
 <main id="main">
 <div class="page-head">
   <div class="container">
-    <div class="kicker">Leeks Terminal · <span class="w9-fresh-claim" data-w9-fresh="數據截至 2026-11-26 · US 2026-11-25">數據截至 2026-11-26 · US 2026-11-25</span></div>
+    <div class="kicker">Leeks Terminal · <span class="w9-fresh-claim" data-w9-fresh="數據截至 2026-11-27">數據截至 2026-11-27</span></div>
     <h1>Leeks Terminal · <em class="italic">多週期交易決策儀表板</em></h1>
     <p class="lede">每晚收市後，對 <b>244 隻美股、202 隻日股</b>計一次行動計劃：入場價、止損位、離場規則。<b>全部數字由 Python 對 T-1 收市 OHLC 確定性計出，零 LLM 幻覺</b>。<br><br>現行規則（v2）：<b>只做多</b>，冇做空訊號；股價喺自己嘅 200 天線之上兼且 200 天線向上；大市過濾已經測試過、判定唔及格，已經剔走（2026-11-23 起）；跌到 20 日低位 S1 掛限價單，<b>而且收市要企穩 S1 先算成交</b>；止損 S1 下方 3 倍 ATR；冇目標價，第 10 個交易日收市離場。<br><br><b style="color: var(--amber);">港股未納入 v2。</b>實測之後港股喺 v2 之下係負數：按 <b>0.25%</b> 來回成本（本頁三個市場統一用呢個口徑，係現有數據入面最苛刻嗰個），2016–26 年化 v2 <b>+11.0%</b>、同一批股票等權持有 <b>+15.4%</b>，即係落後 <b>4.4 個百分點/年</b>；成本收到零（v2 +12.9%）都仲係落後 <b>2.5 點</b>。唔係成本問題，係規則本身喺港股冇效，所以引擎目前只行美股同日股；<a href="/hk200/">/hk200/</a> 顯示嘅仍然係舊版引擎。<br><br><b style="color: var(--amber);">呢個係一個規則，唔係一個保證。</b>每單表現係實測，但<b>每單有優勢 ≠ 跑贏大市</b>。同一批股票純粹等權持有，2016–26 年化：美股 v2 <b>+25.6%</b> vs 等權 <b>+24.6%</b>（跑贏 <b>1.0</b> 點/年）；日股 v2 <b>+15.6%</b> vs 等權 <b>+16.0%</b>（落後 <b>0.3</b> 點/年）。差距喺單一十年窗口內量度，唔係預測。<br><b>而且呢啲差距唔穩定</b> —— 分兩段睇（點/年）：美股 2016–20 <b>+3.7</b>、2021–26 <b>-2.4</b>；日股 <b>-9.0</b>、<b>+5.1</b>；港股 <b>-8.9</b>、<b>+0.5</b>。<b>三個市場全期數字都會變號</b>，代表差額主要由單一大市 regime 決定，<b>唔應該當成一個可持續 alpha 去引用</b>。<br>同一批數字如果用 <b>0.10%</b> 成本：美股跑贏 <b>3.9</b> 點、日股跑贏 <b>2.1</b> 點、港股落後 <b>3.2</b> 點。上面 0.25% 係三個市場之中現有數據最苛刻嗰個口徑，兩個成本一齊列，唔想畀人一句「揀咗個对自己有利嘅成本」。<br>每個市場嘅差距喺邊個來回成本會變號（美股／日股／港股 × 兩個窗口）：<a href="/methodology.html#cost-flip"><b>成本敏感度表 →</b></a><br><br><b style="color: var(--amber);">2026-10-17 修正記錄：以上等權數字之前係錯嘅。</b>舊基準將每隻股票「當月平均日收益」廣播落嗰個月嘅每一個交易日，等於用算術平均代替真實價格路徑，令等權年化虛高 <b>2.0 至 3.7 個百分點</b>（美股 +2.6、日股 +2.0、港股 +3.7），亦即係令規則睇落比實際差。三個市場全部受影響，已改為真實月度再平衡並重跑。<a href="/methodology">完整方法論同修正記錄 →</a></p>
     <div class="hero-meta">
-      <span>T-1 數據 · 2026-11-26 · US 2026-11-25</span>
+      <span>T-1 數據 · 2026-11-27</span>
       <span>244 US + 202 JP 行 v2</span>
-      <span>146 個 v2 訊號 · 全部只做多 · 無目標價</span>
-      <span>Updated 04:48 HKT</span>
+      <span>157 個 v2 訊號 · 全部只做多 · 無目標價</span>
+      <span>Updated 01:13 HKT</span>
       
     </div>
   </div>
@@ -182,61 +182,61 @@ function toggleTheme(){
 <section>
   <div class="container">
     <div class="section-head">
-      <h2>今日 <em>actionable</em><span class="w9-fresh-note">（數據截至 2026-11-26 · US 2026-11-25）</span></h2>
-      <span class="section-meta">63 JP200 + 83 US200 · 全部只做多 · 入場價 = 20 日低位 S1，要收市企穩先算成交 · <b>冇目標價</b>，第 10 個交易日收市離場 · Updated 04:48 HKT</span>
+      <h2>今日 <em>actionable</em><span class="w9-fresh-note">（數據截至 2026-11-27）</span></h2>
+      <span class="section-meta">68 JP200 + 89 US200 · 全部只做多 · 入場價 = 20 日低位 S1，要收市企穩先算成交 · <b>冇目標價</b>，第 10 個交易日收市離場 · Updated 01:13 HKT</span>
     </div>
     <div class="card-grid" style="grid-template-columns: 1fr;">
-            <a href="/jp200/ticker/1430_T" class="signal-card bull">
+            <a href="/jp200/ticker/2972_T" class="signal-card bull">
         <div>
-          <div class="signal-ticker">1430_T <span class="text-dim" style="font-size:0.7em;">JP200</span></div>
+          <div class="signal-ticker">2972_T <span class="text-dim" style="font-size:0.7em;">JP200</span></div>
           <div class="signal-name">已到入場位 · v2 只做多 · 入場要企穩 S1 · <span class="text-dim" title="標籤（只讀，唔會改入場規則、唔會改勝率）：強過大盤＝250 日漲幅高過市場指數。詳見 /methodology">強過大盤</span></div>
         </div>
         <span class="signal-action-large buy">BUY</span>
-        <div class="signal-detail">收 1051.0 · 入場 <b>1051.0</b> · 止損 1006.43 (-4.24%)</div>
+        <div class="signal-detail">收 122200.0 · 入場 <b>122200.0</b> · 止損 119200.0 (-2.45%)</div>
       </a>
-      <a href="/us200/ticker/XOM" class="signal-card bull">
+      <a href="/jp200/ticker/3091_T" class="signal-card bull">
         <div>
-          <div class="signal-ticker">XOM <span class="text-dim" style="font-size:0.7em;">US200</span></div>
-          <div class="signal-name">距入場 <b>0.89%</b> · v2 只做多 · 入場要企穩 S1 · <span class="text-dim" title="標籤（只讀，唔會改入場規則、唔會改勝率）：強過大盤＝250 日漲幅高過市場指數。詳見 /methodology">強過大盤</span></div>
+          <div class="signal-ticker">3091_T <span class="text-dim" style="font-size:0.7em;">JP200</span></div>
+          <div class="signal-name">距入場 <b>1.02%</b> · v2 只做多 · 入場要企穩 S1 · <span class="text-dim" title="標籤（只讀，唔會改入場規則、唔會改勝率）：強過大盤＝250 日漲幅高過市場指數。詳見 /methodology">強過大盤</span></div>
         </div>
         <span class="signal-action-large buy">BUY</span>
-        <div class="signal-detail">收 158.08 · 入場 <b>156.67</b> · 止損 146.22 (-6.67%)</div>
+        <div class="signal-detail">收 2935.0 · 入場 <b>2905.0</b> · 止損 2657.27 (-8.53%)</div>
       </a>
-      <a href="/us200/ticker/PM" class="signal-card bull">
+      <a href="/us200/ticker/EBAY" class="signal-card bull">
         <div>
-          <div class="signal-ticker">PM <span class="text-dim" style="font-size:0.7em;">US200</span></div>
-          <div class="signal-name">距入場 <b>1.56%</b> · v2 只做多 · 入場要企穩 S1 · <span class="text-dim" title="標籤（只讀，唔會改入場規則、唔會改勝率）：強過大盤＝250 日漲幅高過市場指數。詳見 /methodology">強過大盤</span></div>
+          <div class="signal-ticker">EBAY <span class="text-dim" style="font-size:0.7em;">US200</span></div>
+          <div class="signal-name">距入場 <b>1.14%</b> · v2 只做多 · 入場要企穩 S1 · <span class="text-dim" title="標籤（只讀，唔會改入場規則、唔會改勝率）：強過大盤＝250 日漲幅高過市場指數。詳見 /methodology">強過大盤</span></div>
         </div>
         <span class="signal-action-large buy">BUY</span>
-        <div class="signal-detail">收 184.32 · 入場 <b>181.44</b> · 止損 166.77 (-8.09%)</div>
+        <div class="signal-detail">收 113.33 · 入場 <b>112.04</b> · 止損 100.75 (-10.07%)</div>
       </a>
-      <a href="/us200/ticker/PSX" class="signal-card bull">
+      <a href="/jp200/ticker/1430_T" class="signal-card bull">
         <div>
-          <div class="signal-ticker">PSX <span class="text-dim" style="font-size:0.7em;">US200</span></div>
-          <div class="signal-name">距入場 <b>2.22%</b> · v2 只做多 · 入場要企穩 S1 · <span class="text-dim" title="標籤（只讀，唔會改入場規則、唔會改勝率）：強過大盤＝250 日漲幅高過市場指數。詳見 /methodology">強過大盤</span></div>
+          <div class="signal-ticker">1430_T <span class="text-dim" style="font-size:0.7em;">JP200</span></div>
+          <div class="signal-name">距入場 <b>1.54%</b> · v2 只做多 · 入場要企穩 S1</div>
         </div>
         <span class="signal-action-large buy">BUY</span>
-        <div class="signal-detail">收 236.08 · 入場 <b>230.84</b> · 止損 205.81 (-10.84%)</div>
+        <div class="signal-detail">收 1039.0 · 入場 <b>1023.0</b> · 止損 974.05 (-4.78%)</div>
       </a>
-      <a href="/jp200/ticker/9433_T" class="signal-card bull">
+      <a href="/jp200/ticker/3097_T" class="signal-card bull">
         <div>
-          <div class="signal-ticker">9433_T <span class="text-dim" style="font-size:0.7em;">JP200</span></div>
-          <div class="signal-name">距入場 <b>2.26%</b> · v2 只做多 · 入場要企穩 S1</div>
+          <div class="signal-ticker">3097_T <span class="text-dim" style="font-size:0.7em;">JP200</span></div>
+          <div class="signal-name">距入場 <b>1.55%</b> · v2 只做多 · 入場要企穩 S1 · <span class="text-dim" title="標籤（只讀，唔會改入場規則、唔會改勝率）：強過大盤＝250 日漲幅高過市場指數。詳見 /methodology">強過大盤</span></div>
         </div>
         <span class="signal-action-large buy">BUY</span>
-        <div class="signal-detail">收 2804.5 · 入場 <b>2741.0</b> · 止損 2504.65 (-8.62%)</div>
+        <div class="signal-detail">收 5800.0 · 入場 <b>5710.0</b> · 止損 5079.23 (-11.05%)</div>
       </a>
-      <a href="/us200/ticker/MPC" class="signal-card bull">
+      <a href="/jp200/ticker/6098_T" class="signal-card bull">
         <div>
-          <div class="signal-ticker">MPC <span class="text-dim" style="font-size:0.7em;">US200</span></div>
-          <div class="signal-name">距入場 <b>2.39%</b> · v2 只做多 · 入場要企穩 S1 · <span class="text-dim" title="標籤（只讀，唔會改入場規則、唔會改勝率）：強過大盤＝250 日漲幅高過市場指數。詳見 /methodology">強過大盤</span></div>
+          <div class="signal-ticker">6098_T <span class="text-dim" style="font-size:0.7em;">JP200</span></div>
+          <div class="signal-name">距入場 <b>1.59%</b> · v2 只做多 · 入場要企穩 S1 · <span class="text-dim" title="標籤（只讀，唔會改入場規則、唔會改勝率）：強過大盤＝250 日漲幅高過市場指數。詳見 /methodology">強過大盤</span></div>
         </div>
         <span class="signal-action-large buy">BUY</span>
-        <div class="signal-detail">收 346.27 · 入場 <b>337.98</b> · 止損 289.98 (-14.20%)</div>
+        <div class="signal-detail">收 16700.0 · 入場 <b>16435.0</b> · 止損 14217.54 (-13.49%)</div>
       </a>
     </div>
-    <p class="text-dim" style="margin-top: var(--sp-3); font-size: var(--text-sm);">以上 6 個係 146 個訊號中最接近觸發入場位嘅，按距 S1 距離排序。完整名單 → <a href="/us200/">US</a> · <a href="/jp200/">JP</a></p>
-    <p class="text-dim" style="margin-top: var(--sp-3); font-size: var(--text-sm);"><b style="color: var(--amber);">港股未包含喺呢版。</b>v2 引擎目前只行 US 同 JP（63 JP200 + 83 US200）—— 實測港股喺 0.25% 實際成本下 v2 年化 <b>+11.0%</b>、等權持有 <b>+15.4%</b>，落後 <b>4.4 個百分點/年</b>；零成本都仲係落後 2.5 點，所以 <code>INCLUDE_HK=False</code>。<a href="/hk200/">/hk200/</a> 只列價格行為分析，冇行動計劃，亦唔應該當成 v2 訊號用。</p>
+    <p class="text-dim" style="margin-top: var(--sp-3); font-size: var(--text-sm);">以上 6 個係 157 個訊號中最接近觸發入場位嘅，按距 S1 距離排序。完整名單 → <a href="/us200/">US</a> · <a href="/jp200/">JP</a></p>
+    <p class="text-dim" style="margin-top: var(--sp-3); font-size: var(--text-sm);"><b style="color: var(--amber);">港股未包含喺呢版。</b>v2 引擎目前只行 US 同 JP（68 JP200 + 89 US200）—— 實測港股喺 0.25% 實際成本下 v2 年化 <b>+11.0%</b>、等權持有 <b>+15.4%</b>，落後 <b>4.4 個百分點/年</b>；零成本都仲係落後 2.5 點，所以 <code>INCLUDE_HK=False</code>。<a href="/hk200/">/hk200/</a> 只列價格行為分析，冇行動計劃，亦唔應該當成 v2 訊號用。</p>
   </div>
 </section>
 
@@ -244,7 +244,7 @@ function toggleTheme(){
   <div class="container">
     <div class="section-head">
       <h2>Market <em class="italic">regime</em></h2>
-      <span class="section-meta">63 JP200 + 83 US200 · 2026-11-26 · US 2026-11-25</span>
+      <span class="section-meta">68 JP200 + 89 US200 · 2026-11-27</span>
     </div>
     <div class="card-grid card-grid-2">
       <div class="card fade-in fade-in-1">
@@ -258,7 +258,7 @@ function toggleTheme(){
       <div class="card fade-in fade-in-2">
         <h3 class="card-label">今日篩選漏斗</h3>
         <div style="margin-top: var(--sp-4); display: grid; gap: var(--sp-3);">
-          <div class="flex justify-between"><span class="text-dim">us200:market-filter-bypassed</span><span class="mono">1</span></div><div class="flex justify-between"><span class="text-dim">ok</span><span class="mono">146</span></div><div class="flex justify-between"><span class="text-dim">not in uptrend</span><span class="mono">286</span></div><div class="flex justify-between"><span class="text-dim">guard rail (ATR/box)</span><span class="mono">13</span></div><div class="flex justify-between"><span class="text-dim">jp200:market-filter-bypassed</span><span class="mono">1</span></div>
+          <div class="flex justify-between"><span class="text-dim">us200:market-filter-bypassed</span><span class="mono">1</span></div><div class="flex justify-between"><span class="text-dim">ok</span><span class="mono">157</span></div><div class="flex justify-between"><span class="text-dim">not in uptrend</span><span class="mono">277</span></div><div class="flex justify-between"><span class="text-dim">guard rail (ATR/box)</span><span class="mono">11</span></div><div class="flex justify-between"><span class="text-dim">jp200:market-filter-bypassed</span><span class="mono">1</span></div>
         </div>
         <p class="text-dim" style="margin-top: var(--sp-3); font-size: var(--text-xs);">入到 <b>ok</b> 先會成為訊號：股價喺 200 日線之上兼且 200 日線向上，再過 ATR / box 護欄。</p>
       </div>
@@ -294,7 +294,7 @@ function toggleTheme(){
   <div class="container">
     <div class="row">
       <div>© 2026 Leeks Terminal · win9you.com · <a href="/methodology">Methodology</a> · <a href="/disclaimer">Disclaimer</a></div>
-      <div class="mono text-dim">T-1 · 2026-11-26 · US 2026-11-25</div>
+      <div class="mono text-dim">T-1 · 2026-11-27</div>
     </div>
   </div>
 </footer>

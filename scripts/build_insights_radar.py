@@ -63,13 +63,15 @@ except Exception:  # pragma: no cover - never break the build over a guard
 # and both call it. The basis test lives with it.
 try:
     from build_insights_index import (FUTU_INDEX, basis_verified_index_close,
-                                     lag_note)
+                                     lag_note, bars_at_or_before)
 except Exception:  # pragma: no cover - never break the build over a guard
     FUTU_INDEX = {}
     def basis_verified_index_close(code, y_day, y_close, target_day):
         return None
     def lag_note(day, target):
         return ""
+    def bars_at_or_before(d, target):
+        return d
 
 MARK_START = "<!-- RADAR:START -->"
 MARK_END = "<!-- RADAR:END -->"
@@ -209,6 +211,11 @@ def fetch_indices(targets=None) -> dict:
         "^HSI": "HSI", "^GSPC": "SPX", "^N225": "NKY",
         "JPY=X": "USDJPY", "^VIX": "VIX",
     }
+    # Which market's last closed session each series belongs to. The VIX is a
+    # US index, so it is capped with the US session - it is an American
+    # index, and it has to carry its own date on the card (like the VHSI).
+    market_of = {"^HSI": "hk", "^GSPC": "us", "^N225": "jp",
+                 "JPY=X": "fx", "^VIX": "us"}
     out = {}
     for sym, key in want.items():
         try:
@@ -224,6 +231,12 @@ def fetch_indices(targets=None) -> dict:
             # Taking the last row blindly published "nan" as an index level,
             # so unusable rows are dropped and the last SETTLED close wins.
             d = d[d["Close"].notna()]
+            if d.empty:
+                continue
+            # 2026-11-27: the vendor publishes an in-progress bar for the
+            # session that is still running, so the last bar is not
+            # necessarily the last CLOSE. See bars_at_or_before().
+            d = bars_at_or_before(d, (targets or {}).get(market_of.get(sym, "")))
             if d.empty:
                 continue
             y_val = float(d["Close"].iloc[-1])
@@ -365,7 +378,8 @@ def build_radar(idx: dict, st: dict, asof: str, vhsi_box: dict | None = None,
         _metric("Signal Count", f"BUY {us['buy']} / SELL {us['sell']}",
                 "bull" if us["buy"] >= us["sell"] else "bear"),
         _metric("Avg R:R", f"{us['avg_rr']:.2f}" if us["avg_rr"] else "—"),
-        _metric("VIX", f"{vix:.2f}" if vix is not None else "—", vix_col),
+        _metric("VIX", f"{vix:.2f}" if vix is not None else "—", vix_col,
+                _idx_sub(idx.get("VIX"), targets.get("us"))),
         _metric("Breadth (A/D)", f"{us['breadth']:+.2f}" if us["breadth"] is not None else "—",
                 "bull" if (us["breadth"] or 0) > 0 else "bear",
                 f"{us['up']}升 / {us['down']}跌"),

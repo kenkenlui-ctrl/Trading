@@ -3,20 +3,20 @@
   "ticker_user": "HCA",
   "name": "HCA Healthcare, Inc.",
   "data_source": "yfinance",
-  "data_range": "2026-02-11 → 2026-11-25 (200 daily bars)",
+  "data_range": "2026-02-12 → 2026-11-27 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-25",
-    "O": 472.45,
-    "H": 492.9,
-    "L": 472.24,
-    "C": 491.01,
-    "prev_close": 481.77,
-    "chg_pct": 1.92
+    "date": "2026-11-27",
+    "O": 493.69,
+    "H": 506.43,
+    "L": 488.0,
+    "C": 500.97,
+    "prev_close": 491.01,
+    "chg_pct": 2.03
   },
   "phase": "base_building",
-  "adx": 19.86,
-  "plus_di": 27.58,
-  "minus_di": 23.67,
+  "adx": 19.73,
+  "plus_di": 31.3,
+  "minus_di": 21.75,
   "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 556.52 (2026-03-12), trough 353.99 (2026-07-14), box top 521.48 (2026-11-05)",
@@ -32,16 +32,16 @@
     "top": 521.48,
     "top_date": "2026-11-05",
     "bottom": 353.99,
-    "period": "2026-07-14 to 2026-11-25"
+    "period": "2026-07-14 to 2026-11-27"
   },
-  "drop_from_peak_pct": 11.8,
-  "recovery_from_crash_pct": 38.7,
+  "drop_from_peak_pct": 10.0,
+  "recovery_from_crash_pct": 41.5,
   "supports": [
     {
       "level": 472.0,
       "label": "S1 KEY",
       "touches": 8,
-      "evidence": "tested 8x in base period; 3.9% below current"
+      "evidence": "tested 8x in base period; 5.8% below current"
     },
     {
       "level": 460.0,
@@ -64,9 +64,9 @@
   ],
   "resistances": [
     {
-      "level": 492.9,
+      "level": 506.43,
       "label": "R1 today high",
-      "evidence": "today's high 492.9"
+      "evidence": "today's high 506.43"
     },
     {
       "level": 521.48,
@@ -75,23 +75,23 @@
     }
   ],
   "position": {
-    "current": 491.01,
-    "in_box_pct": 81.8,
+    "current": 500.97,
+    "in_box_pct": 87.8,
     "nearest_support": "S1 KEY (472.0)",
-    "nearest_resistance": "R1 today high (492.9)"
+    "nearest_resistance": "R1 today high (506.43)"
   },
   "kline_today": {
     "type": "neutral",
     "touched_R1": true,
-    "touched_S1": true,
+    "touched_S1": false,
     "close_position": "upper_half",
-    "O": 472.45,
-    "H": 492.9,
-    "L": 472.24,
-    "C": 491.01,
-    "body_pct": 89.8,
-    "upper_wick_pct": 9.1,
-    "lower_wick_pct": 1.0
+    "O": 493.69,
+    "H": 506.43,
+    "L": 488.0,
+    "C": 500.97,
+    "body_pct": 39.5,
+    "upper_wick_pct": 29.6,
+    "lower_wick_pct": 30.9
   },
   "bias": {
     "short": {
@@ -110,7 +110,7 @@
   "scenarios": [
     {
       "if": "hold 472.0 (KEY support)",
-      "then": "still range; watch 492.9 for next test"
+      "then": "still range; watch 506.43 for next test"
     },
     {
       "if": "break 472.0 on close",
@@ -121,7 +121,7 @@
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 492.9 on close",
+      "if": "reclaim 506.43 on close",
       "then": "short-term bullish; next test 521.48"
     },
     {
@@ -148,14 +148,14 @@
     }
   ],
   "action_plan": {
-    "verdict": "WAIT",
-    "strategy": "WAIT_RANGE",
-    "trigger_price": null,
-    "target_price": null,
-    "stop_price": null,
-    "risk_pct": 0.0,
-    "reward_pct": 0.0,
-    "rr_ratio": 0.0,
+    "verdict": "SELL",
+    "strategy": "SELL_R1",
+    "trigger_price": 521.48,
+    "target_price": 490.39,
+    "stop_price": 544.89,
+    "risk_pct": 4.49,
+    "reward_pct": 5.96,
+    "rr_ratio": 1.33,
     "phase_match": true,
     "r1": 521.48,
     "s1": 459.3,
@@ -163,9 +163,9 @@
     "r2": 488.0,
     "r3": 436.5,
     "s3": 353.99,
-    "s4": 358.93,
-    "current_position_pct": 51.0,
-    "notes": "WAIT_RANGE: in box (459-521), pos 51%, no clear setup"
+    "s4": 356.89,
+    "current_position_pct": 67.0,
+    "notes": "SELL_R1: in box (459-521), entry at R1 521, target mid 490, stop 545 ｜ 52.2 條規則（SELL plan，resistance 521.48）：① 跌到 521.48、收市守住喺 521.48 上面 → 照 BUY 條 plan 做（入場 521.48，止蝕 544.89，目標 490.39）。② 收市跌穿 521.48 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 521.48 上面』。"
   },
   "patterns": [
     {
@@ -174,7 +174,7 @@
       "date": "2026-11-17",
       "low": 498.06,
       "high": 512.83,
-      "i": 193
+      "i": 192
     },
     {
       "name": "射擊之星",
@@ -182,7 +182,7 @@
       "date": "2026-09-30",
       "low": 425.96,
       "high": 434.07,
-      "i": 159
+      "i": 158
     },
     {
       "name": "三個白武士",
@@ -190,7 +190,7 @@
       "date": "2026-09-09",
       "low": 396.0,
       "high": 426.83,
-      "i": 144
+      "i": 143
     },
     {
       "name": "烏雲蓋頂",
@@ -198,7 +198,7 @@
       "date": "2026-08-06",
       "low": 405.33,
       "high": 415.73,
-      "i": 121
+      "i": 120
     },
     {
       "name": "刺穿線",
@@ -206,7 +206,7 @@
       "date": "2026-07-23",
       "low": 370.0,
       "high": 378.26,
-      "i": 111
+      "i": 110
     }
   ]
 }

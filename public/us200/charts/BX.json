@@ -3,20 +3,20 @@
   "ticker_user": "BX",
   "name": "Blackstone Inc.",
   "data_source": "yfinance",
-  "data_range": "2026-02-11 → 2026-11-25 (200 daily bars)",
+  "data_range": "2026-02-12 → 2026-11-27 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-25",
-    "O": 116.5,
-    "H": 119.96,
-    "L": 114.15,
-    "C": 118.95,
-    "prev_close": 119.35,
-    "chg_pct": -0.34
+    "date": "2026-11-27",
+    "O": 121.18,
+    "H": 122.23,
+    "L": 120.1,
+    "C": 121.96,
+    "prev_close": 118.95,
+    "chg_pct": 2.53
   },
   "phase": "downtrend_active",
-  "adx": 18.94,
-  "plus_di": 21.18,
-  "minus_di": 19.25,
+  "adx": 18.54,
+  "plus_di": 23.78,
+  "minus_di": 18.21,
   "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 150.24 (2026-08-13), trough 105.44 (2026-10-14), box top 127.67 (2026-11-05)",
@@ -32,35 +32,29 @@
     "top": 127.67,
     "top_date": "2026-11-05",
     "bottom": 105.44,
-    "period": "2026-10-14 to 2026-11-25"
+    "period": "2026-10-14 to 2026-11-27"
   },
-  "drop_from_peak_pct": 20.8,
-  "recovery_from_crash_pct": 12.8,
+  "drop_from_peak_pct": 18.8,
+  "recovery_from_crash_pct": 15.7,
   "supports": [
     {
       "level": 116.0,
       "label": "S1 KEY",
-      "touches": 20,
-      "evidence": "tested 20x in base period; 2.5% below current"
-    },
-    {
-      "level": 108.0,
-      "label": "S2",
-      "touches": 6,
-      "evidence": "mid-base support, tested 6x"
+      "touches": 32,
+      "evidence": "tested 32x in base period; 4.9% below current"
     },
     {
       "level": 104.0,
-      "label": "S3 bottom",
-      "touches": 7,
+      "label": "S2 bottom",
+      "touches": 6,
       "evidence": "structural bottom, near crash low 105.44"
     }
   ],
   "resistances": [
     {
-      "level": 119.96,
+      "level": 122.23,
       "label": "R1 today high",
-      "evidence": "today's high 119.96"
+      "evidence": "today's high 122.23"
     },
     {
       "level": 127.67,
@@ -69,23 +63,23 @@
     }
   ],
   "position": {
-    "current": 118.95,
-    "in_box_pct": 63.2,
+    "current": 121.96,
+    "in_box_pct": 75.9,
     "nearest_support": "S1 KEY (116.0)",
-    "nearest_resistance": "R1 today high (119.96)"
+    "nearest_resistance": "R1 today high (122.23)"
   },
   "kline_today": {
     "type": "neutral",
     "touched_R1": true,
-    "touched_S1": true,
+    "touched_S1": false,
     "close_position": "upper_half",
-    "O": 116.5,
-    "H": 119.96,
-    "L": 114.15,
-    "C": 118.95,
-    "body_pct": 42.2,
-    "upper_wick_pct": 17.4,
-    "lower_wick_pct": 40.4
+    "O": 121.18,
+    "H": 122.23,
+    "L": 120.1,
+    "C": 121.96,
+    "body_pct": 36.6,
+    "upper_wick_pct": 12.7,
+    "lower_wick_pct": 50.7
   },
   "bias": {
     "short": {
@@ -104,18 +98,18 @@
   "scenarios": [
     {
       "if": "hold 116.0 (KEY support)",
-      "then": "still range; watch 119.96 for next test"
+      "then": "still range; watch 122.23 for next test"
     },
     {
       "if": "break 116.0 on close",
-      "then": "target 108.0 → 104.0 (short-term bearish)"
+      "then": "target 104.0 → lower (short-term bearish)"
     },
     {
       "if": "break 104.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 119.96 on close",
+      "if": "reclaim 122.23 on close",
       "then": "short-term bullish; next test 127.67"
     },
     {
@@ -142,15 +136,15 @@
     }
   ],
   "action_plan": {
-    "verdict": "WAIT",
-    "strategy": "WAIT_RANGE",
-    "trigger_price": null,
-    "target_price": null,
-    "stop_price": null,
-    "risk_pct": 0.0,
-    "reward_pct": 0.0,
-    "rr_ratio": 0.0,
-    "phase_match": false,
+    "verdict": "SELL",
+    "strategy": "SELL_R1",
+    "trigger_price": 127.67,
+    "target_price": 119.06,
+    "stop_price": 134.14,
+    "risk_pct": 5.07,
+    "reward_pct": 6.74,
+    "rr_ratio": 1.33,
+    "phase_match": true,
     "r1": 127.67,
     "s1": 110.45,
     "s2": 105.44,
@@ -158,8 +152,8 @@
     "r3": 150.24,
     "s3": 112.06,
     "s4": 101.73,
-    "current_position_pct": 49.4,
-    "notes": "WAIT_RANGE: in box (110-128), pos 49%, no clear setup"
+    "current_position_pct": 66.8,
+    "notes": "SELL_R1: in box (110-128), entry at R1 128, target mid 119, stop 134 ｜ 52.2 條規則（SELL plan，resistance 127.67）：① 跌到 127.67、收市守住喺 127.67 上面 → 照 BUY 條 plan 做（入場 127.67，止蝕 134.14，目標 119.06）。② 收市跌穿 127.67 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 127.67 上面』。"
   },
   "patterns": [
     {
@@ -168,7 +162,7 @@
       "date": "2026-11-25",
       "low": 114.15,
       "high": 119.96,
-      "i": 199
+      "i": 198
     },
     {
       "name": "平頭頂",
@@ -176,7 +170,7 @@
       "date": "2026-11-17",
       "low": 114.88,
       "high": 117.98,
-      "i": 193
+      "i": 192
     },
     {
       "name": "烏雲蓋頂",
@@ -184,7 +178,7 @@
       "date": "2026-11-05",
       "low": 119.0,
       "high": 127.67,
-      "i": 185
+      "i": 184
     },
     {
       "name": "利好反擊線",
@@ -192,7 +186,7 @@
       "date": "2026-10-06",
       "low": 112.09,
       "high": 113.86,
-      "i": 163
+      "i": 162
     },
     {
       "name": "烏雲蓋頂",
@@ -200,7 +194,7 @@
       "date": "2026-09-01",
       "low": 136.04,
       "high": 140.82,
-      "i": 139
+      "i": 138
     }
   ]
 }

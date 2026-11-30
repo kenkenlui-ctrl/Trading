@@ -3,45 +3,45 @@
   "ticker_user": "PG",
   "name": "Procter & Gamble Company (The)",
   "data_source": "yfinance",
-  "data_range": "2026-02-11 → 2026-11-25 (200 daily bars)",
+  "data_range": "2026-02-12 → 2026-11-27 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-25",
-    "O": 173.26,
-    "H": 174.56,
-    "L": 172.54,
-    "C": 173.23,
-    "prev_close": 172.47,
-    "chg_pct": 0.44
+    "date": "2026-11-27",
+    "O": 171.77,
+    "H": 173.31,
+    "L": 171.4,
+    "C": 172.86,
+    "prev_close": 173.23,
+    "chg_pct": -0.21
   },
-  "phase": "uptrend",
-  "adx": 36.49,
-  "plus_di": 39.17,
-  "minus_di": 20.17,
+  "phase": "range",
+  "adx": 35.75,
+  "plus_di": 37.43,
+  "minus_di": 21.92,
   "regime": "trend",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
-  "phase_evidence": "Peak 174.56 (2026-11-25), trough 143.4 (2026-10-01), box top 174.56 (2026-11-25)",
+  "phase_evidence": "Peak 174.56 (2026-11-25), trough 166.89 (2026-11-19), box top 174.56 (2026-11-25)",
   "peak": {
     "date": "2026-11-25",
     "price": 174.56
   },
   "trough": {
-    "date": "2026-10-01",
-    "price": 143.4
+    "date": "2026-11-19",
+    "price": 166.89
   },
   "box": {
     "top": 174.56,
     "top_date": "2026-11-25",
-    "bottom": 143.4,
-    "period": "2026-10-01 to 2026-11-25"
+    "bottom": 166.89,
+    "period": "2026-11-19 to 2026-11-27"
   },
-  "drop_from_peak_pct": 0.8,
-  "recovery_from_crash_pct": 20.8,
+  "drop_from_peak_pct": 1.0,
+  "recovery_from_crash_pct": 3.6,
   "supports": [
     {
       "level": 168.0,
       "label": "S1 KEY",
-      "touches": 16,
-      "evidence": "tested 16x in base period; 3.0% below current"
+      "touches": 14,
+      "evidence": "tested 14x in base period; 2.8% below current"
     },
     {
       "level": 164.0,
@@ -51,42 +51,41 @@
     },
     {
       "level": 160.0,
-      "label": "S3",
+      "label": "S3 bottom",
       "touches": 16,
-      "evidence": "mid-base support, tested 16x"
-    },
-    {
-      "level": 143.4,
-      "label": "S4 crash low",
-      "touches": 1,
-      "evidence": "crash low 2026-10-01, structural bottom"
+      "evidence": "structural bottom, near crash low 166.89"
     }
   ],
   "resistances": [
     {
-      "level": 174.56,
+      "level": 173.31,
       "label": "R1 today high",
-      "evidence": "rejection at 174.56 (long upper wick, close weak)"
+      "evidence": "today's high 173.31"
+    },
+    {
+      "level": 174.56,
+      "label": "R3 Nov high",
+      "evidence": "box top 174.56, base period high"
     }
   ],
   "position": {
-    "current": 173.23,
-    "in_box_pct": 95.7,
+    "current": 172.86,
+    "in_box_pct": 88.3,
     "nearest_support": "S1 KEY (168.0)",
-    "nearest_resistance": "R1 today high (174.56)"
+    "nearest_resistance": "R1 today high (173.31)"
   },
   "kline_today": {
-    "type": "bearish_rejection",
+    "type": "neutral",
     "touched_R1": true,
     "touched_S1": false,
-    "close_position": "lower_half",
-    "O": 173.26,
-    "H": 174.56,
-    "L": 172.54,
-    "C": 173.23,
-    "body_pct": 1.5,
-    "upper_wick_pct": 64.4,
-    "lower_wick_pct": 34.2
+    "close_position": "upper_half",
+    "O": 171.77,
+    "H": 173.31,
+    "L": 171.4,
+    "C": 172.86,
+    "body_pct": 57.1,
+    "upper_wick_pct": 23.6,
+    "lower_wick_pct": 19.4
   },
   "bias": {
     "short": {
@@ -94,30 +93,34 @@
       "reason": "mid-box, no clear signal"
     },
     "mid": {
-      "bias": "bullish_continuation",
-      "reason": "higher highs / higher lows"
+      "bias": "neutral",
+      "reason": "no clear direction"
     },
     "long": {
-      "bias": "near_peak",
-      "reason": "near all-time peak"
+      "bias": "below_peak_recovery",
+      "reason": "still well below all-time peak"
     }
   },
   "scenarios": [
     {
       "if": "hold 168.0 (KEY support)",
-      "then": "still range; watch 174.56 for next test"
+      "then": "still range; watch 173.31 for next test"
     },
     {
       "if": "break 168.0 on close",
       "then": "target 164.0 → 160.0 (short-term bearish)"
     },
     {
-      "if": "break 143.4 (crash low)",
+      "if": "break 160.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 174.56 on close",
-      "then": "short-term bullish; next test next R"
+      "if": "reclaim 173.31 on close",
+      "then": "short-term bullish; next test 174.56"
+    },
+    {
+      "if": "break 174.56 (box top)",
+      "then": "leave consolidation; mid-term recovery, watch next R"
     }
   ],
   "common_misjudgments": [
@@ -140,7 +143,7 @@
   ],
   "action_plan": {
     "verdict": "WAIT",
-    "strategy": "WAIT_RANGE",
+    "strategy": "WAIT_REGIME",
     "trigger_price": null,
     "target_price": null,
     "stop_price": null,
@@ -149,14 +152,14 @@
     "rr_ratio": 0.0,
     "phase_match": false,
     "r1": 174.56,
-    "s1": 158.66,
+    "s1": 161.03,
     "s2": 141.86,
     "r2": 166.85,
     "r3": 154.32,
     "s3": 140.2,
     "s4": 138.86,
-    "current_position_pct": 91.6,
-    "notes": "WAIT_RANGE: in box (159-175), pos 92%, no clear setup"
+    "current_position_pct": 87.4,
+    "notes": "WAIT_RANGE: in box (161-175), pos 87%, no clear setup"
   },
   "patterns": [
     {
@@ -165,7 +168,7 @@
       "date": "2026-11-05",
       "low": 166.32,
       "high": 170.52,
-      "i": 185
+      "i": 184
     },
     {
       "name": "黃昏之星",
@@ -173,7 +176,7 @@
       "date": "2026-10-01",
       "low": 143.4,
       "high": 145.0,
-      "i": 160
+      "i": 159
     },
     {
       "name": "利好反擊線",
@@ -181,7 +184,7 @@
       "date": "2026-09-11",
       "low": 143.55,
       "high": 145.49,
-      "i": 146
+      "i": 145
     },
     {
       "name": "利好身懷六甲",
@@ -189,7 +192,7 @@
       "date": "2026-08-21",
       "low": 142.14,
       "high": 145.27,
-      "i": 132
+      "i": 131
     },
     {
       "name": "利好吞噬",
@@ -197,7 +200,7 @@
       "date": "2026-08-12",
       "low": 143.79,
       "high": 144.94,
-      "i": 125
+      "i": 124
     }
   ]
 }

@@ -157,6 +157,24 @@ def basis_verified_index_close(code: str, y_day: str, y_close: float,
     return float(newest["close"]), str(newest["date"])
 
 
+def bars_at_or_before(d, target):
+    """The bars of sessions the market has actually CLOSED.
+
+    2026-11-27. The vendor publishes an IN-PROGRESS bar for the session
+    that is still running: the US half-day session of 2026-11-27 was already
+    quoted at 10:49 ET, with the US market's own last close still at the
+    25th (the 26th was Thanksgiving). The target IS the market's last
+    CLOSED session, so a bar dated after it is the last trade of a session
+    that has not finished - not a close. Quoting it as 收市 publishes an
+    unsettled price right next to settled signals.
+
+    No target (the FX card has no market session) means no filter.
+    """
+    if not target:
+        return d
+    return d[[ts.strftime("%Y-%m-%d") <= target for ts in d.index]]
+
+
 def fetch(targets):
     import yfinance as yf
     import pandas as pd
@@ -166,6 +184,7 @@ def fetch(targets):
     for sym, label, mkt in SERIES:
         y_close = None
         y_day = None
+        target = targets.get(mkt)
         try:
             d = yf.Ticker(sym).history(period="1mo", auto_adjust=True)
             if d is None or d.empty:
@@ -182,13 +201,17 @@ def fetch(targets):
             d = d[d["Close"].notna()]
             if d.empty:
                 continue
+            # 2026-11-27: and the vendor publishes an in-progress bar for the
+            # session that is still running. See bars_at_or_before().
+            d = bars_at_or_before(d, target)
+            if d.empty:
+                continue
             row = d.iloc[-1]
             y_day = d.index[-1].strftime("%Y-%m-%d")
             y_close = float(row["Close"])
         except Exception:
             continue
         close, day, src = y_close, y_day, "Yahoo Finance"
-        target = targets.get(mkt)
         code = FUTU_INDEX.get(sym)
         if code and target and y_day < target:
             got = basis_verified_index_close(code[0], y_day, y_close, target)

@@ -3,98 +3,86 @@
   "ticker_user": "WFC",
   "name": "Wells Fargo & Company",
   "data_source": "yfinance",
-  "data_range": "2026-02-11 → 2026-11-25 (200 daily bars)",
+  "data_range": "2026-02-12 → 2026-11-27 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-25",
-    "O": 79.64,
-    "H": 81.34,
-    "L": 79.24,
-    "C": 80.94,
-    "prev_close": 81.19,
-    "chg_pct": -0.31
+    "date": "2026-11-27",
+    "O": 82.0,
+    "H": 82.66,
+    "L": 81.8,
+    "C": 82.28,
+    "prev_close": 80.94,
+    "chg_pct": 1.66
   },
-  "phase": "base_building",
-  "adx": 18.38,
-  "plus_di": 15.79,
-  "minus_di": 25.28,
+  "phase": "downtrend_active",
+  "adx": 17.8,
+  "plus_di": 19.34,
+  "minus_di": 23.8,
   "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
-  "phase_evidence": "Peak 93.08 (2026-02-11), trough 72.78 (2026-05-15), box top 91.99 (2026-09-15)",
+  "phase_evidence": "Peak 91.99 (2026-09-15), trough 78.0 (2026-10-01), box top 89.58 (2026-11-05)",
   "peak": {
-    "date": "2026-02-11",
-    "price": 93.08
+    "date": "2026-09-15",
+    "price": 91.99
   },
   "trough": {
-    "date": "2026-05-15",
-    "price": 72.78
+    "date": "2026-10-01",
+    "price": 78.0
   },
   "box": {
-    "top": 91.99,
-    "top_date": "2026-09-15",
-    "bottom": 72.78,
-    "period": "2026-05-15 to 2026-11-25"
+    "top": 89.58,
+    "top_date": "2026-11-05",
+    "bottom": 78.0,
+    "period": "2026-10-01 to 2026-11-27"
   },
-  "drop_from_peak_pct": 13.0,
-  "recovery_from_crash_pct": 11.2,
+  "drop_from_peak_pct": 10.6,
+  "recovery_from_crash_pct": 5.5,
   "supports": [
     {
       "level": 80.0,
-      "label": "S1 KEY",
-      "touches": 9,
-      "evidence": "tested 9x in base period; 1.2% below current"
-    },
-    {
-      "level": 76.0,
-      "label": "S2",
-      "touches": 9,
-      "evidence": "mid-base support, tested 9x"
-    },
-    {
-      "level": 72.0,
-      "label": "S3 bottom",
-      "touches": 4,
-      "evidence": "structural bottom, near crash low 72.78"
+      "label": "S1 bottom",
+      "touches": 16,
+      "evidence": "structural bottom, near crash low 78.0"
     }
   ],
   "resistances": [
     {
-      "level": 81.34,
+      "level": 82.66,
       "label": "R1 today high",
-      "evidence": "today's high 81.34"
+      "evidence": "today's high 82.66"
     },
     {
-      "level": 91.99,
-      "label": "R3 Sep high",
-      "evidence": "box top 91.99, base period high"
+      "level": 89.58,
+      "label": "R3 Nov high",
+      "evidence": "box top 89.58, base period high"
     }
   ],
   "position": {
-    "current": 80.94,
-    "in_box_pct": 44.7,
-    "nearest_support": "S1 KEY (80.0)",
-    "nearest_resistance": "R1 today high (81.34)"
+    "current": 82.28,
+    "in_box_pct": 23.8,
+    "nearest_support": "S1 bottom (80.0)",
+    "nearest_resistance": "R1 today high (82.66)"
   },
   "kline_today": {
     "type": "neutral",
     "touched_R1": true,
-    "touched_S1": true,
+    "touched_S1": false,
     "close_position": "upper_half",
-    "O": 79.64,
-    "H": 81.34,
-    "L": 79.24,
-    "C": 80.94,
-    "body_pct": 61.9,
-    "upper_wick_pct": 19.0,
-    "lower_wick_pct": 19.0
+    "O": 82.0,
+    "H": 82.66,
+    "L": 81.8,
+    "C": 82.28,
+    "body_pct": 32.6,
+    "upper_wick_pct": 44.2,
+    "lower_wick_pct": 23.3
   },
   "bias": {
     "short": {
-      "bias": "neutral",
-      "reason": "mid-box, no clear signal"
+      "bias": "defensive",
+      "reason": "near box bottom (24% of box)"
     },
     "mid": {
-      "bias": "neutral_consolidation",
-      "reason": "consolidating after big move"
+      "bias": "bearish_continuation",
+      "reason": "making new lows"
     },
     "long": {
       "bias": "below_peak_recovery",
@@ -104,22 +92,22 @@
   "scenarios": [
     {
       "if": "hold 80.0 (KEY support)",
-      "then": "still range; watch 81.34 for next test"
+      "then": "still range; watch 82.66 for next test"
     },
     {
       "if": "break 80.0 on close",
-      "then": "target 76.0 → 72.0 (short-term bearish)"
+      "then": "target next S → lower (short-term bearish)"
     },
     {
-      "if": "break 72.0 (crash low)",
+      "if": "break 80.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 81.34 on close",
-      "then": "short-term bullish; next test 91.99"
+      "if": "reclaim 82.66 on close",
+      "then": "short-term bullish; next test 89.58"
     },
     {
-      "if": "break 91.99 (box top)",
+      "if": "break 89.58 (box top)",
       "then": "leave consolidation; mid-term recovery, watch next R"
     }
   ],
@@ -142,15 +130,15 @@
     }
   ],
   "action_plan": {
-    "verdict": "BUY",
-    "strategy": "BUY_S1",
-    "trigger_price": 78.2,
-    "target_price": 83.89,
-    "stop_price": 75.32,
-    "risk_pct": 3.68,
-    "reward_pct": 7.28,
-    "rr_ratio": 1.98,
-    "phase_match": true,
+    "verdict": "WAIT",
+    "strategy": "WAIT_RANGE",
+    "trigger_price": null,
+    "target_price": null,
+    "stop_price": null,
+    "risk_pct": 0.0,
+    "reward_pct": 0.0,
+    "rr_ratio": 0.0,
+    "phase_match": false,
     "r1": 89.58,
     "s1": 78.2,
     "s2": 78.0,
@@ -158,8 +146,8 @@
     "r3": 90.17,
     "s3": 80.83,
     "s4": 72.78,
-    "current_position_pct": 24.1,
-    "notes": "BUY_S1: in box (78-90), entry at S1 78, target mid 84, stop 75 ｜ 52.2 條規則（BUY plan，support 78.20）：① 跌到 78.20、收市守住喺 78.20 上面 → 照 BUY 條 plan 做（入場 78.20，止蝕 75.32，目標 83.89）。② 收市跌穿 78.20 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 78.20 上面』。"
+    "current_position_pct": 35.9,
+    "notes": "WAIT_RANGE: in box (78-90), pos 36%, no clear setup"
   },
   "patterns": [
     {
@@ -168,7 +156,7 @@
       "date": "2026-11-13",
       "low": 85.33,
       "high": 86.86,
-      "i": 191
+      "i": 190
     },
     {
       "name": "烏雲蓋頂",
@@ -176,7 +164,7 @@
       "date": "2026-11-05",
       "low": 84.1,
       "high": 89.58,
-      "i": 185
+      "i": 184
     },
     {
       "name": "利好反擊線",
@@ -184,7 +172,7 @@
       "date": "2026-10-02",
       "low": 79.81,
       "high": 80.74,
-      "i": 161
+      "i": 160
     },
     {
       "name": "上升三法",
@@ -192,15 +180,7 @@
       "date": "2026-08-21",
       "low": 83.48,
       "high": 85.0,
-      "i": 132
-    },
-    {
-      "name": "利淡吞噬",
-      "bias": "bearish",
-      "date": "2026-07-22",
-      "low": 86.25,
-      "high": 88.19,
-      "i": 110
+      "i": 131
     }
   ]
 }

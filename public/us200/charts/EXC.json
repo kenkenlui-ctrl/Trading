@@ -3,20 +3,20 @@
   "ticker_user": "EXC",
   "name": "Exelon Corporation",
   "data_source": "yfinance",
-  "data_range": "2026-02-11 → 2026-11-25 (200 daily bars)",
+  "data_range": "2026-02-12 → 2026-11-27 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-25",
-    "O": 46.25,
-    "H": 46.9,
-    "L": 46.23,
-    "C": 46.51,
-    "prev_close": 46.23,
-    "chg_pct": 0.61
+    "date": "2026-11-27",
+    "O": 46.34,
+    "H": 46.76,
+    "L": 46.34,
+    "C": 46.66,
+    "prev_close": 46.51,
+    "chg_pct": 0.32
   },
   "phase": "base_building",
-  "adx": 25.49,
-  "plus_di": 28.69,
-  "minus_di": 16.86,
+  "adx": 25.52,
+  "plus_di": 27.59,
+  "minus_di": 16.21,
   "regime": "trend",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 50.65 (2026-03-17), trough 39.73 (2026-09-25), box top 47.09 (2026-10-30)",
@@ -32,54 +32,59 @@
     "top": 47.09,
     "top_date": "2026-10-30",
     "bottom": 39.73,
-    "period": "2026-09-25 to 2026-11-25"
+    "period": "2026-09-25 to 2026-11-27"
   },
-  "drop_from_peak_pct": 8.2,
-  "recovery_from_crash_pct": 17.1,
+  "drop_from_peak_pct": 7.9,
+  "recovery_from_crash_pct": 17.4,
   "supports": [
     {
       "level": 44.0,
       "label": "S1 KEY",
-      "touches": 40,
-      "evidence": "tested 40x in base period; 5.4% below current"
+      "touches": 47,
+      "evidence": "tested 47x in base period; 5.7% below current"
     },
     {
-      "level": 40.0,
-      "label": "S2 bottom",
-      "touches": 14,
-      "evidence": "structural bottom, near crash low 39.73"
+      "level": 39.73,
+      "label": "S4 crash low",
+      "touches": 1,
+      "evidence": "crash low 2026-09-25, structural bottom"
     }
   ],
   "resistances": [
     {
-      "level": 46.9,
+      "level": 46.76,
       "label": "R1 today high",
-      "evidence": "today's high 46.9"
+      "evidence": "today's high 46.76"
+    },
+    {
+      "level": 47.09,
+      "label": "R3 Oct high",
+      "evidence": "box top 47.09, base period high"
     }
   ],
   "position": {
-    "current": 46.51,
-    "in_box_pct": 94.3,
+    "current": 46.66,
+    "in_box_pct": 94.2,
     "nearest_support": "S1 KEY (44.0)",
-    "nearest_resistance": "R1 today high (46.9)"
+    "nearest_resistance": "R1 today high (46.76)"
   },
   "kline_today": {
-    "type": "neutral",
+    "type": "bullish_reclaim",
     "touched_R1": true,
     "touched_S1": false,
-    "close_position": "lower_half",
-    "O": 46.25,
-    "H": 46.9,
-    "L": 46.23,
-    "C": 46.51,
-    "body_pct": 38.8,
-    "upper_wick_pct": 58.2,
-    "lower_wick_pct": 3.0
+    "close_position": "upper_half",
+    "O": 46.34,
+    "H": 46.76,
+    "L": 46.34,
+    "C": 46.66,
+    "body_pct": 76.2,
+    "upper_wick_pct": 23.8,
+    "lower_wick_pct": 0.0
   },
   "bias": {
     "short": {
-      "bias": "neutral",
-      "reason": "mid-box, no clear signal"
+      "bias": "bullish_trying",
+      "reason": "reclaim above mid-box"
     },
     "mid": {
       "bias": "neutral_consolidation",
@@ -93,19 +98,23 @@
   "scenarios": [
     {
       "if": "hold 44.0 (KEY support)",
-      "then": "still range; watch 46.9 for next test"
+      "then": "still range; watch 46.76 for next test"
     },
     {
       "if": "break 44.0 on close",
-      "then": "target 40.0 → lower (short-term bearish)"
+      "then": "target 39.73 → lower (short-term bearish)"
     },
     {
-      "if": "break 40.0 (crash low)",
+      "if": "break 39.73 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 46.9 on close",
-      "then": "short-term bullish; next test next R"
+      "if": "reclaim 46.76 on close",
+      "then": "short-term bullish; next test 47.09"
+    },
+    {
+      "if": "break 47.09 (box top)",
+      "then": "leave consolidation; mid-term recovery, watch next R"
     }
   ],
   "common_misjudgments": [
@@ -139,12 +148,12 @@
     "r1": 47.09,
     "s1": 45.05,
     "s2": 39.73,
-    "r2": 44.96,
+    "r2": 46.03,
     "r3": 48.54,
     "s3": 43.04,
     "s4": 43.27,
-    "current_position_pct": 71.6,
-    "notes": "WAIT_RANGE: in box (45-47), pos 72%, no clear setup"
+    "current_position_pct": 78.9,
+    "notes": "WAIT_RANGE: in box (45-47), pos 79%, no clear setup"
   },
   "patterns": [
     {
@@ -153,7 +162,7 @@
       "date": "2026-11-16",
       "low": 46.19,
       "high": 46.77,
-      "i": 192
+      "i": 191
     },
     {
       "name": "利淡吞噬",
@@ -161,7 +170,7 @@
       "date": "2026-10-21",
       "low": 42.97,
       "high": 43.23,
-      "i": 174
+      "i": 173
     },
     {
       "name": "利好反擊線",
@@ -169,7 +178,7 @@
       "date": "2026-10-02",
       "low": 40.6,
       "high": 41.21,
-      "i": 161
+      "i": 160
     },
     {
       "name": "刺穿線",
@@ -177,7 +186,7 @@
       "date": "2026-09-21",
       "low": 41.84,
       "high": 42.23,
-      "i": 152
+      "i": 151
     },
     {
       "name": "刺穿線",
@@ -185,7 +194,7 @@
       "date": "2026-08-11",
       "low": 44.34,
       "high": 45.04,
-      "i": 124
+      "i": 123
     }
   ]
 }

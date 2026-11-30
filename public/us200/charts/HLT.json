@@ -3,89 +3,84 @@
   "ticker_user": "HLT",
   "name": "Hilton Worldwide Holdings Inc.",
   "data_source": "yfinance",
-  "data_range": "2026-02-11 → 2026-11-25 (200 daily bars)",
+  "data_range": "2026-02-12 → 2026-11-27 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-25",
-    "O": 361.98,
-    "H": 368.11,
-    "L": 355.76,
-    "C": 366.2,
-    "prev_close": 364.32,
-    "chg_pct": 0.52
+    "date": "2026-11-27",
+    "O": 368.23,
+    "H": 370.27,
+    "L": 367.03,
+    "C": 369.94,
+    "prev_close": 366.2,
+    "chg_pct": 1.02
   },
-  "phase": "base_building",
-  "adx": 30.97,
-  "plus_di": 20.66,
-  "minus_di": 20.27,
+  "phase": "range",
+  "adx": 29.14,
+  "plus_di": 21.78,
+  "minus_di": 19.57,
   "regime": "trend",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
-  "phase_evidence": "Peak 381.34 (2026-11-05), trough 331.83 (2026-10-15), box top 381.34 (2026-11-05)",
+  "phase_evidence": "Peak 381.34 (2026-11-05), trough 354.29 (2026-11-20), box top 370.27 (2026-11-27)",
   "peak": {
     "date": "2026-11-05",
     "price": 381.34
   },
   "trough": {
-    "date": "2026-10-15",
-    "price": 331.83
+    "date": "2026-11-20",
+    "price": 354.29
   },
   "box": {
-    "top": 381.34,
-    "top_date": "2026-11-05",
-    "bottom": 331.83,
-    "period": "2026-10-15 to 2026-11-25"
+    "top": 370.27,
+    "top_date": "2026-11-27",
+    "bottom": 354.29,
+    "period": "2026-11-20 to 2026-11-27"
   },
-  "drop_from_peak_pct": 4.0,
-  "recovery_from_crash_pct": 10.4,
+  "drop_from_peak_pct": 3.0,
+  "recovery_from_crash_pct": 4.4,
   "supports": [
     {
-      "level": 356.0,
+      "level": 360.0,
       "label": "S1 KEY",
+      "touches": 6,
+      "evidence": "tested 6x in base period; 2.7% below current"
+    },
+    {
+      "level": 356.0,
+      "label": "S2",
       "touches": 10,
-      "evidence": "tested 10x in base period; 2.8% below current"
+      "evidence": "mid-base support, tested 10x"
     },
     {
       "level": 352.0,
-      "label": "S2",
-      "touches": 4,
-      "evidence": "mid-base support, tested 4x"
-    },
-    {
-      "level": 348.0,
       "label": "S3 bottom",
-      "touches": 6,
-      "evidence": "structural bottom, near crash low 331.83"
+      "touches": 4,
+      "evidence": "structural bottom, near crash low 354.29"
     }
   ],
   "resistances": [
     {
-      "level": 368.11,
+      "level": 370.27,
       "label": "R1 today high",
-      "evidence": "today's high 368.11"
-    },
-    {
-      "level": 381.34,
-      "label": "R3 Nov high",
-      "evidence": "box top 381.34, base period high"
+      "evidence": "today's high 370.27"
     }
   ],
   "position": {
-    "current": 366.2,
-    "in_box_pct": 54.6,
-    "nearest_support": "S1 KEY (356.0)",
-    "nearest_resistance": "R1 today high (368.11)"
+    "current": 369.94,
+    "in_box_pct": 98.2,
+    "nearest_support": "S1 KEY (360.0)",
+    "nearest_resistance": "R1 today high (370.27)"
   },
   "kline_today": {
     "type": "neutral",
     "touched_R1": true,
-    "touched_S1": true,
+    "touched_S1": false,
     "close_position": "upper_half",
-    "O": 361.98,
-    "H": 368.11,
-    "L": 355.76,
-    "C": 366.2,
-    "body_pct": 34.2,
-    "upper_wick_pct": 15.5,
-    "lower_wick_pct": 50.4
+    "O": 368.23,
+    "H": 370.27,
+    "L": 367.03,
+    "C": 369.94,
+    "body_pct": 52.8,
+    "upper_wick_pct": 10.2,
+    "lower_wick_pct": 37.0
   },
   "bias": {
     "short": {
@@ -93,34 +88,30 @@
       "reason": "mid-box, no clear signal"
     },
     "mid": {
-      "bias": "neutral_consolidation",
-      "reason": "consolidating after big move"
+      "bias": "neutral",
+      "reason": "no clear direction"
     },
     "long": {
-      "bias": "below_peak_recovery",
-      "reason": "still well below all-time peak"
+      "bias": "near_peak",
+      "reason": "near all-time peak"
     }
   },
   "scenarios": [
     {
-      "if": "hold 356.0 (KEY support)",
-      "then": "still range; watch 368.11 for next test"
+      "if": "hold 360.0 (KEY support)",
+      "then": "still range; watch 370.27 for next test"
     },
     {
-      "if": "break 356.0 on close",
-      "then": "target 352.0 → 348.0 (short-term bearish)"
+      "if": "break 360.0 on close",
+      "then": "target 356.0 → 352.0 (short-term bearish)"
     },
     {
-      "if": "break 348.0 (crash low)",
+      "if": "break 352.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 368.11 on close",
-      "then": "short-term bullish; next test 381.34"
-    },
-    {
-      "if": "break 381.34 (box top)",
-      "then": "leave consolidation; mid-term recovery, watch next R"
+      "if": "reclaim 370.27 on close",
+      "then": "short-term bullish; next test next R"
     }
   ],
   "common_misjudgments": [
@@ -152,14 +143,14 @@
     "rr_ratio": 0.0,
     "phase_match": true,
     "r1": 381.34,
-    "s1": 352.25,
+    "s1": 354.29,
     "s2": 300.0,
     "r2": 364.5,
     "r3": 358.0,
     "s3": 310.45,
     "s4": 289.52,
-    "current_position_pct": 48.0,
-    "notes": "WAIT_RANGE: in box (352-381), pos 48%, no clear setup"
+    "current_position_pct": 57.9,
+    "notes": "WAIT_RANGE: in box (354-381), pos 58%, no clear setup"
   },
   "patterns": [
     {
@@ -168,7 +159,7 @@
       "date": "2026-11-19",
       "low": 359.55,
       "high": 372.89,
-      "i": 195
+      "i": 194
     },
     {
       "name": "平頭頂",
@@ -176,7 +167,7 @@
       "date": "2026-11-12",
       "low": 371.82,
       "high": 379.03,
-      "i": 190
+      "i": 189
     },
     {
       "name": "烏雲蓋頂",
@@ -184,7 +175,7 @@
       "date": "2026-11-05",
       "low": 365.87,
       "high": 381.34,
-      "i": 185
+      "i": 184
     },
     {
       "name": "烏雲蓋頂",
@@ -192,7 +183,7 @@
       "date": "2026-10-05",
       "low": 316.04,
       "high": 319.86,
-      "i": 162
+      "i": 161
     },
     {
       "name": "平頭底",
@@ -200,7 +191,7 @@
       "date": "2026-09-14",
       "low": 305.86,
       "high": 311.39,
-      "i": 147
+      "i": 146
     }
   ]
 }

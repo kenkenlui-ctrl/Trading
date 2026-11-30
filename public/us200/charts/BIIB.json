@@ -3,87 +3,98 @@
   "ticker_user": "BIIB",
   "name": "Biogen Inc.",
   "data_source": "yfinance",
-  "data_range": "2026-02-11 → 2026-11-25 (200 daily bars)",
+  "data_range": "2026-02-12 → 2026-11-27 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-25",
-    "O": 267.93,
-    "H": 269.43,
-    "L": 257.25,
-    "C": 261.44,
-    "prev_close": 269.11,
-    "chg_pct": -2.85
+    "date": "2026-11-27",
+    "O": 259.9,
+    "H": 264.65,
+    "L": 259.31,
+    "C": 264.2,
+    "prev_close": 261.44,
+    "chg_pct": 1.06
   },
-  "phase": "range",
-  "adx": 24.38,
-  "plus_di": 25.89,
-  "minus_di": 12.16,
-  "regime": "dead",
+  "phase": "uptrend",
+  "adx": 25.22,
+  "plus_di": 24.64,
+  "minus_di": 11.58,
+  "regime": "trend",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
-  "phase_evidence": "Peak 269.89 (2026-11-24), trough 240.0 (2026-11-06), box top 269.89 (2026-11-24)",
+  "phase_evidence": "Peak 269.89 (2026-11-24), trough 231.04 (2026-10-19), box top 269.89 (2026-11-24)",
   "peak": {
     "date": "2026-11-24",
     "price": 269.89
   },
   "trough": {
-    "date": "2026-11-06",
-    "price": 240.0
+    "date": "2026-10-19",
+    "price": 231.04
   },
   "box": {
     "top": 269.89,
     "top_date": "2026-11-24",
-    "bottom": 240.0,
-    "period": "2026-11-06 to 2026-11-25"
+    "bottom": 231.04,
+    "period": "2026-10-19 to 2026-11-27"
   },
-  "drop_from_peak_pct": 3.1,
-  "recovery_from_crash_pct": 8.9,
+  "drop_from_peak_pct": 2.1,
+  "recovery_from_crash_pct": 14.4,
   "supports": [
     {
       "level": 252.0,
       "label": "S1 KEY",
-      "touches": 9,
-      "evidence": "tested 9x in base period; 3.6% below current"
+      "touches": 10,
+      "evidence": "tested 10x in base period; 4.6% below current"
     },
     {
       "level": 248.0,
-      "label": "S2 bottom",
-      "touches": 19,
-      "evidence": "structural bottom, near crash low 240.0"
+      "label": "S2",
+      "touches": 26,
+      "evidence": "mid-base support, tested 26x"
+    },
+    {
+      "level": 231.04,
+      "label": "S4 crash low",
+      "touches": 1,
+      "evidence": "crash low 2026-10-19, structural bottom"
     }
   ],
   "resistances": [
     {
-      "level": 269.43,
+      "level": 264.65,
       "label": "R1 today high",
-      "evidence": "today's high 269.43"
+      "evidence": "today's high 264.65"
+    },
+    {
+      "level": 269.89,
+      "label": "R3 Nov high",
+      "evidence": "box top 269.89, base period high"
     }
   ],
   "position": {
-    "current": 261.44,
-    "in_box_pct": 62.7,
+    "current": 264.2,
+    "in_box_pct": 85.4,
     "nearest_support": "S1 KEY (252.0)",
-    "nearest_resistance": "R1 today high (269.43)"
+    "nearest_resistance": "R1 today high (264.65)"
   },
   "kline_today": {
-    "type": "bearish_pullback",
+    "type": "bullish_reclaim",
     "touched_R1": true,
     "touched_S1": false,
-    "close_position": "lower_half",
-    "O": 267.93,
-    "H": 269.43,
-    "L": 257.25,
-    "C": 261.44,
-    "body_pct": 53.3,
-    "upper_wick_pct": 12.3,
-    "lower_wick_pct": 34.4
+    "close_position": "upper_half",
+    "O": 259.9,
+    "H": 264.65,
+    "L": 259.31,
+    "C": 264.2,
+    "body_pct": 80.5,
+    "upper_wick_pct": 8.4,
+    "lower_wick_pct": 11.0
   },
   "bias": {
     "short": {
-      "bias": "neutral",
-      "reason": "mid-box, no clear signal"
+      "bias": "bullish_trying",
+      "reason": "reclaim above mid-box"
     },
     "mid": {
-      "bias": "neutral",
-      "reason": "no clear direction"
+      "bias": "bullish_continuation",
+      "reason": "higher highs / higher lows"
     },
     "long": {
       "bias": "below_peak_recovery",
@@ -93,19 +104,23 @@
   "scenarios": [
     {
       "if": "hold 252.0 (KEY support)",
-      "then": "still range; watch 269.43 for next test"
+      "then": "still range; watch 264.65 for next test"
     },
     {
       "if": "break 252.0 on close",
-      "then": "target 248.0 → lower (short-term bearish)"
+      "then": "target 248.0 → 231.04 (short-term bearish)"
     },
     {
-      "if": "break 248.0 (crash low)",
+      "if": "break 231.04 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 269.43 on close",
-      "then": "short-term bullish; next test next R"
+      "if": "reclaim 264.65 on close",
+      "then": "short-term bullish; next test 269.89"
+    },
+    {
+      "if": "break 269.89 (box top)",
+      "then": "leave consolidation; mid-term recovery, watch next R"
     }
   ],
   "common_misjudgments": [
@@ -127,24 +142,24 @@
     }
   ],
   "action_plan": {
-    "verdict": "SELL",
-    "strategy": "SELL_R1",
-    "trigger_price": 269.89,
-    "target_price": 254.94,
-    "stop_price": 282.04,
-    "risk_pct": 4.5,
-    "reward_pct": 5.54,
-    "rr_ratio": 1.23,
-    "phase_match": true,
+    "verdict": "WAIT",
+    "strategy": "WAIT_RANGE",
+    "trigger_price": null,
+    "target_price": null,
+    "stop_price": null,
+    "risk_pct": 0.0,
+    "reward_pct": 0.0,
+    "rr_ratio": 0.0,
+    "phase_match": false,
     "r1": 269.89,
     "s1": 240.0,
     "s2": 208.93,
     "r2": 258.78,
-    "r3": 222.85,
+    "r3": 225.59,
     "s3": 186.03,
     "s4": 168.64,
-    "current_position_pct": 71.7,
-    "notes": "SELL_R1: in box (240-270), entry at R1 270, target mid 255, stop 282 ｜ 52.2 條規則（SELL plan，resistance 269.89）：① 跌到 269.89、收市守住喺 269.89 上面 → 照 BUY 條 plan 做（入場 269.89，止蝕 282.04，目標 254.94）。② 收市跌穿 269.89 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 269.89 上面』。"
+    "current_position_pct": 81.0,
+    "notes": "WAIT_RANGE: in box (240-270), pos 81%, no clear setup"
   },
   "patterns": [
     {
@@ -153,7 +168,7 @@
       "date": "2026-11-16",
       "low": 250.65,
       "high": 255.42,
-      "i": 192
+      "i": 191
     },
     {
       "name": "三隻烏鴉",
@@ -161,7 +176,7 @@
       "date": "2026-11-02",
       "low": 247.91,
       "high": 255.53,
-      "i": 182
+      "i": 181
     },
     {
       "name": "烏雲蓋頂",
@@ -169,7 +184,7 @@
       "date": "2026-10-23",
       "low": 246.15,
       "high": 252.44,
-      "i": 176
+      "i": 175
     },
     {
       "name": "烏雲蓋頂",
@@ -177,7 +192,7 @@
       "date": "2026-09-18",
       "low": 215.26,
       "high": 220.17,
-      "i": 151
+      "i": 150
     }
   ]
 }

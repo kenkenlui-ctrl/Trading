@@ -3,23 +3,23 @@
   "ticker_user": "MDB",
   "name": "MongoDB, Inc.",
   "data_source": "yfinance",
-  "data_range": "2026-02-11 → 2026-11-25 (200 daily bars)",
+  "data_range": "2026-02-12 → 2026-11-27 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-25",
-    "O": 293.6,
-    "H": 315.26,
-    "L": 287.79,
-    "C": 313.53,
-    "prev_close": 308.5,
-    "chg_pct": 1.63
+    "date": "2026-11-27",
+    "O": 320.48,
+    "H": 321.67,
+    "L": 312.06,
+    "C": 320.12,
+    "prev_close": 313.53,
+    "chg_pct": 2.1
   },
   "phase": "downtrend_active",
-  "adx": 18.65,
-  "plus_di": 20.72,
-  "minus_di": 31.8,
+  "adx": 18.47,
+  "plus_di": 22.22,
+  "minus_di": 30.76,
   "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
-  "phase_evidence": "Peak 473.1 (2026-08-14), trough 281.73 (2026-11-20), box top 400.88 (2026-10-28)",
+  "phase_evidence": "Peak 473.1 (2026-08-14), trough 281.73 (2026-11-20), box top 321.67 (2026-11-27)",
   "peak": {
     "date": "2026-08-14",
     "price": 473.1
@@ -29,98 +29,95 @@
     "price": 281.73
   },
   "box": {
-    "top": 400.88,
-    "top_date": "2026-10-28",
+    "top": 321.67,
+    "top_date": "2026-11-27",
     "bottom": 281.73,
-    "period": "2026-11-20 to 2026-11-25"
+    "period": "2026-11-20 to 2026-11-27"
   },
-  "drop_from_peak_pct": 33.7,
-  "recovery_from_crash_pct": 11.3,
+  "drop_from_peak_pct": 32.3,
+  "recovery_from_crash_pct": 13.6,
   "supports": [
     {
-      "level": 304.0,
+      "level": 312.0,
       "label": "S1 KEY",
       "touches": 4,
-      "evidence": "tested 4x in base period; 3.0% below current"
+      "evidence": "tested 4x in base period; 2.5% below current"
+    },
+    {
+      "level": 304.0,
+      "label": "S2",
+      "touches": 4,
+      "evidence": "mid-base support, tested 4x"
     },
     {
       "level": 300.0,
-      "label": "S2",
+      "label": "S3",
       "touches": 3,
       "evidence": "mid-base support, tested 3x"
     },
     {
-      "level": 296.0,
-      "label": "S3 bottom",
-      "touches": 6,
-      "evidence": "structural bottom, near crash low 281.73"
+      "level": 281.73,
+      "label": "S4 crash low",
+      "touches": 1,
+      "evidence": "crash low 2026-11-20, structural bottom"
     }
   ],
   "resistances": [
     {
-      "level": 315.26,
+      "level": 321.67,
       "label": "R1 today high",
-      "evidence": "today's high 315.26"
-    },
-    {
-      "level": 400.88,
-      "label": "R3 Oct high",
-      "evidence": "box top 400.88, base period high"
+      "evidence": "today's high 321.67"
     }
   ],
   "position": {
-    "current": 313.53,
-    "in_box_pct": 16.7,
-    "nearest_support": "S1 KEY (304.0)",
-    "nearest_resistance": "R1 today high (315.26)"
+    "current": 320.12,
+    "in_box_pct": 96.1,
+    "nearest_support": "S1 KEY (312.0)",
+    "nearest_resistance": "R1 today high (321.67)"
   },
   "kline_today": {
-    "type": "neutral",
+    "type": "bearish_rejection",
     "touched_R1": true,
     "touched_S1": true,
     "close_position": "upper_half",
-    "O": 293.6,
-    "H": 315.26,
-    "L": 287.79,
-    "C": 313.53,
-    "body_pct": 72.6,
-    "upper_wick_pct": 6.3,
-    "lower_wick_pct": 21.2
+    "O": 320.48,
+    "H": 321.67,
+    "L": 312.06,
+    "C": 320.12,
+    "body_pct": 3.7,
+    "upper_wick_pct": 12.4,
+    "lower_wick_pct": 83.9
   },
   "bias": {
     "short": {
-      "bias": "defensive",
-      "reason": "near box bottom (17% of box)"
+      "bias": "neutral",
+      "reason": "mid-box, no clear signal"
     },
     "mid": {
       "bias": "bearish_continuation",
       "reason": "making new lows"
     },
     "long": {
-      "bias": "below_peak_recovery",
-      "reason": "still well below all-time peak"
+      "bias": "near_peak",
+      "reason": "near all-time peak"
     }
   },
   "scenarios": [
     {
-      "if": "hold 304.0 (KEY support)",
-      "then": "still range; watch 315.26 for next test"
+      "if": "hold 312.0 (KEY support)",
+      "then": "still range; watch 321.67 for next test"
     },
     {
-      "if": "break 304.0 on close",
-      "then": "target 300.0 → 296.0 (short-term bearish)"
+      "if": "break 312.0 on close",
+      "then": "target 304.0 → 300.0 (short-term bearish)"
     },
     {
-      "if": "break 296.0 (crash low)",
+      "if": "break 281.73 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 315.26 on close",
-      "then": "short-term bullish; next test 400.88"
-    },
-    {
-      "if": "break 400.88 (box top)",
-      "then": "leave consolidation; mid-term recovery, watch next R"
+      "if": "reclaim 321.67 on close",
+      "then": "short-term bullish; next test next R"
     }
   ],
   "common_misjudgments": [
@@ -151,15 +148,15 @@
     "reward_pct": 0.0,
     "rr_ratio": 0.0,
     "phase_match": false,
-    "r1": 395.0,
+    "r1": 371.49,
     "s1": 281.73,
     "s2": 300.0,
     "r2": 439.75,
     "r3": 473.1,
     "s3": 290.57,
     "s4": 215.68,
-    "current_position_pct": 28.1,
-    "notes": "WAIT_RANGE: in box (282-395), pos 28%, no clear setup"
+    "current_position_pct": 42.8,
+    "notes": "WAIT_RANGE: in box (282-371), pos 43%, no clear setup"
   },
   "patterns": [
     {
@@ -168,7 +165,7 @@
       "date": "2026-11-10",
       "low": 318.662,
       "high": 337.428,
-      "i": 188
+      "i": 187
     },
     {
       "name": "刺穿線",
@@ -176,7 +173,7 @@
       "date": "2026-10-19",
       "low": 340.15,
       "high": 352.22,
-      "i": 172
+      "i": 171
     },
     {
       "name": "利淡反擊線",
@@ -184,7 +181,7 @@
       "date": "2026-09-24",
       "low": 416.39,
       "high": 427.0,
-      "i": 155
+      "i": 154
     },
     {
       "name": "三個白武士",
@@ -192,7 +189,7 @@
       "date": "2026-09-17",
       "low": 372.0,
       "high": 403.0,
-      "i": 150
+      "i": 149
     },
     {
       "name": "平頭底",
@@ -200,7 +197,7 @@
       "date": "2026-09-10",
       "low": 356.01,
       "high": 378.21,
-      "i": 145
+      "i": 144
     }
   ]
 }

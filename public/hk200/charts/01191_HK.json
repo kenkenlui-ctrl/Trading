@@ -3,23 +3,23 @@
   "ticker_user": "01191.HK",
   "name": "CREALIGHTS",
   "data_source": "yfinance+futu",
-  "data_range": "2026-06-29 → 2026-11-26 (106 daily bars)",
+  "data_range": "2026-06-29 → 2026-11-27 (107 daily bars)",
   "last_bar": {
-    "date": "2026-11-26",
-    "O": 62.95,
-    "H": 65.2,
-    "L": 61.25,
-    "C": 62.9,
-    "prev_close": 60.55,
-    "chg_pct": 3.88
+    "date": "2026-11-27",
+    "O": 64.55,
+    "H": 81.3,
+    "L": 64.15,
+    "C": 79.4,
+    "prev_close": 62.9,
+    "chg_pct": 26.23
   },
   "phase": "downtrend_active",
-  "adx": 11.05,
-  "plus_di": 22.93,
-  "minus_di": 25.77,
+  "adx": 11.48,
+  "plus_di": 31.54,
+  "minus_di": 22.34,
   "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
-  "phase_evidence": "Peak 195.0 (2026-09-09), trough 57.8 (2026-11-23), box top 94.9 (2026-10-15)",
+  "phase_evidence": "Peak 195.0 (2026-09-09), trough 57.8 (2026-11-23), box top 81.3 (2026-11-27)",
   "peak": {
     "date": "2026-09-09",
     "price": 195.0
@@ -29,36 +29,44 @@
     "price": 57.8
   },
   "box": {
-    "top": 94.9,
-    "top_date": "2026-10-15",
+    "top": 81.3,
+    "top_date": "2026-11-27",
     "bottom": 57.8,
-    "period": "2026-11-23 to 2026-11-26"
+    "period": "2026-11-23 to 2026-11-27"
   },
-  "drop_from_peak_pct": 67.7,
-  "recovery_from_crash_pct": 8.8,
+  "drop_from_peak_pct": 59.3,
+  "recovery_from_crash_pct": 37.4,
   "supports": [
     {
-      "level": 60.0,
-      "label": "S1 bottom",
-      "touches": 8,
-      "evidence": "structural bottom, near crash low 57.8"
+      "level": 72.0,
+      "label": "S1 KEY",
+      "touches": 12,
+      "evidence": "tested 12x in base period; 9.3% below current"
+    },
+    {
+      "level": 68.0,
+      "label": "S2",
+      "touches": 14,
+      "evidence": "mid-base support, tested 14x"
+    },
+    {
+      "level": 64.0,
+      "label": "S3",
+      "touches": 16,
+      "evidence": "mid-base support, tested 16x"
+    },
+    {
+      "level": 57.8,
+      "label": "S4 crash low",
+      "touches": 1,
+      "evidence": "crash low 2026-11-23, structural bottom"
     }
   ],
   "resistances": [
     {
-      "level": 65.2,
+      "level": 81.3,
       "label": "R1 today high",
-      "evidence": "rejection at 65.2 (long upper wick, close weak)"
-    },
-    {
-      "level": 85.0,
-      "label": "R5",
-      "evidence": "pre-crash supply, top before breakdown"
-    },
-    {
-      "level": 94.9,
-      "label": "R3 Oct high",
-      "evidence": "box top 94.9, base period high"
+      "evidence": "today's high 81.3"
     },
     {
       "level": 150.0,
@@ -67,28 +75,28 @@
     }
   ],
   "position": {
-    "current": 62.9,
-    "in_box_pct": 8.3,
-    "nearest_support": "S1 bottom (60.0)",
-    "nearest_resistance": "R1 today high (65.2)"
+    "current": 79.4,
+    "in_box_pct": 23.4,
+    "nearest_support": "S1 KEY (72.0)",
+    "nearest_resistance": "R1 today high (81.3)"
   },
   "kline_today": {
-    "type": "bearish_rejection",
+    "type": "neutral",
     "touched_R1": true,
-    "touched_S1": false,
-    "close_position": "lower_half",
-    "O": 62.95,
-    "H": 65.2,
-    "L": 61.25,
-    "C": 62.9,
-    "body_pct": 1.3,
-    "upper_wick_pct": 57.0,
-    "lower_wick_pct": 41.8
+    "touched_S1": true,
+    "close_position": "upper_half",
+    "O": 64.55,
+    "H": 81.3,
+    "L": 64.15,
+    "C": 79.4,
+    "body_pct": 86.6,
+    "upper_wick_pct": 11.1,
+    "lower_wick_pct": 2.3
   },
   "bias": {
     "short": {
-      "bias": "bearish_cautious",
-      "reason": "rejection at R1 + near support (8% of box)"
+      "bias": "defensive",
+      "reason": "near box bottom (23% of box)"
     },
     "mid": {
       "bias": "bearish_continuation",
@@ -101,24 +109,20 @@
   },
   "scenarios": [
     {
-      "if": "hold 60.0 (KEY support)",
-      "then": "still range; watch 65.2 for next test"
+      "if": "hold 72.0 (KEY support)",
+      "then": "still range; watch 81.3 for next test"
     },
     {
-      "if": "break 60.0 on close",
-      "then": "target next S → lower (short-term bearish)"
+      "if": "break 72.0 on close",
+      "then": "target 68.0 → 64.0 (short-term bearish)"
     },
     {
-      "if": "break 60.0 (crash low)",
+      "if": "break 57.8 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 65.2 on close",
-      "then": "short-term bullish; next test 85.0"
-    },
-    {
-      "if": "break 94.9 (box top)",
-      "then": "leave consolidation; mid-term recovery, watch next R"
+      "if": "reclaim 81.3 on close",
+      "then": "short-term bullish; next test 150.0"
     }
   ],
   "common_misjudgments": [
@@ -141,7 +145,7 @@
   ],
   "action_plan": {
     "verdict": "WAIT",
-    "strategy": "WAIT_RANGE",
+    "strategy": "WAIT_VOLATILE",
     "trigger_price": null,
     "target_price": null,
     "stop_price": null,
@@ -151,13 +155,13 @@
     "phase_match": false,
     "r1": 88.5,
     "s1": 57.8,
-    "s2": 66.0,
+    "s2": 61.05,
     "r2": 195.0,
     "r3": 219.6,
     "s3": 59.75,
     "s4": 59.75,
-    "current_position_pct": 16.6,
-    "notes": "WAIT_RANGE: in box (58-88), pos 17%, no clear setup"
+    "current_position_pct": 70.4,
+    "notes": "WAIT_VOLATILE: ATR14 11.3% / box width 39% — 波動太大（thresholds: ATR≥6% 或 box≥35%），range mean-reversion 暫停，等波動收窄先再睇。"
   },
   "patterns": [
     {
