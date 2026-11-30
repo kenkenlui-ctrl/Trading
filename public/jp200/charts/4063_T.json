@@ -3,23 +3,23 @@
   "ticker_user": "4063.T",
   "name": "Shin-Etsu Chemical Co., Ltd.",
   "data_source": "yfinance+futu",
-  "data_range": "2026-02-02 → 2026-11-27 (200 daily bars)",
+  "data_range": "2026-02-03 → 2026-11-30 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-27",
-    "O": 5522.0,
-    "H": 5662.0,
-    "L": 5521.0,
-    "C": 5640.0,
-    "prev_close": 5516.0,
-    "chg_pct": 2.25
+    "date": "2026-11-30",
+    "O": 5850.0,
+    "H": 5960.0,
+    "L": 5782.0,
+    "C": 5960.0,
+    "prev_close": 5640.0,
+    "chg_pct": 5.67
   },
   "phase": "downtrend_active",
-  "adx": 13.97,
-  "plus_di": 25.71,
-  "minus_di": 27.53,
+  "adx": 14.18,
+  "plus_di": 33.99,
+  "minus_di": 24.15,
   "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
-  "phase_evidence": "Peak 7690.0 (2026-07-15), trough 5237.0 (2026-11-20), box top 5662.0 (2026-11-27)",
+  "phase_evidence": "Peak 7690.0 (2026-07-15), trough 5237.0 (2026-11-20), box top 5960.0 (2026-11-30)",
   "peak": {
     "date": "2026-07-15",
     "price": 7690.0
@@ -29,76 +29,88 @@
     "price": 5237.0
   },
   "box": {
-    "top": 5662.0,
-    "top_date": "2026-11-27",
+    "top": 5960.0,
+    "top_date": "2026-11-30",
     "bottom": 5237.0,
-    "period": "2026-11-20 to 2026-11-27"
+    "period": "2026-11-20 to 2026-11-30"
   },
-  "drop_from_peak_pct": 26.7,
-  "recovery_from_crash_pct": 7.7,
+  "drop_from_peak_pct": 22.5,
+  "recovery_from_crash_pct": 13.8,
   "supports": [
     {
+      "level": 5784.0,
+      "label": "S1 KEY",
+      "touches": 6,
+      "evidence": "tested 6x in base period; 3.0% below current"
+    },
+    {
+      "level": 5672.0,
+      "label": "S2",
+      "touches": 3,
+      "evidence": "mid-base support, tested 3x"
+    },
+    {
       "level": 5464.0,
-      "label": "S1 bottom",
+      "label": "S3 bottom",
       "touches": 6,
       "evidence": "structural bottom, near crash low 5237.0"
     }
   ],
   "resistances": [
     {
-      "level": 5662.0,
+      "level": 5960.0,
       "label": "R1 today high",
-      "evidence": "today's high 5662.0"
+      "evidence": "today's high 5960.0"
     }
   ],
   "position": {
-    "current": 5640.0,
-    "in_box_pct": 88.9,
-    "nearest_support": "S1 bottom (5464.0)",
-    "nearest_resistance": "R1 today high (5662.0)"
+    "current": 5960.0,
+    "in_box_pct": 100.0,
+    "nearest_support": "S1 KEY (5784.0)",
+    "nearest_resistance": null
   },
   "kline_today": {
-    "type": "bullish_reclaim",
+    "type": "neutral",
     "touched_R1": true,
-    "touched_S1": false,
+    "touched_S1": true,
     "close_position": "upper_half",
-    "O": 5522.0,
-    "H": 5662.0,
-    "L": 5521.0,
-    "C": 5640.0,
-    "body_pct": 83.7,
-    "upper_wick_pct": 15.6,
-    "lower_wick_pct": 0.7
+    "O": 5850.0,
+    "H": 5960.0,
+    "L": 5782.0,
+    "C": 5960.0,
+    "body_pct": 61.8,
+    "upper_wick_pct": 0.0,
+    "lower_wick_pct": 38.2
   },
   "bias": {
     "short": {
-      "bias": "bullish_trying",
-      "reason": "reclaim above mid-box"
+      "bias": "neutral",
+      "reason": "mid-box, no clear signal"
     },
     "mid": {
       "bias": "bearish_continuation",
       "reason": "making new lows"
     },
     "long": {
-      "bias": "below_peak_recovery",
-      "reason": "still well below all-time peak"
+      "bias": "near_peak",
+      "reason": "near all-time peak"
     }
   },
   "scenarios": [
     {
-      "if": "hold 5464.0 (KEY support)",
-      "then": "still range; watch 5662.0 for next test"
+      "if": "hold 5784.0 (KEY support)",
+      "then": "still range; watch 5960.0 for next test"
     },
     {
-      "if": "break 5464.0 on close",
-      "then": "target next S → lower (short-term bearish)"
+      "if": "break 5784.0 on close",
+      "then": "target 5672.0 → 5464.0 (short-term bearish)"
     },
     {
       "if": "break 5464.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 5662.0 on close",
+      "if": "reclaim 5960.0 on close",
       "then": "short-term bullish; next test next R"
     }
   ],
@@ -121,24 +133,24 @@
     }
   ],
   "action_plan": {
-    "verdict": "WAIT",
-    "strategy": "WAIT_RANGE",
-    "trigger_price": null,
-    "target_price": null,
-    "stop_price": null,
-    "risk_pct": 0.0,
-    "reward_pct": 0.0,
-    "rr_ratio": 0.0,
-    "phase_match": false,
+    "verdict": "SELL",
+    "strategy": "SELL_R1",
+    "trigger_price": 6050.0,
+    "target_price": 5643.5,
+    "stop_price": 6342.13,
+    "risk_pct": 4.83,
+    "reward_pct": 6.72,
+    "rr_ratio": 1.39,
+    "phase_match": true,
     "r1": 6050.0,
     "s1": 5237.0,
     "s2": 5628.0,
     "r2": 6341.0,
-    "r3": 7818.0,
+    "r3": 7736.0,
     "s3": 5636.0,
-    "s4": 5063.0,
-    "current_position_pct": 49.6,
-    "notes": "WAIT_RANGE: in box (5237-6050), pos 50%, no clear setup"
+    "s4": 5083.0,
+    "current_position_pct": 88.9,
+    "notes": "SELL_R1: in box (5237-6050), entry at R1 6050, target mid 5644, stop 6342 ｜ 52.2 條規則（SELL plan，resistance 6050.00）：① 跌到 6050.00、收市守住喺 6050.00 上面 → 照 BUY 條 plan 做（入場 6050.00，止蝕 6342.13，目標 5643.50）。② 收市跌穿 6050.00 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 6050.00 上面』。"
   },
   "patterns": [
     {
@@ -147,7 +159,7 @@
       "date": "2026-11-24",
       "low": 5369.0,
       "high": 5496.0,
-      "i": 196
+      "i": 195
     },
     {
       "name": "黃昏之星",
@@ -155,7 +167,7 @@
       "date": "2026-10-08",
       "low": 6112.0,
       "high": 6196.0,
-      "i": 166
+      "i": 165
     },
     {
       "name": "早晨之星",
@@ -163,7 +175,7 @@
       "date": "2026-09-25",
       "low": 5839.0,
       "high": 5920.0,
-      "i": 157
+      "i": 156
     },
     {
       "name": "利好吞噬",
@@ -171,7 +183,7 @@
       "date": "2026-09-16",
       "low": 5723.0,
       "high": 5823.0,
-      "i": 153
+      "i": 152
     },
     {
       "name": "利好反擊線",
@@ -179,23 +191,23 @@
       "date": "2026-09-10",
       "low": 5690.0,
       "high": 5769.0,
-      "i": 149
+      "i": 148
     }
   ],
-  "asof": "2026-11-27",
+  "asof": "2026-11-30",
   "close": 5237.0,
   "chg_pct": -5.28124434798336,
   "kline": {
-    "type": "bullish_reclaim",
+    "type": "neutral",
     "touched_R1": true,
-    "touched_S1": false,
+    "touched_S1": true,
     "close_position": "upper_half",
-    "O": 5522.0,
-    "H": 5662.0,
-    "L": 5521.0,
-    "C": 5640.0,
-    "body_pct": 83.7,
-    "upper_wick_pct": 15.6,
-    "lower_wick_pct": 0.7
+    "O": 5850.0,
+    "H": 5960.0,
+    "L": 5782.0,
+    "C": 5960.0,
+    "body_pct": 61.8,
+    "upper_wick_pct": 0.0,
+    "lower_wick_pct": 38.2
   }
 }

@@ -3,15 +3,15 @@
   "ticker_user": "02384.HK",
   "name": "DSBJ",
   "data_source": "yfinance+futu",
-  "data_range": "2026-10-28 → 2026-11-27 (23 daily bars)",
+  "data_range": "2026-10-28 → 2026-11-30 (24 daily bars)",
   "last_bar": {
-    "date": "2026-11-27",
-    "O": 80.15,
-    "H": 93.0,
-    "L": 78.45,
-    "C": 91.15,
-    "prev_close": 79.3,
-    "chg_pct": 14.94
+    "date": "2026-11-30",
+    "O": 94.0,
+    "H": 101.5,
+    "L": 89.65,
+    "C": 99.05,
+    "prev_close": 91.15,
+    "chg_pct": 8.67
   },
   "phase": "range",
   "adx": null,
@@ -32,28 +32,28 @@
     "top": 109.8,
     "top_date": "2026-11-12",
     "bottom": 72.0,
-    "period": "2026-11-06 to 2026-11-27"
+    "period": "2026-11-06 to 2026-11-30"
   },
-  "drop_from_peak_pct": 17.0,
-  "recovery_from_crash_pct": 26.6,
+  "drop_from_peak_pct": 9.8,
+  "recovery_from_crash_pct": 37.6,
   "supports": [
     {
-      "level": 84.0,
+      "level": 88.0,
       "label": "S1 KEY",
+      "touches": 6,
+      "evidence": "tested 6x in base period; 11.2% below current"
+    },
+    {
+      "level": 84.0,
+      "label": "S2",
       "touches": 8,
-      "evidence": "tested 8x in base period; 7.8% below current"
+      "evidence": "mid-base support, tested 8x"
     },
     {
       "level": 80.0,
-      "label": "S2",
+      "label": "S3",
       "touches": 14,
       "evidence": "mid-base support, tested 14x"
-    },
-    {
-      "level": 76.0,
-      "label": "S3",
-      "touches": 9,
-      "evidence": "mid-base support, tested 9x"
     },
     {
       "level": 72.0,
@@ -64,9 +64,9 @@
   ],
   "resistances": [
     {
-      "level": 93.0,
+      "level": 101.5,
       "label": "R1 today high",
-      "evidence": "today's high 93.0"
+      "evidence": "today's high 101.5"
     },
     {
       "level": 109.8,
@@ -75,23 +75,23 @@
     }
   ],
   "position": {
-    "current": 91.15,
-    "in_box_pct": 50.7,
-    "nearest_support": "S1 KEY (84.0)",
-    "nearest_resistance": "R1 today high (93.0)"
+    "current": 99.05,
+    "in_box_pct": 71.6,
+    "nearest_support": "S1 KEY (88.0)",
+    "nearest_resistance": "R1 today high (101.5)"
   },
   "kline_today": {
     "type": "neutral",
     "touched_R1": true,
-    "touched_S1": true,
+    "touched_S1": false,
     "close_position": "upper_half",
-    "O": 80.15,
-    "H": 93.0,
-    "L": 78.45,
-    "C": 91.15,
-    "body_pct": 75.6,
-    "upper_wick_pct": 12.7,
-    "lower_wick_pct": 11.7
+    "O": 94.0,
+    "H": 101.5,
+    "L": 89.65,
+    "C": 99.05,
+    "body_pct": 42.6,
+    "upper_wick_pct": 20.7,
+    "lower_wick_pct": 36.7
   },
   "bias": {
     "short": {
@@ -109,19 +109,19 @@
   },
   "scenarios": [
     {
-      "if": "hold 84.0 (KEY support)",
-      "then": "still range; watch 93.0 for next test"
+      "if": "hold 88.0 (KEY support)",
+      "then": "still range; watch 101.5 for next test"
     },
     {
-      "if": "break 84.0 on close",
-      "then": "target 80.0 → 76.0 (short-term bearish)"
+      "if": "break 88.0 on close",
+      "then": "target 84.0 → 80.0 (short-term bearish)"
     },
     {
       "if": "break 72.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 93.0 on close",
+      "if": "reclaim 101.5 on close",
       "then": "short-term bullish; next test 109.8"
     },
     {
@@ -149,25 +149,33 @@
   ],
   "action_plan": {
     "verdict": "WAIT",
-    "strategy": "WAIT_RANGE",
+    "strategy": "WAIT_VOLATILE",
     "trigger_price": null,
     "target_price": null,
     "stop_price": null,
     "risk_pct": 0.0,
     "reward_pct": 0.0,
     "rr_ratio": 0.0,
-    "phase_match": true,
+    "phase_match": false,
     "r1": 109.8,
     "s1": 72.0,
     "s2": 76.6,
-    "r2": 87.1,
-    "r3": 87.1,
+    "r2": 87.5,
+    "r3": 87.5,
     "s3": 76.6,
     "s4": 76.6,
-    "current_position_pct": 50.7,
-    "notes": "WAIT_RANGE: in box (72-110), pos 51%, no clear setup"
+    "current_position_pct": 71.6,
+    "notes": "WAIT_VOLATILE: ATR14 10.0% / box width 38% — 波動太大（thresholds: ATR≥6% 或 box≥35%），range mean-reversion 暫停，等波動收窄先再睇。"
   },
   "patterns": [
+    {
+      "name": "早晨之星",
+      "bias": "bullish",
+      "date": "2026-11-30",
+      "low": 89.65,
+      "high": 101.5,
+      "i": 23
+    },
     {
       "name": "利好吞噬",
       "bias": "bullish",

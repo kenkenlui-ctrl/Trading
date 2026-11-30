@@ -3,52 +3,58 @@
   "ticker_user": "2503.T",
   "name": "Kirin Holdings Company, Limited",
   "data_source": "yfinance+futu",
-  "data_range": "2026-02-02 → 2026-11-27 (200 daily bars)",
+  "data_range": "2026-02-03 → 2026-11-30 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-27",
-    "O": 3146.0,
-    "H": 3186.0,
-    "L": 3120.0,
-    "C": 3120.0,
-    "prev_close": 3162.0,
-    "chg_pct": -1.33
+    "date": "2026-11-30",
+    "O": 3134.0,
+    "H": 3150.0,
+    "L": 3101.0,
+    "C": 3103.0,
+    "prev_close": 3120.0,
+    "chg_pct": -0.54
   },
-  "phase": "range",
-  "adx": 18.26,
-  "plus_di": 31.56,
-  "minus_di": 21.84,
+  "phase": "base_building",
+  "adx": 18.01,
+  "plus_di": 30.29,
+  "minus_di": 22.52,
   "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
-  "phase_evidence": "Peak 3230.0 (2026-11-26), trough 2941.0 (2026-11-12), box top 3230.0 (2026-11-26)",
+  "phase_evidence": "Peak 3230.0 (2026-11-26), trough 2797.0 (2026-10-29), box top 3230.0 (2026-11-26)",
   "peak": {
     "date": "2026-11-26",
     "price": 3230.0
   },
   "trough": {
-    "date": "2026-11-12",
-    "price": 2941.0
+    "date": "2026-10-29",
+    "price": 2797.0
   },
   "box": {
     "top": 3230.0,
     "top_date": "2026-11-26",
-    "bottom": 2941.0,
-    "period": "2026-11-12 to 2026-11-27"
+    "bottom": 2797.0,
+    "period": "2026-10-29 to 2026-11-30"
   },
-  "drop_from_peak_pct": 3.4,
-  "recovery_from_crash_pct": 6.1,
+  "drop_from_peak_pct": 3.9,
+  "recovery_from_crash_pct": 10.9,
   "supports": [
     {
       "level": 3032.0,
-      "label": "S1 bottom",
+      "label": "S1 KEY",
       "touches": 4,
-      "evidence": "structural bottom, near crash low 2941.0"
+      "evidence": "tested 4x in base period; 2.3% below current"
+    },
+    {
+      "level": 2797.0,
+      "label": "S4 crash low",
+      "touches": 1,
+      "evidence": "crash low 2026-10-29, structural bottom"
     }
   ],
   "resistances": [
     {
-      "level": 3186.0,
+      "level": 3150.0,
       "label": "R1 today high",
-      "evidence": "rejection at 3186.0 (long upper wick, close weak)"
+      "evidence": "today's high 3150.0"
     },
     {
       "level": 3230.0,
@@ -57,32 +63,32 @@
     }
   ],
   "position": {
-    "current": 3120.0,
-    "in_box_pct": 44.4,
-    "nearest_support": "S1 bottom (3032.0)",
-    "nearest_resistance": "R1 today high (3186.0)"
+    "current": 3103.0,
+    "in_box_pct": 70.7,
+    "nearest_support": "S1 KEY (3032.0)",
+    "nearest_resistance": "R1 today high (3150.0)"
   },
   "kline_today": {
-    "type": "bearish_rejection",
+    "type": "bearish_pullback",
     "touched_R1": true,
     "touched_S1": false,
     "close_position": "lower_half",
-    "O": 3146.0,
-    "H": 3186.0,
-    "L": 3120.0,
-    "C": 3120.0,
-    "body_pct": 39.4,
-    "upper_wick_pct": 60.6,
-    "lower_wick_pct": 0.0
+    "O": 3134.0,
+    "H": 3150.0,
+    "L": 3101.0,
+    "C": 3103.0,
+    "body_pct": 63.3,
+    "upper_wick_pct": 32.7,
+    "lower_wick_pct": 4.1
   },
   "bias": {
     "short": {
-      "bias": "bearish_cautious",
-      "reason": "rejection at R1 + near support (44% of box)"
+      "bias": "neutral",
+      "reason": "mid-box, no clear signal"
     },
     "mid": {
-      "bias": "neutral",
-      "reason": "no clear direction"
+      "bias": "neutral_consolidation",
+      "reason": "consolidating after big move"
     },
     "long": {
       "bias": "below_peak_recovery",
@@ -92,18 +98,18 @@
   "scenarios": [
     {
       "if": "hold 3032.0 (KEY support)",
-      "then": "still range; watch 3186.0 for next test"
+      "then": "still range; watch 3150.0 for next test"
     },
     {
       "if": "break 3032.0 on close",
-      "then": "target next S → lower (short-term bearish)"
+      "then": "target 2797.0 → lower (short-term bearish)"
     },
     {
-      "if": "break 3032.0 (crash low)",
+      "if": "break 2797.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 3186.0 on close",
+      "if": "reclaim 3150.0 on close",
       "then": "short-term bullish; next test 3230.0"
     },
     {
@@ -133,21 +139,21 @@
     "verdict": "SELL",
     "strategy": "SELL_R1",
     "trigger_price": 3230.0,
-    "target_price": 3013.5,
-    "stop_price": 3378.02,
-    "risk_pct": 4.58,
-    "reward_pct": 6.7,
-    "rr_ratio": 1.46,
+    "target_price": 3025.25,
+    "stop_price": 3366.68,
+    "risk_pct": 4.23,
+    "reward_pct": 6.34,
+    "rr_ratio": 1.5,
     "phase_match": true,
     "r1": 3230.0,
-    "s1": 2797.0,
+    "s1": 2820.5,
     "s2": 2727.0,
     "r2": 3077.0,
     "r3": 3161.0,
-    "s3": 2583.0,
-    "s4": 2327.0,
-    "current_position_pct": 74.6,
-    "notes": "SELL_R1: in box (2797-3230), entry at R1 3230, target mid 3014, stop 3378 ｜ 52.2 條規則（SELL plan，resistance 3230.00）：① 跌到 3230.00、收市守住喺 3230.00 上面 → 照 BUY 條 plan 做（入場 3230.00，止蝕 3378.02，目標 3013.50）。② 收市跌穿 3230.00 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 3230.00 上面』。"
+    "s3": 2591.0,
+    "s4": 2351.5,
+    "current_position_pct": 69.0,
+    "notes": "SELL_R1: in box (2820-3230), entry at R1 3230, target mid 3025, stop 3367 ｜ 52.2 條規則（SELL plan，resistance 3230.00）：① 跌到 3230.00、收市守住喺 3230.00 上面 → 照 BUY 條 plan 做（入場 3230.00，止蝕 3366.68，目標 3025.25）。② 收市跌穿 3230.00 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 3230.00 上面』。"
   },
   "patterns": [
     {
@@ -156,7 +162,7 @@
       "date": "2026-11-26",
       "low": 3140.0,
       "high": 3230.0,
-      "i": 198
+      "i": 197
     },
     {
       "name": "利淡吞噬",
@@ -164,7 +170,7 @@
       "date": "2026-11-10",
       "low": 3036.0,
       "high": 3091.0,
-      "i": 187
+      "i": 186
     },
     {
       "name": "烏雲蓋頂",
@@ -172,7 +178,7 @@
       "date": "2026-10-27",
       "low": 2930.5,
       "high": 2978.5,
-      "i": 178
+      "i": 177
     },
     {
       "name": "射擊之星",
@@ -180,7 +186,7 @@
       "date": "2026-08-28",
       "low": 3020.0,
       "high": 3060.0,
-      "i": 140
+      "i": 139
     },
     {
       "name": "利淡反擊線",
@@ -188,23 +194,23 @@
       "date": "2026-08-20",
       "low": 3004.0,
       "high": 3049.0,
-      "i": 134
+      "i": 133
     }
   ],
-  "asof": "2026-11-27",
+  "asof": "2026-11-30",
   "close": 3030.0,
   "chg_pct": -3.194888178913735,
   "kline": {
-    "type": "bearish_rejection",
+    "type": "bearish_pullback",
     "touched_R1": true,
     "touched_S1": false,
     "close_position": "lower_half",
-    "O": 3146.0,
-    "H": 3186.0,
-    "L": 3120.0,
-    "C": 3120.0,
-    "body_pct": 39.4,
-    "upper_wick_pct": 60.6,
-    "lower_wick_pct": 0.0
+    "O": 3134.0,
+    "H": 3150.0,
+    "L": 3101.0,
+    "C": 3103.0,
+    "body_pct": 63.3,
+    "upper_wick_pct": 32.7,
+    "lower_wick_pct": 4.1
   }
 }

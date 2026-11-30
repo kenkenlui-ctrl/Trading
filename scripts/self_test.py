@@ -7800,15 +7800,33 @@ def t_the_regime_card_speaks_plain_words_and_splits_the_funnel() -> None:
         payload = _json.loads(p.read_text(encoding="utf-8"))
     internal = _internal_screen_keys(payload)
 
+    # 2026-12-01. The market crossed ABOVE its 200-day MA, so the verdict
+    # this card prints flipped from down to up - and a test that had
+    # hard-coded the word for down started failing on a card that was
+    # telling the truth. What this test is about is the WORDING, not the
+    # direction: with the feature off the page keeps the legacy pair of
+    # words, with it on the page speaks in plain words. So the expectation
+    # comes from the payload own verdict, and it stays true when the
+    # market crosses the line again.
+    mstate = payload.get("market_state") or {}
+    up_flags = [bool((v or {}).get("up")) for v in mstate.values()]
+
+    def _legacy_word(up: bool) -> str:
+        return "向上" if up else "向下 / 未知"
+
+    def _plain_word(up: bool) -> str:
+        return "喺 200 天線之上" if up else "喺 200 天線之下"
+
     record("regime/off: the verdict keeps the wording it has today",
-           "向下 / 未知" in off,
+           bool(up_flags) and all(_legacy_word(u) in off for u in up_flags),
            "the card's verdict changed while the feature was off")
     record("regime/off: the internal screen keys are still printed as they were",
            all(k in off for k in internal),
            "the screen keys changed while the feature was off")
 
     record("regime/on: the verdict is in plain words",
-           "向下 / 未知" not in on and "喺 200 天線之下" in on,
+           "向下 / 未知" not in on and bool(up_flags)
+           and all(_plain_word(u) in on for u in up_flags),
            "the card still says '向下 / 未知'")
     record("regime/on: no internal screen key reaches the reader",
            not any(k in on for k in internal),

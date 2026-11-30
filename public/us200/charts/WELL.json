@@ -3,23 +3,23 @@
   "ticker_user": "WELL",
   "name": "Welltower Inc.",
   "data_source": "yfinance",
-  "data_range": "2026-02-12 → 2026-11-27 (200 daily bars)",
+  "data_range": "2026-02-13 → 2026-11-30 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-27",
-    "O": 246.75,
-    "H": 250.02,
-    "L": 245.16,
-    "C": 249.69,
-    "prev_close": 246.18,
-    "chg_pct": 1.43
+    "date": "2026-11-30",
+    "O": 249.89,
+    "H": 251.25,
+    "L": 247.06,
+    "C": 247.29,
+    "prev_close": 249.69,
+    "chg_pct": -0.96
   },
-  "phase": "uptrend",
-  "adx": 10.03,
-  "plus_di": 23.33,
-  "minus_di": 17.45,
+  "phase": "base_building",
+  "adx": 10.6,
+  "plus_di": 23.68,
+  "minus_di": 16.46,
   "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
-  "phase_evidence": "Peak 255.2 (2026-07-28), trough 217.72 (2026-10-28), box top 250.02 (2026-11-27)",
+  "phase_evidence": "Peak 255.2 (2026-07-28), trough 217.72 (2026-10-28), box top 251.25 (2026-11-30)",
   "peak": {
     "date": "2026-07-28",
     "price": 255.2
@@ -29,29 +29,23 @@
     "price": 217.72
   },
   "box": {
-    "top": 250.02,
-    "top_date": "2026-11-27",
+    "top": 251.25,
+    "top_date": "2026-11-30",
     "bottom": 217.72,
-    "period": "2026-10-28 to 2026-11-27"
+    "period": "2026-10-28 to 2026-11-30"
   },
-  "drop_from_peak_pct": 2.2,
-  "recovery_from_crash_pct": 14.7,
+  "drop_from_peak_pct": 3.1,
+  "recovery_from_crash_pct": 13.6,
   "supports": [
     {
-      "level": 244.0,
+      "level": 240.0,
       "label": "S1 KEY",
       "touches": 16,
-      "evidence": "tested 16x in base period; 2.3% below current"
-    },
-    {
-      "level": 240.0,
-      "label": "S2",
-      "touches": 16,
-      "evidence": "mid-base support, tested 16x"
+      "evidence": "tested 16x in base period; 2.9% below current"
     },
     {
       "level": 236.0,
-      "label": "S3",
+      "label": "S2",
       "touches": 9,
       "evidence": "mid-base support, tested 9x"
     },
@@ -64,59 +58,59 @@
   ],
   "resistances": [
     {
-      "level": 250.02,
+      "level": 251.25,
       "label": "R1 today high",
-      "evidence": "today's high 250.02"
+      "evidence": "today's high 251.255"
     }
   ],
   "position": {
-    "current": 249.69,
-    "in_box_pct": 99.0,
-    "nearest_support": "S1 KEY (244.0)",
-    "nearest_resistance": "R1 today high (250.02)"
+    "current": 247.29,
+    "in_box_pct": 88.2,
+    "nearest_support": "S1 KEY (240.0)",
+    "nearest_resistance": "R1 today high (251.25)"
   },
   "kline_today": {
-    "type": "bullish_reclaim",
+    "type": "bearish_pullback",
     "touched_R1": true,
     "touched_S1": false,
-    "close_position": "upper_half",
-    "O": 246.75,
-    "H": 250.02,
-    "L": 245.16,
-    "C": 249.69,
-    "body_pct": 60.5,
-    "upper_wick_pct": 6.8,
-    "lower_wick_pct": 32.7
+    "close_position": "lower_half",
+    "O": 249.89,
+    "H": 251.25,
+    "L": 247.06,
+    "C": 247.29,
+    "body_pct": 62.0,
+    "upper_wick_pct": 32.5,
+    "lower_wick_pct": 5.5
   },
   "bias": {
     "short": {
-      "bias": "bullish_trying",
-      "reason": "reclaim above mid-box"
+      "bias": "neutral",
+      "reason": "mid-box, no clear signal"
     },
     "mid": {
-      "bias": "bullish_continuation",
-      "reason": "higher highs / higher lows"
+      "bias": "neutral_consolidation",
+      "reason": "consolidating after big move"
     },
     "long": {
-      "bias": "near_peak",
-      "reason": "near all-time peak"
+      "bias": "below_peak_recovery",
+      "reason": "still well below all-time peak"
     }
   },
   "scenarios": [
     {
-      "if": "hold 244.0 (KEY support)",
-      "then": "still range; watch 250.02 for next test"
+      "if": "hold 240.0 (KEY support)",
+      "then": "still range; watch 251.25 for next test"
     },
     {
-      "if": "break 244.0 on close",
-      "then": "target 240.0 → 236.0 (short-term bearish)"
+      "if": "break 240.0 on close",
+      "then": "target 236.0 → 217.72 (short-term bearish)"
     },
     {
       "if": "break 217.72 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 250.02 on close",
+      "if": "reclaim 251.25 on close",
       "then": "short-term bullish; next test next R"
     }
   ],
@@ -140,7 +134,7 @@
   ],
   "action_plan": {
     "verdict": "WAIT",
-    "strategy": "WAIT_RANGE",
+    "strategy": "WAIT_RR_TOO_THIN",
     "trigger_price": null,
     "target_price": null,
     "stop_price": null,
@@ -148,15 +142,15 @@
     "reward_pct": 0.0,
     "rr_ratio": 0.0,
     "phase_match": false,
-    "r1": 250.02,
-    "s1": 234.17,
+    "r1": 251.25,
+    "s1": 234.18,
     "s2": 217.72,
-    "r2": 242.57,
+    "r2": 241.41,
     "r3": 255.2,
-    "s3": 199.02,
+    "s3": 202.9,
     "s4": 192.66,
-    "current_position_pct": 97.9,
-    "notes": "WAIT_RANGE: in box (234-250), pos 98%, no clear setup"
+    "current_position_pct": 76.8,
+    "notes": "WAIT_RR_TOO_THIN: stop 已加闊到 1.5×ATR 但 R:R 唔夠 — 等更好嘅位置先入場。 ｜ 52.2 條規則（SELL plan，resistance 251.25）：① 跌到 251.25、收市守住喺 251.25 上面 → 照 BUY 條 plan 做（入場 251.25，止蝕 258.77，目標 242.72）。② 收市跌穿 251.25 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 251.25 上面』。 ｜ rr_floor: stop 加闊到 1.5×ATR 後 R:R < 1.2，賠率唔夠，降級 WAIT。等價格更近 trigger 或者波動收窄先再睇。"
   },
   "patterns": [
     {
@@ -165,7 +159,7 @@
       "date": "2026-10-27",
       "low": 224.73,
       "high": 237.93,
-      "i": 177
+      "i": 176
     },
     {
       "name": "刺穿線",
@@ -173,7 +167,7 @@
       "date": "2026-10-08",
       "low": 220.0,
       "high": 224.75,
-      "i": 164
+      "i": 163
     },
     {
       "name": "三個白武士",
@@ -181,7 +175,7 @@
       "date": "2026-09-24",
       "low": 232.85,
       "high": 236.97,
-      "i": 154
+      "i": 153
     }
   ]
 }

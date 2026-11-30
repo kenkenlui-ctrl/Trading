@@ -3,20 +3,20 @@
   "ticker_user": "AZO",
   "name": "AutoZone, Inc.",
   "data_source": "yfinance",
-  "data_range": "2026-02-12 → 2026-11-27 (200 daily bars)",
+  "data_range": "2026-02-13 → 2026-11-30 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-27",
-    "O": 3395.16,
-    "H": 3412.22,
-    "L": 3365.99,
-    "C": 3399.21,
-    "prev_close": 3404.46,
-    "chg_pct": -0.15
+    "date": "2026-11-30",
+    "O": 3384.64,
+    "H": 3397.24,
+    "L": 3270.92,
+    "C": 3281.38,
+    "prev_close": 3399.21,
+    "chg_pct": -3.47
   },
   "phase": "base_building",
-  "adx": 35.97,
-  "plus_di": 30.74,
-  "minus_di": 10.08,
+  "adx": 35.0,
+  "plus_di": 27.27,
+  "minus_di": 17.3,
   "regime": "trend",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 3887.03 (2026-02-13), trough 2730.65 (2026-10-05), box top 3426.13 (2026-11-25)",
@@ -32,25 +32,25 @@
     "top": 3426.13,
     "top_date": "2026-11-25",
     "bottom": 2730.65,
-    "period": "2026-10-05 to 2026-11-27"
+    "period": "2026-10-05 to 2026-11-30"
   },
-  "drop_from_peak_pct": 12.5,
-  "recovery_from_crash_pct": 24.5,
+  "drop_from_peak_pct": 15.6,
+  "recovery_from_crash_pct": 20.2,
   "supports": [
     {
-      "level": 3248.0,
-      "label": "S1 KEY",
-      "touches": 4,
-      "evidence": "tested 4x in base period; 4.4% below current"
-    },
-    {
       "level": 3200.0,
-      "label": "S2",
+      "label": "S1 KEY",
       "touches": 6,
-      "evidence": "mid-base support, tested 6x"
+      "evidence": "tested 6x in base period; 2.5% below current"
     },
     {
       "level": 3132.0,
+      "label": "S2",
+      "touches": 4,
+      "evidence": "mid-base support, tested 4x"
+    },
+    {
+      "level": 3128.0,
       "label": "S3",
       "touches": 4,
       "evidence": "mid-base support, tested 4x"
@@ -64,29 +64,34 @@
   ],
   "resistances": [
     {
-      "level": 3412.22,
+      "level": 3397.24,
       "label": "R1 today high",
-      "evidence": "today's high 3412.22"
+      "evidence": "today's high 3397.2351"
+    },
+    {
+      "level": 3426.13,
+      "label": "R3 Nov high",
+      "evidence": "box top 3426.13, base period high"
     }
   ],
   "position": {
-    "current": 3399.21,
-    "in_box_pct": 98.1,
-    "nearest_support": "S1 KEY (3248.0)",
-    "nearest_resistance": "R1 today high (3412.22)"
+    "current": 3281.38,
+    "in_box_pct": 79.2,
+    "nearest_support": "S1 KEY (3200.0)",
+    "nearest_resistance": "R1 today high (3397.24)"
   },
   "kline_today": {
-    "type": "bullish_hold",
+    "type": "bearish_pullback",
     "touched_R1": true,
     "touched_S1": false,
-    "close_position": "upper_half",
-    "O": 3395.16,
-    "H": 3412.22,
-    "L": 3365.99,
-    "C": 3399.21,
-    "body_pct": 8.8,
-    "upper_wick_pct": 28.1,
-    "lower_wick_pct": 63.1
+    "close_position": "lower_half",
+    "O": 3384.64,
+    "H": 3397.24,
+    "L": 3270.92,
+    "C": 3281.38,
+    "body_pct": 81.7,
+    "upper_wick_pct": 10.0,
+    "lower_wick_pct": 8.3
   },
   "bias": {
     "short": {
@@ -98,26 +103,30 @@
       "reason": "consolidating after big move"
     },
     "long": {
-      "bias": "near_peak",
-      "reason": "near all-time peak"
+      "bias": "below_peak_recovery",
+      "reason": "still well below all-time peak"
     }
   },
   "scenarios": [
     {
-      "if": "hold 3248.0 (KEY support)",
-      "then": "still range; watch 3412.22 for next test"
+      "if": "hold 3200.0 (KEY support)",
+      "then": "still range; watch 3397.24 for next test"
     },
     {
-      "if": "break 3248.0 on close",
-      "then": "target 3200.0 → 3132.0 (short-term bearish)"
+      "if": "break 3200.0 on close",
+      "then": "target 3132.0 → 3128.0 (short-term bearish)"
     },
     {
       "if": "break 2730.65 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 3412.22 on close",
-      "then": "short-term bullish; next test next R"
+      "if": "reclaim 3397.24 on close",
+      "then": "short-term bullish; next test 3426.13"
+    },
+    {
+      "if": "break 3426.13 (box top)",
+      "then": "leave consolidation; mid-term recovery, watch next R"
     }
   ],
   "common_misjudgments": [
@@ -140,23 +149,23 @@
   ],
   "action_plan": {
     "verdict": "WAIT",
-    "strategy": "WAIT_REGIME",
+    "strategy": "WAIT_RANGE",
     "trigger_price": null,
     "target_price": null,
     "stop_price": null,
     "risk_pct": 0.0,
     "reward_pct": 0.0,
     "rr_ratio": 0.0,
-    "phase_match": false,
+    "phase_match": true,
     "r1": 3426.13,
-    "s1": 3132.67,
+    "s1": 3175.0,
     "s2": 2730.65,
     "r2": 3277.41,
     "r3": 3239.14,
     "s3": 2902.2,
     "s4": 2928.11,
-    "current_position_pct": 90.8,
-    "notes": "WAIT_RANGE: in box (3133-3426), pos 91%, no clear setup"
+    "current_position_pct": 42.4,
+    "notes": "WAIT_RANGE: in box (3175-3426), pos 42%, no clear setup"
   },
   "patterns": [
     {
@@ -165,7 +174,7 @@
       "date": "2026-11-17",
       "low": 3235.1599,
       "high": 3292.0601,
-      "i": 192
+      "i": 191
     },
     {
       "name": "烏雲蓋頂",
@@ -173,7 +182,7 @@
       "date": "2026-11-10",
       "low": 3201.26,
       "high": 3265.46,
-      "i": 187
+      "i": 186
     },
     {
       "name": "刺穿線",
@@ -181,7 +190,7 @@
       "date": "2026-09-22",
       "low": 2844.8,
       "high": 2999.3,
-      "i": 152
+      "i": 151
     },
     {
       "name": "利好反擊線",
@@ -189,7 +198,7 @@
       "date": "2026-08-18",
       "low": 3021.0901,
       "high": 3127.1001,
-      "i": 128
+      "i": 127
     }
   ]
 }

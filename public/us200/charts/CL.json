@@ -3,88 +3,89 @@
   "ticker_user": "CL",
   "name": "Colgate-Palmolive Company",
   "data_source": "yfinance",
-  "data_range": "2026-02-12 → 2026-11-27 (200 daily bars)",
+  "data_range": "2026-02-13 → 2026-11-30 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-27",
-    "O": 98.7,
-    "H": 100.11,
-    "L": 98.7,
-    "C": 99.76,
-    "prev_close": 99.66,
-    "chg_pct": 0.1
+    "date": "2026-11-30",
+    "O": 99.85,
+    "H": 100.23,
+    "L": 98.25,
+    "C": 98.81,
+    "prev_close": 99.76,
+    "chg_pct": -0.95
   },
   "phase": "range",
-  "adx": 28.64,
-  "plus_di": 33.31,
-  "minus_di": 27.49,
+  "adx": 27.07,
+  "plus_di": 31.1,
+  "minus_di": 27.16,
   "regime": "trend",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
-  "phase_evidence": "Peak 101.81 (2026-11-16), trough 90.47 (2026-10-28), box top 101.81 (2026-11-16)",
+  "phase_evidence": "Peak 101.81 (2026-11-16), trough 94.98 (2026-11-23), box top 100.5 (2026-11-25)",
   "peak": {
     "date": "2026-11-16",
     "price": 101.81
   },
   "trough": {
-    "date": "2026-10-28",
-    "price": 90.47
+    "date": "2026-11-23",
+    "price": 94.98
   },
   "box": {
-    "top": 101.81,
-    "top_date": "2026-11-16",
-    "bottom": 90.47,
-    "period": "2026-10-28 to 2026-11-27"
+    "top": 100.5,
+    "top_date": "2026-11-25",
+    "bottom": 94.98,
+    "period": "2026-11-23 to 2026-11-30"
   },
-  "drop_from_peak_pct": 2.0,
-  "recovery_from_crash_pct": 10.3,
+  "drop_from_peak_pct": 2.9,
+  "recovery_from_crash_pct": 4.0,
   "supports": [
     {
       "level": 96.0,
       "label": "S1 KEY",
-      "touches": 25,
-      "evidence": "tested 25x in base period; 3.8% below current"
+      "touches": 18,
+      "evidence": "tested 18x in base period; 2.8% below current"
     },
     {
       "level": 92.0,
-      "label": "S2 bottom",
-      "touches": 11,
-      "evidence": "structural bottom, near crash low 90.47"
+      "label": "S2",
+      "touches": 19,
+      "evidence": "mid-base support, tested 19x"
+    },
+    {
+      "level": 88.0,
+      "label": "S3 bottom",
+      "touches": 18,
+      "evidence": "structural bottom, near crash low 94.98"
     }
   ],
   "resistances": [
     {
-      "level": 100.11,
+      "level": 100.23,
       "label": "R1 today high",
-      "evidence": "today's high 100.11"
-    },
-    {
-      "level": 101.81,
-      "label": "R3 Nov high",
-      "evidence": "box top 101.81, base period high"
+      "evidence": "today's high 100.23"
     }
   ],
   "position": {
-    "current": 99.76,
-    "in_box_pct": 79.1,
+    "current": 98.81,
+    "in_box_pct": 88.4,
     "nearest_support": "S1 KEY (96.0)",
-    "nearest_resistance": "R1 today high (100.11)"
+    "nearest_resistance": "R1 today high (100.23)"
   },
   "kline_today": {
-    "type": "bullish_reclaim",
+    "type": "bearish_pullback",
     "touched_R1": true,
     "touched_S1": false,
-    "close_position": "upper_half",
-    "O": 98.7,
-    "H": 100.11,
-    "L": 98.7,
-    "C": 99.76,
-    "body_pct": 75.2,
-    "upper_wick_pct": 24.8,
-    "lower_wick_pct": 0.0
+    "close_position": "lower_half",
+    "O": 99.85,
+    "H": 100.23,
+    "L": 98.25,
+    "C": 98.81,
+    "body_pct": 52.7,
+    "upper_wick_pct": 19.2,
+    "lower_wick_pct": 28.1
   },
   "bias": {
     "short": {
-      "bias": "bullish_trying",
-      "reason": "reclaim above mid-box"
+      "bias": "neutral",
+      "reason": "mid-box, no clear signal"
     },
     "mid": {
       "bias": "neutral",
@@ -98,23 +99,19 @@
   "scenarios": [
     {
       "if": "hold 96.0 (KEY support)",
-      "then": "still range; watch 100.11 for next test"
+      "then": "still range; watch 100.23 for next test"
     },
     {
       "if": "break 96.0 on close",
-      "then": "target 92.0 → lower (short-term bearish)"
+      "then": "target 92.0 → 88.0 (short-term bearish)"
     },
     {
-      "if": "break 92.0 (crash low)",
+      "if": "break 88.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 100.11 on close",
-      "then": "short-term bullish; next test 101.81"
-    },
-    {
-      "if": "break 101.81 (box top)",
-      "then": "leave consolidation; mid-term recovery, watch next R"
+      "if": "reclaim 100.23 on close",
+      "then": "short-term bullish; next test next R"
     }
   ],
   "common_misjudgments": [
@@ -137,23 +134,23 @@
   ],
   "action_plan": {
     "verdict": "WAIT",
-    "strategy": "WAIT_REGIME",
+    "strategy": "WAIT_RANGE",
     "trigger_price": null,
     "target_price": null,
     "stop_price": null,
     "risk_pct": 0.0,
     "reward_pct": 0.0,
     "rr_ratio": 0.0,
-    "phase_match": false,
+    "phase_match": true,
     "r1": 101.81,
-    "s1": 94.82,
+    "s1": 94.98,
     "s2": 83.99,
-    "r2": 97.5,
+    "r2": 98.38,
     "r3": 96.01,
-    "s3": 85.1,
+    "s3": 88.21,
     "s4": 81.79,
-    "current_position_pct": 70.7,
-    "notes": "WAIT_RANGE: in box (95-102), pos 71%, no clear setup"
+    "current_position_pct": 56.1,
+    "notes": "WAIT_RANGE: in box (95-102), pos 56%, no clear setup"
   },
   "patterns": [
     {
@@ -162,7 +159,7 @@
       "date": "2026-11-05",
       "low": 98.45,
       "high": 101.18,
-      "i": 184
+      "i": 183
     },
     {
       "name": "刺穿線",
@@ -170,7 +167,7 @@
       "date": "2026-09-08",
       "low": 87.67,
       "high": 88.66,
-      "i": 142
+      "i": 141
     }
   ]
 }

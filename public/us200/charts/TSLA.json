@@ -3,23 +3,23 @@
   "ticker_user": "TSLA",
   "name": "Tesla, Inc.",
   "data_source": "yfinance",
-  "data_range": "2026-02-12 → 2026-11-27 (200 daily bars)",
+  "data_range": "2026-02-13 → 2026-11-30 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-27",
-    "O": 391.34,
-    "H": 401.18,
-    "L": 384.66,
-    "C": 400.0,
-    "prev_close": 380.14,
-    "chg_pct": 5.22
+    "date": "2026-11-30",
+    "O": 415.23,
+    "H": 417.0,
+    "L": 404.11,
+    "C": 413.58,
+    "prev_close": 400.0,
+    "chg_pct": 3.39
   },
   "phase": "base_building",
-  "adx": 10.79,
-  "plus_di": 26.36,
-  "minus_di": 28.36,
+  "adx": 10.51,
+  "plus_di": 30.51,
+  "minus_di": 26.59,
   "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
-  "phase_evidence": "Peak 453.4 (2026-05-13), trough 297.38 (2026-07-29), box top 414.23 (2026-11-02)",
+  "phase_evidence": "Peak 453.4 (2026-05-13), trough 297.38 (2026-07-29), box top 417.0 (2026-11-30)",
   "peak": {
     "date": "2026-05-13",
     "price": 453.4
@@ -29,31 +29,31 @@
     "price": 297.38
   },
   "box": {
-    "top": 414.23,
-    "top_date": "2026-11-02",
+    "top": 417.0,
+    "top_date": "2026-11-30",
     "bottom": 297.38,
-    "period": "2026-07-29 to 2026-11-27"
+    "period": "2026-07-29 to 2026-11-30"
   },
-  "drop_from_peak_pct": 11.8,
-  "recovery_from_crash_pct": 34.5,
+  "drop_from_peak_pct": 8.8,
+  "recovery_from_crash_pct": 39.1,
   "supports": [
     {
-      "level": 384.0,
+      "level": 396.0,
       "label": "S1 KEY",
       "touches": 8,
-      "evidence": "tested 8x in base period; 4.0% below current"
+      "evidence": "tested 8x in base period; 4.3% below current"
+    },
+    {
+      "level": 384.0,
+      "label": "S2",
+      "touches": 8,
+      "evidence": "mid-base support, tested 8x"
     },
     {
       "level": 376.0,
-      "label": "S2",
+      "label": "S3",
       "touches": 12,
       "evidence": "mid-base support, tested 12x"
-    },
-    {
-      "level": 372.0,
-      "label": "S3",
-      "touches": 11,
-      "evidence": "mid-base support, tested 11x"
     },
     {
       "level": 297.38,
@@ -64,34 +64,29 @@
   ],
   "resistances": [
     {
-      "level": 401.18,
+      "level": 417.0,
       "label": "R1 today high",
-      "evidence": "today's high 401.18"
-    },
-    {
-      "level": 414.23,
-      "label": "R3 Nov high",
-      "evidence": "box top 414.23, base period high"
+      "evidence": "today's high 417.0"
     }
   ],
   "position": {
-    "current": 400.0,
-    "in_box_pct": 87.8,
-    "nearest_support": "S1 KEY (384.0)",
-    "nearest_resistance": "R1 today high (401.18)"
+    "current": 413.58,
+    "in_box_pct": 97.1,
+    "nearest_support": "S1 KEY (396.0)",
+    "nearest_resistance": "R1 today high (417.0)"
   },
   "kline_today": {
-    "type": "neutral",
+    "type": "bearish_pullback",
     "touched_R1": true,
-    "touched_S1": true,
+    "touched_S1": false,
     "close_position": "upper_half",
-    "O": 391.34,
-    "H": 401.18,
-    "L": 384.66,
-    "C": 400.0,
-    "body_pct": 52.4,
-    "upper_wick_pct": 7.1,
-    "lower_wick_pct": 40.4
+    "O": 415.23,
+    "H": 417.0,
+    "L": 404.11,
+    "C": 413.58,
+    "body_pct": 12.8,
+    "upper_wick_pct": 13.7,
+    "lower_wick_pct": 73.5
   },
   "bias": {
     "short": {
@@ -103,30 +98,26 @@
       "reason": "consolidating after big move"
     },
     "long": {
-      "bias": "below_peak_recovery",
-      "reason": "still well below all-time peak"
+      "bias": "near_peak",
+      "reason": "near all-time peak"
     }
   },
   "scenarios": [
     {
-      "if": "hold 384.0 (KEY support)",
-      "then": "still range; watch 401.18 for next test"
+      "if": "hold 396.0 (KEY support)",
+      "then": "still range; watch 417.0 for next test"
     },
     {
-      "if": "break 384.0 on close",
-      "then": "target 376.0 → 372.0 (short-term bearish)"
+      "if": "break 396.0 on close",
+      "then": "target 384.0 → 376.0 (short-term bearish)"
     },
     {
       "if": "break 297.38 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 401.18 on close",
-      "then": "short-term bullish; next test 414.23"
-    },
-    {
-      "if": "break 414.23 (box top)",
-      "then": "leave consolidation; mid-term recovery, watch next R"
+      "if": "reclaim 417.0 on close",
+      "then": "short-term bullish; next test next R"
     }
   ],
   "common_misjudgments": [
@@ -150,22 +141,22 @@
   "action_plan": {
     "verdict": "SELL",
     "strategy": "SELL_R1",
-    "trigger_price": 414.23,
-    "target_price": 376.19,
-    "stop_price": 445.47,
-    "risk_pct": 7.54,
-    "reward_pct": 9.18,
-    "rr_ratio": 1.22,
+    "trigger_price": 417.0,
+    "target_price": 377.57,
+    "stop_price": 446.66,
+    "risk_pct": 7.11,
+    "reward_pct": 9.45,
+    "rr_ratio": 1.33,
     "phase_match": true,
-    "r1": 414.23,
+    "r1": 417.0,
     "s1": 338.15,
     "s2": 345.88,
     "r2": 410.85,
     "r3": 432.86,
     "s3": 297.38,
     "s4": 337.24,
-    "current_position_pct": 81.3,
-    "notes": "SELL_R1: in box (338-414), entry at R1 414, target mid 376, stop 445 ｜ 52.2 條規則（SELL plan，resistance 414.23）：① 跌到 414.23、收市守住喺 414.23 上面 → 照 BUY 條 plan 做（入場 414.23，止蝕 445.47，目標 376.19）。② 收市跌穿 414.23 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 414.23 上面』。"
+    "current_position_pct": 95.7,
+    "notes": "SELL_R1: in box (338-417), entry at R1 417, target mid 378, stop 447 ｜ 52.2 條規則（SELL plan，resistance 417.00）：① 跌到 417.00、收市守住喺 417.00 上面 → 照 BUY 條 plan 做（入場 417.00，止蝕 446.66，目標 377.57）。② 收市跌穿 417.00 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 417.00 上面』。"
   },
   "patterns": [
     {
@@ -174,7 +165,7 @@
       "date": "2026-11-19",
       "low": 370.81,
       "high": 393.6,
-      "i": 194
+      "i": 193
     },
     {
       "name": "平頭頂",
@@ -182,7 +173,7 @@
       "date": "2026-10-23",
       "low": 365.27,
       "high": 377.32,
-      "i": 175
+      "i": 174
     },
     {
       "name": "烏雲蓋頂",
@@ -190,7 +181,7 @@
       "date": "2026-09-22",
       "low": 372.88,
       "high": 380.42,
-      "i": 152
+      "i": 151
     },
     {
       "name": "利好身懷六甲",
@@ -198,7 +189,7 @@
       "date": "2026-08-13",
       "low": 325.24,
       "high": 341.64,
-      "i": 125
+      "i": 124
     },
     {
       "name": "刺穿線",
@@ -206,7 +197,7 @@
       "date": "2026-08-06",
       "low": 315.52,
       "high": 323.0,
-      "i": 120
+      "i": 119
     }
   ]
 }

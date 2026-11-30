@@ -3,23 +3,23 @@
   "ticker_user": "03759.HK",
   "name": "PHARMARON",
   "data_source": "yfinance+futu",
-  "data_range": "2026-02-05 → 2026-11-27 (200 daily bars)",
+  "data_range": "2026-02-06 → 2026-11-30 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-27",
-    "O": 26.9,
-    "H": 29.72,
-    "L": 26.88,
-    "C": 29.48,
-    "prev_close": 26.9,
-    "chg_pct": 9.59
+    "date": "2026-11-30",
+    "O": 29.5,
+    "H": 30.26,
+    "L": 29.28,
+    "C": 29.9,
+    "prev_close": 29.48,
+    "chg_pct": 1.42
   },
   "phase": "range",
-  "adx": 19.8,
-  "plus_di": 25.39,
-  "minus_di": 21.8,
+  "adx": 19.24,
+  "plus_di": 26.61,
+  "minus_di": 20.91,
   "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
-  "phase_evidence": "Peak 34.86 (2026-08-20), trough 24.06 (2026-11-23), box top 29.72 (2026-11-27)",
+  "phase_evidence": "Peak 34.86 (2026-08-20), trough 24.06 (2026-11-23), box top 30.26 (2026-11-30)",
   "peak": {
     "date": "2026-08-20",
     "price": 34.86
@@ -29,52 +29,52 @@
     "price": 24.06
   },
   "box": {
-    "top": 29.72,
-    "top_date": "2026-11-27",
+    "top": 30.26,
+    "top_date": "2026-11-30",
     "bottom": 24.06,
-    "period": "2026-11-23 to 2026-11-27"
+    "period": "2026-11-23 to 2026-11-30"
   },
-  "drop_from_peak_pct": 15.4,
-  "recovery_from_crash_pct": 22.5,
+  "drop_from_peak_pct": 14.2,
+  "recovery_from_crash_pct": 24.3,
   "supports": [
     {
       "level": 28.0,
       "label": "S1 KEY",
-      "touches": 44,
-      "evidence": "tested 44x in base period; 5.0% below current"
+      "touches": 51,
+      "evidence": "tested 51x in base period; 6.4% below current"
     },
     {
       "level": 24.0,
       "label": "S2 bottom",
-      "touches": 22,
+      "touches": 21,
       "evidence": "structural bottom, near crash low 24.06"
     }
   ],
   "resistances": [
     {
-      "level": 29.72,
+      "level": 30.26,
       "label": "R1 today high",
-      "evidence": "today's high 29.72"
+      "evidence": "today's high 30.26"
     }
   ],
   "position": {
-    "current": 29.48,
-    "in_box_pct": 95.8,
+    "current": 29.9,
+    "in_box_pct": 94.2,
     "nearest_support": "S1 KEY (28.0)",
-    "nearest_resistance": "R1 today high (29.72)"
+    "nearest_resistance": "R1 today high (30.26)"
   },
   "kline_today": {
     "type": "neutral",
     "touched_R1": true,
-    "touched_S1": true,
+    "touched_S1": false,
     "close_position": "upper_half",
-    "O": 26.9,
-    "H": 29.72,
-    "L": 26.88,
-    "C": 29.48,
-    "body_pct": 90.8,
-    "upper_wick_pct": 8.5,
-    "lower_wick_pct": 0.7
+    "O": 29.5,
+    "H": 30.26,
+    "L": 29.28,
+    "C": 29.9,
+    "body_pct": 40.8,
+    "upper_wick_pct": 36.7,
+    "lower_wick_pct": 22.4
   },
   "bias": {
     "short": {
@@ -93,7 +93,7 @@
   "scenarios": [
     {
       "if": "hold 28.0 (KEY support)",
-      "then": "still range; watch 29.72 for next test"
+      "then": "still range; watch 30.26 for next test"
     },
     {
       "if": "break 28.0 on close",
@@ -104,7 +104,7 @@
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 29.72 on close",
+      "if": "reclaim 30.26 on close",
       "then": "short-term bullish; next test next R"
     }
   ],
@@ -131,10 +131,10 @@
     "strategy": "SELL_R1",
     "trigger_price": 31.54,
     "target_price": 27.8,
-    "stop_price": 34.13,
-    "risk_pct": 8.21,
+    "stop_price": 34.02,
+    "risk_pct": 7.87,
     "reward_pct": 11.86,
-    "rr_ratio": 1.44,
+    "rr_ratio": 1.51,
     "phase_match": true,
     "r1": 31.54,
     "s1": 24.06,
@@ -142,18 +142,26 @@
     "r2": 33.06,
     "r3": 34.86,
     "s3": 14.45,
-    "s4": 15.31,
-    "current_position_pct": 72.5,
-    "notes": "SELL_R1: in box (24-32), entry at R1 32, target mid 28, stop 34 ｜ 52.2 條規則（SELL plan，resistance 31.54）：① 跌到 31.54、收市守住喺 31.54 上面 → 照 BUY 條 plan 做（入場 31.54，止蝕 34.13，目標 27.80）。② 收市跌穿 31.54 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 31.54 上面』。"
+    "s4": 14.84,
+    "current_position_pct": 78.1,
+    "notes": "SELL_R1: in box (24-32), entry at R1 32, target mid 28, stop 34 ｜ 52.2 條規則（SELL plan，resistance 31.54）：① 跌到 31.54、收市守住喺 31.54 上面 → 照 BUY 條 plan 做（入場 31.54，止蝕 34.02，目標 27.80）。② 收市跌穿 31.54 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 31.54 上面』。"
   },
   "patterns": [
+    {
+      "name": "早晨之星",
+      "bias": "bullish",
+      "date": "2026-11-30",
+      "low": 29.28,
+      "high": 30.26,
+      "i": 199
+    },
     {
       "name": "烏雲蓋頂",
       "bias": "bearish",
       "date": "2026-11-13",
       "low": 28.02,
       "high": 30.1,
-      "i": 189
+      "i": 188
     },
     {
       "name": "利好身懷六甲",
@@ -161,7 +169,7 @@
       "date": "2026-10-28",
       "low": 25.94,
       "high": 27.36,
-      "i": 177
+      "i": 176
     },
     {
       "name": "黃昏之星",
@@ -169,7 +177,7 @@
       "date": "2026-10-09",
       "low": 29.0,
       "high": 31.4,
-      "i": 165
+      "i": 164
     },
     {
       "name": "利淡吞噬",
@@ -177,15 +185,7 @@
       "date": "2026-09-24",
       "low": 29.88,
       "high": 31.28,
-      "i": 155
-    },
-    {
-      "name": "上升三法",
-      "bias": "bullish",
-      "date": "2026-09-01",
-      "low": 27.32,
-      "high": 28.5,
-      "i": 138
+      "i": 154
     }
   ]
 }

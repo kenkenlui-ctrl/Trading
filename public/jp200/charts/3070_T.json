@@ -3,20 +3,20 @@
   "ticker_user": "3070.T",
   "name": "JELLY BEANS GROUP Co., Ltd.",
   "data_source": "yfinance+futu",
-  "data_range": "2026-02-02 → 2026-11-27 (200 daily bars)",
+  "data_range": "2026-02-03 → 2026-11-30 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-27",
-    "O": 47.0,
-    "H": 49.0,
-    "L": 41.0,
-    "C": 42.0,
-    "prev_close": 45.0,
-    "chg_pct": -6.67
+    "date": "2026-11-30",
+    "O": 43.0,
+    "H": 43.0,
+    "L": 40.0,
+    "C": 40.0,
+    "prev_close": 42.0,
+    "chg_pct": -4.76
   },
   "phase": "downtrend_active",
-  "adx": 32.15,
-  "plus_di": 32.47,
-  "minus_di": 11.99,
+  "adx": 32.75,
+  "plus_di": 30.85,
+  "minus_di": 13.05,
   "regime": "trend",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 126.0 (2026-04-20), trough 30.0 (2026-11-06), box top 49.0 (2026-11-26)",
@@ -32,16 +32,16 @@
     "top": 49.0,
     "top_date": "2026-11-26",
     "bottom": 30.0,
-    "period": "2026-11-06 to 2026-11-27"
+    "period": "2026-11-06 to 2026-11-30"
   },
-  "drop_from_peak_pct": 66.7,
-  "recovery_from_crash_pct": 40.0,
+  "drop_from_peak_pct": 68.3,
+  "recovery_from_crash_pct": 33.3,
   "supports": [
     {
       "level": 40.0,
       "label": "S1 KEY",
-      "touches": 14,
-      "evidence": "tested 14x in base period; 4.8% below current"
+      "touches": 11,
+      "evidence": "tested 11x in base period; 0.0% below current"
     },
     {
       "level": 32.0,
@@ -58,29 +58,34 @@
   ],
   "resistances": [
     {
-      "level": 49.0,
+      "level": 43.0,
       "label": "R1 today high",
-      "evidence": "today's high 49.0"
+      "evidence": "today's high 43.0"
+    },
+    {
+      "level": 49.0,
+      "label": "R3 Nov high",
+      "evidence": "box top 49.0, base period high"
     }
   ],
   "position": {
-    "current": 42.0,
-    "in_box_pct": 63.2,
+    "current": 40.0,
+    "in_box_pct": 52.6,
     "nearest_support": "S1 KEY (40.0)",
-    "nearest_resistance": "R1 today high (49.0)"
+    "nearest_resistance": "R1 today high (43.0)"
   },
   "kline_today": {
-    "type": "bearish_pullback",
+    "type": "neutral",
     "touched_R1": true,
-    "touched_S1": false,
+    "touched_S1": true,
     "close_position": "lower_half",
-    "O": 47.0,
-    "H": 49.0,
-    "L": 41.0,
-    "C": 42.0,
-    "body_pct": 62.5,
-    "upper_wick_pct": 25.0,
-    "lower_wick_pct": 12.5
+    "O": 43.0,
+    "H": 43.0,
+    "L": 40.0,
+    "C": 40.0,
+    "body_pct": 100.0,
+    "upper_wick_pct": 0.0,
+    "lower_wick_pct": 0.0
   },
   "bias": {
     "short": {
@@ -99,7 +104,7 @@
   "scenarios": [
     {
       "if": "hold 40.0 (KEY support)",
-      "then": "still range; watch 49.0 for next test"
+      "then": "still range; watch 43.0 for next test"
     },
     {
       "if": "break 40.0 on close",
@@ -110,8 +115,12 @@
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 49.0 on close",
-      "then": "short-term bullish; next test next R"
+      "if": "reclaim 43.0 on close",
+      "then": "short-term bullish; next test 49.0"
+    },
+    {
+      "if": "break 49.0 (box top)",
+      "then": "leave consolidation; mid-term recovery, watch next R"
     }
   ],
   "common_misjudgments": [
@@ -134,7 +143,7 @@
   ],
   "action_plan": {
     "verdict": "WAIT",
-    "strategy": "WAIT_VOLATILE",
+    "strategy": "WAIT_RANGE",
     "trigger_price": null,
     "target_price": null,
     "stop_price": null,
@@ -144,22 +153,30 @@
     "phase_match": false,
     "r1": 49.0,
     "s1": 30.0,
-    "s2": 38.0,
-    "r2": 73.0,
-    "r3": 99.0,
+    "s2": 37.0,
+    "r2": 71.0,
+    "r3": 95.0,
     "s3": 60.0,
     "s4": 79.0,
-    "current_position_pct": 63.2,
-    "notes": "WAIT_VOLATILE: ATR14 10.5% / box width 45% — 波動太大（thresholds: ATR≥6% 或 box≥35%），range mean-reversion 暫停，等波動收窄先再睇。"
+    "current_position_pct": 52.6,
+    "notes": "WAIT_RANGE: in box (30-49), pos 53%, no clear setup"
   },
   "patterns": [
+    {
+      "name": "平頭頂",
+      "bias": "bearish",
+      "date": "2026-11-30",
+      "low": 40.0,
+      "high": 43.0,
+      "i": 199
+    },
     {
       "name": "利好吞噬",
       "bias": "bullish",
       "date": "2026-11-24",
       "low": 30.0,
       "high": 39.0,
-      "i": 196
+      "i": 195
     },
     {
       "name": "平頭底",
@@ -167,7 +184,7 @@
       "date": "2026-11-12",
       "low": 34.0,
       "high": 37.0,
-      "i": 189
+      "i": 188
     },
     {
       "name": "倒錘頭",
@@ -175,7 +192,7 @@
       "date": "2026-10-22",
       "low": 39.0,
       "high": 41.0,
-      "i": 175
+      "i": 174
     },
     {
       "name": "刺穿線",
@@ -183,31 +200,23 @@
       "date": "2026-10-16",
       "low": 39.0,
       "high": 41.0,
-      "i": 171
-    },
-    {
-      "name": "利好身懷六甲",
-      "bias": "bullish",
-      "date": "2026-09-25",
-      "low": 44.0,
-      "high": 48.0,
-      "i": 157
+      "i": 170
     }
   ],
-  "asof": "2026-11-27",
+  "asof": "2026-11-30",
   "close": 32.0,
   "chg_pct": -3.0303030303030276,
   "kline": {
-    "type": "bearish_pullback",
+    "type": "neutral",
     "touched_R1": true,
-    "touched_S1": false,
+    "touched_S1": true,
     "close_position": "lower_half",
-    "O": 47.0,
-    "H": 49.0,
-    "L": 41.0,
-    "C": 42.0,
-    "body_pct": 62.5,
-    "upper_wick_pct": 25.0,
-    "lower_wick_pct": 12.5
+    "O": 43.0,
+    "H": 43.0,
+    "L": 40.0,
+    "C": 40.0,
+    "body_pct": 100.0,
+    "upper_wick_pct": 0.0,
+    "lower_wick_pct": 0.0
   }
 }

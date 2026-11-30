@@ -3,20 +3,20 @@
   "ticker_user": "4502.T",
   "name": "Takeda Pharmaceutical Company Limited",
   "data_source": "yfinance+futu",
-  "data_range": "2026-02-02 → 2026-11-27 (200 daily bars)",
+  "data_range": "2026-02-03 → 2026-11-30 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-27",
-    "O": 7450.0,
-    "H": 7480.0,
-    "L": 7341.0,
-    "C": 7341.0,
-    "prev_close": 7250.0,
-    "chg_pct": 1.26
+    "date": "2026-11-30",
+    "O": 7337.0,
+    "H": 7390.0,
+    "L": 7185.0,
+    "C": 7185.0,
+    "prev_close": 7341.0,
+    "chg_pct": -2.13
   },
-  "phase": "uptrend",
-  "adx": 37.45,
-  "plus_di": 41.74,
-  "minus_di": 12.67,
+  "phase": "base_building",
+  "adx": 37.41,
+  "plus_di": 38.43,
+  "minus_di": 17.71,
   "regime": "trend",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 7480.0 (2026-11-27), trough 6296.0 (2026-10-29), box top 7480.0 (2026-11-27)",
@@ -32,10 +32,10 @@
     "top": 7480.0,
     "top_date": "2026-11-27",
     "bottom": 6296.0,
-    "period": "2026-10-29 to 2026-11-27"
+    "period": "2026-10-29 to 2026-11-30"
   },
-  "drop_from_peak_pct": 1.9,
-  "recovery_from_crash_pct": 16.6,
+  "drop_from_peak_pct": 3.9,
+  "recovery_from_crash_pct": 14.1,
   "supports": [
     {
       "level": 6296.0,
@@ -46,28 +46,33 @@
   ],
   "resistances": [
     {
-      "level": 7480.0,
+      "level": 7390.0,
       "label": "R1 today high",
-      "evidence": "today's high 7480.0"
+      "evidence": "today's high 7390.0"
+    },
+    {
+      "level": 7480.0,
+      "label": "R3 Nov high",
+      "evidence": "box top 7480.0, base period high"
     }
   ],
   "position": {
-    "current": 7341.0,
-    "in_box_pct": 88.3,
+    "current": 7185.0,
+    "in_box_pct": 75.1,
     "nearest_support": "S1 bottom (6296.0)",
-    "nearest_resistance": "R1 today high (7480.0)"
+    "nearest_resistance": "R1 today high (7390.0)"
   },
   "kline_today": {
     "type": "bearish_pullback",
     "touched_R1": true,
     "touched_S1": false,
     "close_position": "lower_half",
-    "O": 7450.0,
-    "H": 7480.0,
-    "L": 7341.0,
-    "C": 7341.0,
-    "body_pct": 78.4,
-    "upper_wick_pct": 21.6,
+    "O": 7337.0,
+    "H": 7390.0,
+    "L": 7185.0,
+    "C": 7185.0,
+    "body_pct": 74.1,
+    "upper_wick_pct": 25.9,
     "lower_wick_pct": 0.0
   },
   "bias": {
@@ -76,8 +81,8 @@
       "reason": "mid-box, no clear signal"
     },
     "mid": {
-      "bias": "bullish_continuation",
-      "reason": "higher highs / higher lows"
+      "bias": "neutral_consolidation",
+      "reason": "consolidating after big move"
     },
     "long": {
       "bias": "below_peak_recovery",
@@ -87,7 +92,7 @@
   "scenarios": [
     {
       "if": "hold 6296.0 (KEY support)",
-      "then": "still range; watch 7480.0 for next test"
+      "then": "still range; watch 7390.0 for next test"
     },
     {
       "if": "break 6296.0 on close",
@@ -98,8 +103,12 @@
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 7480.0 on close",
-      "then": "short-term bullish; next test next R"
+      "if": "reclaim 7390.0 on close",
+      "then": "short-term bullish; next test 7480.0"
+    },
+    {
+      "if": "break 7480.0 (box top)",
+      "then": "leave consolidation; mid-term recovery, watch next R"
     }
   ],
   "common_misjudgments": [
@@ -122,7 +131,7 @@
   ],
   "action_plan": {
     "verdict": "WAIT",
-    "strategy": "WAIT_RANGE",
+    "strategy": "WAIT_REGIME",
     "trigger_price": null,
     "target_price": null,
     "stop_price": null,
@@ -131,23 +140,31 @@
     "rr_ratio": 0.0,
     "phase_match": false,
     "r1": 7480.0,
-    "s1": 6296.0,
+    "s1": 6371.0,
     "s2": 5557.0,
     "r2": 6500.0,
     "r3": 5906.0,
-    "s3": 4710.0,
-    "s4": 4784.0,
-    "current_position_pct": 88.3,
-    "notes": "WAIT_RANGE: in box (6296-7480), pos 88%, no clear setup"
+    "s3": 4766.0,
+    "s4": 4710.0,
+    "current_position_pct": 73.4,
+    "notes": "WAIT_RANGE: in box (6371-7480), pos 73%, no clear setup"
   },
   "patterns": [
+    {
+      "name": "黃昏之星",
+      "bias": "bearish",
+      "date": "2026-11-30",
+      "low": 7185.0,
+      "high": 7390.0,
+      "i": 199
+    },
     {
       "name": "射擊之星",
       "bias": "bearish",
       "date": "2026-11-18",
       "low": 6755.0,
       "high": 6922.0,
-      "i": 193
+      "i": 192
     },
     {
       "name": "烏雲蓋頂",
@@ -155,7 +172,7 @@
       "date": "2026-11-10",
       "low": 6592.0,
       "high": 6677.0,
-      "i": 187
+      "i": 186
     },
     {
       "name": "利淡反擊線",
@@ -163,7 +180,7 @@
       "date": "2026-11-04",
       "low": 6508.0,
       "high": 6626.0,
-      "i": 183
+      "i": 182
     },
     {
       "name": "三隻烏鴉",
@@ -171,18 +188,10 @@
       "date": "2026-10-26",
       "low": 6324.0,
       "high": 6474.0,
-      "i": 177
-    },
-    {
-      "name": "利好反擊線",
-      "bias": "bullish",
-      "date": "2026-10-06",
-      "low": 5650.0,
-      "high": 5749.0,
-      "i": 164
+      "i": 176
     }
   ],
-  "asof": "2026-11-27",
+  "asof": "2026-11-30",
   "close": 6973.0,
   "chg_pct": 0.33093525179856975,
   "kline": {
@@ -190,12 +199,12 @@
     "touched_R1": true,
     "touched_S1": false,
     "close_position": "lower_half",
-    "O": 7450.0,
-    "H": 7480.0,
-    "L": 7341.0,
-    "C": 7341.0,
-    "body_pct": 78.4,
-    "upper_wick_pct": 21.6,
+    "O": 7337.0,
+    "H": 7390.0,
+    "L": 7185.0,
+    "C": 7185.0,
+    "body_pct": 74.1,
+    "upper_wick_pct": 25.9,
     "lower_wick_pct": 0.0
   }
 }
