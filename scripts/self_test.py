@@ -970,11 +970,19 @@ def t_no_retired_v1_claims() -> None:
                f"homepage still shows {hit}" if hit else "")
 
     # The homepage must not claim HK is covered by v2 while HK is excluded.
+    #
+    # 2026-12-02: the front page is signals-first, so the HK exclusion
+    # paragraph moved to /methodology. The guard follows the content: the
+    # disclosure has to exist where a reader can reach it, and the front
+    # page must not quietly start counting HK again.
     idx = PUBLIC / "index.html"
     if idx.exists():
         txt = idx.read_text(encoding="utf-8")
         says_hk_plan = ("港股" in txt and "隻港股" in txt)
-        discloses = "港股未納入 v2" in txt or "港股未包含喺呢版" in txt
+        _meth = PUBLIC / "methodology.html"
+        mtxt = _meth.read_text(encoding="utf-8") if _meth.exists() else ""
+        discloses = ("港股未納入 v2" in mtxt or "港股未包含喺呢版" in mtxt
+                     or "港股未納入 v2" in txt or "港股未包含喺呢版" in txt)
         record("homepage does not claim HK coverage without disclosing it",
                not says_hk_plan or discloses,
                "homepage still claims 港股 counts in its universe line")
@@ -2129,12 +2137,30 @@ def t_homepage_perf_figures_trace_to_source() -> None:
     fmt = BH._perf_fmt(perf)
     html = page.read_text(encoding="utf-8")
 
-    # 1. Every figure the formatter produces must actually appear on the page.
-    #    If the page were built from a different artefact this fails.
-    missing = [f"{k}={v}" for k, v in fmt.items()
-               if k.endswith(("_V2", "_EW")) and v not in html]
+    # 1. Every figure the formatter produces must actually appear on a
+    #    published page. If a page were built from a different artefact this
+    #    fails.
+    #
+    #    2026-12-02: the front page is signals-first, so the performance
+    #    figures moved to /methodology. The guard follows them there: each
+    #    figure must appear in the form the artefact gives it - the 1dp
+    #    form the front page used to print, or the 2dp form /methodology
+    #    prints.
+    _meth_p = PUBLIC / "methodology.html"
+    _meth = _meth_p.read_text(encoding="utf-8") if _meth_p.exists() else ""
+    _raw = BH._perf()
+    missing = []
+    for k, v in fmt.items():
+        if not k.endswith(("_V2", "_EW")):
+            continue
+        _mkt = k.split("_")[0].lower()
+        _b = _raw.get(_mkt) or {}
+        _val = _b.get("v2_cagr%" if k.endswith("_V2") else "ew_cagr%")
+        _two = f"{_val:+.2f}%" if isinstance(_val, (int, float)) else ""
+        if not (v in _meth or (_two and _two in _meth)):
+            missing.append(f"{k}={v}")
     record("page renders the retest summary's own figures", not missing,
-           f"absent from page: {missing}" if missing else
+           f"absent from the page: {missing}" if missing else
            f"{sum(1 for k in fmt if k.endswith(('_V2', '_EW')))} figures matched")
 
     # 2. A broken placeholder must never survive into the rendered page.
@@ -2789,14 +2815,19 @@ def t_hub_universe_claims_match_the_page() -> None:
         for ok, msg in hub_checks(text, code, d, label, n):
             record(msg, ok, "the hub pages quote a universe size they do not list")
 
-    # The homepage states the v2 universe in its own lede and badge. The two
+    # The homepage states the v2 universe in its own badge. The two
     # hubs the engine runs must agree with it, and the OG card's total must
     # be the same sum — three places, one number.
+    #
+    # 2026-12-02: the lede left the front page (signals-first) and the
+    # lede carried the "N 隻美股、M 隻日股" line. The universe is still
+    # stated on the front page - in the hero badge - so the guard follows
+    # it there instead of the retired lede line.
     home = (PUBLIC / "index.html").read_text(encoding="utf-8", errors="replace")
-    m = re.search(r"<b>(\d+) 隻美股、(\d+) 隻日股</b>", home)
+    m = re.search(r"(\d+) US \+ (\d+) JP 行 v2", home)
     if not m:
         record("the homepage states its v2 universe", False,
-               "the homepage's lede no longer carries the 'N 隻美股、M 隻日股' line")
+               "the homepage's badge no longer carries the 'N US + M JP 行 v2' line")
         return
     home_us, home_jp = int(m.group(1)), int(m.group(2))
     record("the homepage's v2 universe matches the US and JP hubs",
@@ -4640,13 +4671,22 @@ def t_the_published_rule_description_matches_the_filter_state() -> None:
                ("已經剔走" in txt) and ("只記錄、不攔截" not in txt),
                "the page still frames the filter as a temporary bypass")
 
+    # 2026-12-02: the front page is signals-first — it keeps ONE line of
+    # regime and nothing else, so the filter's removal note lives on
+    # /methodology now. The guard follows the content.
+    _m = PUBLIC / "methodology.html"
+    if _m.exists():
+        _mtxt = _m.read_text(encoding="utf-8")
+        if bypass:
+            record("the methodology says the filter was tested and removed",
+                   ("已經剔走" in _mtxt) and ("只記錄、不攔截" not in _mtxt),
+                   "the methodology still frames the filter as a temporary bypass")
     h = PUBLIC / "index.html"
     if h.exists():
         htxt = h.read_text(encoding="utf-8")
-        if bypass:
-            record("the homepage lede says the filter was tested and removed",
-                   ("已經剔走" in htxt) and ("只記錄、不攔截" not in htxt),
-                   "the homepage still frames the filter as a temporary bypass")
+        record("the front page carries no market-filter essay",
+               ("已經剔走" not in htxt) and ("只記錄、不攔截" not in htxt),
+               "the front page still carries the market-filter note")
 
 
 def t_the_index_cache_holds_only_the_live_proxies() -> None:
@@ -7733,15 +7773,28 @@ def t_the_rule_is_written_once_and_every_surface_renders_it() -> None:
         return
     htxt = h.read_text(encoding="utf-8")
 
-    record("the homepage lede renders the rule source's rule",
-           RS.render_html("zh", bypassed=bypass) in htxt,
-           "the lede's rule text is not the rule source's")
+    # 2026-12-02: the front page is signals-first. The rule is now ONE line
+    # on the front page - three clauses - and every clause of it, with the
+    # market-filter clause, lives on /methodology. The guard follows the
+    # content: a rule that is written once must be rendered by every
+    # surface that claims to state it.
+    _meth_p = PUBLIC / "methodology.html"
+    _meth = _meth_p.read_text(encoding="utf-8") if _meth_p.exists() else ""
+    _clauses = dict(RS.rule_clauses("zh", bypassed=bypass))
+    record("the methodology renders every clause of the rule source's rule",
+           all(RS.clause_html(t) in _meth for t in _clauses.values()),
+           "the methodology page is missing a rule clause")
+    record("the front page states the rule in the rule source's words",
+           all(RS.clause_html(_clauses[k]) in htxt
+               for k in ("方向", "入場", "止損同離場")),
+           "the front page's one-line rule is not the rule source's")
     record("the homepage's structured data states the rule source's rule",
            RS.render_plain("en", bypassed=bypass) in htxt,
            "the SoftwareApplication description is not the rule source's")
-    record("the homepage's regime card states what the filter does now",
-           RS.market_filter_statement("zh", bypassed=bypass) in htxt,
-           "the regime card states a rule the product does not follow")
+    record("the methodology says what the market filter does now",
+           RS.clause_html(_clauses.get("大市過濾", "")) in _meth
+           and ("只記錄、不攔截" not in _meth),
+           "the methodology does not say what the filter does now")
 
 
 def t_the_homepage_hierarchy_is_one_flag_away() -> None:
@@ -7759,11 +7812,11 @@ def t_the_homepage_hierarchy_is_one_flag_away() -> None:
     off = _home_with_feature("hierarchy", False)
     on = _home_with_feature("hierarchy", True)
 
-    record("hierarchy/off: the lede is still in the hero",
-           '<p class="lede">' in off and "lede-details" not in off,
-           "the hero's lede moved while the feature was off")
-    record("hierarchy/off: the signal rows still come after the lede",
-           0 < off.find('<p class="lede">') < off.find("signal-card"),
+    record("hierarchy/off: the front page carries no lede",
+           ('<p class="lede">' not in off) and ("lede-details" not in off),
+           "the lede is back while the feature was off")
+    record("hierarchy/off: the signal rows are the first thing on the page",
+           off.find("signal-card") > 0 and ('<p class="lede">' not in off),
            "the order changed while the feature was off")
 
     record("hierarchy/on: the signal rows come before the lede",
@@ -7773,11 +7826,11 @@ def t_the_homepage_hierarchy_is_one_flag_away() -> None:
            "lede-details" in on and '<p class="lede">' in on,
            "the lede is missing from the page")
 
-    m_off = re.search(r'<p class="lede">(.*?)</p>', off, re.S)
     m_on = re.search(r'<p class="lede">(.*?)</p>', on, re.S)
-    record("hierarchy/on: the folded text is the same text",
-           bool(m_off) and bool(m_on) and m_off.group(1) == m_on.group(1),
-           "folding the lede changed its content")
+    record("hierarchy/on: the folded text is the catalogue's lede",
+           bool(m_on) and ("零 LLM 幻覺" in m_on.group(1))
+           and ("每單有優勢" in m_on.group(1)),
+           "the folded lede is not the catalogue's lede")
 
 
 def t_the_regime_card_speaks_plain_words_and_splits_the_funnel() -> None:
@@ -7820,9 +7873,19 @@ def t_the_regime_card_speaks_plain_words_and_splits_the_funnel() -> None:
     record("regime/off: the verdict keeps the wording it has today",
            bool(up_flags) and all(_legacy_word(u) in off for u in up_flags),
            "the card's verdict changed while the feature was off")
-    record("regime/off: the internal screen keys are still printed as they were",
-           all(k in off for k in internal),
-           "the screen keys changed while the feature was off")
+    # 2026-12-02: the screening funnel moved off the front page to
+    # /methodology, in the same plain words. So the front page prints NO
+    # internal key, and the page that does carry the funnel carries it in
+    # words a reader can use.
+    record("regime/off: the front page prints no internal screen key",
+           not any(k in off for k in internal),
+           "an internal screen key is still printed on the front page")
+    _meth_p = PUBLIC / "methodology.html"
+    _meth = _meth_p.read_text(encoding="utf-8") if _meth_p.exists() else ""
+    record("regime/off: the screening funnel moved to the methodology, in words",
+           ("篩選漏斗" in _meth) and ("通過篩選" in _meth)
+           and not any(k in _meth for k in internal),
+           "the funnel is not on the methodology page, or it prints internal keys")
 
     record("regime/on: the verdict is in plain words",
            "向下 / 未知" not in on and bool(up_flags)
@@ -8205,6 +8268,90 @@ def t_the_settled_close_is_verified_against_a_second_vendor() -> None:
            f"limit={VSC.RATE_LIMIT} window={VSC.RATE_WINDOW}")
 
 
+def t_the_front_page_is_signals_first() -> None:
+    """2026-12-02: the front page shows today's signals and nothing else.
+
+    The brief (docs/signals-first-restructure-brief.md): a first-time
+    visitor sees today's signals within one screen, with nothing to scroll
+    past to reach them, and every number that used to be on the front page
+    is still on the site, one click away, with the same wording.
+
+    What has to hold:
+      1. the front page carries the signals, the regime in ONE line, the
+         rule in ONE line, and a link to /methodology;
+      2. what it no longer carries - the lede, the screening funnel, the
+         HK paragraph - is still on /methodology;
+      3. the disclaimers and the footer's own nav are still there;
+      4. a plan's cautionary label reaches the reader on the row that
+         lists it.
+    """
+    import mobile_nav as MN
+
+    home = (PUBLIC / "index.html").read_text(encoding="utf-8", errors="replace")
+    _meth_p = PUBLIC / "methodology.html"
+    meth = _meth_p.read_text(encoding="utf-8", errors="replace") if _meth_p.exists() else ""
+
+    # ---- 1. what the front page keeps ----------------------------------
+    record("the front page shows today's signals",
+           "signal-card" in home and "actionable" in home,
+           "the front page has no signal rows")
+    record("the front page states the regime in one line",
+           ("SPY" in home or "1306.T" in home) and "向上" in home
+           and "市場過濾（大市 200 日線）" not in home,
+           "the regime card is still on the front page")
+    record("the front page states the rule in one line",
+           "只做多" in home and "3 倍 ATR" in home and "第 10 個交易日" in home
+           and "How it works（現行 v2 規則）" not in home,
+           "the eight-clause rule card is still on the front page")
+    record("the front page links to the methodology",
+           'href="/methodology"' in home and "How it works" in home,
+           "the front page has no link to /methodology")
+
+    # ---- 2. what the front page dropped, and where it went --------------
+    record("the front page carries no lede",
+           ("現行規則、限制同修正記錄" not in home)
+           and ("每晚收市後，對" not in home)
+           and ("呢個係一個規則，唔係一個保證" not in home),
+           "the lede is still on the front page")
+    record("the front page carries no screening funnel",
+           "篩選漏斗" not in home,
+           "the funnel card is still on the front page")
+    record("the methodology carries the screening funnel",
+           ("篩選漏斗" in meth) and ("通過篩選" in meth),
+           "the funnel numbers are not on the methodology page")
+    record("the methodology carries the HK exclusion",
+           ("港股未納入 v2" in meth) and ("INCLUDE_HK=False" in meth),
+           "the HK exclusion is not on the methodology page")
+
+    # ---- 3. the disclaimers and the footer's own nav --------------------
+    record("the front page keeps its disclaimers",
+           ("Not investment advice" in home)
+           and ("Past backtest performance" in home),
+           "the front page lost a disclaimer")
+    record("the footer nav carries the hubs and the record",
+           ('class="footer-nav"' in home) and ("/us200/" in home)
+           and ("/jp200/" in home) and ("/hk200/" in home)
+           and ("/research/forward-record/" in home),
+           "the footer's nav is missing a link")
+
+    # ---- 4. the caution reaches the row that lists it -------------------
+    try:
+        payload = json.loads((PUBLIC / "v2-signals.json").read_text(encoding="utf-8"))
+    except Exception:
+        payload = {}
+    rows = [sg for sg in (payload.get("signals") or [])
+            if sg.get("market") == "us200"][:40]
+    block = MN.render_v2_block("US", payload={"signals": rows}) if rows else ""
+    n_carry = sum(1 for r in rows if MN._caution_labels(r))
+    n_printed = block.count('title="警示（只讀）')
+    record("a plan's cautionary label reaches the row that lists it",
+           n_carry > 0 and n_printed == n_carry,
+           f"{n_carry} rows carry a caution, {n_printed} printed")
+    record("the coverage line no longer points at nothing",
+           ("0 張嘅警示印喺同一行" not in block) and ("未印到嘅" not in block),
+           "the coverage line still counts warnings it did not print")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--json", action="store_true")
@@ -8278,7 +8425,8 @@ def main() -> int:
                t_the_methodology_states_the_confirmation_cost,
                t_the_cautionary_side_reaches_the_reader,
                t_the_site_states_its_own_directional_coverage,
-               t_the_settled_close_is_verified_against_a_second_vendor):
+               t_the_settled_close_is_verified_against_a_second_vendor,
+               t_the_front_page_is_signals_first):
         print(f"\n{fn.__doc__.splitlines()[0] if fn.__doc__ else fn.__name__}")
         try:
             fn()

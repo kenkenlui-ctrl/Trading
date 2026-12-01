@@ -920,14 +920,35 @@ def _num(x, dp: int = 2) -> str:
 def _caution_labels(sig: dict, shown=None) -> list[str]:
     """The cautionary labels this signal carries that the shown list omits.
 
-    Read from the payload's caution field: the producer publishes the
-    list, this renderer prints it. With the feature off there is no field,
-    the list is empty, and the page says nothing new.
+    2026-12-02: this used to read sig["caution"]["labels"] and nothing
+    else — the field the producer attaches when the directional feature is
+    on. The published payload carries no such field (that feature is off),
+    so the table printed no caution at all, while the coverage line
+    underneath it ran the classifier and counted 13 plans that DID carry
+    one: "13 plans carry a warning, 0 of them are printed on the same
+    row", followed by all 13 tickers. A count that points at nothing.
+
+    The cautionary facts ARE published: they are in context_labels, and
+    the front page's signal cards have always printed them. So the
+    renderer asks the ONE classifier the measurement uses
+    (directional.caution_labels_not_shown) and prints what it returns.
+    Same source for the row and for the count, so the two cannot
+    disagree — a plan the count says carries a warning now shows it, in
+    its own row.
     """
-    c = (sig or {}).get("caution") or {}
-    labels = [str(x).strip() for x in (c.get("labels") or []) if str(x).strip()]
-    already = {str(x).strip() for x in (shown or []) if str(x).strip()}
-    return [x for x in labels if x not in already]
+    try:
+        import sys
+        from pathlib import Path
+        p = str(Path(__file__).resolve().parent / "v2engine")
+        if p not in sys.path:
+            sys.path.insert(0, p)
+        import directional as _D
+    except Exception:
+        return []
+    try:
+        return _D.caution_labels_not_shown(sig or {}, list(shown or []))
+    except Exception:
+        return []
 
 
 def render_v2_action_card(hit: dict | None, market: str,

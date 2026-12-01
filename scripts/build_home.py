@@ -229,6 +229,36 @@ _FUNNEL_ORDER = ["ok", "not in uptrend", "guard rail (ATR/box)",
                  "dropped from universe"]
 
 
+def _regime_line(mstate: dict) -> str:
+    """The regime, in ONE line.
+
+    2026-12-02: the front page used to carry a two-card regime section -
+    one card per index with its own verdict, one card for the screening
+    funnel - and the first-time visitor had to scroll past all of it to
+    reach a plan. The brief (docs/signals-first-restructure-brief.md) keeps
+    ONE line on the front page ("SPY 向上 · 1306.T 向上") and moves the
+    detail to /methodology.
+
+    The wording comes from the same market_state the card used, so the one
+    line cannot say something the detail would contradict. A market whose
+    index could not be read says so - "向上 / 向下" used to hide an unread
+    index behind a slash.
+    """
+    bits = []
+    try:
+        order = _rule_source().market_sort_key
+    except Exception:
+        order = lambda k: str(k)
+    for k, v in sorted((mstate or {}).items(), key=lambda kv: order(kv[0])):
+        idx = v.get("index", "?")
+        if v.get("error"):
+            bits.append(f'<span class="text-dim">{idx} 讀唔到</span>')
+        elif v.get("up"):
+            bits.append(f'<span class="text-bull">{idx} 向上</span>')
+        else:
+            bits.append(f'<span class="text-bear">{idx} 向下</span>')
+    return " · ".join(bits) or '<span class="text-dim">—</span>'
+
 def _funnel_block(payload: dict) -> str:
     """The screening funnel, as a reader can follow it.
 
@@ -764,6 +794,116 @@ def render_v2_card(sig: dict) -> str:
     )
 
 
+# --------------------------------------------------------------------------
+# 2026-12-01 — the regime card measures an ETF, not the cash index.
+#
+# The card's US200 row is SPY (the live proxy in data/index_state.json) and
+# the JP200 row is 1306.T. A reader sees "US200 指數 SPY 向上" and reads it
+# as "the S&P 500 is above its 200-day average" — which was NOT true on
+# 2026-11-30: the cash index closed 7,344.73 against a 200d MA of 7,356.83,
+# i.e. 12.10 points short.
+#
+# Two things make the two lines differ, and neither is a bug:
+#   1. Basis. SPY's 200d MA is computed on dividend-adjusted closes (the
+#      engine reads yfinance with auto_adjust=True); the cash index is a
+#      price index and is never adjusted. Same market, two measuring sticks.
+#   2. Universe. The card's proxy is the ETF; the cash index is the index.
+#      When mega-cap weights carry the index, the two can point opposite
+#      ways for weeks.
+#
+# So the card gets one honest footnote. It does NOT change any rule, and it
+# does NOT gate anything: the market filter was removed as a gate on
+# 2026-11-23 and the card only records.
+#
+# Failure policy: the numbers are best-effort (yfinance can be rate-limited
+# during a 600-ticker refresh). If the live read fails we fall back to the
+# last cached reading and LABEL its date; if there is no cache either, the
+# footnote degrades to the structural sentence with no number at all. A
+# missing number must never become a wrong number.
+# --------------------------------------------------------------------------
+_COMPANION_CACHE = Path(__file__).resolve().parent.parent / "data" / "companion_index_state.json"
+
+
+def _cash_index_state(live: bool = True) -> dict | None:
+    """SPX cash index and RSP (equal weight) against their own 200d MA."""
+    if live:
+        try:
+            import yfinance as yf
+            import pandas as pd
+            out = {}
+            for key, sym in (("spx", "^GSPC"), ("rsp", "RSP")):
+                try:
+                    d = yf.Ticker(sym).history(period="2y", auto_adjust=True)
+                    if d is None or d.empty:
+                        continue
+                    c = d["Close"].astype(float)
+                    ma = c.rolling(200).mean()
+                    lc, lm = c.iloc[-1], ma.iloc[-1]
+                    if pd.isna(lc) or pd.isna(lm):
+                        continue
+                    out[key] = {
+                        "symbol": sym,
+                        "close": float(lc),
+                        "ma200": float(lm),
+                        "gap_pts": float(lc - lm),
+                        "gap_pct": float(lc / lm - 1) * 100,
+                        "up": bool(lc > lm),
+                        "asof": str(d.index[-1].date()),
+                    }
+                except Exception:
+                    continue
+            if out:
+                try:
+                    _COMPANION_CACHE.parent.mkdir(parents=True, exist_ok=True)
+                    _COMPANION_CACHE.write_text(
+                        json.dumps(out, indent=1), encoding="utf-8")
+                except Exception:
+                    pass
+                return out
+        except Exception:
+            pass
+    try:
+        return json.loads(_COMPANION_CACHE.read_text(encoding="utf-8"))
+    except Exception:
+        return None
+
+
+def _cash_index_footnote() -> str:
+    """One honest footnote under the regime card. Copy only, no rule change."""
+    base = ('<p class="text-dim" style="margin-top: var(--sp-2); font-size: var(--text-xs);">'
+            '註腳：呢張卡嘅 US200 指數係 <b>SPY（ETF）</b>，唔係標普 500 現貨指數 —— '
+            'SPY 嘅 200 天線用股息再投資調整價計，現貨指數係價指數唔派息，兩條線唔同一個口徑。')
+    st = _cash_index_state()
+    spx = (st or {}).get("spx")
+    rsp = (st or {}).get("rsp")
+    if not spx:
+        return (base +
+                '兩個「200 天線」可以一上一下，唔代表數字錯。'
+                '（本次取數失敗，冇填數字。）'
+                '呢張卡只係記錄，唔攔截任何訊號。</p>')
+    gap = float(spx["gap_pts"])
+    # The sign decides the wording. A fixed "still X points short" sentence
+    # would have said the opposite of the truth on 2026-12-02, when the cash
+    # index had just closed 47 points ABOVE its 200d MA.
+    if gap >= 0:
+        spx_txt = (f'標普 500 現貨指數收 {spx["close"]:,.2f}，'
+                   f'已經<b>高過</b>自己嘅 200 天線 {spx["ma200"]:,.2f}'
+                   f'（{gap:+,.2f} 點／{spx["gap_pct"]:+.2f}%）')
+    else:
+        spx_txt = (f'標普 500 現貨指數收 {spx["close"]:,.2f}，'
+                   f'仲差 <b>{abs(gap):,.2f} 點（{spx["gap_pct"]:+.2f}%）</b>'
+                   f'先掂佢自己嘅 200 天線 {spx["ma200"]:,.2f}')
+    bits = [spx_txt]
+    if rsp:
+        rg = float(rsp["gap_pct"])
+        side = '高過' if rg >= 0 else '低過'
+        verdict = '廣度本身仍然健康' if rg >= 0 else '廣度轉弱'
+        bits.append(f'等權 RSP 收 {rsp["close"]:,.2f}，{side}自己嘅 200 天線 '
+                    f'{abs(rg):.2f}%（同一股息調整價口徑）—— {verdict}')
+    return (base + '截至 ' + spx.get("asof", "?") + '：' + '；'.join(bits) +
+            '。呢張卡只係記錄，唔攔截任何訊號。</p>')
+
+
 def build_home_page():
     today = t_minus_1("HK")
     # 2026-10-02: JP traded 10-01 while HK/US last closed 09-30. A single date
@@ -812,47 +952,58 @@ def build_home_page():
     counts = _universe_counts()
     # 2026-10-17: the lede's performance figures come from the retest summary,
     # never from a literal. T_strict so a missing placeholder fails the build.
-    perf = _perf()
-    perf_f = _perf_fmt(perf)
+
     # 2026-11-23 — the rule on this page comes from the rule source, so the
     # lede, the JSON-LD, llms.txt and the methodology page cannot drift apart
     # again. The market-filter clause inside it is derived from the LIVE
     # flag, so the page always states the rule the product actually follows.
     _rs = _rule_source()
-    _rule_lang = "en" if _SITE_LANG == "en" else "zh"
-    _rule_prefix = ("現行規則（v2）：" if _rule_lang == "zh"
-                    else "Current rule (v2): ")
-    lede = T_strict("home_lede_zh",
-                    RULE=_rule_prefix + _rs.render_html(_rule_lang),
-                    HK=counts.get("HK", "?"), US=counts.get("US", "?"),
-                    JP=counts.get("JP", "?"), **_perf_fmt(perf))
+
+
 
     # 2026-11-23 — the three presentation flags behind this page.
     _hierarchy = _feature_on("hierarchy")
     _regime_card = _feature_on("regime_card")
     _seo_head = _feature_on("seo_head")
-    if _seo_head:
-        # The lede's cost-sensitivity link pointed at /methodology.html, which
-        # redirects to /methodology — the page's own canonical URL. A link to
-        # a redirect costs a hop on every click.
-        lede = lede.replace("/methodology.html#cost-flip",
-                            "/methodology#cost-flip")
+
 
     # A1 — the hierarchy. The lede is a thousand characters of rule text,
     # cost caveats and the correction log, and it sat ABOVE the signal rows:
     # a visitor had to scroll past all of it before seeing a plan. The flag
     # puts the plan rows first and folds the lede into a collapsible block.
     # Nothing is deleted — the text is still there, one click away.
+    #
+    # 2026-12-02: the front page is signals-first (docs/signals-first-
+    # restructure-brief.md). The lede left the front page - every number in
+    # it is on /methodology now, and a first-time visitor sees today's
+    # signals within one screen. The flag still means something: ON brings
+    # the lede back, folded into a collapsible block BELOW the signal rows,
+    # so the operator can have it either way.
+    _lede_in_head = ""
     if _hierarchy:
-        _lede_in_head = ""
+        # The lede's performance figures come from the retest summary,
+        # never from a literal. T_strict so a missing placeholder fails the
+        # build rather than shipping a "{HK_V2}" to a reader.
+        _rule_lang = "en" if _SITE_LANG == "en" else "zh"
+        _rule_prefix = ("現行規則（v2）：" if _rule_lang == "zh"
+                        else "Current rule (v2): ")
+        lede = T_strict("home_lede_zh",
+                        RULE=_rule_prefix + _rs.render_html(_rule_lang),
+                        HK=counts.get("HK", "?"), US=counts.get("US", "?"),
+                        JP=counts.get("JP", "?"), **_perf_fmt(_perf()))
+        if _seo_head:
+            # The lede's cost-sensitivity link pointed at /methodology.html,
+            # which redirects to /methodology - the page's own canonical URL.
+            # A link to a redirect costs a hop on every click.
+            lede = lede.replace("/methodology.html#cost-flip",
+                                "/methodology#cost-flip")
         _notes_section = (
-            '<section>\n  <div class="container">\n'
+            '    <section>  <div class="container">\n'
             '    <details class="lede-details">\n'
             '      <summary><b>現行規則、限制同修正記錄</b>（點擊展開）</summary>\n'
             f'      <p class="lede">{lede}</p>\n'
-            '    </details>\n  </div>\n</section>\n')
+            '    </details>  </div></section>\n')
     else:
-        _lede_in_head = f'<p class="lede">{lede}</p>'
         _notes_section = ""
 
     # A2/A3/A4/A5 — the regime card. The market-filter statement is a FACT
@@ -862,31 +1013,60 @@ def build_home_page():
     # which derives it from the live flag, so a product with the filter
     # gating says exactly what it says today.
     _mf_statement = _rs.market_filter_statement("zh")
+    # 2026-12-02: the full regime card - the per-index rows, the
+    # market-filter statement, the screening funnel and the cash-index
+    # footnote - is the regime_card flag's ON branch. The footnote reads
+    # yfinance, so it is computed HERE and nowhere else: a build that will
+    # not print it must not pay for it.
+    #
+    # The default (the flag is off in production) is the regime in ONE
+    # line, which is the brief's first rule for a signals-first front page.
+    # The funnel, the filter note and the HK exclusion live on
+    # /methodology, one click away, with the same numbers.
+    _regime_extra_section = ""
     if _regime_card:
+        _cash_index_footnote_html = _cash_index_footnote()
         _regime_rows_html = _regime_rows(mstate)
         _funnel_html = _funnel_block(v2_payload or {})
-    else:
-        _rows = []
-        for _k, _v in sorted(mstate.items()):
-            _cls = "text-bull" if _v.get("up") else "text-bear"
-            _word = "向上" if _v.get("up") else "向下 / 未知"
-            _rows.append(
-                '<div class="flex justify-between">'
-                f'<span class="text-dim">{_k.upper()} 指數 {_v.get("index", "?")}</span>'
-                f'<span class="mono {_cls}">{_word}</span></div>')
-        _regime_rows_html = "".join(_rows) or '<div class="text-dim">—</div>'
-        _funnel_html = "".join(
-            f'<div class="flex justify-between"><span class="text-dim">{_k}</span>'
-            f'<span class="mono">{_v}</span></div>'
-            for _k, _v in screen.items()) or '<div class="text-dim">—</div>'
+        _regime_extra_section = f"""
+<section>
+  <div class="container">
+    <div class="section-head">
+      <h2>Market <em class="italic">regime</em></h2>
+      <span class="section-meta">{mkt_bits} · {t1_label}</span>
+    </div>
+    <div class="card-grid card-grid-2">
+      <div class="card fade-in fade-in-1">
+        <h3 class="card-label">市場過濾（大市 200 日線）</h3>
+        <div style="margin-top: var(--sp-4); display: grid; gap: var(--sp-3);">
+          {_regime_rows_html}
+        </div>
+        <p class="text-dim" style="margin-top: var(--sp-3); font-size: var(--text-xs);">{_mf_statement}</p>
+        {_cash_index_footnote_html}
+      </div>
+
+      <div class="card fade-in fade-in-2">
+        <h3 class="card-label">{_funnel_txt}</h3>
+        <div style="margin-top: var(--sp-4); display: grid; gap: var(--sp-3);">
+          {_funnel_html}
+        </div>
+        <p class="text-dim" style="margin-top: var(--sp-3); font-size: var(--text-xs);">入到 <b>ok</b> 先會成為訊號：股價喺 200 日線之上兼且 200 天線向上，再過 ATR / box 護欄。</p>
+      </div>
+    </div>
+  </div>
+</section>"""
 
     # B5 — the page's rule list, from the same source as everything else.
-    _how_rows_html = "\n        ".join(
-        f'<div>{_m} {_rs.clause_html(_txt)}</div>'
-        for _m, (_title, _txt) in zip(
-            ["①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧"],
-            _rs.rule_clauses("zh")))
-    _jsonld_rule = _rs.render_plain("en")
+    # 2026-12-02 - the front page keeps the rule in ONE line and the regime
+    # in ONE line. Both are read from the same sources the old cards used
+    # (the rule source, market_state), so they cannot drift from the detail
+    # that moved to /methodology.
+    _regime_line_html = _regime_line(mstate)
+    _clauses = dict(_rs.rule_clauses("zh"))
+    _rule_line_html = " · ".join(
+        _rs.clause_html(_clauses[k]) for k in ("方向", "入場", "止損同離場")
+        if k in _clauses)
+    _jsonld_rule = _rs.render_plain("en") 
 
     # B1/B2 — the head and the nav. The English tree was retired on
     # 2026-10-08, so the "EN" switch was a link to a 301 back to this page.
@@ -1100,7 +1280,6 @@ function toggleTheme(){{
   <div class="container">
     <div class="kicker">Leeks Terminal · <span class="w9-fresh-claim" data-w9-fresh="數據截至 {t1_label}">{_claim_text}</span></div>
     <h1>Leeks Terminal · <em class="italic">{subtitle}</em></h1>
-    {_lede_in_head}
     <div class="hero-meta">
       <span>T-1 數據 · {t1_label}</span>
       <span>{counts.get("US", "?")} US + {counts.get("JP", "?")} JP 行 v2</span>
@@ -1120,47 +1299,23 @@ function toggleTheme(){{
       {cards if cards else ('<div class="card text-dim">' + _empty_txt + '</div>')}
     </div>
     {f'<p class="text-dim" style="margin-top: var(--sp-3); font-size: var(--text-sm);">以上 6 個係 {n_v2} 個訊號中最接近觸發入場位嘅，按距 S1 距離排序。完整名單 → <a href="/us200/">US</a> · <a href="/jp200/">JP</a></p>' if cards else ''}
-    {f'<p class="text-dim" style="margin-top: var(--sp-3); font-size: var(--text-sm);"><b style="color: var(--amber);">港股未包含喺呢版。</b>v2 引擎目前只行 US 同 JP（{mkt_bits}）—— 實測港股喺 0.25% 實際成本下 v2 年化 <b>{perf_f['HK_V2']}</b>、等權持有 <b>{perf_f['HK_EW']}</b>，落後 <b>{perf_f['HK_GAP']} 個百分點/年</b>；零成本都仲係落後 {perf_f['HK_GAP_FREE']} 點，所以 <code>INCLUDE_HK=False</code>。<a href="/hk200/">/hk200/</a> 只列價格行為分析，冇行動計劃，亦唔應該當成 v2 訊號用。</p>' if hk_in_v2 == 0 else ''}
-  </div>
-</section>
 {_notes_section}
-<section>
-  <div class="container">
-    <div class="section-head">
-      <h2>Market <em class="italic">regime</em></h2>
-      <span class="section-meta">{mkt_bits} · {t1_label}</span>
-    </div>
-    <div class="card-grid card-grid-2">
-      <div class="card fade-in fade-in-1">
-        <h3 class="card-label">市場過濾（大市 200 日線）</h3>
-        <div style="margin-top: var(--sp-4); display: grid; gap: var(--sp-3);">
-          {_regime_rows_html}
-        </div>
-        <p class="text-dim" style="margin-top: var(--sp-3); font-size: var(--text-xs);">{_mf_statement}</p>
-      </div>
-
-      <div class="card fade-in fade-in-2">
-        <h3 class="card-label">{_funnel_txt}</h3>
-        <div style="margin-top: var(--sp-4); display: grid; gap: var(--sp-3);">
-          {_funnel_html}
-        </div>
-        <p class="text-dim" style="margin-top: var(--sp-3); font-size: var(--text-xs);">入到 <b>ok</b> 先會成為訊號：股價喺 200 日線之上兼且 200 日線向上，再過 ATR / box 護欄。</p>
-      </div>
-    </div>
   </div>
 </section>
-
 <section style="padding-top: 0;">
   <div class="container">
     <div class="card fade-in fade-in-3">
-      <h3 class="card-label">How it works（現行 v2 規則）</h3>
-      <div style="margin-top: var(--sp-3); display: grid; gap: var(--sp-3); font-size: var(--text-sm); color: var(--fg-2);">
-        {_how_rows_html}
+      <div style="display:grid; gap: var(--sp-2); font-size: var(--text-sm);">
+        <div class="flex justify-between"><span class="text-dim">大市</span><span class="mono">{_regime_line_html}</span></div>
+        <div><span class="text-dim">規則</span> · {_rule_line_html}</div>
       </div>
-      <p class="text-dim" style="margin-top: var(--sp-3); font-size: var(--text-xs);"><a href="/methodology">完整方法論、限制同修正記錄 →</a></p>
+      <p class="text-dim" style="margin-top: var(--sp-3); font-size: var(--text-xs);">
+        <a href="/methodology">How it works &amp; backtests →</a>
+      </p>
     </div>
   </div>
 </section>
+{_regime_extra_section}
 </main>
 
 <div class="container">
@@ -1172,8 +1327,17 @@ function toggleTheme(){{
 
 <footer class="site-footer">
   <div class="container">
+    <nav class="footer-nav" aria-label="Footer">
+      <a href="/us200/">US</a>
+      <a href="/jp200/">JP</a>
+      <a href="/hk200/">HK（舊引擎）</a>
+      <a href="/methodology">How it works &amp; backtests</a>
+      <a href="/research/forward-record/">Forward record</a>
+      <a href="/disclaimer">Disclaimer</a>
+      <a href="/privacy">Privacy</a>
+    </nav>
     <div class="row">
-      <div>© {datetime.now().year} Leeks Terminal · win9you.com · <a href="/methodology">Methodology</a> · <a href="/disclaimer">Disclaimer</a></div>
+      <div>© {datetime.now().year} Leeks Terminal · win9you.com</div>
       <div class="mono text-dim">T-1 · {t1_label} · Futu OpenD</div>
     </div>
   </div>

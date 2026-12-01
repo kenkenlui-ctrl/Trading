@@ -34,7 +34,7 @@
       "mainEntityOfPage": "https://www.win9you.com/methodology",
       "inLanguage": "zh-Hant-HK",
       "datePublished": "2026-08-24",
-      "dateModified": "2026-12-01",
+      "dateModified": "2026-12-02",
       "author": {
         "@type": "Organization",
         "name": "Leeks Terminal"
@@ -124,7 +124,7 @@
 <link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/fraunces/v38/6NUh8FyLNQOQZAnv9bYEvDiIdE9Ea92uemAk_WBq8U_9v0c2Wa0K7iN7hzFUPJH58nib1603gg7S2nfgRYIctxuTBv7Tp05GNyXkb24.woff2">
 <link rel="preload" as="font" type="font/woff2" crossorigin href="https://fonts.gstatic.com/s/jetbrainsmono/v24/tDbY2o-flEEny0FZhsfKu5WU4zr3E_BX0PnT8RD8yKxTN1OVk6OThhvAWV8.woff2">
 <link rel="stylesheet" href="/static/fonts-local.css">
-<link rel="stylesheet" href="/leeks.css?v=7834cab3c7">
+<link rel="stylesheet" href="/leeks.css?v=5c87b02a66">
 <style>
 .method-prose td { white-space: normal; overflow: visible; text-overflow: clip; vertical-align: top; }
 </style>
@@ -223,7 +223,7 @@ function toggleTheme(){
       <span>Engine: <b>rule-based (Python)</b></span>
       <span>規則版本: <b>v2（只做多）</b></span>
       <span>數據: <b>Yahoo Finance · T-1 OHLC</b></span>
-      <span>最後更新: <b><span id="meth-updated" data-w9-built="2026-12-01T06:35:22+08:00">2026-12-01</span></b></span>
+      <span>最後更新: <b><span id="meth-updated" data-w9-built="2026-12-02T05:30:29+08:00">2026-12-02</span></b></span>
     </div>
   </div>
 
@@ -1161,6 +1161,34 @@ function toggleTheme(){
     <li>大市過濾用指數／ETF 自身收市價對其 200 天線</li>
     <li>取數失敗時唔會當作「大市向下」發訊號 —— 會用最後一次有效讀數並標明係快取值</li>
   </ul>
+
+  <h2>9. 篩選漏斗：今日嘅訊號係點樣篩出嚟</h2>
+  <p>
+    首頁只留今日訊號，篩選過程喺呢度。2026-11-30 收市嗰陣，一輪篩選之後剩低
+    <b>156</b> 張計劃；每一個篩選結果嘅數量如下
+    （各個結果嘅定義見 §2 嘅規則表）。
+  </p>
+  <table class="data-table method-prose">
+    <thead>
+      <tr><th>篩選結果</th><th>數量</th></tr>
+    </thead>
+    <tbody>
+    <tr><td>通過篩選（成為訊號）</td><td class="mono">156</td></tr>
+    <tr><td>唔喺上升嘅 200 天線之上</td><td class="mono">275</td></tr>
+    <tr><td>護欄擋住（ATR / 20 日箱幅）</td><td class="mono">14</td></tr>
+    </tbody>
+  </table>
+
+
+  <h2>10. 港股點解未納入 v2</h2>
+  <p>
+    <b>港股未納入 v2。</b>v2 引擎目前只行美股同日股 - 實測港股喺 0.25% 實際成本下
+    v2 年化 <b>+11.0%</b>、等權持有 <b>+15.4%</b>，落後
+    <b>4.4 個百分點/年</b>；成本收到零（v2 +12.9%）都仲係落後
+    <b>2.5 點</b>，所以 <code>INCLUDE_HK=False</code>。
+    <a href="/hk200/">/hk200/</a> 只列價格行為分析，冇行動計劃，亦唔應該當成 v2 訊號用。
+  </p>
+
 
   <h2>常見問題</h2>
     <h3>Leeks Terminal 嘅信號係點計出嚟嘅？</h3>

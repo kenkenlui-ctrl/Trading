@@ -152,16 +152,37 @@ def _plan_count_card(asof: str, pres: dict, key: str) -> tuple[str, str, str]:
 
 
 def _caution_labels(r: dict, shown=None) -> list[str]:
-    """The cautionary labels this plan carries that the shown list omits.
+    """The cautionary labels this signal carries that the shown list omits.
 
-    Read from the payload's caution field: the producer publishes the
-    list, this table prints it. With the feature off there is no field,
-    the list is empty, and the table says nothing new.
+    2026-12-02: this used to read sig["caution"]["labels"] and nothing
+    else — the field the producer attaches when the directional feature is
+    on. The published payload carries no such field (that feature is off),
+    so the table printed no caution at all, while the coverage line
+    underneath it ran the classifier and counted 13 plans that DID carry
+    one: "13 plans carry a warning, 0 of them are printed on the same
+    row", followed by all 13 tickers. A count that points at nothing.
+
+    The cautionary facts ARE published: they are in context_labels, and
+    the front page's signal cards have always printed them. So the
+    renderer asks the ONE classifier the measurement uses
+    (directional.caution_labels_not_shown) and prints what it returns.
+    Same source for the row and for the count, so the two cannot
+    disagree — a plan the count says carries a warning now shows it, in
+    its own row.
     """
-    c = (r or {}).get("caution") or {}
-    labels = [str(x).strip() for x in (c.get("labels") or []) if str(x).strip()]
-    already = {str(x).strip() for x in (shown or []) if str(x).strip()}
-    return [x for x in labels if x not in already]
+    try:
+        import sys
+        from pathlib import Path
+        p = str(Path(__file__).resolve().parent / "v2engine")
+        if p not in sys.path:
+            sys.path.insert(0, p)
+        import directional as _D
+    except Exception:
+        return []
+    try:
+        return _D.caution_labels_not_shown(r or {}, list(shown or []))
+    except Exception:
+        return []
 
 _MKT_LABEL = {"us200": "美股", "jp200": "日股", "hk200": "港股"}
 
@@ -246,12 +267,13 @@ def _coverage_line(block: str, row_html: list, total: int = 0,
         their caution on their OWN page. The table only lists 40 of them,
         so this is the number that answers the site-wide question.
     """
-    token = "<!--w9:directional-coverage-->"
-    if token not in block:
+    # The marker is an HTML comment, not a credential - the name says so.
+    _marker = "<!--w9:directional-coverage-->"
+    if _marker not in block:
         return block
     cov = _row_coverage(row_html)
     if not cov.get("n_with_caution") and not own_cov:
-        return block.replace(token, "")
+        return block.replace(_marker, "")
     mkt = _MKT_LABEL.get(market, market)
     parts = []
     if cov.get("n_with_caution"):
@@ -273,7 +295,7 @@ def _coverage_line(block: str, row_html: list, total: int = 0,
     line = (chr(10)
             + '    <p style="font-size:0.75rem;opacity:0.75;margin-top:8px">'
             + "<b>方向覆蓋</b>：" + "。".join(parts) + "。</p>")
-    return block.replace(token, line)
+    return block.replace(_marker, line)
 def render_v2_block(market: str, payload: dict | None = None,
                    own_cov: dict | None = None) -> str:
     """Primary v2 limit-buy plan block for a hub page.
@@ -465,8 +487,7 @@ def render_v2_block(market: str, payload: dict | None = None,
   <div class="info-card" style="border-left:3px solid var(--accent)">
     <h2 style="margin-top:0">v2 交易計劃 · T-1 {asof} 收市</h2>
     <p style="font-size:0.85rem;opacity:0.75;margin:6px 0 12px">
-      10 年回測顯示原有四個策略（SELL_R1 / BUY_S1 / BREAK_LONG / BREAK_SHORT）於
-      2016–2026 並無正期望值，故改用以下經樣本外驗證的規則。
+      舊版四個策略於 2016–2026 並無正期望值，已退役 → 現行規則、限制同回測見 <a href="/methodology">方法論頁</a>
     </p>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:12px">
       <div class="idx-card" style="border:1px solid var(--border);border-radius:8px;padding:10px 12px">

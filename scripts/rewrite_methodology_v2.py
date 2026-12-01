@@ -1288,6 +1288,76 @@ def _directional_coverage_empty() -> str:
 """
 
 
+def _screen_funnel_block() -> str:
+    """The screening funnel, with the numbers the screener published.
+
+    2026-12-02: the front page used to carry this as a card. The front page
+    is signals-first now (docs/signals-first-restructure-brief.md), so it
+    lives here - one click away, with the same numbers. They are read from
+    the published payload, never typed, so this page and the front page
+    cannot disagree about how many plans there were.
+    """
+    try:
+        payload = json.loads((REPO / "public" / "v2-signals.json")
+                             .read_text(encoding="utf-8"))
+    except Exception:
+        return ""
+    screen = payload.get("screen") or {}
+    if not screen:
+        return ""
+    try:
+        import rule_source as _RS
+    except Exception:
+        return ""
+    asof = ""
+    for sg in payload.get("signals") or []:
+        a = str(sg.get("asof") or "")[:10]
+        if a > asof:
+            asof = a
+    rows = []
+    for k, v in screen.items():
+        reason = _RS.funnel_reason(k)
+        label = _RS.funnel_label(k, "zh")
+        cell = "-" if _RS.funnel_is_note(reason) else v
+        rows.append(f'    <tr><td>{label}</td><td class="mono">{cell}</td></tr>')
+    return f"""  <h2>9. 篩選漏斗：今日嘅訊號係點樣篩出嚟</h2>
+  <p>
+    首頁只留今日訊號，篩選過程喺呢度。{asof} 收市嗰陣，一輪篩選之後剩低
+    <b>{screen.get("ok", "-")}</b> 張計劃；每一個篩選結果嘅數量如下
+    （各個結果嘅定義見 §2 嘅規則表）。
+  </p>
+  <table class="data-table method-prose">
+    <thead>
+      <tr><th>篩選結果</th><th>數量</th></tr>
+    </thead>
+    <tbody>
+{chr(10).join(rows)}
+    </tbody>
+  </table>
+"""
+
+
+def _hk_exclusion_block() -> str:
+    """Why HK is not in v2 - the paragraph the front page used to carry.
+
+    The numbers come from perf_figures, the same source the front page
+    read, so the two pages cannot disagree about HK.
+    """
+    try:
+        f = perf_figures.fmt(perf_figures.load(), "zh")
+    except Exception:
+        return ""
+    return f"""  <h2>10. 港股點解未納入 v2</h2>
+  <p>
+    <b>港股未納入 v2。</b>v2 引擎目前只行美股同日股 - 實測港股喺 0.25% 實際成本下
+    v2 年化 <b>{f["HK_V2"]}</b>、等權持有 <b>{f["HK_EW"]}</b>，落後
+    <b>{f["HK_GAP"]} 個百分點/年</b>；成本收到零（v2 {f["HK_V2_FREE"]}）都仲係落後
+    <b>{f["HK_GAP_FREE"]} 點</b>，所以 <code>INCLUDE_HK=False</code>。
+    <a href="/hk200/">/hk200/</a> 只列價格行為分析，冇行動計劃，亦唔應該當成 v2 訊號用。
+  </p>
+"""
+
+
 def build_body() -> str:
     rows_fix = [
         ("SELL_R1（升到 R1 沽空至 box 中位）",
@@ -2078,6 +2148,10 @@ def build_body() -> str:
     <li>大市過濾用指數／ETF 自身收市價對其 200 天線</li>
     <li>取數失敗時唔會當作「大市向下」發訊號 —— 會用最後一次有效讀數並標明係快取值</li>
   </ul>
+
+{_screen_funnel_block()}
+
+{_hk_exclusion_block()}
 
   <h2>常見問題</h2>
 {faq_html}
