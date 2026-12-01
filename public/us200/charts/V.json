@@ -3,20 +3,20 @@
   "ticker_user": "V",
   "name": "Visa Inc.",
   "data_source": "yfinance",
-  "data_range": "2026-02-13 → 2026-11-30 (200 daily bars)",
+  "data_range": "2026-02-17 → 2026-12-01 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-30",
-    "O": 431.0,
-    "H": 430.91,
-    "L": 425.81,
-    "C": 428.75,
-    "prev_close": 429.56,
-    "chg_pct": -0.19
+    "date": "2026-12-01",
+    "O": 429.24,
+    "H": 429.61,
+    "L": 424.33,
+    "C": 424.97,
+    "prev_close": 428.75,
+    "chg_pct": -0.88
   },
   "phase": "range",
-  "adx": 27.66,
-  "plus_di": 31.81,
-  "minus_di": 17.97,
+  "adx": 27.44,
+  "plus_di": 30.42,
+  "minus_di": 18.39,
   "regime": "trend",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 442.23 (2026-11-05), trough 400.74 (2026-11-19), box top 432.01 (2026-11-27)",
@@ -32,16 +32,16 @@
     "top": 432.01,
     "top_date": "2026-11-27",
     "bottom": 400.74,
-    "period": "2026-11-19 to 2026-11-30"
+    "period": "2026-11-19 to 2026-12-01"
   },
-  "drop_from_peak_pct": 3.0,
-  "recovery_from_crash_pct": 7.0,
+  "drop_from_peak_pct": 3.9,
+  "recovery_from_crash_pct": 6.0,
   "supports": [
     {
       "level": 416.0,
       "label": "S1 KEY",
-      "touches": 8,
-      "evidence": "tested 8x in base period; 3.0% below current"
+      "touches": 6,
+      "evidence": "tested 6x in base period; 2.1% below current"
     },
     {
       "level": 412.0,
@@ -50,37 +50,42 @@
       "evidence": "mid-base support, tested 8x"
     },
     {
-      "level": 404.0,
+      "level": 408.0,
       "label": "S3 bottom",
-      "touches": 10,
+      "touches": 6,
       "evidence": "structural bottom, near crash low 400.74"
     }
   ],
   "resistances": [
     {
-      "level": 430.91,
+      "level": 429.61,
       "label": "R1 today high",
-      "evidence": "today's high 430.91"
+      "evidence": "today's high 429.6099853515625"
+    },
+    {
+      "level": 432.01,
+      "label": "R3 Nov high",
+      "evidence": "box top 432.01, base period high"
     }
   ],
   "position": {
-    "current": 428.75,
-    "in_box_pct": 92.0,
+    "current": 424.97,
+    "in_box_pct": 70.7,
     "nearest_support": "S1 KEY (416.0)",
-    "nearest_resistance": "R1 today high (430.91)"
+    "nearest_resistance": "R1 today high (429.61)"
   },
   "kline_today": {
     "type": "bearish_pullback",
     "touched_R1": true,
     "touched_S1": false,
-    "close_position": "upper_half",
-    "O": 431.0,
-    "H": 430.91,
-    "L": 425.81,
-    "C": 428.75,
-    "body_pct": 44.1,
-    "upper_wick_pct": -1.8,
-    "lower_wick_pct": 57.6
+    "close_position": "lower_half",
+    "O": 429.24,
+    "H": 429.61,
+    "L": 424.33,
+    "C": 424.97,
+    "body_pct": 80.9,
+    "upper_wick_pct": 7.0,
+    "lower_wick_pct": 12.1
   },
   "bias": {
     "short": {
@@ -92,26 +97,30 @@
       "reason": "no clear direction"
     },
     "long": {
-      "bias": "near_peak",
-      "reason": "near all-time peak"
+      "bias": "below_peak_recovery",
+      "reason": "still well below all-time peak"
     }
   },
   "scenarios": [
     {
       "if": "hold 416.0 (KEY support)",
-      "then": "still range; watch 430.91 for next test"
+      "then": "still range; watch 429.61 for next test"
     },
     {
       "if": "break 416.0 on close",
-      "then": "target 412.0 → 404.0 (short-term bearish)"
+      "then": "target 412.0 → 408.0 (short-term bearish)"
     },
     {
-      "if": "break 404.0 (crash low)",
+      "if": "break 408.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 430.91 on close",
-      "then": "short-term bullish; next test next R"
+      "if": "reclaim 429.61 on close",
+      "then": "short-term bullish; next test 432.01"
+    },
+    {
+      "if": "break 432.01 (box top)",
+      "then": "leave consolidation; mid-term recovery, watch next R"
     }
   ],
   "common_misjudgments": [
@@ -145,53 +154,53 @@
     "r1": 442.23,
     "s1": 400.74,
     "s2": 356.75,
-    "r2": 417.0,
+    "r2": 426.78,
     "r3": 385.57,
     "s3": 317.96,
     "s4": 293.89,
-    "current_position_pct": 67.5,
-    "notes": "WAIT_RANGE: in box (401-442), pos 68%, no clear setup"
+    "current_position_pct": 58.4,
+    "notes": "WAIT_RANGE: in box (401-442), pos 58%, no clear setup"
   },
   "patterns": [
     {
       "name": "利淡反擊線",
       "bias": "bearish",
-      "date": "2026-11-17",
-      "low": 416.41,
-      "high": 425.19,
-      "i": 191
+      "date": "2026-12-01",
+      "low": 424.3299865722656,
+      "high": 429.6099853515625,
+      "i": 199
+    },
+    {
+      "name": "利淡吞噬",
+      "bias": "bearish",
+      "date": "2026-11-16",
+      "low": 425.20001220703125,
+      "high": 430.989990234375,
+      "i": 189
     },
     {
       "name": "烏雲蓋頂",
       "bias": "bearish",
       "date": "2026-11-05",
-      "low": 421.93,
-      "high": 442.23,
-      "i": 183
+      "low": 421.92999267578125,
+      "high": 442.2300109863281,
+      "i": 182
     },
     {
       "name": "利好反擊線",
       "bias": "bullish",
       "date": "2026-10-02",
       "low": 356.75,
-      "high": 361.38,
-      "i": 159
+      "high": 361.3800048828125,
+      "i": 158
     },
     {
       "name": "早晨之星",
       "bias": "bullish",
       "date": "2026-09-25",
-      "low": 363.79,
-      "high": 368.33,
-      "i": 154
-    },
-    {
-      "name": "利淡吞噬",
-      "bias": "bearish",
-      "date": "2026-09-03",
-      "low": 376.86,
-      "high": 382.21,
-      "i": 139
+      "low": 363.7900085449219,
+      "high": 368.3299865722656,
+      "i": 153
     }
   ]
 }

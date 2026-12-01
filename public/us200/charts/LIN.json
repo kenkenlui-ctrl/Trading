@@ -3,20 +3,20 @@
   "ticker_user": "LIN",
   "name": "Linde plc",
   "data_source": "yfinance",
-  "data_range": "2026-02-13 → 2026-11-30 (200 daily bars)",
+  "data_range": "2026-02-17 → 2026-12-01 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-30",
-    "O": 532.65,
-    "H": 533.94,
-    "L": 527.93,
-    "C": 530.34,
-    "prev_close": 532.61,
-    "chg_pct": -0.43
+    "date": "2026-12-01",
+    "O": 528.64,
+    "H": 530.17,
+    "L": 519.61,
+    "C": 523.75,
+    "prev_close": 530.34,
+    "chg_pct": -1.24
   },
   "phase": "base_building",
-  "adx": 22.82,
-  "plus_di": 25.66,
-  "minus_di": 16.35,
+  "adx": 21.57,
+  "plus_di": 23.62,
+  "minus_di": 21.23,
   "regime": "dead",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 548.2 (2026-07-07), trough 454.19 (2026-09-18), box top 533.94 (2026-11-30)",
@@ -32,28 +32,28 @@
     "top": 533.94,
     "top_date": "2026-11-30",
     "bottom": 454.19,
-    "period": "2026-09-18 to 2026-11-30"
+    "period": "2026-09-18 to 2026-12-01"
   },
-  "drop_from_peak_pct": 3.3,
-  "recovery_from_crash_pct": 16.8,
+  "drop_from_peak_pct": 4.5,
+  "recovery_from_crash_pct": 15.3,
   "supports": [
     {
-      "level": 516.0,
-      "label": "S1 KEY",
-      "touches": 8,
-      "evidence": "tested 8x in base period; 2.7% below current"
-    },
-    {
       "level": 512.0,
-      "label": "S2",
+      "label": "S1 KEY",
       "touches": 12,
-      "evidence": "mid-base support, tested 12x"
+      "evidence": "tested 12x in base period; 2.2% below current"
     },
     {
       "level": 508.0,
-      "label": "S3",
+      "label": "S2",
       "touches": 10,
       "evidence": "mid-base support, tested 10x"
+    },
+    {
+      "level": 504.0,
+      "label": "S3",
+      "touches": 6,
+      "evidence": "mid-base support, tested 6x"
     },
     {
       "level": 454.19,
@@ -64,29 +64,34 @@
   ],
   "resistances": [
     {
-      "level": 533.94,
+      "level": 530.17,
       "label": "R1 today high",
-      "evidence": "today's high 533.94"
+      "evidence": "today's high 530.1699829101562"
+    },
+    {
+      "level": 533.94,
+      "label": "R3 Nov high",
+      "evidence": "box top 533.94, base period high"
     }
   ],
   "position": {
-    "current": 530.34,
-    "in_box_pct": 95.5,
-    "nearest_support": "S1 KEY (516.0)",
-    "nearest_resistance": "R1 today high (533.94)"
+    "current": 523.75,
+    "in_box_pct": 87.2,
+    "nearest_support": "S1 KEY (512.0)",
+    "nearest_resistance": "R1 today high (530.17)"
   },
   "kline_today": {
     "type": "bearish_pullback",
     "touched_R1": true,
     "touched_S1": false,
     "close_position": "lower_half",
-    "O": 532.65,
-    "H": 533.94,
-    "L": 527.93,
-    "C": 530.34,
-    "body_pct": 38.5,
-    "upper_wick_pct": 21.5,
-    "lower_wick_pct": 40.0
+    "O": 528.64,
+    "H": 530.17,
+    "L": 519.61,
+    "C": 523.75,
+    "body_pct": 46.3,
+    "upper_wick_pct": 14.5,
+    "lower_wick_pct": 39.2
   },
   "bias": {
     "short": {
@@ -98,26 +103,30 @@
       "reason": "consolidating after big move"
     },
     "long": {
-      "bias": "near_peak",
-      "reason": "near all-time peak"
+      "bias": "below_peak_recovery",
+      "reason": "still well below all-time peak"
     }
   },
   "scenarios": [
     {
-      "if": "hold 516.0 (KEY support)",
-      "then": "still range; watch 533.94 for next test"
+      "if": "hold 512.0 (KEY support)",
+      "then": "still range; watch 530.17 for next test"
     },
     {
-      "if": "break 516.0 on close",
-      "then": "target 512.0 → 508.0 (short-term bearish)"
+      "if": "break 512.0 on close",
+      "then": "target 508.0 → 504.0 (short-term bearish)"
     },
     {
       "if": "break 454.19 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 533.94 on close",
-      "then": "short-term bullish; next test next R"
+      "if": "reclaim 530.17 on close",
+      "then": "short-term bullish; next test 533.94"
+    },
+    {
+      "if": "break 533.94 (box top)",
+      "then": "leave consolidation; mid-term recovery, watch next R"
     }
   ],
   "common_misjudgments": [
@@ -139,65 +148,65 @@
     }
   ],
   "action_plan": {
-    "verdict": "SELL",
-    "strategy": "SELL_R1",
-    "trigger_price": 533.94,
-    "target_price": 517.1,
-    "stop_price": 547.82,
-    "risk_pct": 2.6,
-    "reward_pct": 3.15,
-    "rr_ratio": 1.21,
-    "phase_match": true,
+    "verdict": "WAIT",
+    "strategy": "WAIT_RR_TOO_THIN",
+    "trigger_price": null,
+    "target_price": null,
+    "stop_price": null,
+    "risk_pct": 0.0,
+    "reward_pct": 0.0,
+    "rr_ratio": 0.0,
+    "phase_match": false,
     "r1": 533.94,
     "s1": 500.26,
     "s2": 454.19,
-    "r2": 517.7,
+    "r2": 522.93,
     "r3": 548.2,
     "s3": 466.88,
     "s4": 471.14,
-    "current_position_pct": 89.3,
-    "notes": "SELL_R1: in box (500-534), entry at R1 534, target mid 517, stop 548 ｜ 52.2 條規則（SELL plan，resistance 533.94）：① 跌到 533.94、收市守住喺 533.94 上面 → 照 BUY 條 plan 做（入場 533.94，止蝕 547.82，目標 517.10）。② 收市跌穿 533.94 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 533.94 上面』。"
+    "current_position_pct": 69.7,
+    "notes": "WAIT_RR_TOO_THIN: stop 已加闊到 1.5×ATR 但 R:R 唔夠 — 等更好嘅位置先入場。 ｜ 52.2 條規則（SELL plan，resistance 533.94）：① 跌到 533.94、收市守住喺 533.94 上面 → 照 BUY 條 plan 做（入場 533.94，止蝕 548.46，目標 517.10）。② 收市跌穿 533.94 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 533.94 上面』。 ｜ rr_floor: stop 加闊到 1.5×ATR 後 R:R < 1.2，賠率唔夠，降級 WAIT。等價格更近 trigger 或者波動收窄先再睇。"
   },
   "patterns": [
     {
       "name": "黃昏之星",
       "bias": "bearish",
       "date": "2026-11-13",
-      "low": 521.47,
-      "high": 526.94,
-      "i": 189
+      "low": 521.469970703125,
+      "high": 526.9400024414062,
+      "i": 188
     },
     {
       "name": "烏雲蓋頂",
       "bias": "bearish",
       "date": "2026-11-05",
-      "low": 517.17,
-      "high": 533.39,
-      "i": 183
+      "low": 517.1699829101562,
+      "high": 533.3900146484375,
+      "i": 182
     },
     {
       "name": "利淡反擊線",
       "bias": "bearish",
       "date": "2026-10-15",
-      "low": 492.88,
-      "high": 499.2,
-      "i": 168
+      "low": 492.8800048828125,
+      "high": 499.20001220703125,
+      "i": 167
     },
     {
       "name": "刺穿線",
       "bias": "bullish",
       "date": "2026-09-25",
       "low": 465.75,
-      "high": 470.44,
-      "i": 154
+      "high": 470.44000244140625,
+      "i": 153
     },
     {
       "name": "利好反擊線",
       "bias": "bullish",
       "date": "2026-08-10",
-      "low": 487.02,
-      "high": 492.58,
-      "i": 121
+      "low": 487.0199890136719,
+      "high": 492.5799865722656,
+      "i": 120
     }
   ]
 }

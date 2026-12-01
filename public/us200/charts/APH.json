@@ -3,20 +3,20 @@
   "ticker_user": "APH",
   "name": "Amphenol Corporation",
   "data_source": "yfinance",
-  "data_range": "2026-02-13 → 2026-11-30 (200 daily bars)",
+  "data_range": "2026-02-17 → 2026-12-01 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-30",
-    "O": 76.77,
-    "H": 79.57,
-    "L": 76.21,
-    "C": 79.28,
-    "prev_close": 75.14,
-    "chg_pct": 5.51
+    "date": "2026-12-01",
+    "O": 80.94,
+    "H": 84.91,
+    "L": 80.2,
+    "C": 83.81,
+    "prev_close": 79.28,
+    "chg_pct": 5.71
   },
   "phase": "range",
-  "adx": 13.44,
-  "plus_di": 28.57,
-  "minus_di": 29.49,
+  "adx": 13.37,
+  "plus_di": 34.51,
+  "minus_di": 26.85,
   "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 89.93 (2026-10-06), trough 67.8 (2026-11-25), box top 85.66 (2026-11-03)",
@@ -32,20 +32,26 @@
     "top": 85.66,
     "top_date": "2026-11-03",
     "bottom": 67.8,
-    "period": "2026-11-25 to 2026-11-30"
+    "period": "2026-11-25 to 2026-12-01"
   },
-  "drop_from_peak_pct": 11.8,
-  "recovery_from_crash_pct": 16.9,
+  "drop_from_peak_pct": 6.8,
+  "recovery_from_crash_pct": 23.6,
   "supports": [
     {
-      "level": 76.0,
+      "level": 80.0,
       "label": "S1 KEY",
-      "touches": 28,
-      "evidence": "tested 28x in base period; 4.1% below current"
+      "touches": 27,
+      "evidence": "tested 27x in base period; 4.5% below current"
+    },
+    {
+      "level": 76.0,
+      "label": "S2",
+      "touches": 30,
+      "evidence": "mid-base support, tested 30x"
     },
     {
       "level": 72.0,
-      "label": "S2",
+      "label": "S3",
       "touches": 14,
       "evidence": "mid-base support, tested 14x"
     },
@@ -58,9 +64,9 @@
   ],
   "resistances": [
     {
-      "level": 79.57,
+      "level": 84.91,
       "label": "R1 today high",
-      "evidence": "today's high 79.57"
+      "evidence": "today's high 84.90519714355469"
     },
     {
       "level": 85.66,
@@ -69,23 +75,23 @@
     }
   ],
   "position": {
-    "current": 79.28,
-    "in_box_pct": 64.3,
-    "nearest_support": "S1 KEY (76.0)",
-    "nearest_resistance": "R1 today high (79.57)"
+    "current": 83.81,
+    "in_box_pct": 89.6,
+    "nearest_support": "S1 KEY (80.0)",
+    "nearest_resistance": "R1 today high (84.91)"
   },
   "kline_today": {
     "type": "bullish_reclaim",
     "touched_R1": true,
     "touched_S1": false,
     "close_position": "upper_half",
-    "O": 76.77,
-    "H": 79.57,
-    "L": 76.21,
-    "C": 79.28,
-    "body_pct": 74.7,
-    "upper_wick_pct": 8.6,
-    "lower_wick_pct": 16.7
+    "O": 80.94,
+    "H": 84.91,
+    "L": 80.2,
+    "C": 83.81,
+    "body_pct": 61.0,
+    "upper_wick_pct": 23.3,
+    "lower_wick_pct": 15.7
   },
   "bias": {
     "short": {
@@ -103,19 +109,19 @@
   },
   "scenarios": [
     {
-      "if": "hold 76.0 (KEY support)",
-      "then": "still range; watch 79.57 for next test"
+      "if": "hold 80.0 (KEY support)",
+      "then": "still range; watch 84.91 for next test"
     },
     {
-      "if": "break 76.0 on close",
-      "then": "target 72.0 → 67.8 (short-term bearish)"
+      "if": "break 80.0 on close",
+      "then": "target 76.0 → 72.0 (short-term bearish)"
     },
     {
       "if": "break 67.8 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 79.57 on close",
+      "if": "reclaim 84.91 on close",
       "then": "short-term bullish; next test 85.66"
     },
     {
@@ -142,14 +148,14 @@
     }
   ],
   "action_plan": {
-    "verdict": "WAIT",
-    "strategy": "WAIT_RANGE",
-    "trigger_price": null,
-    "target_price": null,
-    "stop_price": null,
-    "risk_pct": 0.0,
-    "reward_pct": 0.0,
-    "rr_ratio": 0.0,
+    "verdict": "SELL",
+    "strategy": "SELL_R1",
+    "trigger_price": 85.66,
+    "target_price": 76.73,
+    "stop_price": 92.69,
+    "risk_pct": 8.21,
+    "reward_pct": 10.42,
+    "rr_ratio": 1.27,
     "phase_match": true,
     "r1": 85.66,
     "s1": 67.8,
@@ -158,33 +164,33 @@
     "r3": 89.26,
     "s3": 69.83,
     "s4": 59.01,
-    "current_position_pct": 64.3,
-    "notes": "WAIT_RANGE: in box (68-86), pos 64%, no clear setup"
+    "current_position_pct": 89.6,
+    "notes": "SELL_R1: in box (68-86), entry at R1 86, target mid 77, stop 93 ｜ 52.2 條規則（SELL plan，resistance 85.66）：① 跌到 85.66、收市守住喺 85.66 上面 → 照 BUY 條 plan 做（入場 85.66，止蝕 92.69，目標 76.73）。② 收市跌穿 85.66 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 85.66 上面』。"
   },
   "patterns": [
     {
       "name": "烏雲蓋頂",
       "bias": "bearish",
       "date": "2026-10-12",
-      "low": 85.67,
-      "high": 87.08,
-      "i": 165
+      "low": 85.66999816894531,
+      "high": 87.08000183105469,
+      "i": 164
     },
     {
       "name": "上升三法",
       "bias": "bullish",
       "date": "2026-09-18",
-      "low": 77.4,
-      "high": 79.3,
-      "i": 149
+      "low": 77.4000015258789,
+      "high": 79.30000305175781,
+      "i": 148
     },
     {
       "name": "早晨之星",
       "bias": "bullish",
       "date": "2026-09-02",
-      "low": 77.705,
-      "high": 81.16,
-      "i": 138
+      "low": 77.70500183105469,
+      "high": 81.16000366210938,
+      "i": 137
     }
   ]
 }

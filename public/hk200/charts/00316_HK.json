@@ -3,20 +3,20 @@
   "ticker_user": "00316.HK",
   "name": "OOIL",
   "data_source": "yfinance+futu",
-  "data_range": "2026-02-06 → 2026-11-30 (200 daily bars)",
+  "data_range": "2026-02-09 → 2026-12-01 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-30",
-    "O": 153.4,
-    "H": 153.9,
-    "L": 150.6,
-    "C": 152.9,
-    "prev_close": 152.0,
-    "chg_pct": 0.59
+    "date": "2026-12-01",
+    "O": 152.0,
+    "H": 155.0,
+    "L": 151.8,
+    "C": 155.0,
+    "prev_close": 152.9,
+    "chg_pct": 1.37
   },
   "phase": "downtrend_active",
-  "adx": 10.3,
-  "plus_di": 21.58,
-  "minus_di": 20.02,
+  "adx": 10.14,
+  "plus_di": 22.28,
+  "minus_di": 18.93,
   "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 178.9 (2026-08-25), trough 141.6 (2026-09-25), box top 168.4 (2026-10-14)",
@@ -32,29 +32,35 @@
     "top": 168.4,
     "top_date": "2026-10-14",
     "bottom": 141.6,
-    "period": "2026-09-25 to 2026-11-30"
+    "period": "2026-09-25 to 2026-12-01"
   },
-  "drop_from_peak_pct": 14.5,
-  "recovery_from_crash_pct": 8.0,
+  "drop_from_peak_pct": 13.4,
+  "recovery_from_crash_pct": 9.5,
   "supports": [
     {
-      "level": 148.0,
+      "level": 152.0,
       "label": "S1 KEY",
+      "touches": 10,
+      "evidence": "tested 10x in base period; 1.9% below current"
+    },
+    {
+      "level": 148.0,
+      "label": "S2",
       "touches": 27,
-      "evidence": "tested 27x in base period; 3.2% below current"
+      "evidence": "mid-base support, tested 27x"
     },
     {
       "level": 144.0,
-      "label": "S2 bottom",
+      "label": "S3 bottom",
       "touches": 11,
       "evidence": "structural bottom, near crash low 141.6"
     }
   ],
   "resistances": [
     {
-      "level": 153.9,
+      "level": 155.0,
       "label": "R1 today high",
-      "evidence": "today's high 153.9"
+      "evidence": "today's high 155.0"
     },
     {
       "level": 160.0,
@@ -68,28 +74,28 @@
     }
   ],
   "position": {
-    "current": 152.9,
-    "in_box_pct": 36.5,
-    "nearest_support": "S1 KEY (148.0)",
-    "nearest_resistance": "R1 today high (153.9)"
+    "current": 155.0,
+    "in_box_pct": 45.1,
+    "nearest_support": "S1 KEY (152.0)",
+    "nearest_resistance": "R2 (160.0)"
   },
   "kline_today": {
-    "type": "bearish_pullback",
+    "type": "neutral",
     "touched_R1": true,
-    "touched_S1": false,
+    "touched_S1": true,
     "close_position": "upper_half",
-    "O": 153.4,
-    "H": 153.9,
-    "L": 150.6,
-    "C": 152.9,
-    "body_pct": 15.2,
-    "upper_wick_pct": 15.2,
-    "lower_wick_pct": 69.7
+    "O": 152.0,
+    "H": 155.0,
+    "L": 151.8,
+    "C": 155.0,
+    "body_pct": 93.8,
+    "upper_wick_pct": 0.0,
+    "lower_wick_pct": 6.2
   },
   "bias": {
     "short": {
-      "bias": "bearish_cautious",
-      "reason": "rejection at R1 + near support (36% of box)"
+      "bias": "neutral",
+      "reason": "mid-box, no clear signal"
     },
     "mid": {
       "bias": "bearish_continuation",
@@ -102,19 +108,19 @@
   },
   "scenarios": [
     {
-      "if": "hold 148.0 (KEY support)",
-      "then": "still range; watch 153.9 for next test"
+      "if": "hold 152.0 (KEY support)",
+      "then": "still range; watch 155.0 for next test"
     },
     {
-      "if": "break 148.0 on close",
-      "then": "target 144.0 → lower (short-term bearish)"
+      "if": "break 152.0 on close",
+      "then": "target 148.0 → 144.0 (short-term bearish)"
     },
     {
       "if": "break 144.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 153.9 on close",
+      "if": "reclaim 155.0 on close",
       "then": "short-term bullish; next test 160.0"
     },
     {
@@ -141,24 +147,24 @@
     }
   ],
   "action_plan": {
-    "verdict": "WAIT",
-    "strategy": "WAIT_RANGE",
-    "trigger_price": null,
-    "target_price": null,
-    "stop_price": null,
-    "risk_pct": 0.0,
-    "reward_pct": 0.0,
-    "rr_ratio": 0.0,
-    "phase_match": false,
+    "verdict": "SELL",
+    "strategy": "SELL_R1",
+    "trigger_price": 162.1,
+    "target_price": 153.15,
+    "stop_price": 167.59,
+    "risk_pct": 3.39,
+    "reward_pct": 5.52,
+    "rr_ratio": 1.63,
+    "phase_match": true,
     "r1": 162.1,
     "s1": 144.2,
     "s2": 141.6,
     "r2": 168.4,
     "r3": 178.9,
     "s3": 117.9,
-    "s4": 130.0,
-    "current_position_pct": 48.6,
-    "notes": "WAIT_RANGE: in box (144-162), pos 49%, no clear setup"
+    "s4": 128.4,
+    "current_position_pct": 60.3,
+    "notes": "SELL_R1: in box (144-162), entry at R1 162, target mid 153, stop 168 ｜ 52.2 條規則（SELL plan，resistance 162.10）：① 跌到 162.10、收市守住喺 162.10 上面 → 照 BUY 條 plan 做（入場 162.10，止蝕 167.59，目標 153.15）。② 收市跌穿 162.10 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 162.10 上面』。"
   },
   "patterns": [
     {
@@ -167,7 +173,7 @@
       "date": "2026-11-18",
       "low": 148.8,
       "high": 155.4,
-      "i": 191
+      "i": 190
     },
     {
       "name": "烏雲蓋頂",
@@ -175,7 +181,7 @@
       "date": "2026-11-05",
       "low": 155.0,
       "high": 161.5,
-      "i": 182
+      "i": 181
     },
     {
       "name": "早晨之星",
@@ -183,7 +189,7 @@
       "date": "2026-10-08",
       "low": 143.6,
       "high": 148.1,
-      "i": 163
+      "i": 162
     },
     {
       "name": "利好反擊線",
@@ -191,7 +197,7 @@
       "date": "2026-09-08",
       "low": 146.6,
       "high": 153.1,
-      "i": 142
+      "i": 141
     },
     {
       "name": "利淡吞噬",
@@ -199,7 +205,7 @@
       "date": "2026-08-28",
       "low": 153.6,
       "high": 162.0,
-      "i": 135
+      "i": 134
     }
   ]
 }

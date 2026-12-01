@@ -3,20 +3,20 @@
   "ticker_user": "8601.T",
   "name": "Daiwa Securities Group Inc.",
   "data_source": "yfinance+futu",
-  "data_range": "2026-02-03 → 2026-11-30 (200 daily bars)",
+  "data_range": "2026-02-04 → 2026-12-01 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-30",
-    "O": 1745.0,
-    "H": 1767.0,
-    "L": 1733.0,
-    "C": 1762.5,
-    "prev_close": 1713.5,
-    "chg_pct": 2.86
+    "date": "2026-12-01",
+    "O": 1770.0,
+    "H": 1781.0,
+    "L": 1752.5,
+    "C": 1773.5,
+    "prev_close": 1762.5,
+    "chg_pct": 0.62
   },
   "phase": "range",
-  "adx": 19.21,
-  "plus_di": 25.26,
-  "minus_di": 24.96,
+  "adx": 18.19,
+  "plus_di": 26.33,
+  "minus_di": 23.84,
   "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 1898.0 (2026-09-04), trough 1623.0 (2026-11-06), box top 1808.5 (2026-11-16)",
@@ -32,23 +32,29 @@
     "top": 1808.5,
     "top_date": "2026-11-16",
     "bottom": 1623.0,
-    "period": "2026-11-06 to 2026-11-30"
+    "period": "2026-11-06 to 2026-12-01"
   },
-  "drop_from_peak_pct": 7.1,
-  "recovery_from_crash_pct": 8.6,
+  "drop_from_peak_pct": 6.6,
+  "recovery_from_crash_pct": 9.3,
   "supports": [
     {
+      "level": 1736.0,
+      "label": "S1 KEY",
+      "touches": 3,
+      "evidence": "tested 3x in base period; 2.1% below current"
+    },
+    {
       "level": 1688.0,
-      "label": "S1 bottom",
+      "label": "S2 bottom",
       "touches": 3,
       "evidence": "structural bottom, near crash low 1623.0"
     }
   ],
   "resistances": [
     {
-      "level": 1767.0,
+      "level": 1781.0,
       "label": "R1 today high",
-      "evidence": "today's high 1767.0"
+      "evidence": "today's high 1781.0"
     },
     {
       "level": 1808.5,
@@ -57,23 +63,23 @@
     }
   ],
   "position": {
-    "current": 1762.5,
-    "in_box_pct": 61.8,
-    "nearest_support": "S1 bottom (1688.0)",
-    "nearest_resistance": "R1 today high (1767.0)"
+    "current": 1773.5,
+    "in_box_pct": 71.0,
+    "nearest_support": "S1 KEY (1736.0)",
+    "nearest_resistance": "R1 today high (1781.0)"
   },
   "kline_today": {
-    "type": "neutral",
+    "type": "bullish_hold",
     "touched_R1": true,
     "touched_S1": false,
     "close_position": "upper_half",
-    "O": 1745.0,
-    "H": 1767.0,
-    "L": 1733.0,
-    "C": 1762.5,
-    "body_pct": 51.5,
-    "upper_wick_pct": 13.2,
-    "lower_wick_pct": 35.3
+    "O": 1770.0,
+    "H": 1781.0,
+    "L": 1752.5,
+    "C": 1773.5,
+    "body_pct": 12.3,
+    "upper_wick_pct": 26.3,
+    "lower_wick_pct": 61.4
   },
   "bias": {
     "short": {
@@ -91,19 +97,19 @@
   },
   "scenarios": [
     {
-      "if": "hold 1688.0 (KEY support)",
-      "then": "still range; watch 1767.0 for next test"
+      "if": "hold 1736.0 (KEY support)",
+      "then": "still range; watch 1781.0 for next test"
     },
     {
-      "if": "break 1688.0 on close",
-      "then": "target next S → lower (short-term bearish)"
+      "if": "break 1736.0 on close",
+      "then": "target 1688.0 → lower (short-term bearish)"
     },
     {
       "if": "break 1688.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 1767.0 on close",
+      "if": "reclaim 1781.0 on close",
       "then": "short-term bullish; next test 1808.5"
     },
     {
@@ -134,10 +140,10 @@
     "strategy": "SELL_R1",
     "trigger_price": 1808.5,
     "target_price": 1715.75,
-    "stop_price": 1873.31,
-    "risk_pct": 3.58,
+    "stop_price": 1869.14,
+    "risk_pct": 3.35,
     "reward_pct": 5.13,
-    "rr_ratio": 1.43,
+    "rr_ratio": 1.53,
     "phase_match": true,
     "r1": 1808.5,
     "s1": 1623.0,
@@ -146,8 +152,8 @@
     "r3": 1886.5,
     "s3": 1516.5,
     "s4": 1400.5,
-    "current_position_pct": 75.2,
-    "notes": "SELL_R1: in box (1623-1808), entry at R1 1808, target mid 1716, stop 1873 ｜ 52.2 條規則（SELL plan，resistance 1808.50）：① 跌到 1808.50、收市守住喺 1808.50 上面 → 照 BUY 條 plan 做（入場 1808.50，止蝕 1873.31，目標 1715.75）。② 收市跌穿 1808.50 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 1808.50 上面』。"
+    "current_position_pct": 81.1,
+    "notes": "SELL_R1: in box (1623-1808), entry at R1 1808, target mid 1716, stop 1869 ｜ 52.2 條規則（SELL plan，resistance 1808.50）：① 跌到 1808.50、收市守住喺 1808.50 上面 → 照 BUY 條 plan 做（入場 1808.50，止蝕 1869.14，目標 1715.75）。② 收市跌穿 1808.50 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 1808.50 上面』。"
   },
   "patterns": [
     {
@@ -156,7 +162,7 @@
       "date": "2026-11-18",
       "low": 1739.0,
       "high": 1764.0,
-      "i": 192
+      "i": 191
     },
     {
       "name": "刺穿線",
@@ -164,7 +170,7 @@
       "date": "2026-11-05",
       "low": 1734.0,
       "high": 1784.5,
-      "i": 183
+      "i": 182
     },
     {
       "name": "利好身懷六甲",
@@ -172,7 +178,7 @@
       "date": "2026-10-23",
       "low": 1658.0,
       "high": 1718.5,
-      "i": 175
+      "i": 174
     },
     {
       "name": "利好反擊線",
@@ -180,7 +186,7 @@
       "date": "2026-10-06",
       "low": 1761.0,
       "high": 1783.5,
-      "i": 163
+      "i": 162
     },
     {
       "name": "烏雲蓋頂",
@@ -188,23 +194,23 @@
       "date": "2026-09-04",
       "low": 1844.0,
       "high": 1898.0,
-      "i": 144
+      "i": 143
     }
   ],
-  "asof": "2026-11-30",
+  "asof": "2026-12-01",
   "close": 1666.5,
   "chg_pct": -4.553264604810991,
   "kline": {
-    "type": "neutral",
+    "type": "bullish_hold",
     "touched_R1": true,
     "touched_S1": false,
     "close_position": "upper_half",
-    "O": 1745.0,
-    "H": 1767.0,
-    "L": 1733.0,
-    "C": 1762.5,
-    "body_pct": 51.5,
-    "upper_wick_pct": 13.2,
-    "lower_wick_pct": 35.3
+    "O": 1770.0,
+    "H": 1781.0,
+    "L": 1752.5,
+    "C": 1773.5,
+    "body_pct": 12.3,
+    "upper_wick_pct": 26.3,
+    "lower_wick_pct": 61.4
   }
 }

@@ -3,20 +3,20 @@
   "ticker_user": "02318.HK",
   "name": "PING AN",
   "data_source": "yfinance+futu",
-  "data_range": "2026-02-06 → 2026-11-30 (200 daily bars)",
+  "data_range": "2026-02-09 → 2026-12-01 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-30",
-    "O": 52.2,
-    "H": 54.45,
-    "L": 52.2,
-    "C": 53.95,
-    "prev_close": 51.65,
-    "chg_pct": 4.45
+    "date": "2026-12-01",
+    "O": 53.1,
+    "H": 53.6,
+    "L": 53.05,
+    "C": 53.55,
+    "prev_close": 53.95,
+    "chg_pct": -0.74
   },
   "phase": "downtrend_active",
-  "adx": 21.3,
-  "plus_di": 38.3,
-  "minus_di": 17.6,
+  "adx": 22.42,
+  "plus_di": 36.05,
+  "minus_di": 16.57,
   "regime": "dead",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 74.15 (2026-02-10), trough 47.68 (2026-10-29), box top 54.45 (2026-11-30)",
@@ -32,49 +32,54 @@
     "top": 54.45,
     "top_date": "2026-11-30",
     "bottom": 47.68,
-    "period": "2026-10-29 to 2026-11-30"
+    "period": "2026-10-29 to 2026-12-01"
   },
-  "drop_from_peak_pct": 27.2,
-  "recovery_from_crash_pct": 13.2,
+  "drop_from_peak_pct": 27.8,
+  "recovery_from_crash_pct": 12.3,
   "supports": [
     {
       "level": 52.0,
       "label": "S1 KEY",
-      "touches": 30,
-      "evidence": "tested 30x in base period; 3.6% below current"
+      "touches": 24,
+      "evidence": "tested 24x in base period; 2.9% below current"
     },
     {
       "level": 48.0,
       "label": "S2 bottom",
-      "touches": 23,
+      "touches": 22,
       "evidence": "structural bottom, near crash low 47.68"
     }
   ],
   "resistances": [
     {
-      "level": 54.45,
+      "level": 53.6,
       "label": "R1 today high",
-      "evidence": "today's high 54.45"
+      "evidence": "today's high 53.6"
+    },
+    {
+      "level": 54.45,
+      "label": "R3 Nov high",
+      "evidence": "box top 54.45, base period high"
     }
   ],
   "position": {
-    "current": 53.95,
-    "in_box_pct": 92.2,
+    "current": 53.55,
+    "in_box_pct": 86.0,
     "nearest_support": "S1 KEY (52.0)",
-    "nearest_resistance": "R1 today high (54.45)"
+    "nearest_resistance": "R1 today high (53.6)"
   },
   "kline_today": {
     "type": "bullish_reclaim",
     "touched_R1": true,
     "touched_S1": false,
     "close_position": "upper_half",
-    "O": 52.2,
-    "H": 54.45,
-    "L": 52.2,
-    "C": 53.95,
-    "body_pct": 77.8,
-    "upper_wick_pct": 22.2,
-    "lower_wick_pct": 0.0
+    "O": 53.1,
+    "H": 53.6,
+    "L": 53.05,
+    "C": 53.55,
+    "body_pct": 81.8,
+    "upper_wick_pct": 9.1,
+    "lower_wick_pct": 9.1
   },
   "bias": {
     "short": {
@@ -86,14 +91,14 @@
       "reason": "making new lows"
     },
     "long": {
-      "bias": "near_peak",
-      "reason": "near all-time peak"
+      "bias": "below_peak_recovery",
+      "reason": "still well below all-time peak"
     }
   },
   "scenarios": [
     {
       "if": "hold 52.0 (KEY support)",
-      "then": "still range; watch 54.45 for next test"
+      "then": "still range; watch 53.6 for next test"
     },
     {
       "if": "break 52.0 on close",
@@ -104,8 +109,12 @@
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 54.45 on close",
-      "then": "short-term bullish; next test next R"
+      "if": "reclaim 53.6 on close",
+      "then": "short-term bullish; next test 54.45"
+    },
+    {
+      "if": "break 54.45 (box top)",
+      "then": "leave consolidation; mid-term recovery, watch next R"
     }
   ],
   "common_misjudgments": [
@@ -131,20 +140,20 @@
     "strategy": "SELL_R1",
     "trigger_price": 54.45,
     "target_price": 51.69,
-    "stop_price": 56.0,
-    "risk_pct": 2.85,
+    "stop_price": 56.03,
+    "risk_pct": 2.91,
     "reward_pct": 5.08,
-    "rr_ratio": 1.78,
+    "rr_ratio": 1.75,
     "phase_match": true,
     "r1": 54.45,
     "s1": 48.92,
     "s2": 47.68,
-    "r2": 58.2,
+    "r2": 57.6,
     "r3": 59.0,
     "s3": 50.0,
     "s4": 55.6,
-    "current_position_pct": 91.0,
-    "notes": "SELL_R1: in box (49-54), entry at R1 54, target mid 52, stop 56 ｜ 52.2 條規則（SELL plan，resistance 54.45）：① 跌到 54.45、收市守住喺 54.45 上面 → 照 BUY 條 plan 做（入場 54.45，止蝕 56.00，目標 51.69）。② 收市跌穿 54.45 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 54.45 上面』。"
+    "current_position_pct": 83.7,
+    "notes": "SELL_R1: in box (49-54), entry at R1 54, target mid 52, stop 56 ｜ 52.2 條規則（SELL plan，resistance 54.45）：① 跌到 54.45、收市守住喺 54.45 上面 → 照 BUY 條 plan 做（入場 54.45，止蝕 56.03，目標 51.69）。② 收市跌穿 54.45 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 54.45 上面』。"
   },
   "patterns": [
     {
@@ -153,7 +162,7 @@
       "date": "2026-11-24",
       "low": 49.82,
       "high": 50.7,
-      "i": 195
+      "i": 194
     },
     {
       "name": "黃昏之星",
@@ -161,7 +170,7 @@
       "date": "2026-11-10",
       "low": 52.75,
       "high": 53.4,
-      "i": 185
+      "i": 184
     },
     {
       "name": "利好身懷六甲",
@@ -169,7 +178,7 @@
       "date": "2026-10-02",
       "low": 51.45,
       "high": 52.45,
-      "i": 159
+      "i": 158
     },
     {
       "name": "刺穿線",
@@ -177,7 +186,7 @@
       "date": "2026-09-24",
       "low": 53.0,
       "high": 53.45,
-      "i": 154
+      "i": 153
     },
     {
       "name": "刺穿線",
@@ -185,7 +194,7 @@
       "date": "2026-08-19",
       "low": 53.5,
       "high": 54.4,
-      "i": 128
+      "i": 127
     }
   ]
 }

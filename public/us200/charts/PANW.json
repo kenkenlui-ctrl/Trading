@@ -3,20 +3,20 @@
   "ticker_user": "PANW",
   "name": "Palo Alto Networks, Inc.",
   "data_source": "yfinance",
-  "data_range": "2026-02-13 → 2026-11-30 (200 daily bars)",
+  "data_range": "2026-02-17 → 2026-12-01 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-30",
-    "O": 379.0,
-    "H": 411.85,
-    "L": 378.01,
-    "C": 403.96,
-    "prev_close": 366.76,
-    "chg_pct": 10.14
+    "date": "2026-12-01",
+    "O": 394.46,
+    "H": 404.8,
+    "L": 386.45,
+    "C": 397.57,
+    "prev_close": 403.96,
+    "chg_pct": -1.58
   },
   "phase": "range",
-  "adx": 16.49,
-  "plus_di": 34.48,
-  "minus_di": 19.94,
+  "adx": 17.22,
+  "plus_di": 32.45,
+  "minus_di": 18.77,
   "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 432.33 (2026-10-06), trough 301.28 (2026-11-17), box top 411.85 (2026-11-30)",
@@ -32,28 +32,28 @@
     "top": 411.85,
     "top_date": "2026-11-30",
     "bottom": 301.28,
-    "period": "2026-11-17 to 2026-11-30"
+    "period": "2026-11-17 to 2026-12-01"
   },
-  "drop_from_peak_pct": 6.6,
-  "recovery_from_crash_pct": 34.1,
+  "drop_from_peak_pct": 8.0,
+  "recovery_from_crash_pct": 32.0,
   "supports": [
     {
       "level": 388.0,
       "label": "S1 KEY",
-      "touches": 5,
-      "evidence": "tested 5x in base period; 4.0% below current"
+      "touches": 3,
+      "evidence": "tested 3x in base period; 2.4% below current"
     },
     {
       "level": 352.0,
       "label": "S2",
-      "touches": 10,
-      "evidence": "mid-base support, tested 10x"
+      "touches": 7,
+      "evidence": "mid-base support, tested 7x"
     },
     {
       "level": 340.0,
       "label": "S3",
-      "touches": 10,
-      "evidence": "mid-base support, tested 10x"
+      "touches": 6,
+      "evidence": "mid-base support, tested 6x"
     },
     {
       "level": 301.28,
@@ -64,29 +64,34 @@
   ],
   "resistances": [
     {
-      "level": 411.85,
+      "level": 404.8,
       "label": "R1 today high",
-      "evidence": "today's high 411.85"
+      "evidence": "today's high 404.79998779296875"
+    },
+    {
+      "level": 411.85,
+      "label": "R3 Nov high",
+      "evidence": "box top 411.85, base period high"
     }
   ],
   "position": {
-    "current": 403.96,
-    "in_box_pct": 92.9,
+    "current": 397.57,
+    "in_box_pct": 87.1,
     "nearest_support": "S1 KEY (388.0)",
-    "nearest_resistance": "R1 today high (411.85)"
+    "nearest_resistance": "R1 today high (404.8)"
   },
   "kline_today": {
-    "type": "neutral",
+    "type": "bullish_hold",
     "touched_R1": true,
     "touched_S1": true,
     "close_position": "upper_half",
-    "O": 379.0,
-    "H": 411.85,
-    "L": 378.01,
-    "C": 403.96,
-    "body_pct": 73.7,
-    "upper_wick_pct": 23.3,
-    "lower_wick_pct": 2.9
+    "O": 394.46,
+    "H": 404.8,
+    "L": 386.45,
+    "C": 397.57,
+    "body_pct": 16.9,
+    "upper_wick_pct": 39.4,
+    "lower_wick_pct": 43.7
   },
   "bias": {
     "short": {
@@ -98,14 +103,14 @@
       "reason": "no clear direction"
     },
     "long": {
-      "bias": "near_peak",
-      "reason": "near all-time peak"
+      "bias": "below_peak_recovery",
+      "reason": "still well below all-time peak"
     }
   },
   "scenarios": [
     {
       "if": "hold 388.0 (KEY support)",
-      "then": "still range; watch 411.85 for next test"
+      "then": "still range; watch 404.8 for next test"
     },
     {
       "if": "break 388.0 on close",
@@ -116,8 +121,12 @@
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 411.85 on close",
-      "then": "short-term bullish; next test next R"
+      "if": "reclaim 404.8 on close",
+      "then": "short-term bullish; next test 411.85"
+    },
+    {
+      "if": "break 411.85 (box top)",
+      "then": "leave consolidation; mid-term recovery, watch next R"
     }
   ],
   "common_misjudgments": [
@@ -142,62 +151,62 @@
     "verdict": "SELL",
     "strategy": "SELL_R1",
     "trigger_price": 411.85,
-    "target_price": 356.56,
-    "stop_price": 446.07,
-    "risk_pct": 8.31,
+    "target_price": 356.57,
+    "stop_price": 446.92,
+    "risk_pct": 8.51,
     "reward_pct": 13.42,
-    "rr_ratio": 1.62,
+    "rr_ratio": 1.58,
     "phase_match": true,
     "r1": 411.85,
     "s1": 301.28,
     "s2": 325.32,
     "r2": 432.33,
     "r3": 398.88,
-    "s3": 254.43,
+    "s3": 258.1,
     "s4": 139.57,
-    "current_position_pct": 92.9,
-    "notes": "SELL_R1: in box (301-412), entry at R1 412, target mid 357, stop 446 ｜ 52.2 條規則（SELL plan，resistance 411.85）：① 跌到 411.85、收市守住喺 411.85 上面 → 照 BUY 條 plan 做（入場 411.85，止蝕 446.07，目標 356.56）。② 收市跌穿 411.85 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 411.85 上面』。"
+    "current_position_pct": 87.1,
+    "notes": "SELL_R1: in box (301-412), entry at R1 412, target mid 357, stop 447 ｜ 52.2 條規則（SELL plan，resistance 411.85）：① 跌到 411.85、收市守住喺 411.85 上面 → 照 BUY 條 plan 做（入場 411.85，止蝕 446.92，目標 356.57）。② 收市跌穿 411.85 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 411.85 上面』。"
   },
   "patterns": [
     {
       "name": "烏雲蓋頂",
       "bias": "bearish",
       "date": "2026-10-12",
-      "low": 397.71,
-      "high": 421.48,
-      "i": 165
+      "low": 397.7099914550781,
+      "high": 421.4800109863281,
+      "i": 164
     },
     {
       "name": "利淡吞噬",
       "bias": "bearish",
       "date": "2026-09-22",
-      "low": 363.58,
-      "high": 377.91,
-      "i": 151
+      "low": 363.5799865722656,
+      "high": 377.9100036621094,
+      "i": 150
     },
     {
       "name": "刺穿線",
       "bias": "bullish",
       "date": "2026-09-14",
       "low": 340.25,
-      "high": 378.6,
-      "i": 145
+      "high": 378.6000061035156,
+      "i": 144
     },
     {
       "name": "錘頭",
       "bias": "bullish",
       "date": "2026-09-08",
-      "low": 325.32,
-      "high": 339.4,
-      "i": 141
+      "low": 325.32000732421875,
+      "high": 339.3999938964844,
+      "i": 140
     },
     {
       "name": "利好反擊線",
       "bias": "bullish",
       "date": "2026-08-27",
-      "low": 356.66,
-      "high": 387.33,
-      "i": 134
+      "low": 356.6600036621094,
+      "high": 387.3299865722656,
+      "i": 133
     }
   ]
 }

@@ -3,20 +3,20 @@
   "ticker_user": "AAPL",
   "name": "Apple Inc.",
   "data_source": "yfinance",
-  "data_range": "2026-02-13 → 2026-11-30 (200 daily bars)",
+  "data_range": "2026-02-17 → 2026-12-01 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-30",
-    "O": 359.05,
-    "H": 359.44,
-    "L": 352.13,
-    "C": 354.0,
-    "prev_close": 358.54,
-    "chg_pct": -1.27
+    "date": "2026-12-01",
+    "O": 350.93,
+    "H": 351.72,
+    "L": 348.45,
+    "C": 351.19,
+    "prev_close": 354.0,
+    "chg_pct": -0.79
   },
   "phase": "range",
-  "adx": 12.46,
-  "plus_di": 20.68,
-  "minus_di": 20.73,
+  "adx": 12.14,
+  "plus_di": 19.65,
+  "minus_di": 22.99,
   "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 360.83 (2026-11-13), trough 340.56 (2026-11-20), box top 359.5 (2026-11-27)",
@@ -32,22 +32,22 @@
     "top": 359.5,
     "top_date": "2026-11-27",
     "bottom": 340.56,
-    "period": "2026-11-20 to 2026-11-30"
+    "period": "2026-11-20 to 2026-12-01"
   },
-  "drop_from_peak_pct": 1.9,
-  "recovery_from_crash_pct": 3.9,
+  "drop_from_peak_pct": 2.7,
+  "recovery_from_crash_pct": 3.1,
   "supports": [
     {
       "level": 344.0,
       "label": "S1 KEY",
-      "touches": 18,
-      "evidence": "tested 18x in base period; 2.8% below current"
+      "touches": 8,
+      "evidence": "tested 8x in base period; 2.0% below current"
     },
     {
       "level": 340.0,
       "label": "S2",
-      "touches": 20,
-      "evidence": "mid-base support, tested 20x"
+      "touches": 19,
+      "evidence": "mid-base support, tested 19x"
     },
     {
       "level": 336.0,
@@ -58,29 +58,34 @@
   ],
   "resistances": [
     {
-      "level": 359.44,
+      "level": 351.72,
       "label": "R1 today high",
-      "evidence": "today's high 359.44"
+      "evidence": "today's high 351.7200012207031"
+    },
+    {
+      "level": 359.5,
+      "label": "R3 Nov high",
+      "evidence": "box top 359.5, base period high"
     }
   ],
   "position": {
-    "current": 354.0,
-    "in_box_pct": 76.8,
+    "current": 351.19,
+    "in_box_pct": 64.6,
     "nearest_support": "S1 KEY (344.0)",
-    "nearest_resistance": "R1 today high (359.44)"
+    "nearest_resistance": "R1 today high (351.72)"
   },
   "kline_today": {
-    "type": "bearish_pullback",
+    "type": "bullish_hold",
     "touched_R1": true,
     "touched_S1": false,
-    "close_position": "lower_half",
-    "O": 359.05,
-    "H": 359.44,
-    "L": 352.13,
-    "C": 354.0,
-    "body_pct": 69.1,
-    "upper_wick_pct": 5.3,
-    "lower_wick_pct": 25.6
+    "close_position": "upper_half",
+    "O": 350.93,
+    "H": 351.72,
+    "L": 348.45,
+    "C": 351.19,
+    "body_pct": 7.8,
+    "upper_wick_pct": 16.2,
+    "lower_wick_pct": 76.0
   },
   "bias": {
     "short": {
@@ -99,7 +104,7 @@
   "scenarios": [
     {
       "if": "hold 344.0 (KEY support)",
-      "then": "still range; watch 359.44 for next test"
+      "then": "still range; watch 351.72 for next test"
     },
     {
       "if": "break 344.0 on close",
@@ -110,8 +115,12 @@
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 359.44 on close",
-      "then": "short-term bullish; next test next R"
+      "if": "reclaim 351.72 on close",
+      "then": "short-term bullish; next test 359.5"
+    },
+    {
+      "if": "break 359.5 (box top)",
+      "then": "leave consolidation; mid-term recovery, watch next R"
     }
   ],
   "common_misjudgments": [
@@ -137,10 +146,10 @@
     "strategy": "SELL_R1",
     "trigger_price": 360.83,
     "target_price": 343.08,
-    "stop_price": 372.43,
-    "risk_pct": 3.21,
+    "stop_price": 372.32,
+    "risk_pct": 3.18,
     "reward_pct": 4.92,
-    "rr_ratio": 1.53,
+    "rr_ratio": 1.55,
     "phase_match": true,
     "r1": 360.83,
     "s1": 325.33,
@@ -149,49 +158,49 @@
     "r3": 344.57,
     "s3": 273.75,
     "s4": 245.51,
-    "current_position_pct": 80.8,
-    "notes": "SELL_R1: in box (325-361), entry at R1 361, target mid 343, stop 372 ｜ 52.2 條規則（SELL plan，resistance 360.83）：① 跌到 360.83、收市守住喺 360.83 上面 → 照 BUY 條 plan 做（入場 360.83，止蝕 372.43，目標 343.08）。② 收市跌穿 360.83 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 360.83 上面』。"
+    "current_position_pct": 72.8,
+    "notes": "SELL_R1: in box (325-361), entry at R1 361, target mid 343, stop 372 ｜ 52.2 條規則（SELL plan，resistance 360.83）：① 跌到 360.83、收市守住喺 360.83 上面 → 照 BUY 條 plan 做（入場 360.83，止蝕 372.32，目標 343.08）。② 收市跌穿 360.83 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 360.83 上面』。"
   },
   "patterns": [
     {
       "name": "利淡吞噬",
       "bias": "bearish",
       "date": "2026-11-19",
-      "low": 346.47,
-      "high": 355.28,
-      "i": 193
+      "low": 346.4700012207031,
+      "high": 355.2799987792969,
+      "i": 192
     },
     {
       "name": "利淡反擊線",
       "bias": "bearish",
       "date": "2026-11-13",
       "low": 355.75,
-      "high": 360.83,
-      "i": 189
+      "high": 360.8299865722656,
+      "i": 188
     },
     {
       "name": "烏雲蓋頂",
       "bias": "bearish",
       "date": "2026-10-30",
-      "low": 334.35,
-      "high": 349.19,
-      "i": 179
+      "low": 334.3500061035156,
+      "high": 349.19000244140625,
+      "i": 178
     },
     {
       "name": "烏雲蓋頂",
       "bias": "bearish",
       "date": "2026-09-28",
-      "low": 338.04,
-      "high": 342.99,
-      "i": 155
+      "low": 338.0400085449219,
+      "high": 342.989990234375,
+      "i": 154
     },
     {
       "name": "利好反擊線",
       "bias": "bullish",
       "date": "2026-08-10",
-      "low": 304.61,
-      "high": 308.26,
-      "i": 121
+      "low": 304.6099853515625,
+      "high": 308.260009765625,
+      "i": 120
     }
   ]
 }

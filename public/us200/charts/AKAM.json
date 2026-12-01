@@ -3,23 +3,23 @@
   "ticker_user": "AKAM",
   "name": "Akamai Technologies, Inc.",
   "data_source": "yfinance",
-  "data_range": "2026-02-13 → 2026-11-30 (200 daily bars)",
+  "data_range": "2026-02-17 → 2026-12-01 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-30",
-    "O": 90.31,
-    "H": 94.42,
-    "L": 89.06,
-    "C": 94.1,
-    "prev_close": 90.62,
-    "chg_pct": 3.84
+    "date": "2026-12-01",
+    "O": 93.23,
+    "H": 98.85,
+    "L": 92.85,
+    "C": 96.5,
+    "prev_close": 94.1,
+    "chg_pct": 2.55
   },
   "phase": "downtrend_active",
-  "adx": 16.93,
-  "plus_di": 26.93,
-  "minus_di": 24.93,
+  "adx": 16.79,
+  "plus_di": 30.89,
+  "minus_di": 22.83,
   "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
-  "phase_evidence": "Peak 165.45 (2026-05-13), trough 77.37 (2026-11-05), box top 96.25 (2026-11-19)",
+  "phase_evidence": "Peak 165.45 (2026-05-13), trough 77.37 (2026-11-05), box top 98.85 (2026-12-01)",
   "peak": {
     "date": "2026-05-13",
     "price": 165.45
@@ -29,43 +29,44 @@
     "price": 77.37
   },
   "box": {
-    "top": 96.25,
-    "top_date": "2026-11-19",
+    "top": 98.85,
+    "top_date": "2026-12-01",
     "bottom": 77.37,
-    "period": "2026-11-05 to 2026-11-30"
+    "period": "2026-11-05 to 2026-12-01"
   },
-  "drop_from_peak_pct": 43.1,
-  "recovery_from_crash_pct": 21.6,
+  "drop_from_peak_pct": 41.7,
+  "recovery_from_crash_pct": 24.7,
   "supports": [
     {
-      "level": 88.0,
+      "level": 92.0,
       "label": "S1 KEY",
-      "touches": 14,
-      "evidence": "tested 14x in base period; 6.5% below current"
+      "touches": 6,
+      "evidence": "tested 6x in base period; 4.7% below current"
+    },
+    {
+      "level": 88.0,
+      "label": "S2",
+      "touches": 13,
+      "evidence": "mid-base support, tested 13x"
     },
     {
       "level": 84.0,
-      "label": "S2",
+      "label": "S3",
       "touches": 18,
       "evidence": "mid-base support, tested 18x"
     },
     {
-      "level": 80.0,
-      "label": "S3 bottom",
-      "touches": 6,
-      "evidence": "structural bottom, near crash low 77.37"
+      "level": 77.37,
+      "label": "S4 crash low",
+      "touches": 1,
+      "evidence": "crash low 2026-11-05, structural bottom"
     }
   ],
   "resistances": [
     {
-      "level": 94.42,
+      "level": 98.85,
       "label": "R1 today high",
-      "evidence": "today's high 94.415"
-    },
-    {
-      "level": 96.25,
-      "label": "R3 Nov high",
-      "evidence": "box top 96.25, base period high"
+      "evidence": "today's high 98.84960174560547"
     },
     {
       "level": 150.0,
@@ -74,28 +75,28 @@
     }
   ],
   "position": {
-    "current": 94.1,
-    "in_box_pct": 86.8,
-    "nearest_support": "S1 KEY (88.0)",
-    "nearest_resistance": "R1 today high (94.42)"
+    "current": 96.5,
+    "in_box_pct": 26.3,
+    "nearest_support": "S1 KEY (92.0)",
+    "nearest_resistance": "R1 today high (98.85)"
   },
   "kline_today": {
-    "type": "bullish_reclaim",
+    "type": "neutral",
     "touched_R1": true,
     "touched_S1": false,
     "close_position": "upper_half",
-    "O": 90.31,
-    "H": 94.42,
-    "L": 89.06,
-    "C": 94.1,
-    "body_pct": 70.8,
-    "upper_wick_pct": 5.9,
-    "lower_wick_pct": 23.3
+    "O": 93.23,
+    "H": 98.85,
+    "L": 92.85,
+    "C": 96.5,
+    "body_pct": 54.5,
+    "upper_wick_pct": 39.1,
+    "lower_wick_pct": 6.4
   },
   "bias": {
     "short": {
-      "bias": "bullish_trying",
-      "reason": "reclaim above mid-box"
+      "bias": "defensive",
+      "reason": "near box bottom (26% of box)"
     },
     "mid": {
       "bias": "bearish_continuation",
@@ -108,24 +109,20 @@
   },
   "scenarios": [
     {
-      "if": "hold 88.0 (KEY support)",
-      "then": "still range; watch 94.42 for next test"
+      "if": "hold 92.0 (KEY support)",
+      "then": "still range; watch 98.85 for next test"
     },
     {
-      "if": "break 88.0 on close",
-      "then": "target 84.0 → 80.0 (short-term bearish)"
+      "if": "break 92.0 on close",
+      "then": "target 88.0 → 84.0 (short-term bearish)"
     },
     {
-      "if": "break 80.0 (crash low)",
+      "if": "break 77.37 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 94.42 on close",
-      "then": "short-term bullish; next test 96.25"
-    },
-    {
-      "if": "break 96.25 (box top)",
-      "then": "leave consolidation; mid-term recovery, watch next R"
+      "if": "reclaim 98.85 on close",
+      "then": "short-term bullish; next test 150.0"
     }
   ],
   "common_misjudgments": [
@@ -149,47 +146,47 @@
   "action_plan": {
     "verdict": "SELL",
     "strategy": "SELL_R1",
-    "trigger_price": 96.25,
-    "target_price": 86.81,
-    "stop_price": 103.5,
-    "risk_pct": 7.53,
-    "reward_pct": 9.81,
-    "rr_ratio": 1.3,
+    "trigger_price": 98.85,
+    "target_price": 88.11,
+    "stop_price": 106.12,
+    "risk_pct": 7.35,
+    "reward_pct": 10.86,
+    "rr_ratio": 1.48,
     "phase_match": true,
-    "r1": 96.25,
+    "r1": 98.85,
     "s1": 77.37,
     "s2": 86.06,
     "r2": 128.46,
-    "r3": 139.83,
+    "r3": 137.93,
     "s3": 102.55,
     "s4": 88.5,
-    "current_position_pct": 88.6,
-    "notes": "SELL_R1: in box (77-96), entry at R1 96, target mid 87, stop 103 ｜ 52.2 條規則（SELL plan，resistance 96.25）：① 跌到 96.25、收市守住喺 96.25 上面 → 照 BUY 條 plan 做（入場 96.25，止蝕 103.50，目標 86.81）。② 收市跌穿 96.25 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 96.25 上面』。"
+    "current_position_pct": 89.1,
+    "notes": "SELL_R1: in box (77-99), entry at R1 99, target mid 88, stop 106 ｜ 52.2 條規則（SELL plan，resistance 98.85）：① 跌到 98.85、收市守住喺 98.85 上面 → 照 BUY 條 plan 做（入場 98.85，止蝕 106.12，目標 88.11）。② 收市跌穿 98.85 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 98.85 上面』。"
   },
   "patterns": [
     {
       "name": "刺穿線",
       "bias": "bullish",
       "date": "2026-09-21",
-      "low": 105.4,
-      "high": 117.58,
-      "i": 150
+      "low": 105.4000015258789,
+      "high": 117.58000183105469,
+      "i": 149
     },
     {
       "name": "早晨之星",
       "bias": "bullish",
       "date": "2026-08-27",
-      "low": 108.82,
-      "high": 111.85,
-      "i": 134
+      "low": 108.81999969482422,
+      "high": 111.8499984741211,
+      "i": 133
     },
     {
       "name": "利淡反擊線",
       "bias": "bearish",
       "date": "2026-08-17",
-      "low": 121.57,
-      "high": 125.58,
-      "i": 126
+      "low": 121.56999969482422,
+      "high": 125.58000183105469,
+      "i": 125
     }
   ]
 }

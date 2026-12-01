@@ -3,21 +3,21 @@
   "ticker_user": "3086.T",
   "name": "J. Front Retailing Co., Ltd.",
   "data_source": "yfinance+futu",
-  "data_range": "2026-02-03 → 2026-11-30 (200 daily bars)",
+  "data_range": "2026-02-04 → 2026-12-01 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-30",
-    "O": 3254.0,
-    "H": 3274.0,
-    "L": 3221.0,
-    "C": 3264.0,
-    "prev_close": 3234.0,
-    "chg_pct": 0.93
+    "date": "2026-12-01",
+    "O": 3194.0,
+    "H": 3218.0,
+    "L": 3110.0,
+    "C": 3204.0,
+    "prev_close": 3264.0,
+    "chg_pct": -1.84
   },
   "phase": "base_building",
-  "adx": 21.06,
-  "plus_di": 22.97,
-  "minus_di": 13.65,
-  "regime": "dead",
+  "adx": 19.8,
+  "plus_di": 20.74,
+  "minus_di": 19.33,
+  "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 3617.0 (2026-06-30), trough 2528.5 (2026-10-02), box top 3274.0 (2026-11-30)",
   "peak": {
@@ -32,28 +32,28 @@
     "top": 3274.0,
     "top_date": "2026-11-30",
     "bottom": 2528.5,
-    "period": "2026-10-02 to 2026-11-30"
+    "period": "2026-10-02 to 2026-12-01"
   },
-  "drop_from_peak_pct": 9.8,
-  "recovery_from_crash_pct": 29.1,
+  "drop_from_peak_pct": 11.4,
+  "recovery_from_crash_pct": 26.7,
   "supports": [
     {
-      "level": 2956.0,
+      "level": 3112.0,
       "label": "S1 KEY",
       "touches": 4,
-      "evidence": "tested 4x in base period; 9.4% below current"
+      "evidence": "tested 4x in base period; 2.9% below current"
+    },
+    {
+      "level": 2956.0,
+      "label": "S2",
+      "touches": 4,
+      "evidence": "mid-base support, tested 4x"
     },
     {
       "level": 2744.0,
-      "label": "S2",
+      "label": "S3",
       "touches": 3,
       "evidence": "mid-base support, tested 3x"
-    },
-    {
-      "level": 2740.0,
-      "label": "S3",
-      "touches": 4,
-      "evidence": "mid-base support, tested 4x"
     },
     {
       "level": 2528.5,
@@ -64,29 +64,34 @@
   ],
   "resistances": [
     {
-      "level": 3274.0,
+      "level": 3218.0,
       "label": "R1 today high",
-      "evidence": "today's high 3274.0"
+      "evidence": "today's high 3218.0"
+    },
+    {
+      "level": 3274.0,
+      "label": "R3 Nov high",
+      "evidence": "box top 3274.0, base period high"
     }
   ],
   "position": {
-    "current": 3264.0,
-    "in_box_pct": 98.7,
-    "nearest_support": "S1 KEY (2956.0)",
-    "nearest_resistance": "R1 today high (3274.0)"
+    "current": 3204.0,
+    "in_box_pct": 90.6,
+    "nearest_support": "S1 KEY (3112.0)",
+    "nearest_resistance": "R1 today high (3218.0)"
   },
   "kline_today": {
     "type": "bullish_hold",
     "touched_R1": true,
-    "touched_S1": false,
+    "touched_S1": true,
     "close_position": "upper_half",
-    "O": 3254.0,
-    "H": 3274.0,
-    "L": 3221.0,
-    "C": 3264.0,
-    "body_pct": 18.9,
-    "upper_wick_pct": 18.9,
-    "lower_wick_pct": 62.3
+    "O": 3194.0,
+    "H": 3218.0,
+    "L": 3110.0,
+    "C": 3204.0,
+    "body_pct": 9.3,
+    "upper_wick_pct": 13.0,
+    "lower_wick_pct": 77.8
   },
   "bias": {
     "short": {
@@ -104,20 +109,24 @@
   },
   "scenarios": [
     {
-      "if": "hold 2956.0 (KEY support)",
-      "then": "still range; watch 3274.0 for next test"
+      "if": "hold 3112.0 (KEY support)",
+      "then": "still range; watch 3218.0 for next test"
     },
     {
-      "if": "break 2956.0 on close",
-      "then": "target 2744.0 → 2740.0 (short-term bearish)"
+      "if": "break 3112.0 on close",
+      "then": "target 2956.0 → 2744.0 (short-term bearish)"
     },
     {
       "if": "break 2528.5 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 3274.0 on close",
-      "then": "short-term bullish; next test next R"
+      "if": "reclaim 3218.0 on close",
+      "then": "short-term bullish; next test 3274.0"
+    },
+    {
+      "if": "break 3274.0 (box top)",
+      "then": "leave consolidation; mid-term recovery, watch next R"
     }
   ],
   "common_misjudgments": [
@@ -143,20 +152,20 @@
     "strategy": "SELL_R1",
     "trigger_price": 3274.0,
     "target_price": 3017.25,
-    "stop_price": 3432.84,
-    "risk_pct": 4.85,
+    "stop_price": 3447.04,
+    "risk_pct": 5.29,
     "reward_pct": 7.84,
-    "rr_ratio": 1.62,
+    "rr_ratio": 1.48,
     "phase_match": true,
     "r1": 3274.0,
     "s1": 2760.5,
     "s2": 2528.5,
-    "r2": 3071.0,
+    "r2": 2966.0,
     "r3": 3617.0,
-    "s3": 2180.0,
+    "s3": 2197.0,
     "s4": 2082.0,
-    "current_position_pct": 98.1,
-    "notes": "SELL_R1: in box (2760-3274), entry at R1 3274, target mid 3017, stop 3433 ｜ 52.2 條規則（SELL plan，resistance 3274.00）：① 跌到 3274.00、收市守住喺 3274.00 上面 → 照 BUY 條 plan 做（入場 3274.00，止蝕 3432.84，目標 3017.25）。② 收市跌穿 3274.00 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 3274.00 上面』。"
+    "current_position_pct": 86.4,
+    "notes": "SELL_R1: in box (2760-3274), entry at R1 3274, target mid 3017, stop 3447 ｜ 52.2 條規則（SELL plan，resistance 3274.00）：① 跌到 3274.00、收市守住喺 3274.00 上面 → 照 BUY 條 plan 做（入場 3274.00，止蝕 3447.04，目標 3017.25）。② 收市跌穿 3274.00 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 3274.00 上面』。"
   },
   "patterns": [
     {
@@ -165,7 +174,7 @@
       "date": "2026-11-20",
       "low": 3063.0,
       "high": 3166.0,
-      "i": 194
+      "i": 193
     },
     {
       "name": "烏雲蓋頂",
@@ -173,7 +182,7 @@
       "date": "2026-11-06",
       "low": 2760.5,
       "high": 3008.0,
-      "i": 184
+      "i": 183
     },
     {
       "name": "錘頭",
@@ -181,7 +190,7 @@
       "date": "2026-09-17",
       "low": 2682.5,
       "high": 2746.5,
-      "i": 153
+      "i": 152
     },
     {
       "name": "利好反擊線",
@@ -189,7 +198,7 @@
       "date": "2026-09-11",
       "low": 2572.5,
       "high": 2610.5,
-      "i": 149
+      "i": 148
     },
     {
       "name": "早晨之星",
@@ -197,23 +206,23 @@
       "date": "2026-08-06",
       "low": 2901.5,
       "high": 2959.5,
-      "i": 124
+      "i": 123
     }
   ],
-  "asof": "2026-11-30",
+  "asof": "2026-12-01",
   "close": 3078.0,
   "chg_pct": -2.502375673107382,
   "kline": {
     "type": "bullish_hold",
     "touched_R1": true,
-    "touched_S1": false,
+    "touched_S1": true,
     "close_position": "upper_half",
-    "O": 3254.0,
-    "H": 3274.0,
-    "L": 3221.0,
-    "C": 3264.0,
-    "body_pct": 18.9,
-    "upper_wick_pct": 18.9,
-    "lower_wick_pct": 62.3
+    "O": 3194.0,
+    "H": 3218.0,
+    "L": 3110.0,
+    "C": 3204.0,
+    "body_pct": 9.3,
+    "upper_wick_pct": 13.0,
+    "lower_wick_pct": 77.8
   }
 }

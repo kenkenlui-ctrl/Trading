@@ -3,20 +3,20 @@
   "ticker_user": "T",
   "name": "AT&T Inc.",
   "data_source": "yfinance",
-  "data_range": "2026-02-13 → 2026-11-30 (200 daily bars)",
+  "data_range": "2026-02-17 → 2026-12-01 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-30",
-    "O": 22.86,
-    "H": 23.25,
-    "L": 22.75,
-    "C": 23.1,
-    "prev_close": 23.21,
-    "chg_pct": -0.47
+    "date": "2026-12-01",
+    "O": 23.05,
+    "H": 23.07,
+    "L": 22.59,
+    "C": 22.77,
+    "prev_close": 23.1,
+    "chg_pct": -1.43
   },
   "phase": "base_building",
-  "adx": 17.82,
-  "plus_di": 30.85,
-  "minus_di": 21.96,
+  "adx": 17.41,
+  "plus_di": 28.79,
+  "minus_di": 22.59,
   "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 29.44 (2026-03-24), trough 19.89 (2026-07-02), box top 26.93 (2026-09-15)",
@@ -32,29 +32,23 @@
     "top": 26.93,
     "top_date": "2026-09-15",
     "bottom": 19.89,
-    "period": "2026-07-02 to 2026-11-30"
+    "period": "2026-07-02 to 2026-12-01"
   },
-  "drop_from_peak_pct": 21.5,
-  "recovery_from_crash_pct": 16.1,
+  "drop_from_peak_pct": 22.7,
+  "recovery_from_crash_pct": 14.5,
   "supports": [
     {
-      "level": 24.0,
-      "label": "S1 KEY",
-      "touches": 17,
-      "evidence": "tested 17x in base period; -3.9% below current"
-    },
-    {
       "level": 20.0,
-      "label": "S2 bottom",
+      "label": "S1 bottom",
       "touches": 50,
       "evidence": "structural bottom, near crash low 19.89"
     }
   ],
   "resistances": [
     {
-      "level": 23.25,
+      "level": 23.07,
       "label": "R1 today high",
-      "evidence": "today's high 23.25"
+      "evidence": "today's high 23.06999969482422"
     },
     {
       "level": 26.93,
@@ -63,28 +57,28 @@
     }
   ],
   "position": {
-    "current": 23.1,
-    "in_box_pct": 44.7,
-    "nearest_support": "S1 KEY (24.0)",
-    "nearest_resistance": "R1 today high (23.25)"
+    "current": 22.77,
+    "in_box_pct": 40.0,
+    "nearest_support": "S1 bottom (20.0)",
+    "nearest_resistance": "R1 today high (23.07)"
   },
   "kline_today": {
-    "type": "neutral",
+    "type": "bearish_pullback",
     "touched_R1": true,
-    "touched_S1": true,
-    "close_position": "upper_half",
-    "O": 22.86,
-    "H": 23.25,
-    "L": 22.75,
-    "C": 23.1,
-    "body_pct": 48.0,
-    "upper_wick_pct": 30.0,
-    "lower_wick_pct": 22.0
+    "touched_S1": false,
+    "close_position": "lower_half",
+    "O": 23.05,
+    "H": 23.07,
+    "L": 22.59,
+    "C": 22.77,
+    "body_pct": 57.3,
+    "upper_wick_pct": 5.2,
+    "lower_wick_pct": 37.5
   },
   "bias": {
     "short": {
-      "bias": "neutral",
-      "reason": "mid-box, no clear signal"
+      "bias": "bearish_cautious",
+      "reason": "rejection at R1 + near support (40% of box)"
     },
     "mid": {
       "bias": "neutral_consolidation",
@@ -97,19 +91,19 @@
   },
   "scenarios": [
     {
-      "if": "hold 24.0 (KEY support)",
-      "then": "still range; watch 23.25 for next test"
+      "if": "hold 20.0 (KEY support)",
+      "then": "still range; watch 23.07 for next test"
     },
     {
-      "if": "break 24.0 on close",
-      "then": "target 20.0 → lower (short-term bearish)"
+      "if": "break 20.0 on close",
+      "then": "target next S → lower (short-term bearish)"
     },
     {
       "if": "break 20.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 23.25 on close",
+      "if": "reclaim 23.07 on close",
       "then": "short-term bullish; next test 26.93"
     },
     {
@@ -139,46 +133,54 @@
     "verdict": "SELL",
     "strategy": "SELL_R1",
     "trigger_price": 23.36,
-    "target_price": 22.23,
-    "stop_price": 24.09,
-    "risk_pct": 3.12,
-    "reward_pct": 4.84,
-    "rr_ratio": 1.55,
+    "target_price": 22.26,
+    "stop_price": 24.12,
+    "risk_pct": 3.23,
+    "reward_pct": 4.73,
+    "rr_ratio": 1.46,
     "phase_match": true,
     "r1": 23.36,
-    "s1": 21.1,
+    "s1": 21.15,
     "s2": 20.52,
     "r2": 26.93,
     "r3": 26.44,
     "s3": 19.89,
     "s4": 22.32,
-    "current_position_pct": 88.5,
-    "notes": "SELL_R1: in box (21-23), entry at R1 23, target mid 22, stop 24 ｜ 52.2 條規則（SELL plan，resistance 23.36）：① 跌到 23.36、收市守住喺 23.36 上面 → 照 BUY 條 plan 做（入場 23.36，止蝕 24.09，目標 22.23）。② 收市跌穿 23.36 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 23.36 上面』。"
+    "current_position_pct": 73.3,
+    "notes": "SELL_R1: in box (21-23), entry at R1 23, target mid 22, stop 24 ｜ 52.2 條規則（SELL plan，resistance 23.36）：① 跌到 23.36、收市守住喺 23.36 上面 → 照 BUY 條 plan 做（入場 23.36，止蝕 24.12，目標 22.26）。② 收市跌穿 23.36 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 23.36 上面』。"
   },
   "patterns": [
     {
       "name": "平頭底",
       "bias": "bullish",
       "date": "2026-11-06",
-      "low": 21.23,
-      "high": 21.86,
-      "i": 184
+      "low": 21.229999542236328,
+      "high": 21.860000610351562,
+      "i": 183
     },
     {
       "name": "刺穿線",
       "bias": "bullish",
       "date": "2026-10-26",
-      "low": 20.62,
-      "high": 21.21,
-      "i": 175
+      "low": 20.6200008392334,
+      "high": 21.209999084472656,
+      "i": 174
     },
     {
       "name": "射擊之星",
       "bias": "bearish",
       "date": "2026-09-04",
-      "low": 25.66,
-      "high": 26.22,
-      "i": 140
+      "low": 25.65999984741211,
+      "high": 26.219999313354492,
+      "i": 139
+    },
+    {
+      "name": "烏雲蓋頂",
+      "bias": "bearish",
+      "date": "2026-08-03",
+      "low": 23.299999237060547,
+      "high": 23.75,
+      "i": 115
     }
   ]
 }

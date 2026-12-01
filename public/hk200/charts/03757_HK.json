@@ -3,20 +3,20 @@
   "ticker_user": "03757.HK",
   "name": "ROBOTECHNIK",
   "data_source": "yfinance+futu",
-  "data_range": "2026-09-29 → 2026-11-30 (43 daily bars)",
+  "data_range": "2026-09-29 → 2026-12-01 (44 daily bars)",
   "last_bar": {
-    "date": "2026-11-30",
-    "O": 192.5,
-    "H": 198.2,
+    "date": "2026-12-01",
+    "O": 186.0,
+    "H": 193.7,
     "L": 178.8,
-    "C": 185.5,
-    "prev_close": 189.0,
-    "chg_pct": -1.85
+    "C": 186.3,
+    "prev_close": 185.5,
+    "chg_pct": 0.43
   },
   "phase": "downtrend_active",
-  "adx": 39.41,
-  "plus_di": 21.75,
-  "minus_di": 26.96,
+  "adx": 37.36,
+  "plus_di": 20.87,
+  "minus_di": 25.87,
   "regime": "trend",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 248.2 (2026-11-12), trough 128.0 (2026-11-23), box top 198.2 (2026-11-30)",
@@ -32,20 +32,26 @@
     "top": 198.2,
     "top_date": "2026-11-30",
     "bottom": 128.0,
-    "period": "2026-11-23 to 2026-11-30"
+    "period": "2026-11-23 to 2026-12-01"
   },
-  "drop_from_peak_pct": 25.3,
-  "recovery_from_crash_pct": 44.9,
+  "drop_from_peak_pct": 24.9,
+  "recovery_from_crash_pct": 45.5,
   "supports": [
     {
-      "level": 152.0,
+      "level": 180.0,
       "label": "S1 KEY",
+      "touches": 4,
+      "evidence": "tested 4x in base period; 3.4% below current"
+    },
+    {
+      "level": 152.0,
+      "label": "S2",
       "touches": 8,
-      "evidence": "tested 8x in base period; 18.1% below current"
+      "evidence": "mid-base support, tested 8x"
     },
     {
       "level": 148.0,
-      "label": "S2",
+      "label": "S3",
       "touches": 4,
       "evidence": "mid-base support, tested 4x"
     },
@@ -58,9 +64,19 @@
   ],
   "resistances": [
     {
-      "level": 198.2,
+      "level": 193.7,
       "label": "R1 today high",
-      "evidence": "today's high 198.2"
+      "evidence": "today's high 193.7"
+    },
+    {
+      "level": 195.0,
+      "label": "R2",
+      "evidence": "mid-box supply, round number 195"
+    },
+    {
+      "level": 198.2,
+      "label": "R3 Nov high",
+      "evidence": "box top 198.2, base period high"
     },
     {
       "level": 255.0,
@@ -69,28 +85,28 @@
     }
   ],
   "position": {
-    "current": 185.5,
-    "in_box_pct": 45.3,
-    "nearest_support": "S1 KEY (152.0)",
-    "nearest_resistance": "R1 today high (198.2)"
+    "current": 186.3,
+    "in_box_pct": 83.0,
+    "nearest_support": "S1 KEY (180.0)",
+    "nearest_resistance": "R1 today high (193.7)"
   },
   "kline_today": {
-    "type": "bearish_pullback",
+    "type": "bullish_hold",
     "touched_R1": true,
-    "touched_S1": false,
-    "close_position": "lower_half",
-    "O": 192.5,
-    "H": 198.2,
+    "touched_S1": true,
+    "close_position": "upper_half",
+    "O": 186.0,
+    "H": 193.7,
     "L": 178.8,
-    "C": 185.5,
-    "body_pct": 36.1,
-    "upper_wick_pct": 29.4,
-    "lower_wick_pct": 34.5
+    "C": 186.3,
+    "body_pct": 2.0,
+    "upper_wick_pct": 49.7,
+    "lower_wick_pct": 48.3
   },
   "bias": {
     "short": {
-      "bias": "bearish_cautious",
-      "reason": "rejection at R1 + near support (45% of box)"
+      "bias": "neutral",
+      "reason": "mid-box, no clear signal"
     },
     "mid": {
       "bias": "bearish_continuation",
@@ -103,20 +119,24 @@
   },
   "scenarios": [
     {
-      "if": "hold 152.0 (KEY support)",
-      "then": "still range; watch 198.2 for next test"
+      "if": "hold 180.0 (KEY support)",
+      "then": "still range; watch 193.7 for next test"
     },
     {
-      "if": "break 152.0 on close",
-      "then": "target 148.0 → 128.0 (short-term bearish)"
+      "if": "break 180.0 on close",
+      "then": "target 152.0 → 148.0 (short-term bearish)"
     },
     {
       "if": "break 128.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 198.2 on close",
-      "then": "short-term bullish; next test 255.0"
+      "if": "reclaim 193.7 on close",
+      "then": "short-term bullish; next test 195.0"
+    },
+    {
+      "if": "break 198.2 (box top)",
+      "then": "leave consolidation; mid-term recovery, watch next R"
     }
   ],
   "common_misjudgments": [
@@ -149,12 +169,12 @@
     "phase_match": false,
     "r1": 260.0,
     "s1": 128.0,
-    "s2": 226.0,
+    "s2": 206.6,
     "r2": 444.4,
     "r3": 444.4,
-    "s3": 226.0,
-    "s4": 226.0,
-    "current_position_pct": 43.6,
+    "s3": 206.6,
+    "s4": 206.6,
+    "current_position_pct": 44.2,
     "notes": "WAIT_RANGE: in box (128-260), pos 44%, no clear setup"
   },
   "patterns": [

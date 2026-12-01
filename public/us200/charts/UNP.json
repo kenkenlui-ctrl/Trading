@@ -3,20 +3,20 @@
   "ticker_user": "UNP",
   "name": "Union Pacific Corporation",
   "data_source": "yfinance",
-  "data_range": "2026-02-13 → 2026-11-30 (200 daily bars)",
+  "data_range": "2026-02-17 → 2026-12-01 (200 daily bars)",
   "last_bar": {
-    "date": "2026-11-30",
-    "O": 298.64,
-    "H": 299.71,
-    "L": 296.44,
-    "C": 299.06,
-    "prev_close": 297.89,
-    "chg_pct": 0.39
+    "date": "2026-12-01",
+    "O": 298.92,
+    "H": 304.11,
+    "L": 298.05,
+    "C": 302.67,
+    "prev_close": 299.06,
+    "chg_pct": 1.21
   },
   "phase": "base_building",
-  "adx": 23.28,
-  "plus_di": 21.12,
-  "minus_di": 19.21,
+  "adx": 22.91,
+  "plus_di": 24.54,
+  "minus_di": 17.91,
   "regime": "dead",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 315.99 (2026-07-23), trough 268.26 (2026-09-21), box top 309.86 (2026-11-04)",
@@ -32,35 +32,35 @@
     "top": 309.86,
     "top_date": "2026-11-04",
     "bottom": 268.26,
-    "period": "2026-09-21 to 2026-11-30"
+    "period": "2026-09-21 to 2026-12-01"
   },
-  "drop_from_peak_pct": 5.4,
-  "recovery_from_crash_pct": 11.5,
+  "drop_from_peak_pct": 4.2,
+  "recovery_from_crash_pct": 12.8,
   "supports": [
     {
-      "level": 288.0,
+      "level": 296.0,
       "label": "S1 KEY",
-      "touches": 22,
-      "evidence": "tested 22x in base period; 3.7% below current"
+      "touches": 12,
+      "evidence": "tested 12x in base period; 2.2% below current"
+    },
+    {
+      "level": 288.0,
+      "label": "S2",
+      "touches": 21,
+      "evidence": "mid-base support, tested 21x"
     },
     {
       "level": 276.0,
-      "label": "S2",
-      "touches": 6,
-      "evidence": "mid-base support, tested 6x"
-    },
-    {
-      "level": 272.0,
       "label": "S3 bottom",
-      "touches": 7,
+      "touches": 6,
       "evidence": "structural bottom, near crash low 268.26"
     }
   ],
   "resistances": [
     {
-      "level": 299.71,
+      "level": 304.11,
       "label": "R1 today high",
-      "evidence": "today's high 299.71"
+      "evidence": "today's high 304.1099853515625"
     },
     {
       "level": 309.86,
@@ -69,28 +69,28 @@
     }
   ],
   "position": {
-    "current": 299.06,
-    "in_box_pct": 71.5,
-    "nearest_support": "S1 KEY (288.0)",
-    "nearest_resistance": "R1 today high (299.71)"
+    "current": 302.67,
+    "in_box_pct": 78.8,
+    "nearest_support": "S1 KEY (296.0)",
+    "nearest_resistance": "R1 today high (304.11)"
   },
   "kline_today": {
-    "type": "bullish_hold",
+    "type": "bullish_reclaim",
     "touched_R1": true,
     "touched_S1": false,
     "close_position": "upper_half",
-    "O": 298.64,
-    "H": 299.71,
-    "L": 296.44,
-    "C": 299.06,
-    "body_pct": 12.8,
-    "upper_wick_pct": 19.9,
-    "lower_wick_pct": 67.3
+    "O": 298.92,
+    "H": 304.11,
+    "L": 298.05,
+    "C": 302.67,
+    "body_pct": 61.9,
+    "upper_wick_pct": 23.8,
+    "lower_wick_pct": 14.4
   },
   "bias": {
     "short": {
-      "bias": "neutral",
-      "reason": "mid-box, no clear signal"
+      "bias": "bullish_trying",
+      "reason": "reclaim above mid-box"
     },
     "mid": {
       "bias": "neutral_consolidation",
@@ -103,19 +103,19 @@
   },
   "scenarios": [
     {
-      "if": "hold 288.0 (KEY support)",
-      "then": "still range; watch 299.71 for next test"
+      "if": "hold 296.0 (KEY support)",
+      "then": "still range; watch 304.11 for next test"
     },
     {
-      "if": "break 288.0 on close",
-      "then": "target 276.0 → 272.0 (short-term bearish)"
+      "if": "break 296.0 on close",
+      "then": "target 288.0 → 276.0 (short-term bearish)"
     },
     {
-      "if": "break 272.0 (crash low)",
+      "if": "break 276.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 299.71 on close",
+      "if": "reclaim 304.11 on close",
       "then": "short-term bullish; next test 309.86"
     },
     {
@@ -142,24 +142,24 @@
     }
   ],
   "action_plan": {
-    "verdict": "WAIT",
-    "strategy": "WAIT_RANGE",
-    "trigger_price": null,
-    "target_price": null,
-    "stop_price": null,
-    "risk_pct": 0.0,
-    "reward_pct": 0.0,
-    "rr_ratio": 0.0,
+    "verdict": "SELL",
+    "strategy": "SELL_R1",
+    "trigger_price": 309.86,
+    "target_price": 298.05,
+    "stop_price": 319.64,
+    "risk_pct": 3.16,
+    "reward_pct": 3.81,
+    "rr_ratio": 1.21,
     "phase_match": true,
     "r1": 309.86,
     "s1": 286.25,
     "s2": 268.26,
-    "r2": 306.45,
+    "r2": 307.89,
     "r3": 315.99,
     "s3": 255.22,
     "s4": 231.72,
-    "current_position_pct": 54.3,
-    "notes": "WAIT_RANGE: in box (286-310), pos 54%, no clear setup"
+    "current_position_pct": 69.5,
+    "notes": "SELL_R1: in box (286-310), entry at R1 310, target mid 298, stop 320 ｜ 52.2 條規則（SELL plan，resistance 309.86）：① 跌到 309.86、收市守住喺 309.86 上面 → 照 BUY 條 plan 做（入場 309.86，止蝕 319.64，目標 298.05）。② 收市跌穿 309.86 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 309.86 上面』。"
   },
   "patterns": [
     {
@@ -167,40 +167,40 @@
       "bias": "bullish",
       "date": "2026-11-18",
       "low": 295.0,
-      "high": 303.2,
-      "i": 192
+      "high": 303.20001220703125,
+      "i": 191
     },
     {
       "name": "烏雲蓋頂",
       "bias": "bearish",
       "date": "2026-11-05",
-      "low": 294.48,
+      "low": 294.4800109863281,
       "high": 309.5,
-      "i": 183
+      "i": 182
     },
     {
       "name": "利好反擊線",
       "bias": "bullish",
       "date": "2026-10-02",
-      "low": 273.08,
-      "high": 278.6,
-      "i": 159
+      "low": 273.0799865722656,
+      "high": 278.6000061035156,
+      "i": 158
     },
     {
       "name": "利好吞噬",
       "bias": "bullish",
       "date": "2026-09-25",
-      "low": 272.33,
+      "low": 272.3299865722656,
       "high": 275.0,
-      "i": 154
+      "i": 153
     },
     {
       "name": "利好身懷六甲",
       "bias": "bullish",
       "date": "2026-09-14",
-      "low": 282.85,
-      "high": 285.64,
-      "i": 145
+      "low": 282.8500061035156,
+      "high": 285.6400146484375,
+      "i": 144
     }
   ]
 }
