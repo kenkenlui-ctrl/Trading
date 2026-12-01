@@ -256,15 +256,20 @@ def build_body() -> str:
     A("<p>一個前瞻記錄最易死嘅地方，係中間漏咗一兩個 session —— "
       "漏咗嘅通常就係難睇嗰啲。所以呢個狀態係公開嘅，唔係內部檢查。</p>")
     rows = [
-        ["網站最新發佈嘅計劃 session", _date(gaps.get("published_session"))],
-        ["記錄註冊到", _date(gaps.get("newest_registered"))],
+        ["網站呢一版嘅計劃 session", _date(gaps.get("published_session"))],
+        ["記錄已註冊到", _date(gaps.get("newest_registered"))],
         ["有冇未登記嘅 session", "有" if gaps.get("missing") else "冇"],
     ]
     A(table(["項目", "值"], rows))
+    A('<p style="font-size:.85rem;opacity:.8;max-width:74ch">'
+      '「網站呢一版」指你而家睇緊嘅呢個版本嘅計劃檔，唔係「已經上咗線」嘅意思 —— '
+      '呢一版同呢頁係同一次部署，兩者一定一致。記錄喺第一次見到一個 session 嗰日，'
+      '就抄低咗嗰份計劃嘅逐字副本（<code>plans/&lt;session&gt;.json</code>），'
+      '所以記錄評分嘅係嗰日 publish 咗嗰一份，唔係網站日後再 publish 嘅另一份。</p>')
     if gaps.get("missing"):
         A('<div class="info-card" style="border-left:3px solid var(--red, #ef4444);'
           'margin:16px 0">')
-        A("<p><b>有一個 session 未登記。</b>網站最新發佈嘅計劃 session 係 "
+        A("<p><b>有一個 session 未登記。</b>網站呢一版嘅計劃 session 係 "
           + esc(str(gaps.get("published_session") or ""))
           + "，但記錄註冊到 "
           + esc(str(gaps.get("newest_registered") or ""))
@@ -272,7 +277,7 @@ def build_body() -> str:
         A("</div>")
     else:
         A(f'<p style="font-size:.85rem;opacity:.8;max-width:74ch">'
-          f'記錄開始之後，網站發佈過嘅每一個 session 都喺入面。'
+          f'記錄開始之後，記錄見到嘅每一個 session，都有一份逐字副本喺入面。'
           f'<br>原文：{esc(gaps.get("note", ""))}</p>')
 
     # ---- 六、對照組 ------------------------------------------------------

@@ -3694,6 +3694,57 @@ def t_the_forward_record_page_matches_the_artifact() -> None:
            "the artifact was left edited by the control")
 
 
+def t_the_forward_record_does_not_claim_a_publication_it_cannot_see() -> None:
+    """2026-12-02: the coverage table must not claim the site PUBLISHED a
+    session the record only knows about locally.
+
+    The forward record registers a plan the first time it sees the site's
+    plan payload - and that happens in the build, before the build is
+    deployed. So "the session the site published" was a claim the record
+    could not support: the record knows the session it holds a plan file
+    for, and that is all. If the deploy was delayed, a page that said "the
+    site published 2026-12-01" while the live site still showed 2026-11-30
+    would be stating a fact about the live site that was not true.
+
+    The page now says "the plan session of THIS version" and says plainly
+    that this version and this page ship in the same deployment, so the two
+    can never disagree. This test pins that wording and pins the absence
+    of the old claim, with a control that proves the check discriminates.
+    """
+    page_p = PUBLIC / "research" / "forward-record" / "index.html"
+    if not page_p.is_file():
+        record("the forward-record page is present", False, str(page_p))
+        return
+    record("the forward-record page is present", True)
+    text = page_p.read_text(encoding="utf-8", errors="replace")
+
+    record("the coverage table names THIS version's plan session",
+           "網站呢一版嘅計劃 session" in text,
+           "the coverage table does not say which plan session it describes")
+    record("the page does not claim the site published a session",
+           "網站最新發佈嘅計劃 session" not in text,
+           "the page still claims the site published the newest session, "
+           "which is a fact about the live site the record cannot see")
+    record("the page says this version and this page ship together",
+           "同一次部署" in text,
+           "the page does not say that this version and this page are one "
+           "deployment, so nothing ties the plan session to the page")
+    record("the page says the record keeps a verbatim copy of the plan",
+           ("逐字副本" in text) and ("plans/" in text),
+           "the page does not say where the plan copy comes from")
+
+    # MUST-FAIL: a page that still carried the old wording must be caught.
+    # Without this control the check above would pass on any page that
+    # simply never mentioned the label at all.
+    stale = text.replace("網站呢一版嘅計劃 session",
+                         "網站最新發佈嘅計劃 session")
+    record("MUST-FAIL a page that claims a publication the record cannot "
+           "see is caught",
+           stale != text
+           and "網站最新發佈嘅計劃 session" in stale
+           and "網站最新發佈嘅計劃 session" not in text,
+           "the control does not discriminate")
+
 def t_the_forward_record_scores_both_arms() -> None:
     """The forward record must score the shipped rule and the implementable
     rule on the SAME published cohort, and the two arms must satisfy the
@@ -8384,6 +8435,7 @@ def main() -> int:
                t_selection_dead_page_matches_the_reports,
                t_the_fill_rate_page_matches_the_artifact,
                t_the_forward_record_page_matches_the_artifact,
+               t_the_forward_record_does_not_claim_a_publication_it_cannot_see,
                t_the_forward_record_scores_both_arms,
                t_one_action_authority_per_page,
                t_equity_curve_stats_are_internally_consistent,

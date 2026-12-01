@@ -193,12 +193,13 @@ def plan_gaps(registered: list[dict], published_session: str) -> dict:
         "published_session": published_session,
         "newest_registered": newest,
         "missing": missing,
-        "note": ("a session was published and is not registered here; run this "
+        "note": ("a session the site published is not registered here; run this "
                  "script now, or recover the plan from the repository history "
                  "(public/v2-signals.json is committed every session)"
                  if missing else
-                 "every session the site has published since the record started "
-                 "is registered here"),
+                 "every session the record has seen since it started is "
+                 "registered here - each plan file is a verbatim copy of the "
+                 "site's published plan for that session"),
     }
 
 
