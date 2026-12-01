@@ -227,6 +227,35 @@ echo
 echo "[1b3/7] Removing any bar without a settled price (and re-pointing snapshots)..."
 python3 scripts/sanitize_ohlc_bars.py --markets hk,us,jp 2>&1 | tail -8
 
+# --- Step 1b4: the close that is about to be published must be SETTLED ------
+# 2026-12-01. The 2026-11-30 US session was published from a Yahoo close the
+# market had not finished printing: the strip carried SPX 7,369 against the
+# official settled 7,344.73, and 86 of the 156 published signals carried a
+# last_close, a stop and an ATR computed from a price that was about to
+# change. Every other guard was green - the bars had a date, they had a
+# price, the series stood at the target session, and the refresh floor was
+# 244/244. Nothing in the pipeline could tell a settled close from a close
+# that was still moving.
+#
+# The one thing that CAN tell them apart is a second vendor. Futu publishes
+# the settled close, so this step compares the site's published close with
+# Futu's, name by name, for the session that is about to be published, and
+# refuses the session when they disagree.
+#
+# It matters for more than the US. The tail fill only appends a session a
+# series is MISSING, so a name that already stood at the target session
+# keeps the vendor's price and is never looked at again. That is exactly how
+# 244 US names kept an unsettled close all the way to production.
+#
+# Fail-closed: a close that cannot be checked is not a close that passes,
+# and if Futu cannot be reached the step fails rather than waving the
+# session through.
+echo
+echo "[1b4/7] Checking every published close against Futu's settled close..."
+python3 scripts/verify_settled_closes.py \
+  --asof "$DATA_DATE" --asof-hk "$ASOF_HK" --asof-us "$ASOF_US" --asof-jp "$ASOF_JP" \
+  --markets hk,us,jp 2>&1 | tail -14
+
 # --- Step 1c: record what each market has most recently closed ---------------
 # 2026-10-25. The site's staleness banner (Sprint 2 A1) needs to know the
 # market's latest CLOSED session, measured independently of the 200 names we

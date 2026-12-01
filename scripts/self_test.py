@@ -8060,6 +8060,151 @@ def t_verified_jump_provenance() -> None:
         F._verified_jump_record = orig
 
 
+def t_the_settled_close_is_verified_against_a_second_vendor() -> None:
+    """The close that gets published must be the SETTLED close.
+
+    2026-12-01. The 2026-11-30 US session was published from a Yahoo close
+    the market had not finished printing: the strip carried SPX 7,369 against
+    the official settled 7,344.73, and 86 of the 156 published signals
+    carried a last_close, a stop and an ATR computed from a price that was
+    about to change. Every other guard was green - the bars had a date, they
+    had a price, the series stood at the target session, the refresh floor
+    was 244/244 - so nothing in the pipeline could tell a settled close from
+    a close that was still moving.
+
+    The only thing that can is a SECOND vendor, so the gate compares the
+    site's published close with Futu's, name by name. What has to hold:
+
+      1. the real 2026-11-30 disagreements are caught;
+      2. an agreement is accepted;
+      3. a close that could not be CHECKED is not a close that passes;
+      4. the gate is WIRED into the refresh - a check nobody calls is not a
+         check.
+
+    And the session oracle must not be "fixed" into a regression: a vendor
+    row whose close it has not published yet is still a session.
+    """
+    import verify_settled_closes as VSC
+    import market_sessions as MS
+
+    # ---- 1. the real disagreements of that session -------------------------
+    REAL = [
+        ("KLAC", 145.730, 145.970),
+        ("JCI", 140.000, 139.770),
+        ("HLT", 369.465, 368.850),
+        ("PGR", 232.050, 231.660),
+        ("TXN", 288.460, 284.440),
+        ("EQIX", 999.480, 983.300),
+        ("QCOM", 174.655, 170.730),
+        ("BE", 173.820, 192.420),
+        # The guard's first REAL catch, on the HK side: the site carried an
+        # unsettled 4.6808 for 03088.HK and the settled close is 4.674.
+        # Yahoo has since published the same 4.674, so the site was simply
+        # holding the close the market had not finished printing.
+        ("03088.HK", 4.6808, 4.674),
+    ]
+    missed = []
+    for tk, site, futu in REAL:
+        bad, _d, _p = VSC.material_diff(site, futu, VSC.TOL_PCT, VSC.TOL_ABS)
+        if not bad:
+            missed.append(tk)
+    record("the 2026-11-30 disagreements are caught by the tolerance in force",
+           not missed, f"missed: {missed}")
+
+    # The tolerance has to be far tighter than the tail fill's basis check.
+    # The basis check asks "same security, same BASIS?" and is loose on
+    # purpose (0.5%); this gate asks "same PRICE, same session?", and a
+    # basis-sized tolerance would miss AAPL's 0.473% that night.
+    try:
+        from fill_ohlc_tail_futu import BASIS_TOL_PCT
+    except Exception:
+        BASIS_TOL_PCT = None
+    aapl = VSC.material_diff(355.675, 354.0, 0.5, 0.02)[0]
+    record("MUST-FAIL a basis-sized tolerance would miss the 2026-11-30 disagreement",
+           (not aapl) and BASIS_TOL_PCT is not None
+           and VSC.TOL_PCT < BASIS_TOL_PCT,
+           f"a basis-sized tolerance catches it: {aapl}; gate tol="
+           f"{VSC.TOL_PCT} basis tol={BASIS_TOL_PCT}")
+
+    # ---- 2. an agreement is accepted ---------------------------------------
+    ok, _d, _p = VSC.material_diff(354.0, 354.0, VSC.TOL_PCT, VSC.TOL_ABS)
+    record("a close the two vendors agree on exactly is accepted", not ok,
+           "an exact agreement was refused")
+
+    # ---- 3. the verdict ----------------------------------------------------
+    settled_ok, why = VSC.market_verdict(244, 244, 244, 0, 0, 0)
+    record("a market whose closes all agree with Futu is accepted", settled_ok, why)
+
+    unsettled_ok, why = VSC.market_verdict(244, 244, 5, 237, 0, 0)
+    record("a market published on unsettled closes is refused", not unsettled_ok, why)
+
+    unverifiable_ok, why = VSC.market_verdict(244, 230, 230, 0, 14, 0)
+    record("a close that could not be verified refuses the market",
+           not unverifiable_ok, why)
+
+    # MUST-FAIL: the refusal above must be caused by what it claims.
+    record("MUST-FAIL the refusal above is caused by the disagreements alone",
+           settled_ok and not unsettled_ok,
+           "the control for this gate does not discriminate")
+
+    # ---- 4. the gate is wired in -------------------------------------------
+    rs = (REPO / "scripts" / "refresh.sh").read_text(encoding="utf-8")
+    record("the refresh runs the settled-close gate",
+           "verify_settled_closes.py" in rs,
+           "the gate is not in the refresh pipeline")
+
+    # ---- 5. the session oracle must not regress ---------------------------
+    sess, close = MS.session_from_rows(
+        [("2026-11-30", 22902.43), ("2026-12-01", None)],
+        today_local="2026-12-02", close_hour=16, now_hour=4)
+    record("a session whose index close is not published yet is still a session",
+           sess == "2026-12-01", f"got {sess}")
+    record("the unpublished index close is reported as missing, not as a value",
+           close is None, f"got {close}")
+
+    fut, _c = MS.session_from_rows(
+        [("2026-11-30", 22902.43), ("2026-12-03", None)],
+        today_local="2026-12-02", close_hour=16, now_hour=4)
+    record("a session dated in the future is not a closed session",
+           fut == "2026-11-30", f"got {fut}")
+
+    prog, _c = MS.session_from_rows(
+        [("2026-12-01", 22902.43), ("2026-12-02", 23000.0)],
+        today_local="2026-12-02", close_hour=16, now_hour=9)
+    record("a session still in progress is not a closed session",
+           prog == "2026-12-01", f"got {prog}")
+
+    # ---- 6. Futu's own spelling of a class share --------------------------
+    # Yahoo writes Berkshire class B as "BRK-B" and the shared mapper refuses
+    # to rewrite it, because "BRK.B" returns zero rows on Yahoo. FUTU spells
+    # it "US.BRK.B" and answers "未知股票 BRK-B" for the hyphen form - so the
+    # check has to ask each vendor in that vendor's spelling.
+    record("Futu's spelling of a hyphenated class share is the dotted one",
+           VSC.futu_code_for("BRK-B") == "US.BRK.B",
+           f"got {VSC.futu_code_for('BRK-B')}")
+    record("an ordinary ticker's Futu spelling is untouched",
+           VSC.futu_code_for("AAPL") == "US.AAPL",
+           f"got {VSC.futu_code_for('AAPL')}")
+
+    # ---- 7. the pacer really paces ----------------------------------------
+    # Futu answers "獲取歷史K線頻率太高" when the requests come too fast, and
+    # 15 of the 244 were refused that way before the pacer existed. A burst
+    # inside a 30-second window is what trips it, so the pacer spaces the
+    # requests rather than batching them.
+    import time as _time
+    pacer = VSC.FutuPacer(limit=2, window=0.3)
+    t0 = _time.monotonic()
+    for _ in range(4):
+        pacer.wait()
+    elapsed = _time.monotonic() - t0
+    record("the request pacer spaces the requests inside the window",
+           elapsed >= 0.3,
+           f"4 requests took {elapsed:.3f}s - the pacer did not pace them")
+    record("the request pacer stays under the vendor's own limit",
+           VSC.RATE_LIMIT <= 60 and VSC.RATE_WINDOW == 30.0,
+           f"limit={VSC.RATE_LIMIT} window={VSC.RATE_WINDOW}")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--json", action="store_true")
@@ -8132,7 +8277,8 @@ def main() -> int:
                t_the_deploy_gate_reads_the_live_page_back,
                t_the_methodology_states_the_confirmation_cost,
                t_the_cautionary_side_reaches_the_reader,
-               t_the_site_states_its_own_directional_coverage):
+               t_the_site_states_its_own_directional_coverage,
+               t_the_settled_close_is_verified_against_a_second_vendor):
         print(f"\n{fn.__doc__.splitlines()[0] if fn.__doc__ else fn.__name__}")
         try:
             fn()
