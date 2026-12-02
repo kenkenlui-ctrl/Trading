@@ -101,6 +101,42 @@ def _date(v):
     return H.hkt_date(v)
 
 
+def _hkt_stamp(v) -> str:
+    """An artifact timestamp as a Hong Kong date AND time.
+
+    The date alone is not enough for this page. The question the forward
+    record has to answer is whether a plan existed before the session it
+    trades on, and that is a question about hours, not about days.
+    """
+    if not v:
+        return "（未有）"
+    try:
+        import datetime as _dt
+        t = str(v).replace("Z", "+00:00")
+        d = _dt.datetime.fromisoformat(t)
+        if d.tzinfo is None:
+            d = d.replace(tzinfo=_dt.timezone.utc)
+        hk = d.astimezone(_dt.timezone(_dt.timedelta(hours=8)))
+        return hk.strftime("%Y-%m-%d %H:%M HKT")
+    except Exception:
+        return str(v)
+
+
+def _frozen_after_entry(c: dict) -> bool:
+    """Was the plan frozen AFTER the session it trades on had closed?
+
+    The record cannot see when the site went live, so it cannot promise a
+    reader could have taken the plan on its entry session. What it CAN show
+    is when the plan file was frozen. If that is a later DAY than the entry
+    session, the entry session had already closed before the plan existed,
+    and the fill the record scores is a fill nobody could have taken. That
+    case is stated on the page instead of being left for a reader to notice.
+    """
+    frozen = str(c.get("registered_at") or "")[:10]
+    entry = str(c.get("entry_session") or "")[:10]
+    return bool(frozen and entry and frozen > entry)
+
+
 def build_body() -> str:
     fw = H.forward_record()
     cohorts = fw.get("cohorts") or []
@@ -207,14 +243,22 @@ def build_body() -> str:
           '成交率喺 cohort 未有任何一個 session 被評分之前係「—」，唔係 0% —— '
           '一個未睇過嘅分母唔係一個零。</p>')
         for c in cohorts:
+            frozen = _hkt_stamp(c.get("registered_at"))
             A(f'<p style="font-size:.85rem;opacity:.8;max-width:74ch">'
               f'cohort {_date(c.get("plan_session"))}：'
               f'共 {_num(c.get("n_signals"))} 個計劃（'
               + "、".join(f"{MKT_LABEL.get(k, k)} {v}"
                          for k, v in sorted((c.get("n_by_market") or {}).items()))
               + f'），entry session {_date(c.get("entry_session"))}，'
-              f'狀態 <b>{esc(STATE_ZH.get(c.get("state"), c.get("state")))}</b>。'
+              f'狀態 <b>{esc(STATE_ZH.get(c.get("state"), c.get("state")))}</b>，'
+              f'計劃抄低時間 {esc(frozen)}。'
               f'</p>')
+            if _frozen_after_entry(c):
+                A('<p style="font-size:.85rem;color:#ef4444;max-width:74ch">'
+                  f'<b>注意：</b>呢個 cohort 嘅計劃係喺 entry session '
+                  f'{_date(c.get("entry_session"))} 收市之後先抄低'
+                  f'（{esc(frozen)}），所以佢記錄低嘅入場，'
+                  f'冇人喺嗰個 session 做得到。</p>')
         A('<p style="font-size:.85rem;opacity:.8;max-width:74ch">'
           '呢個 cohort 嘅計劃數，就係網站當日 publish 咗嘅訊號數。呢個係'
           '<b>每日 live 數字</b> —— universe 或者 screen 結果一變就會郁；'
@@ -279,6 +323,10 @@ def build_body() -> str:
         A(f'<p style="font-size:.85rem;opacity:.8;max-width:74ch">'
           f'記錄開始之後，記錄見到嘅每一個 session，都有一份逐字副本喺入面。'
           f'<br>原文：{esc(gaps.get("note", ""))}</p>')
+    A('<p style="font-size:.85rem;opacity:.8;max-width:74ch">'
+      '每個 cohort 嘅「計劃抄低時間」係記錄第一次見到嗰個 session 就抄低計劃副本'
+      '嘅時間，<b>唔係網站上線嘅時間</b> —— 網站上線係之後嗰次部署，兩個時間可以'
+      '隔好耐。網站呢一版嘅時間就係頁尾嘅「最後更新」。</p>')
 
     # ---- 六、對照組 ------------------------------------------------------
     A("<h2>六、對照組：歷史成交率</h2>")

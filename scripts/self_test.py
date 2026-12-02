@@ -3745,6 +3745,45 @@ def t_the_forward_record_does_not_claim_a_publication_it_cannot_see() -> None:
            and "網站最新發佈嘅計劃 session" not in text,
            "the control does not discriminate")
 
+def t_the_forward_record_says_when_each_plan_was_frozen() -> None:
+    """2026-12-02: every cohort must say WHEN its plan was frozen.
+
+    The record cannot see when the site went live, so it cannot promise a
+    reader could have taken the plan on its entry session. What it CAN show
+    is when the plan file was frozen. A reader who cannot see that date has
+    to take the record's word for it - and the page used to make them.
+
+    And when a plan was frozen AFTER the entry session had closed, the fill
+    the record scores is a fill nobody could have taken. That has to be
+    stated on the page, not left for a reader to notice.
+    """
+    page_p = PUBLIC / "research" / "forward-record" / "index.html"
+    if not page_p.is_file():
+        record("the forward-record page is present", False, str(page_p))
+        return
+    record("the forward-record page is present", True)
+    text = page_p.read_text(encoding="utf-8", errors="replace")
+
+    record("every cohort says when its plan was frozen",
+           ("計劃抄低時間" in text) and ("HKT" in text),
+           "the page does not say when each plan was frozen")
+    record("the page says the freeze time is not the publish time",
+           "唔係網站上線嘅時間" in text,
+           "the page does not distinguish the freeze time from the publish time")
+
+    import honest_results as H
+    cohorts = (H.forward_record().get("cohorts") or [])
+    late = [c.get("plan_session") for c in cohorts
+            if str(c.get("registered_at") or "")[:10]
+            and str(c.get("entry_session") or "")[:10]
+            and str(c.get("registered_at"))[:10] > str(c.get("entry_session"))[:10]]
+    record("no cohort was frozen after its entry session closed, or it is flagged",
+           (not late) or ("冇人喺嗰個 session 做得到" in text),
+           f"late cohorts={late}")
+    record("the late-freeze flag is absent while no cohort is late",
+           bool(late) or ("冇人喺嗰個 session 做得到" not in text),
+           "the page warns about a late freeze but no cohort is late")
+
 def t_the_forward_record_scores_both_arms() -> None:
     """The forward record must score the shipped rule and the implementable
     rule on the SAME published cohort, and the two arms must satisfy the
@@ -8436,6 +8475,7 @@ def main() -> int:
                t_the_fill_rate_page_matches_the_artifact,
                t_the_forward_record_page_matches_the_artifact,
                t_the_forward_record_does_not_claim_a_publication_it_cannot_see,
+               t_the_forward_record_says_when_each_plan_was_frozen,
                t_the_forward_record_scores_both_arms,
                t_one_action_authority_per_page,
                t_equity_curve_stats_are_internally_consistent,
