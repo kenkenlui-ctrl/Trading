@@ -4788,6 +4788,64 @@ def t_market_filter_is_a_flag() -> None:
            "the rule text still claims the filter gates: " + rule)
 
 
+def t_the_market_filter_reads_the_index_as_of_its_own_session() -> None:
+    """The index reading must be pinned to the session the plan is for.
+
+    2026-12-05: the market filter read the index LIVE, so the verdict it
+    published belonged to the day the build ran, not to the session the plan
+    was for. SPY closed below its 200d MA on 12-04, so a plan for session
+    12-01 that was rebuilt on 12-05 measured a different market and no
+    longer matched the plan the forward record had registered. A session's
+    plan is a fact about that session, so the reading is clipped to it — and
+    the clip has to be able to REJECT a later bar, which is what the
+    MUST-FAIL row below shows.
+    """
+    try:
+        import build_v2_signals as BVS
+    except SystemExit as e:
+        record("the producer module imports", False, "import failed: " + str(e))
+        return
+    import pandas as pd
+    from market_filter import live_verdict
+
+    idx = pd.date_range("2025-01-01", periods=260, freq="B")
+    close = pd.Series([100.0 + 0.1 * i for i in range(260)], index=idx)
+    session = str(idx[-2].date())   # the session the plan is for
+    frame = close.to_frame("Close")
+
+    verdict = live_verdict(frame["Close"])
+    record("the control series reads as an up-trend", verdict is True,
+           "the control does not discriminate: the series reads as "
+           + str(verdict))
+
+    later = frame.copy()
+    later.iloc[-1, 0] = 50.0        # a bar from a LATER session
+    record("a later bar can flip the verdict",
+           live_verdict(later["Close"]) is not verdict,
+           "the control does not discriminate: a later bar cannot move the "
+           "verdict")
+
+    clipped = BVS._clip_to_asof(later, session)
+    record("the reading is clipped to the plan's session",
+           str(clipped.index[-1].date()) == session,
+           "clipped to " + str(clipped.index[-1].date()))
+    record("the clipped reading is the session's own verdict",
+           live_verdict(clipped["Close"]) == verdict,
+           "the pinned reading does not reproduce the session's verdict")
+
+    # MUST-FAIL: without the clip the later bar IS in the reading, and the
+    # reading then answers a different question.
+    record("MUST-FAIL a reading that keeps the later bar is rejected",
+           live_verdict(later["Close"]) != live_verdict(clipped["Close"]),
+           "the control for the clip does not discriminate: the later bar "
+           "changes nothing")
+
+    src = (REPO / "scripts" / "build_v2_signals.py").read_text(encoding="utf-8")
+    record("the producer pins the index reading to the session",
+           "_clip_to_asof" in src and "asof=bar_date" in src,
+           "the producer does not pass the session down to the index reading")
+
+
 def t_the_published_rule_description_matches_the_filter_state() -> None:
     """The published page must describe the rule the product actually follows.
 
@@ -8555,6 +8613,7 @@ def main() -> int:
                t_per_trade_stats_trace_to_source,
                t_v2_signals_are_gated_by_the_market_filter,
                t_market_filter_is_a_flag,
+               t_the_market_filter_reads_the_index_as_of_its_own_session,
                t_the_index_cache_holds_only_the_live_proxies,
                t_the_published_rule_description_matches_the_filter_state,
                t_the_rule_is_written_once_and_every_surface_renders_it,

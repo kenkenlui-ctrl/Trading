@@ -319,7 +319,8 @@ def _cache_write(sym: str, up: bool, asof: str, roc250: float | None = None) -> 
     INDEX_CACHE.write_text(json.dumps(d, indent=1), encoding="utf-8")
 
 
-def index_up(index_sym: str, fallback: list[str] | None = None
+def index_up(index_sym: str, fallback: list[str] | None = None,
+             asof: str | None = None
              ) -> tuple[bool | None, str | None, float | None, str | None, bool]:
     """Market filter: index T-1 close above its own 200d MA.
 
@@ -334,11 +335,15 @@ def index_up(index_sym: str, fallback: list[str] | None = None
     last good reading in data/index_state.json and flag from_cache=True so the
     page can say the filter is based on a stale reading rather than showing
     either a wrong verdict or a silent zero.
+
+    `asof` is the session the reading belongs to. It is passed to the
+    fetch, so the verdict is measured on the index as it stood at that
+    session and not on the index as it stands when the build runs.
     """
     errors = []
     for sym in [index_sym] + list(fallback or []):
         try:
-            return _read_index(sym)
+            return _read_index(sym, asof=asof)
         except Exception as e:
             errors.append(f"{sym}: {type(e).__name__}")
     c = _cache_read().get(index_sym)
@@ -434,12 +439,44 @@ def market_filter_gate(mkt: str, up: bool | None, err: str | None,
     return True, None, None
 
 
-def _read_index(index_sym: str) -> tuple[bool, str, float | None, None, bool]:
-    """Read one symbol's 200d-MA verdict. Raises on any unusable data."""
+def _clip_to_asof(d, asof: str | None):
+    """Clip an index frame to the bars at or before `asof`.
+
+    2026-12-05: the market filter read the index LIVE, so the verdict it
+    published belonged to the day the build ran, not to the session the plan
+    was for. SPY closed below its 200d MA on 12-04, so a plan for session
+    12-01 that was rebuilt on 12-05 measured a different market and came out
+    different from the plan the forward record had registered. A session's
+    plan is a fact about THAT session, so the reading is clipped to it.
+    """
+    if not asof:
+        return d
+    target = pd.Timestamp(asof).date()
+    idx = d.index
+    if isinstance(idx, pd.DatetimeIndex):
+        # The bar's own DATE, not its timestamp: the vendor stamps a daily
+        # bar at the session's opening time in the venue's timezone, and
+        # comparing a timezone-aware index against a naive timestamp raises.
+        mask = pd.Index(idx.date) <= target
+    else:
+        mask = idx <= target
+    clipped = d[mask]
+    if clipped.empty:
+        raise ValueError(f"no index bar at or before {asof}")
+    return clipped
+
+
+def _read_index(index_sym: str, asof: str | None = None) -> tuple[bool, str, float | None, None, bool]:
+    """Read one symbol's 200d-MA verdict. Raises on any unusable data.
+
+    `asof` pins the reading to a session: the series is clipped to the bars
+    at or before that date before anything is measured off it.
+    """
     import yfinance as yf
     d = yf.Ticker(index_sym).history(period="2y", auto_adjust=True)
     if d is None or d.empty:
         raise ValueError("no data returned")
+    d = _clip_to_asof(d, asof)
     # The rule lives in scripts/v2engine/market_filter.py: one implementation
     # for the live path and for the frozen engines, so the published verdict
     # and the measured verdict cannot drift apart. The scale-glitch repair is
@@ -1280,7 +1317,13 @@ def main() -> None:
 
     for mkt in mkts:
         cfg = MARKETS[mkt]
-        up, idx_date, idx_roc250, err, cached = index_up(cfg["index"], cfg.get("fallback"))
+        # The index reading belongs to THIS market's session, so it is
+        # pinned to that session (2026-12-05): a plan's market verdict is a
+        # fact about its own session, not about the day the build ran.
+        bars = bars_from_public(mkt)
+        bar_date, at_modal, total = bars_freshness(bars)
+        up, idx_date, idx_roc250, err, cached = index_up(
+            cfg["index"], cfg.get("fallback"), asof=bar_date or None)
         market_state[mkt] = {"index": cfg["index"], "index_asof": idx_date,
                              "up": up, "error": err, "from_cache": cached}
         publish, gate_key, note = market_filter_gate(mkt, up, err, bypass)
@@ -1298,13 +1341,10 @@ def main() -> None:
             # "the filter was not asked". Absent while the flag is OFF, so
             # the published payload stays byte-identical.
             market_state[mkt]["filter_gated"] = False
-        bars = bars_from_public(mkt)
-
         # Fail closed on stale bars. A limit price computed from an old bar is
         # not a conservative estimate, it is a wrong number wearing a fresh
         # timestamp — the exact "静默过期" failure. Skip the market and say so
         # rather than publishing it.
-        bar_date, at_modal, total = bars_freshness(bars)
         market_state[mkt]["bars_asof"] = bar_date
         market_state[mkt]["bars_at_modal"] = f"{at_modal}/{total}"
         try:
