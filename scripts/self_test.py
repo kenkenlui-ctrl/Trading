@@ -3804,6 +3804,56 @@ def t_the_mobile_more_panel_lists_the_methodology_page_once() -> None:
            meth == ["/methodology"],
            f"methodology links: {meth}")
 
+def t_the_daily_refresh_never_publishes_by_itself() -> None:
+    """2026-12-05: the web UI's refresh button must not publish anything.
+
+    The button passes --skip-push, and --skip-push was parsed and then
+    ignored - the skip map carried --skip-analyze and nothing else. So the
+    one place in this repository where a click in a browser could publish
+    whatever happened to be in the working tree did exactly that: it ran
+    `git add -A`, committed on whatever branch was checked out, and pushed
+    origin/main, which Cloudflare Pages deploys.
+
+    The publish step now stages only the paths the pipeline owns, refuses
+    to commit on main, refuses to commit while the branch has commits that
+    are not on the remote, and never pushes.
+    """
+    import subprocess as _sp
+    import sys as _sys
+    script = str(REPO / "scripts" / "refresh_daily.py")
+
+    r = _sp.run([_sys.executable, script, "--dry-run", "--only", "publish"],
+                cwd=str(REPO), capture_output=True, text=True, timeout=180)
+    txt = (r.stdout or "") + (r.stderr or "")
+    record("the publish step runs on its own", r.returncode == 0, txt[-300:])
+    record("the publish step never pushes",
+           ("git push" not in txt) and ("push origin" not in txt),
+           "the dry-run output mentions a push")
+    record("the publish step stages only its own paths",
+           ("add -A" not in txt) and ("hk_universe_200.json" in txt),
+           "the dry-run output does not name the paths it stages")
+
+    r2 = _sp.run([_sys.executable, script, "--dry-run", "--skip-push"],
+                 cwd=str(REPO), capture_output=True, text=True, timeout=300)
+    txt2 = (r2.stdout or "") + (r2.stderr or "")
+    record("--skip-push actually skips the publish step",
+           "SKIPPED (--skip-push)" in txt2,
+           f"the skip message is not in the output: {txt2[-300:]}")
+    record("--skip-push leaves no push behind",
+           ("git push" not in txt2) and ("push origin" not in txt2),
+           "the output mentions a push")
+
+    src = (REPO / "scripts" / "refresh_daily.py").read_text(encoding="utf-8")
+    body = "\n".join(l for l in src.splitlines()
+                      if not l.strip().startswith("#")
+                      and '"""' not in l)
+    record("the script has no executed git push left",
+           '"push", "origin"' not in body and '"push",' not in body,
+           "the script still pushes somewhere")
+    record("the script has no git add -A left",
+           '"add", "-A"' not in body,
+           "the script still stages the whole tree")
+
 def t_the_forward_record_scores_both_arms() -> None:
     """The forward record must score the shipped rule and the implementable
     rule on the SAME published cohort, and the two arms must satisfy the
@@ -8497,6 +8547,7 @@ def main() -> int:
                t_the_forward_record_does_not_claim_a_publication_it_cannot_see,
                t_the_forward_record_says_when_each_plan_was_frozen,
                t_the_mobile_more_panel_lists_the_methodology_page_once,
+               t_the_daily_refresh_never_publishes_by_itself,
                t_the_forward_record_scores_both_arms,
                t_one_action_authority_per_page,
                t_equity_curve_stats_are_internally_consistent,

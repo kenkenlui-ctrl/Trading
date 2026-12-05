@@ -10,14 +10,15 @@ manual cron / shell), in this order:
      (so stale low-turnover codes like 0732.HK don't pollute future dashboards)
   3. Analyze all HK + US codes (full pipeline, takes ~10 min)
   4. Rebuild static dashboard (public/) — 9 filter variants per date + index
-  5. Stage + commit + push to GitHub → Cloudflare Pages auto-deploys
+  5. Stage + commit this pipeline's own output LOCALLY (it never pushes;
+     publishing is a human decision: git push origin <branch>)
 
 Idempotent: safe to re-run; each step no-ops if already done today.
 
 Usage:
     python3 scripts/refresh_daily.py            # full refresh
     python3 scripts/refresh_daily.py --skip-analyze   # skip analysis (DB-clean + static only)
-    python3 scripts/refresh_daily.py --skip-push      # skip git push (manual review)
+    python3 scripts/refresh_daily.py --skip-push      # skip the publish step entirely
     python3 scripts/refresh_daily.py --dry-run        # print steps without executing
 """
 
@@ -156,50 +157,105 @@ def step_build_static(dry: bool) -> bool:
     return True
 
 
-def step_push(dry: bool) -> bool:
-    """Step 5: git add + commit + push (Cloudflare Pages auto-deploys)."""
-    log("━━━ Step 5/5: Git commit + push (Cloudflare Pages auto-deploy) ━━━")
+# The paths this pipeline owns. Nothing else is ever staged by it: a build
+# commit that carries unrelated work is how unreviewed commits travel to the
+# remote.
+PUBLISH_PATHS = ["hk_universe_200.json", "public/"]
+
+
+def _git(*args: str) -> tuple[int, str]:
+    """Run a git command and capture what it says.
+
+    run() streams and returns only the exit code; these checks have to READ
+    git's answer - the branch, how many commits are not on the remote - so
+    they need the output.
+    """
+    p = subprocess.run(["git", *args], cwd=str(PROJECT_ROOT),
+                       capture_output=True, text=True)
+    return p.returncode, ((p.stdout or "") + (p.stderr or "")).strip()
+
+
+def step_publish(dry: bool) -> bool:
+    """Step 5: stage this pipeline's own output and commit it LOCALLY.
+
+    It used to run `git add -A`, commit, and `git push origin main`, and
+    both halves of that were wrong, and both were live:
+
+      1. `--skip-push` was parsed but never honoured - the skip map carried
+         `--skip-analyze` and nothing else - so the web UI's button, which
+         does pass `--skip-push`, pushed to main anyway. That was the one
+         place in this repository where a click in a browser could publish
+         whatever happened to be in the working tree, including commits
+         nobody had reviewed yet.
+      2. `git add -A` staged everything, so a build commit could carry
+         unrelated work with it.
+
+    Now the step stages only the paths this pipeline owns, commits on the
+    current branch, and NEVER pushes. It refuses to commit on main, and it
+    refuses to commit at all while the branch has commits that are not on
+    the remote: a build stacked on unreviewed commits is exactly how
+    unreviewed commits reach the remote. Publishing is a human decision:
+
+        git push origin <branch>
+
+    Cloudflare Pages deploys from the branch that is pushed, so nothing goes
+    live until somebody runs that command.
+    """
+    log("━━━ Step 5/5: Stage + commit this pipeline's output (local only) ━━━")
     if dry:
-        log("  (dry-run) would git add + commit + push")
+        log("  (dry-run) would stage " + " ".join(PUBLISH_PATHS) + " and commit")
+        log("  (dry-run) would NOT push - publish is a human decision")
         return True
 
-    # Stage universe + DB + public
-    rc = run(["git", "add", "-A"])
-    if rc != 0:
-        log(f"  ✘ git add failed rc={rc}")
+    rc, branch = _git("rev-parse", "--abbrev-ref", "HEAD")
+    branch = branch.strip()
+    log(f"  branch: {branch}")
+    if branch in ("main", "master"):
+        log("  ✘ 唔會喺 main 上 commit - publish 要喺 feature branch 上人手做")
         return False
 
-    # Check if there's anything to commit
-    rc = run(["git", "diff", "--cached", "--quiet"], cwd=PROJECT_ROOT)
+    rc, out = _git("rev-list", "--count", "@{u}..HEAD")
+    if rc != 0:
+        log("  ✘ 呢個分支冇 upstream，唔知邊啲 commit 未 push - 呢一步唔 commit")
+        return True
+    unpushed = out.strip()
+    if unpushed and int(unpushed) > 0:
+        log(f"  ✘ 呢個分支有 {unpushed} 個未 push 嘅 commit - 呢一步唔會喺上面 commit")
+        log("    （build 已經做咗；publish 要人手 review 同 push）")
+        return True
+
+    rc, _ = _git("add", "--", *PUBLISH_PATHS)
+    if rc != 0:
+        log("  ✘ git add failed")
+        return False
+
+    rc, _ = _git("diff", "--cached", "--quiet")
     if rc == 0:
-        log("  ✓ nothing to commit (everything already pushed)")
+        log("  ✓ nothing to commit (the build changed nothing tracked)")
         return True
 
     today = datetime.now().strftime("%Y-%m-%d")
     msg = f"Daily refresh {today}: regen + analyze + static rebuild"
-    rc = run(["git", "commit", "-m", msg])
+    rc, _ = _git("commit", "-m", msg)
     if rc != 0:
-        log(f"  ✘ git commit failed rc={rc}")
+        log("  ✘ git commit failed")
         return False
-    log("  ✓ committed")
-
-    # Push with longer timeout (gh CLI can be slow on large repos)
-    rc = run(["git", "push", "origin", "main"], timeout=300)
-    if rc != 0:
-        log(f"  ✘ git push failed rc={rc}")
-        return False
-    log("  ✓ pushed to origin/main → Cloudflare Pages auto-deploys")
+    log("  ✓ committed (local only - 呢一步唔會 push)")
+    log(f"    publish 要人手做： git push origin {branch}")
     return True
+
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Daily refresh pipeline")
     parser.add_argument("--skip-analyze", action="store_true", help="Skip Step 3 (analysis)")
-    parser.add_argument("--skip-push", action="store_true", help="Skip Step 5 (git push)")
+    parser.add_argument("--skip-push", action="store_true",
+                        help="Skip Step 5 (the publish step; it commits locally "
+                             "and never pushes)")
     parser.add_argument("--dry-run", action="store_true", help="Print steps without executing")
     parser.add_argument(
         "--only",
-        choices=["regen", "prune", "analyze", "build", "push"],
+        choices=["regen", "prune", "analyze", "build", "publish", "push"],
         help="Run only one step (for debugging)",
     )
     args = parser.parse_args()
@@ -214,19 +270,29 @@ def main() -> int:
         ("prune", step_prune_db),
         ("analyze", step_analyze),
         ("build", step_build_static),
-        ("push", step_push),
+        ("publish", step_publish),
     ]
 
+    # --skip-push used to be parsed and then ignored: the skip map carried
+    # --skip-analyze and nothing else, so the web UI's button - which does
+    # pass --skip-push - ran the publish step anyway, which is how the
+    # button ended up pushing origin/main. The step no longer pushes at
+    # all; this map honours the flag as well, so the two agree.
     skip_map = {
         "analyze": args.skip_analyze,
+        "publish": args.skip_push,
     }
+    skip_flags = {"analyze": "--skip-analyze", "publish": "--skip-push"}
+
+    # "push" stays as an alias for "publish" so old invocations keep working.
+    only_alias = {"push": "publish"}
 
     failed = []
     for name, fn in steps:
-        if args.only and args.only != name:
+        if args.only and only_alias.get(args.only, args.only) != name:
             continue
         if skip_map.get(name):
-            log(f"━━━ Step {name}: SKIPPED (--skip-{name}) ━━━")
+            log(f"━━━ Step {name}: SKIPPED ({skip_flags.get(name, '--skip-' + name)}) ━━━")
             continue
         if not fn(args.dry_run):
             failed.append(name)
