@@ -2,21 +2,21 @@
   "ticker": "HK.00998",
   "ticker_user": "00998.HK",
   "name": "CITIC BANK",
-  "data_source": "yfinance",
-  "data_range": "2026-02-09 → 2026-12-01 (200 daily bars)",
+  "data_source": "yfinance+futu",
+  "data_range": "2026-02-12 → 2026-12-04 (200 daily bars)",
   "last_bar": {
-    "date": "2026-12-01",
-    "O": 8.06,
-    "H": 8.23,
-    "L": 8.06,
-    "C": 8.16,
-    "prev_close": 8.12,
-    "chg_pct": 0.49
+    "date": "2026-12-04",
+    "O": 8.03,
+    "H": 8.11,
+    "L": 7.97,
+    "C": 8.04,
+    "prev_close": 8.06,
+    "chg_pct": -0.25
   },
   "phase": "downtrend_active",
-  "adx": 15.18,
-  "plus_di": 16.71,
-  "minus_di": 20.71,
+  "adx": 13.97,
+  "plus_di": 15.72,
+  "minus_di": 19.54,
   "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 8.76 (2026-10-30), trough 7.78 (2026-11-25), box top 8.24 (2026-11-30)",
@@ -32,23 +32,28 @@
     "top": 8.24,
     "top_date": "2026-11-30",
     "bottom": 7.78,
-    "period": "2026-11-25 to 2026-12-01"
+    "period": "2026-11-25 to 2026-12-04"
   },
-  "drop_from_peak_pct": 6.8,
-  "recovery_from_crash_pct": 4.9,
+  "drop_from_peak_pct": 8.2,
+  "recovery_from_crash_pct": 3.4,
   "supports": [
     {
       "level": 8.0,
       "label": "S1 bottom",
-      "touches": 18,
+      "touches": 4,
       "evidence": "structural bottom, near crash low 7.78"
     }
   ],
   "resistances": [
     {
-      "level": 8.23,
+      "level": 8.11,
       "label": "R1 today high",
-      "evidence": "today's high 8.225000381469727"
+      "evidence": "today's high 8.105"
+    },
+    {
+      "level": 8.24,
+      "label": "R3 Nov high",
+      "evidence": "box top 8.24, base period high"
     },
     {
       "level": 10.0,
@@ -57,28 +62,28 @@
     }
   ],
   "position": {
-    "current": 8.16,
-    "in_box_pct": 8.0,
+    "current": 8.04,
+    "in_box_pct": 18.7,
     "nearest_support": "S1 bottom (8.0)",
-    "nearest_resistance": "R1 today high (8.23)"
+    "nearest_resistance": "R1 today high (8.11)"
   },
   "kline_today": {
-    "type": "bullish_reclaim",
+    "type": "bullish_hold",
     "touched_R1": true,
-    "touched_S1": false,
+    "touched_S1": true,
     "close_position": "upper_half",
-    "O": 8.06,
-    "H": 8.23,
-    "L": 8.06,
-    "C": 8.16,
-    "body_pct": 60.6,
-    "upper_wick_pct": 39.4,
-    "lower_wick_pct": 0.0
+    "O": 8.03,
+    "H": 8.11,
+    "L": 7.97,
+    "C": 8.04,
+    "body_pct": 11.5,
+    "upper_wick_pct": 46.2,
+    "lower_wick_pct": 42.3
   },
   "bias": {
     "short": {
       "bias": "defensive",
-      "reason": "near box bottom (8% of box)"
+      "reason": "near box bottom (19% of box)"
     },
     "mid": {
       "bias": "bearish_continuation",
@@ -92,7 +97,7 @@
   "scenarios": [
     {
       "if": "hold 8.0 (KEY support)",
-      "then": "still range; watch 8.23 for next test"
+      "then": "still range; watch 8.11 for next test"
     },
     {
       "if": "break 8.0 on close",
@@ -103,8 +108,12 @@
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 8.23 on close",
-      "then": "short-term bullish; next test 10.0"
+      "if": "reclaim 8.11 on close",
+      "then": "short-term bullish; next test 8.24"
+    },
+    {
+      "if": "break 8.24 (box top)",
+      "then": "leave consolidation; mid-term recovery, watch next R"
     }
   ],
   "common_misjudgments": [
@@ -135,56 +144,48 @@
     "reward_pct": 0.0,
     "rr_ratio": 0.0,
     "phase_match": false,
-    "r1": 8.45,
+    "r1": 8.46,
     "s1": 7.78,
-    "s2": 7.92,
+    "s2": 7.91,
     "r2": 8.76,
     "r3": 8.57,
     "s3": 6.5,
     "s4": 6.87,
-    "current_position_pct": 56.3,
-    "notes": "WAIT_RANGE: in box (8-8), pos 56%, no clear setup"
+    "current_position_pct": 39.3,
+    "notes": "WAIT_RANGE: in box (8-8), pos 39%, no clear setup"
   },
   "patterns": [
     {
-      "name": "利好吞噬",
+      "name": "錘頭",
       "bias": "bullish",
-      "date": "2026-11-30",
-      "low": 7.974999904632568,
-      "high": 8.239999771118164,
-      "i": 198
+      "date": "2026-12-04",
+      "low": 7.975,
+      "high": 8.105,
+      "i": 199
     },
     {
       "name": "平頭頂",
       "bias": "bearish",
       "date": "2026-11-20",
-      "low": 8.045000076293945,
-      "high": 8.265000343322754,
-      "i": 192
+      "low": 8.045,
+      "high": 8.265,
+      "i": 189
     },
     {
       "name": "烏雲蓋頂",
       "bias": "bearish",
       "date": "2026-10-16",
-      "low": 8.335000038146973,
-      "high": 8.539999961853027,
-      "i": 168
+      "low": 8.335,
+      "high": 8.54,
+      "i": 165
     },
     {
       "name": "烏雲蓋頂",
       "bias": "bearish",
       "date": "2026-09-09",
-      "low": 8.270000457763672,
-      "high": 8.430000305175781,
-      "i": 142
-    },
-    {
-      "name": "烏雲蓋頂",
-      "bias": "bearish",
-      "date": "2026-07-28",
-      "low": 7.570000171661377,
-      "high": 7.71999979019165,
-      "i": 111
+      "low": 8.27,
+      "high": 8.43,
+      "i": 139
     }
   ]
 }

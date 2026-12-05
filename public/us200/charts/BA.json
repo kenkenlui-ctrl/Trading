@@ -3,23 +3,23 @@
   "ticker_user": "BA",
   "name": "Boeing Company (The)",
   "data_source": "yfinance",
-  "data_range": "2026-02-17 → 2026-12-01 (200 daily bars)",
+  "data_range": "2026-02-20 → 2026-12-04 (200 daily bars)",
   "last_bar": {
-    "date": "2026-12-01",
-    "O": 170.41,
-    "H": 173.67,
-    "L": 169.13,
-    "C": 173.57,
-    "prev_close": 171.02,
-    "chg_pct": 1.49
+    "date": "2026-12-04",
+    "O": 173.75,
+    "H": 174.49,
+    "L": 169.2,
+    "C": 169.49,
+    "prev_close": 173.57,
+    "chg_pct": -2.35
   },
   "phase": "downtrend_active",
-  "adx": 34.08,
-  "plus_di": 19.02,
-  "minus_di": 24.43,
+  "adx": 28.31,
+  "plus_di": 20.87,
+  "minus_di": 25.4,
   "regime": "trend",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
-  "phase_evidence": "Peak 241.09 (2026-08-05), trough 155.56 (2026-11-20), box top 173.67 (2026-12-01)",
+  "phase_evidence": "Peak 241.09 (2026-08-05), trough 155.56 (2026-11-20), box top 177.8 (2026-12-02)",
   "peak": {
     "date": "2026-08-05",
     "price": 241.09
@@ -29,89 +29,92 @@
     "price": 155.56
   },
   "box": {
-    "top": 173.67,
-    "top_date": "2026-12-01",
+    "top": 177.8,
+    "top_date": "2026-12-02",
     "bottom": 155.56,
-    "period": "2026-11-20 to 2026-12-01"
+    "period": "2026-11-20 to 2026-12-04"
   },
-  "drop_from_peak_pct": 28.0,
-  "recovery_from_crash_pct": 11.6,
+  "drop_from_peak_pct": 29.7,
+  "recovery_from_crash_pct": 9.0,
   "supports": [
     {
-      "level": 168.0,
-      "label": "S1 KEY",
-      "touches": 16,
-      "evidence": "tested 16x in base period; 3.2% below current"
-    },
-    {
       "level": 164.0,
-      "label": "S2",
-      "touches": 8,
-      "evidence": "mid-base support, tested 8x"
+      "label": "S1 KEY",
+      "touches": 5,
+      "evidence": "tested 5x in base period; 3.2% below current"
     },
     {
       "level": 160.0,
-      "label": "S3 bottom",
-      "touches": 10,
+      "label": "S2 bottom",
+      "touches": 8,
       "evidence": "structural bottom, near crash low 155.56"
     }
   ],
   "resistances": [
     {
-      "level": 173.67,
+      "level": 174.49,
       "label": "R1 today high",
-      "evidence": "today's high 173.6699981689453"
+      "evidence": "today's high 174.49"
+    },
+    {
+      "level": 177.8,
+      "label": "R3 Dec high",
+      "evidence": "box top 177.8, base period high"
     }
   ],
   "position": {
-    "current": 173.57,
-    "in_box_pct": 99.3,
-    "nearest_support": "S1 KEY (168.0)",
-    "nearest_resistance": "R1 today high (173.67)"
+    "current": 169.49,
+    "in_box_pct": 53.3,
+    "nearest_support": "S1 KEY (164.0)",
+    "nearest_resistance": "R1 today high (174.49)"
   },
   "kline_today": {
-    "type": "bullish_reclaim",
+    "type": "bearish_pullback",
     "touched_R1": true,
     "touched_S1": false,
-    "close_position": "upper_half",
-    "O": 170.41,
-    "H": 173.67,
-    "L": 169.13,
-    "C": 173.57,
-    "body_pct": 69.6,
-    "upper_wick_pct": 2.2,
-    "lower_wick_pct": 28.2
+    "close_position": "lower_half",
+    "O": 173.75,
+    "H": 174.49,
+    "L": 169.2,
+    "C": 169.49,
+    "body_pct": 80.4,
+    "upper_wick_pct": 14.1,
+    "lower_wick_pct": 5.5
   },
   "bias": {
     "short": {
-      "bias": "bullish_trying",
-      "reason": "reclaim above mid-box"
+      "bias": "neutral",
+      "reason": "mid-box, no clear signal"
     },
     "mid": {
       "bias": "bearish_continuation",
       "reason": "making new lows"
     },
     "long": {
-      "bias": "near_peak",
-      "reason": "near all-time peak"
+      "bias": "below_peak_recovery",
+      "reason": "still well below all-time peak"
     }
   },
   "scenarios": [
     {
-      "if": "hold 168.0 (KEY support)",
-      "then": "still range; watch 173.67 for next test"
+      "if": "hold 164.0 (KEY support)",
+      "then": "still range; watch 174.49 for next test"
     },
     {
-      "if": "break 168.0 on close",
-      "then": "target 164.0 → 160.0 (short-term bearish)"
+      "if": "break 164.0 on close",
+      "then": "target 160.0 → lower (short-term bearish)"
     },
     {
       "if": "break 160.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 173.67 on close",
-      "then": "short-term bullish; next test next R"
+      "if": "reclaim 174.49 on close",
+      "then": "short-term bullish; next test 177.8"
+    },
+    {
+      "if": "break 177.8 (box top)",
+      "then": "leave consolidation; mid-term recovery, watch next R"
     }
   ],
   "common_misjudgments": [
@@ -142,56 +145,56 @@
     "reward_pct": 0.0,
     "rr_ratio": 0.0,
     "phase_match": false,
-    "r1": 179.19,
+    "r1": 177.8,
     "s1": 155.56,
     "s2": 165.01,
-    "r2": 215.29,
+    "r2": 212.4,
     "r3": 241.09,
     "s3": 203.9,
     "s4": 187.72,
-    "current_position_pct": 76.2,
-    "notes": "WAIT_RANGE: in box (156-179), pos 76%, no clear setup"
+    "current_position_pct": 62.6,
+    "notes": "WAIT_RANGE: in box (156-178), pos 63%, no clear setup"
   },
   "patterns": [
+    {
+      "name": "烏雲蓋頂",
+      "bias": "bearish",
+      "date": "2026-12-04",
+      "low": 169.2,
+      "high": 174.49,
+      "i": 199
+    },
     {
       "name": "刺穿線",
       "bias": "bullish",
       "date": "2026-11-13",
-      "low": 169.55999755859375,
+      "low": 169.56,
       "high": 171.75,
-      "i": 188
+      "i": 185
     },
     {
       "name": "早晨之星",
       "bias": "bullish",
       "date": "2026-10-30",
-      "low": 170.3699951171875,
-      "high": 173.82000732421875,
-      "i": 178
+      "low": 170.37,
+      "high": 173.82,
+      "i": 175
     },
     {
       "name": "利好吞噬",
       "bias": "bullish",
       "date": "2026-10-21",
-      "low": 189.1199951171875,
-      "high": 193.27999877929688,
-      "i": 171
+      "low": 189.12,
+      "high": 193.28,
+      "i": 168
     },
     {
       "name": "利好身懷六甲",
       "bias": "bullish",
       "date": "2026-09-23",
-      "low": 197.97999572753906,
-      "high": 204.07000732421875,
-      "i": 151
-    },
-    {
-      "name": "利淡吞噬",
-      "bias": "bearish",
-      "date": "2026-08-17",
-      "low": 225.9499969482422,
-      "high": 231.35000610351562,
-      "i": 125
+      "low": 197.98,
+      "high": 204.07,
+      "i": 148
     }
   ]
 }

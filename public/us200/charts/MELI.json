@@ -3,23 +3,23 @@
   "ticker_user": "MELI",
   "name": "MercadoLibre, Inc.",
   "data_source": "yfinance",
-  "data_range": "2026-02-17 → 2026-12-01 (200 daily bars)",
+  "data_range": "2026-02-20 → 2026-12-04 (200 daily bars)",
   "last_bar": {
-    "date": "2026-12-01",
-    "O": 1531.68,
-    "H": 1553.99,
-    "L": 1525.56,
-    "C": 1551.04,
-    "prev_close": 1542.0,
-    "chg_pct": 0.59
+    "date": "2026-12-04",
+    "O": 1473.17,
+    "H": 1493.22,
+    "L": 1461.13,
+    "C": 1479.54,
+    "prev_close": 1496.49,
+    "chg_pct": -1.13
   },
   "phase": "downtrend_active",
-  "adx": 27.91,
-  "plus_di": 24.33,
-  "minus_di": 27.36,
-  "regime": "trend",
+  "adx": 24.74,
+  "plus_di": 21.62,
+  "minus_di": 30.9,
+  "regime": "dead",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
-  "phase_evidence": "Peak 2066.0 (2026-09-03), trough 1333.54 (2026-11-20), box top 1554.5 (2026-11-27)",
+  "phase_evidence": "Peak 2066.0 (2026-09-03), trough 1333.54 (2026-11-20), box top 1559.86 (2026-12-02)",
   "peak": {
     "date": "2026-09-03",
     "price": 2066.0
@@ -29,31 +29,19 @@
     "price": 1333.54
   },
   "box": {
-    "top": 1554.5,
-    "top_date": "2026-11-27",
+    "top": 1559.86,
+    "top_date": "2026-12-02",
     "bottom": 1333.54,
-    "period": "2026-11-20 to 2026-12-01"
+    "period": "2026-11-20 to 2026-12-04"
   },
-  "drop_from_peak_pct": 24.9,
-  "recovery_from_crash_pct": 16.3,
+  "drop_from_peak_pct": 28.4,
+  "recovery_from_crash_pct": 10.9,
   "supports": [
     {
-      "level": 1512.0,
+      "level": 1404.0,
       "label": "S1 KEY",
       "touches": 4,
-      "evidence": "tested 4x in base period; 2.5% below current"
-    },
-    {
-      "level": 1472.0,
-      "label": "S2",
-      "touches": 4,
-      "evidence": "mid-base support, tested 4x"
-    },
-    {
-      "level": 1464.0,
-      "label": "S3",
-      "touches": 4,
-      "evidence": "mid-base support, tested 4x"
+      "evidence": "tested 4x in base period; 5.1% below current"
     },
     {
       "level": 1333.54,
@@ -64,60 +52,74 @@
   ],
   "resistances": [
     {
-      "level": 1553.99,
+      "level": 1493.22,
       "label": "R1 today high",
-      "evidence": "today's high 1553.989990234375"
+      "evidence": "today's high 1493.22"
+    },
+    {
+      "level": 1559.86,
+      "label": "R3 Dec high",
+      "evidence": "box top 1559.86, base period high"
+    },
+    {
+      "level": 1770.0,
+      "label": "R5",
+      "evidence": "pre-crash supply, top before breakdown"
     }
   ],
   "position": {
-    "current": 1551.04,
-    "in_box_pct": 98.7,
-    "nearest_support": "S1 KEY (1512.0)",
-    "nearest_resistance": "R1 today high (1553.99)"
+    "current": 1479.54,
+    "in_box_pct": 64.5,
+    "nearest_support": "S1 KEY (1404.0)",
+    "nearest_resistance": "R1 today high (1493.22)"
   },
   "kline_today": {
-    "type": "bullish_reclaim",
+    "type": "bullish_hold",
     "touched_R1": true,
     "touched_S1": false,
     "close_position": "upper_half",
-    "O": 1531.68,
-    "H": 1553.99,
-    "L": 1525.56,
-    "C": 1551.04,
-    "body_pct": 68.1,
-    "upper_wick_pct": 10.4,
-    "lower_wick_pct": 21.5
+    "O": 1473.17,
+    "H": 1493.22,
+    "L": 1461.13,
+    "C": 1479.54,
+    "body_pct": 19.9,
+    "upper_wick_pct": 42.6,
+    "lower_wick_pct": 37.5
   },
   "bias": {
     "short": {
-      "bias": "bullish_trying",
-      "reason": "reclaim above mid-box"
+      "bias": "neutral",
+      "reason": "mid-box, no clear signal"
     },
     "mid": {
       "bias": "bearish_continuation",
       "reason": "making new lows"
     },
     "long": {
-      "bias": "near_peak",
-      "reason": "near all-time peak"
+      "bias": "below_peak_recovery",
+      "reason": "still well below all-time peak"
     }
   },
   "scenarios": [
     {
-      "if": "hold 1512.0 (KEY support)",
-      "then": "still range; watch 1553.99 for next test"
+      "if": "hold 1404.0 (KEY support)",
+      "then": "still range; watch 1493.22 for next test"
     },
     {
-      "if": "break 1512.0 on close",
-      "then": "target 1472.0 → 1464.0 (short-term bearish)"
+      "if": "break 1404.0 on close",
+      "then": "target 1333.54 → lower (short-term bearish)"
     },
     {
       "if": "break 1333.54 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 1553.99 on close",
-      "then": "short-term bullish; next test next R"
+      "if": "reclaim 1493.22 on close",
+      "then": "short-term bullish; next test 1559.86"
+    },
+    {
+      "if": "break 1559.86 (box top)",
+      "then": "leave consolidation; mid-term recovery, watch next R"
     }
   ],
   "common_misjudgments": [
@@ -139,65 +141,65 @@
     }
   ],
   "action_plan": {
-    "verdict": "WAIT",
-    "strategy": "WAIT_RANGE",
-    "trigger_price": null,
-    "target_price": null,
-    "stop_price": null,
-    "risk_pct": 0.0,
-    "reward_pct": 0.0,
-    "rr_ratio": 0.0,
-    "phase_match": false,
-    "r1": 1767.98,
+    "verdict": "SELL",
+    "strategy": "SELL_R1",
+    "trigger_price": 1559.86,
+    "target_price": 1446.7,
+    "stop_price": 1641.43,
+    "risk_pct": 5.23,
+    "reward_pct": 7.25,
+    "rr_ratio": 1.39,
+    "phase_match": true,
+    "r1": 1559.86,
     "s1": 1333.54,
-    "s2": 1570.76,
-    "r2": 1969.4,
+    "s2": 1469.01,
+    "r2": 1933.5,
     "r3": 2066.0,
-    "s3": 1546.0,
+    "s3": 1566.0,
     "s4": 1495.0,
-    "current_position_pct": 50.1,
-    "notes": "WAIT_RANGE: in box (1334-1768), pos 50%, no clear setup"
+    "current_position_pct": 64.5,
+    "notes": "SELL_R1: in box (1334-1560), entry at R1 1560, target mid 1447, stop 1641 ｜ 52.2 條規則（SELL plan，resistance 1559.86）：① 跌到 1559.86、收市守住喺 1559.86 上面 → 照 BUY 條 plan 做（入場 1559.86，止蝕 1641.43，目標 1446.70）。② 收市跌穿 1559.86 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 1559.86 上面』。"
   },
   "patterns": [
     {
       "name": "利好反擊線",
       "bias": "bullish",
       "date": "2026-11-23",
-      "low": 1387.010009765625,
-      "high": 1431.6700439453125,
-      "i": 194
+      "low": 1387.01,
+      "high": 1431.67,
+      "i": 191
     },
     {
       "name": "刺穿線",
       "bias": "bullish",
       "date": "2026-11-13",
-      "low": 1463.199951171875,
-      "high": 1497.260009765625,
-      "i": 188
+      "low": 1463.2,
+      "high": 1497.26,
+      "i": 185
     },
     {
       "name": "烏雲蓋頂",
       "bias": "bearish",
       "date": "2026-10-16",
-      "low": 1810.3199462890625,
-      "high": 1876.6500244140625,
-      "i": 168
+      "low": 1810.3199,
+      "high": 1876.65,
+      "i": 165
     },
     {
       "name": "錘頭",
       "bias": "bullish",
       "date": "2026-09-16",
-      "low": 1794.719970703125,
+      "low": 1794.72,
       "high": 1853.5,
-      "i": 146
+      "i": 143
     },
     {
       "name": "上升三法",
       "bias": "bullish",
       "date": "2026-09-10",
       "low": 1840.0,
-      "high": 1946.8399658203125,
-      "i": 142
+      "high": 1946.84,
+      "i": 139
     }
   ]
 }

@@ -3,23 +3,23 @@
   "ticker_user": "MAR",
   "name": "Marriott International",
   "data_source": "yfinance",
-  "data_range": "2026-02-17 → 2026-12-01 (200 daily bars)",
+  "data_range": "2026-02-20 → 2026-12-04 (200 daily bars)",
   "last_bar": {
-    "date": "2026-12-01",
-    "O": 420.62,
-    "H": 428.23,
-    "L": 420.61,
-    "C": 427.64,
-    "prev_close": 420.95,
-    "chg_pct": 1.59
+    "date": "2026-12-04",
+    "O": 424.83,
+    "H": 426.8,
+    "L": 422.08,
+    "C": 423.03,
+    "prev_close": 424.05,
+    "chg_pct": -0.24
   },
   "phase": "range",
-  "adx": 28.92,
-  "plus_di": 25.39,
-  "minus_di": 17.54,
+  "adx": 27.01,
+  "plus_di": 22.89,
+  "minus_di": 15.89,
   "regime": "trend",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
-  "phase_evidence": "Peak 433.3 (2026-11-02), trough 405.1 (2026-11-20), box top 428.23 (2026-12-01)",
+  "phase_evidence": "Peak 433.3 (2026-11-02), trough 405.1 (2026-11-20), box top 429.39 (2026-12-02)",
   "peak": {
     "date": "2026-11-02",
     "price": 433.3
@@ -29,89 +29,92 @@
     "price": 405.1
   },
   "box": {
-    "top": 428.23,
-    "top_date": "2026-12-01",
+    "top": 429.39,
+    "top_date": "2026-12-02",
     "bottom": 405.1,
-    "period": "2026-11-20 to 2026-12-01"
+    "period": "2026-11-20 to 2026-12-04"
   },
-  "drop_from_peak_pct": 1.3,
-  "recovery_from_crash_pct": 5.6,
+  "drop_from_peak_pct": 2.4,
+  "recovery_from_crash_pct": 4.4,
   "supports": [
     {
-      "level": 416.0,
-      "label": "S1 KEY",
-      "touches": 14,
-      "evidence": "tested 14x in base period; 2.7% below current"
-    },
-    {
       "level": 412.0,
-      "label": "S2",
-      "touches": 8,
-      "evidence": "mid-base support, tested 8x"
+      "label": "S1 KEY",
+      "touches": 6,
+      "evidence": "tested 6x in base period; 2.6% below current"
     },
     {
-      "level": 396.0,
-      "label": "S3 bottom",
-      "touches": 6,
+      "level": 404.0,
+      "label": "S2 bottom",
+      "touches": 3,
       "evidence": "structural bottom, near crash low 405.1"
     }
   ],
   "resistances": [
     {
-      "level": 428.23,
+      "level": 426.8,
       "label": "R1 today high",
-      "evidence": "today's high 428.2349853515625"
+      "evidence": "today's high 426.8"
+    },
+    {
+      "level": 429.39,
+      "label": "R3 Dec high",
+      "evidence": "box top 429.39, base period high"
     }
   ],
   "position": {
-    "current": 427.64,
-    "in_box_pct": 98.2,
-    "nearest_support": "S1 KEY (416.0)",
-    "nearest_resistance": "R1 today high (428.23)"
+    "current": 423.03,
+    "in_box_pct": 75.0,
+    "nearest_support": "S1 KEY (412.0)",
+    "nearest_resistance": "R1 today high (426.8)"
   },
   "kline_today": {
-    "type": "bullish_reclaim",
+    "type": "bearish_pullback",
     "touched_R1": true,
     "touched_S1": false,
-    "close_position": "upper_half",
-    "O": 420.62,
-    "H": 428.23,
-    "L": 420.61,
-    "C": 427.64,
-    "body_pct": 92.1,
-    "upper_wick_pct": 7.8,
-    "lower_wick_pct": 0.1
+    "close_position": "lower_half",
+    "O": 424.83,
+    "H": 426.8,
+    "L": 422.08,
+    "C": 423.03,
+    "body_pct": 38.2,
+    "upper_wick_pct": 41.6,
+    "lower_wick_pct": 20.1
   },
   "bias": {
     "short": {
-      "bias": "bullish_trying",
-      "reason": "reclaim above mid-box"
+      "bias": "neutral",
+      "reason": "mid-box, no clear signal"
     },
     "mid": {
       "bias": "neutral",
       "reason": "no clear direction"
     },
     "long": {
-      "bias": "near_peak",
-      "reason": "near all-time peak"
+      "bias": "below_peak_recovery",
+      "reason": "still well below all-time peak"
     }
   },
   "scenarios": [
     {
-      "if": "hold 416.0 (KEY support)",
-      "then": "still range; watch 428.23 for next test"
+      "if": "hold 412.0 (KEY support)",
+      "then": "still range; watch 426.8 for next test"
     },
     {
-      "if": "break 416.0 on close",
-      "then": "target 412.0 → 396.0 (short-term bearish)"
+      "if": "break 412.0 on close",
+      "then": "target 404.0 → lower (short-term bearish)"
     },
     {
-      "if": "break 396.0 (crash low)",
+      "if": "break 404.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 428.23 on close",
-      "then": "short-term bullish; next test next R"
+      "if": "reclaim 426.8 on close",
+      "then": "short-term bullish; next test 429.39"
+    },
+    {
+      "if": "break 429.39 (box top)",
+      "then": "leave consolidation; mid-term recovery, watch next R"
     }
   ],
   "common_misjudgments": [
@@ -134,64 +137,64 @@
   ],
   "action_plan": {
     "verdict": "WAIT",
-    "strategy": "WAIT_REGIME",
+    "strategy": "WAIT_RANGE",
     "trigger_price": null,
     "target_price": null,
     "stop_price": null,
     "risk_pct": 0.0,
     "reward_pct": 0.0,
     "rr_ratio": 0.0,
-    "phase_match": false,
+    "phase_match": true,
     "r1": 431.93,
     "s1": 405.1,
-    "s2": 320.91,
+    "s2": 330.45,
     "r2": 433.3,
-    "r3": 410.98,
-    "s3": 331.14,
+    "r3": 404.07,
+    "s3": 320.91,
     "s4": 311.2,
-    "current_position_pct": 84.0,
-    "notes": "WAIT_RANGE: in box (405-432), pos 84%, no clear setup"
+    "current_position_pct": 66.8,
+    "notes": "WAIT_RANGE: in box (405-432), pos 67%, no clear setup"
   },
   "patterns": [
     {
       "name": "烏雲蓋頂",
       "bias": "bearish",
       "date": "2026-11-19",
-      "low": 411.0199890136719,
-      "high": 425.4100036621094,
-      "i": 192
+      "low": 411.02,
+      "high": 425.41,
+      "i": 189
     },
     {
       "name": "三隻烏鴉",
       "bias": "bearish",
       "date": "2026-11-04",
-      "low": 415.0299987792969,
-      "high": 426.07000732421875,
-      "i": 181
+      "low": 415.03,
+      "high": 426.07,
+      "i": 178
     },
     {
       "name": "黃昏之星",
       "bias": "bearish",
       "date": "2026-10-01",
-      "low": 352.2900085449219,
-      "high": 357.7900085449219,
-      "i": 157
+      "low": 352.29,
+      "high": 357.79,
+      "i": 154
     },
     {
       "name": "利好吞噬",
       "bias": "bullish",
       "date": "2026-09-11",
-      "low": 330.45001220703125,
-      "high": 336.79998779296875,
-      "i": 143
+      "low": 330.45,
+      "high": 336.8,
+      "i": 140
     },
     {
       "name": "刺穿線",
       "bias": "bullish",
       "date": "2026-08-14",
-      "low": 349.739990234375,
-      "high": 358.1000061035156,
-      "i": 124
+      "low": 349.74,
+      "high": 358.1,
+      "i": 121
     }
   ]
 }

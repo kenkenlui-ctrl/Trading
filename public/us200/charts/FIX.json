@@ -3,23 +3,23 @@
   "ticker_user": "FIX",
   "name": "Comfort Systems USA, Inc.",
   "data_source": "yfinance",
-  "data_range": "2026-02-17 → 2026-12-01 (200 daily bars)",
+  "data_range": "2026-02-20 → 2026-12-04 (200 daily bars)",
   "last_bar": {
-    "date": "2026-12-01",
-    "O": 1178.02,
-    "H": 1228.21,
-    "L": 1165.19,
-    "C": 1222.06,
-    "prev_close": 1153.02,
-    "chg_pct": 5.99
+    "date": "2026-12-04",
+    "O": 1212.0,
+    "H": 1219.3,
+    "L": 1159.51,
+    "C": 1183.17,
+    "prev_close": 1250.67,
+    "chg_pct": -5.4
   },
   "phase": "downtrend_active",
-  "adx": 23.86,
-  "plus_di": 30.75,
-  "minus_di": 31.34,
+  "adx": 20.19,
+  "plus_di": 30.03,
+  "minus_di": 34.02,
   "regime": "dead",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
-  "phase_evidence": "Peak 2072.31 (2026-06-22), trough 945.01 (2026-11-05), box top 1228.21 (2026-12-01)",
+  "phase_evidence": "Peak 2072.31 (2026-06-22), trough 945.01 (2026-11-05), box top 1277.07 (2026-12-03)",
   "peak": {
     "date": "2026-06-22",
     "price": 2072.31
@@ -29,19 +29,19 @@
     "price": 945.01
   },
   "box": {
-    "top": 1228.21,
-    "top_date": "2026-12-01",
+    "top": 1277.07,
+    "top_date": "2026-12-03",
     "bottom": 945.01,
-    "period": "2026-11-05 to 2026-12-01"
+    "period": "2026-11-05 to 2026-12-04"
   },
-  "drop_from_peak_pct": 41.0,
-  "recovery_from_crash_pct": 29.3,
+  "drop_from_peak_pct": 42.9,
+  "recovery_from_crash_pct": 25.2,
   "supports": [
     {
       "level": 1124.0,
       "label": "S1 KEY",
       "touches": 6,
-      "evidence": "tested 6x in base period; 8.0% below current"
+      "evidence": "tested 6x in base period; 5.0% below current"
     },
     {
       "level": 1104.0,
@@ -64,48 +64,58 @@
   ],
   "resistances": [
     {
-      "level": 1228.21,
+      "level": 1219.3,
       "label": "R1 today high",
-      "evidence": "today's high 1228.2099609375"
+      "evidence": "today's high 1219.2988"
+    },
+    {
+      "level": 1277.07,
+      "label": "R3 Dec high",
+      "evidence": "box top 1277.07, base period high"
+    },
+    {
+      "level": 1385.0,
+      "label": "R5",
+      "evidence": "pre-crash supply, top before breakdown"
     }
   ],
   "position": {
-    "current": 1222.06,
-    "in_box_pct": 97.8,
+    "current": 1183.17,
+    "in_box_pct": 71.7,
     "nearest_support": "S1 KEY (1124.0)",
-    "nearest_resistance": "R1 today high (1228.21)"
+    "nearest_resistance": "R1 today high (1219.3)"
   },
   "kline_today": {
-    "type": "bullish_reclaim",
+    "type": "bearish_pullback",
     "touched_R1": true,
     "touched_S1": false,
-    "close_position": "upper_half",
-    "O": 1178.02,
-    "H": 1228.21,
-    "L": 1165.19,
-    "C": 1222.06,
-    "body_pct": 69.9,
-    "upper_wick_pct": 9.8,
-    "lower_wick_pct": 20.4
+    "close_position": "lower_half",
+    "O": 1212.0,
+    "H": 1219.3,
+    "L": 1159.51,
+    "C": 1183.17,
+    "body_pct": 48.2,
+    "upper_wick_pct": 12.2,
+    "lower_wick_pct": 39.6
   },
   "bias": {
     "short": {
-      "bias": "bullish_trying",
-      "reason": "reclaim above mid-box"
+      "bias": "neutral",
+      "reason": "mid-box, no clear signal"
     },
     "mid": {
       "bias": "bearish_continuation",
       "reason": "making new lows"
     },
     "long": {
-      "bias": "near_peak",
-      "reason": "near all-time peak"
+      "bias": "below_peak_recovery",
+      "reason": "still well below all-time peak"
     }
   },
   "scenarios": [
     {
       "if": "hold 1124.0 (KEY support)",
-      "then": "still range; watch 1228.21 for next test"
+      "then": "still range; watch 1219.3 for next test"
     },
     {
       "if": "break 1124.0 on close",
@@ -116,8 +126,12 @@
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 1228.21 on close",
-      "then": "short-term bullish; next test next R"
+      "if": "reclaim 1219.3 on close",
+      "then": "short-term bullish; next test 1277.07"
+    },
+    {
+      "if": "break 1277.07 (box top)",
+      "then": "leave consolidation; mid-term recovery, watch next R"
     }
   ],
   "common_misjudgments": [
@@ -148,15 +162,15 @@
     "reward_pct": 0.0,
     "rr_ratio": 0.0,
     "phase_match": false,
-    "r1": 1289.96,
-    "s1": 945.01,
-    "s2": 1111.11,
+    "r1": 1277.07,
+    "s1": 995.64,
+    "s2": 945.01,
     "r2": 1835.04,
     "r3": 2072.31,
     "s3": 1491.24,
     "s4": 1225.24,
-    "current_position_pct": 80.3,
-    "notes": "WAIT_VOLATILE: ATR14 6.1% / box width 28% — 波動太大（thresholds: ATR≥6% 或 box≥35%），range mean-reversion 暫停，等波動收窄先再睇。"
+    "current_position_pct": 66.6,
+    "notes": "WAIT_VOLATILE: ATR14 6.2% / box width 24% — 波動太大（thresholds: ATR≥6% 或 box≥35%），range mean-reversion 暫停，等波動收窄先再睇。"
   },
   "patterns": [
     {
@@ -164,24 +178,24 @@
       "bias": "bullish",
       "date": "2026-11-10",
       "low": 1095.0,
-      "high": 1147.72998046875,
-      "i": 185
+      "high": 1147.73,
+      "i": 182
     },
     {
       "name": "利淡吞噬",
       "bias": "bearish",
       "date": "2026-10-12",
-      "low": 1631.989990234375,
+      "low": 1631.99,
       "high": 1710.0,
-      "i": 164
+      "i": 161
     },
     {
       "name": "上升三法",
       "bias": "bullish",
       "date": "2026-08-24",
-      "low": 1578.3399658203125,
-      "high": 1634.93994140625,
-      "i": 130
+      "low": 1578.34,
+      "high": 1634.9399,
+      "i": 127
     }
   ]
 }

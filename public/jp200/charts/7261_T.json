@@ -3,20 +3,20 @@
   "ticker_user": "7261.T",
   "name": "Mazda Motor Corporation",
   "data_source": "yfinance+futu",
-  "data_range": "2026-02-04 → 2026-12-01 (200 daily bars)",
+  "data_range": "2026-02-09 → 2026-12-04 (200 daily bars)",
   "last_bar": {
-    "date": "2026-12-01",
-    "O": 1085.0,
-    "H": 1101.0,
-    "L": 1071.5,
-    "C": 1101.0,
-    "prev_close": 1096.0,
-    "chg_pct": 0.46
+    "date": "2026-12-04",
+    "O": 1033.5,
+    "H": 1044.0,
+    "L": 1016.0,
+    "C": 1034.5,
+    "prev_close": 1039.0,
+    "chg_pct": -0.43
   },
-  "phase": "base_building",
-  "adx": 14.95,
-  "plus_di": 17.33,
-  "minus_di": 21.17,
+  "phase": "downtrend_recovery",
+  "adx": 17.3,
+  "plus_di": 13.79,
+  "minus_di": 28.89,
   "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 1395.0 (2026-02-18), trough 978.5 (2026-05-12), box top 1275.0 (2026-09-01)",
@@ -32,41 +32,23 @@
     "top": 1275.0,
     "top_date": "2026-09-01",
     "bottom": 978.5,
-    "period": "2026-05-12 to 2026-12-01"
+    "period": "2026-05-12 to 2026-12-04"
   },
-  "drop_from_peak_pct": 21.1,
-  "recovery_from_crash_pct": 12.5,
+  "drop_from_peak_pct": 25.8,
+  "recovery_from_crash_pct": 5.7,
   "supports": [
     {
-      "level": 1080.0,
-      "label": "S1 KEY",
-      "touches": 4,
-      "evidence": "tested 4x in base period; 1.9% below current"
-    },
-    {
-      "level": 1076.0,
-      "label": "S2",
-      "touches": 10,
-      "evidence": "mid-base support, tested 10x"
-    },
-    {
-      "level": 1072.0,
-      "label": "S3",
-      "touches": 13,
-      "evidence": "mid-base support, tested 13x"
-    },
-    {
-      "level": 978.5,
-      "label": "S4 crash low",
-      "touches": 1,
-      "evidence": "crash low 2026-05-12, structural bottom"
+      "level": 1004.0,
+      "label": "S1 bottom",
+      "touches": 0,
+      "evidence": "structural bottom, near crash low 978.5"
     }
   ],
   "resistances": [
     {
-      "level": 1101.0,
+      "level": 1044.0,
       "label": "R1 today high",
-      "evidence": "today's high 1101.0"
+      "evidence": "today's high 1044.0"
     },
     {
       "level": 1275.0,
@@ -75,32 +57,32 @@
     }
   ],
   "position": {
-    "current": 1101.0,
-    "in_box_pct": 41.3,
-    "nearest_support": "S1 KEY (1080.0)",
-    "nearest_resistance": "R3 Sep high (1275.0)"
+    "current": 1034.5,
+    "in_box_pct": 11.3,
+    "nearest_support": "S1 bottom (1004.0)",
+    "nearest_resistance": "R1 today high (1044.0)"
   },
   "kline_today": {
-    "type": "neutral",
+    "type": "bullish_hold",
     "touched_R1": true,
-    "touched_S1": true,
+    "touched_S1": false,
     "close_position": "upper_half",
-    "O": 1085.0,
-    "H": 1101.0,
-    "L": 1071.5,
-    "C": 1101.0,
-    "body_pct": 54.2,
-    "upper_wick_pct": 0.0,
-    "lower_wick_pct": 45.8
+    "O": 1033.5,
+    "H": 1044.0,
+    "L": 1016.0,
+    "C": 1034.5,
+    "body_pct": 3.6,
+    "upper_wick_pct": 33.9,
+    "lower_wick_pct": 62.5
   },
   "bias": {
     "short": {
-      "bias": "neutral",
-      "reason": "mid-box, no clear signal"
+      "bias": "defensive",
+      "reason": "near box bottom (11% of box)"
     },
     "mid": {
-      "bias": "neutral_consolidation",
-      "reason": "consolidating after big move"
+      "bias": "neutral",
+      "reason": ""
     },
     "long": {
       "bias": "below_peak_recovery",
@@ -109,19 +91,19 @@
   },
   "scenarios": [
     {
-      "if": "hold 1080.0 (KEY support)",
-      "then": "still range; watch 1101.0 for next test"
+      "if": "hold 1004.0 (KEY support)",
+      "then": "still range; watch 1044.0 for next test"
     },
     {
-      "if": "break 1080.0 on close",
-      "then": "target 1076.0 → 1072.0 (short-term bearish)"
+      "if": "break 1004.0 on close",
+      "then": "target next S → lower (short-term bearish)"
     },
     {
-      "if": "break 978.5 (crash low)",
+      "if": "break 1004.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 1101.0 on close",
+      "if": "reclaim 1044.0 on close",
       "then": "short-term bullish; next test 1275.0"
     },
     {
@@ -148,24 +130,24 @@
     }
   ],
   "action_plan": {
-    "verdict": "WAIT",
-    "strategy": "WAIT_RANGE",
-    "trigger_price": null,
-    "target_price": null,
-    "stop_price": null,
-    "risk_pct": 0.0,
-    "reward_pct": 0.0,
-    "rr_ratio": 0.0,
+    "verdict": "BUY",
+    "strategy": "BUY_S1",
+    "trigger_price": 1016.0,
+    "target_price": 1092.0,
+    "stop_price": 973.54,
+    "risk_pct": 4.18,
+    "reward_pct": 7.48,
+    "rr_ratio": 1.79,
     "phase_match": true,
-    "r1": 1189.5,
-    "s1": 1056.5,
-    "s2": 1065.5,
-    "r2": 1275.0,
-    "r3": 1237.5,
+    "r1": 1168.0,
+    "s1": 1016.0,
+    "s2": 1060.5,
+    "r2": 1214.5,
+    "r3": 1275.0,
     "s3": 1057.0,
     "s4": 978.5,
-    "current_position_pct": 33.5,
-    "notes": "WAIT_RANGE: in box (1056-1190), pos 33%, no clear setup"
+    "current_position_pct": 12.2,
+    "notes": "BUY_S1: in box (1016-1168), entry at S1 1016, target mid 1092, stop 974 ｜ 52.2 條規則（BUY plan，support 1016.00）：① 跌到 1016.00、收市守住喺 1016.00 上面 → 照 BUY 條 plan 做（入場 1016.00，止蝕 973.54，目標 1092.00）。② 收市跌穿 1016.00 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 1016.00 上面』。"
   },
   "patterns": [
     {
@@ -174,7 +156,7 @@
       "date": "2026-11-27",
       "low": 1075.5,
       "high": 1093.5,
-      "i": 197
+      "i": 194
     },
     {
       "name": "錘頭",
@@ -182,7 +164,7 @@
       "date": "2026-11-05",
       "low": 1116.5,
       "high": 1189.5,
-      "i": 182
+      "i": 179
     },
     {
       "name": "錘頭",
@@ -190,7 +172,7 @@
       "date": "2026-10-05",
       "low": 1072.0,
       "high": 1083.0,
-      "i": 161
+      "i": 158
     },
     {
       "name": "利好吞噬",
@@ -198,7 +180,7 @@
       "date": "2026-09-16",
       "low": 1151.5,
       "high": 1173.5,
-      "i": 151
+      "i": 148
     },
     {
       "name": "上升三法",
@@ -206,23 +188,23 @@
       "date": "2026-09-08",
       "low": 1098.5,
       "high": 1146.0,
-      "i": 145
+      "i": 142
     }
   ],
-  "asof": "2026-12-01",
+  "asof": "2026-12-04",
   "close": 1056.5,
   "chg_pct": -5.033707865168536,
   "kline": {
-    "type": "neutral",
+    "type": "bullish_hold",
     "touched_R1": true,
-    "touched_S1": true,
+    "touched_S1": false,
     "close_position": "upper_half",
-    "O": 1085.0,
-    "H": 1101.0,
-    "L": 1071.5,
-    "C": 1101.0,
-    "body_pct": 54.2,
-    "upper_wick_pct": 0.0,
-    "lower_wick_pct": 45.8
+    "O": 1033.5,
+    "H": 1044.0,
+    "L": 1016.0,
+    "C": 1034.5,
+    "body_pct": 3.6,
+    "upper_wick_pct": 33.9,
+    "lower_wick_pct": 62.5
   }
 }

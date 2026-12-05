@@ -3,83 +3,78 @@
   "ticker_user": "2972.T",
   "name": "SANKEI REAL ESTATE Inc.",
   "data_source": "yfinance+futu",
-  "data_range": "2026-02-04 → 2026-12-01 (200 daily bars)",
+  "data_range": "2026-02-09 → 2026-12-04 (200 daily bars)",
   "last_bar": {
-    "date": "2026-12-01",
-    "O": 124600.0,
-    "H": 124800.0,
-    "L": 124500.0,
-    "C": 124700.0,
-    "prev_close": 122400.0,
-    "chg_pct": 1.88
+    "date": "2026-12-04",
+    "O": 124800.0,
+    "H": 124900.0,
+    "L": 124700.0,
+    "C": 124900.0,
+    "prev_close": 124700.0,
+    "chg_pct": 0.16
   },
-  "phase": "base_building",
-  "adx": 62.84,
-  "plus_di": 26.44,
-  "minus_di": 37.87,
+  "phase": "downtrend_active",
+  "adx": 53.77,
+  "plus_di": 26.12,
+  "minus_di": 36.44,
   "regime": "trend",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
-  "phase_evidence": "Peak 131500.0 (2026-02-04), trough 102600.0 (2026-09-11), box top 131400.0 (2026-11-05)",
+  "phase_evidence": "Peak 131400.0 (2026-11-05), trough 122200.0 (2026-11-27), box top 124900.0 (2026-12-04)",
   "peak": {
-    "date": "2026-02-04",
-    "price": 131500.0
+    "date": "2026-11-05",
+    "price": 131400.0
   },
   "trough": {
-    "date": "2026-09-11",
-    "price": 102600.0
+    "date": "2026-11-27",
+    "price": 122200.0
   },
   "box": {
-    "top": 131400.0,
-    "top_date": "2026-11-05",
-    "bottom": 102600.0,
-    "period": "2026-09-11 to 2026-12-01"
+    "top": 124900.0,
+    "top_date": "2026-12-04",
+    "bottom": 122200.0,
+    "period": "2026-11-27 to 2026-12-04"
   },
-  "drop_from_peak_pct": 5.2,
-  "recovery_from_crash_pct": 21.5,
+  "drop_from_peak_pct": 4.9,
+  "recovery_from_crash_pct": 2.2,
   "supports": [
     {
       "level": 122200.0,
       "label": "S1 KEY",
       "touches": 4,
-      "evidence": "tested 4x in base period; 2.0% below current"
+      "evidence": "tested 4x in base period; 2.2% below current"
     },
     {
       "level": 104400.0,
       "label": "S2 bottom",
-      "touches": 3,
-      "evidence": "structural bottom, near crash low 102600.0"
+      "touches": 4,
+      "evidence": "structural bottom, near crash low 122200.0"
     }
   ],
   "resistances": [
     {
-      "level": 124800.0,
+      "level": 124900.0,
       "label": "R1 today high",
-      "evidence": "today's high 124800.0"
-    },
-    {
-      "level": 131400.0,
-      "label": "R3 Nov high",
-      "evidence": "box top 131400.0, base period high"
+      "evidence": "today's high 124900.0"
     }
   ],
   "position": {
-    "current": 124700.0,
-    "in_box_pct": 75.2,
+    "current": 124900.0,
+    "in_box_pct": 100.0,
     "nearest_support": "S1 KEY (122200.0)",
-    "nearest_resistance": "R1 today high (124800.0)"
+    "nearest_resistance": null
   },
   "kline_today": {
     "type": "neutral",
     "touched_R1": true,
     "touched_S1": false,
     "close_position": "upper_half",
-    "O": 124600.0,
-    "H": 124800.0,
-    "L": 124500.0,
-    "C": 124700.0,
-    "body_pct": 33.3,
-    "upper_wick_pct": 33.3,
-    "lower_wick_pct": 33.3
+    "O": 124800.0,
+    "H": 124900.0,
+    "L": 124700.0,
+    "C": 124900.0,
+    "body_pct": 50.0,
+    "upper_wick_pct": 0.0,
+    "lower_wick_pct": 50.0
   },
   "bias": {
     "short": {
@@ -87,18 +82,18 @@
       "reason": "mid-box, no clear signal"
     },
     "mid": {
-      "bias": "neutral_consolidation",
-      "reason": "consolidating after big move"
+      "bias": "bearish_continuation",
+      "reason": "making new lows"
     },
     "long": {
-      "bias": "below_peak_recovery",
-      "reason": "still well below all-time peak"
+      "bias": "near_peak",
+      "reason": "near all-time peak"
     }
   },
   "scenarios": [
     {
       "if": "hold 122200.0 (KEY support)",
-      "then": "still range; watch 124800.0 for next test"
+      "then": "still range; watch 124900.0 for next test"
     },
     {
       "if": "break 122200.0 on close",
@@ -109,12 +104,8 @@
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 124800.0 on close",
-      "then": "short-term bullish; next test 131400.0"
-    },
-    {
-      "if": "break 131400.0 (box top)",
-      "then": "leave consolidation; mid-term recovery, watch next R"
+      "if": "reclaim 124900.0 on close",
+      "then": "short-term bullish; next test next R"
     }
   ],
   "common_misjudgments": [
@@ -137,7 +128,7 @@
   ],
   "action_plan": {
     "verdict": "WAIT",
-    "strategy": "WAIT_REGIME",
+    "strategy": "WAIT_RANGE",
     "trigger_price": null,
     "target_price": null,
     "stop_price": null,
@@ -145,24 +136,32 @@
     "reward_pct": 0.0,
     "rr_ratio": 0.0,
     "phase_match": false,
-    "r1": 131400.0,
+    "r1": 130100.0,
     "s1": 122200.0,
     "s2": 102600.0,
-    "r2": 126200.0,
+    "r2": 131400.0,
     "r3": 118400.0,
-    "s3": 105400.0,
+    "s3": 103900.0,
     "s4": 112400.0,
-    "current_position_pct": 27.2,
-    "notes": "WAIT_RANGE: in box (122200-131400), pos 27%, no clear setup"
+    "current_position_pct": 34.2,
+    "notes": "WAIT_RANGE: in box (122200-130100), pos 34%, no clear setup"
   },
   "patterns": [
+    {
+      "name": "平頭底",
+      "bias": "bullish",
+      "date": "2026-12-04",
+      "low": 124700.0,
+      "high": 124900.0,
+      "i": 199
+    },
     {
       "name": "平頭頂",
       "bias": "bearish",
       "date": "2026-11-24",
       "low": 129600.0,
       "high": 130000.0,
-      "i": 194
+      "i": 191
     },
     {
       "name": "利淡吞噬",
@@ -170,7 +169,7 @@
       "date": "2026-10-27",
       "low": 124800.0,
       "high": 125000.0,
-      "i": 176
+      "i": 173
     },
     {
       "name": "利好反擊線",
@@ -178,7 +177,7 @@
       "date": "2026-09-25",
       "low": 105000.0,
       "high": 107600.0,
-      "i": 155
+      "i": 152
     },
     {
       "name": "黃昏之星",
@@ -186,18 +185,10 @@
       "date": "2026-09-01",
       "low": 105900.0,
       "high": 107800.0,
-      "i": 140
-    },
-    {
-      "name": "烏雲蓋頂",
-      "bias": "bearish",
-      "date": "2026-08-21",
-      "low": 110700.0,
-      "high": 112400.0,
-      "i": 133
+      "i": 137
     }
   ],
-  "asof": "2026-12-01",
+  "asof": "2026-12-04",
   "close": 130000.0,
   "chg_pct": 0.15408320493066618,
   "kline": {
@@ -205,12 +196,12 @@
     "touched_R1": true,
     "touched_S1": false,
     "close_position": "upper_half",
-    "O": 124600.0,
-    "H": 124800.0,
-    "L": 124500.0,
-    "C": 124700.0,
-    "body_pct": 33.3,
-    "upper_wick_pct": 33.3,
-    "lower_wick_pct": 33.3
+    "O": 124800.0,
+    "H": 124900.0,
+    "L": 124700.0,
+    "C": 124900.0,
+    "body_pct": 50.0,
+    "upper_wick_pct": 0.0,
+    "lower_wick_pct": 50.0
   }
 }

@@ -3,23 +3,23 @@
   "ticker_user": "CSCO",
   "name": "Cisco Systems, Inc.",
   "data_source": "yfinance",
-  "data_range": "2026-02-17 → 2026-12-01 (200 daily bars)",
+  "data_range": "2026-02-20 → 2026-12-04 (200 daily bars)",
   "last_bar": {
-    "date": "2026-12-01",
-    "O": 99.24,
-    "H": 102.01,
-    "L": 98.75,
-    "C": 101.68,
-    "prev_close": 98.13,
-    "chg_pct": 3.62
+    "date": "2026-12-04",
+    "O": 108.33,
+    "H": 109.65,
+    "L": 107.21,
+    "C": 109.46,
+    "prev_close": 109.06,
+    "chg_pct": 0.37
   },
   "phase": "downtrend_active",
-  "adx": 22.12,
-  "plus_di": 27.7,
-  "minus_di": 26.79,
+  "adx": 21.85,
+  "plus_di": 37.45,
+  "minus_di": 20.48,
   "regime": "dead",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
-  "phase_evidence": "Peak 130.37 (2026-06-04), trough 89.99 (2026-11-20), box top 102.01 (2026-12-01)",
+  "phase_evidence": "Peak 130.37 (2026-06-04), trough 89.99 (2026-11-20), box top 111.72 (2026-12-03)",
   "peak": {
     "date": "2026-06-04",
     "price": 130.37
@@ -29,58 +29,69 @@
     "price": 89.99
   },
   "box": {
-    "top": 102.01,
-    "top_date": "2026-12-01",
+    "top": 111.72,
+    "top_date": "2026-12-03",
     "bottom": 89.99,
-    "period": "2026-11-20 to 2026-12-01"
+    "period": "2026-11-20 to 2026-12-04"
   },
-  "drop_from_peak_pct": 22.0,
-  "recovery_from_crash_pct": 13.0,
+  "drop_from_peak_pct": 16.0,
+  "recovery_from_crash_pct": 21.6,
   "supports": [
     {
-      "level": 100.0,
+      "level": 104.0,
       "label": "S1 KEY",
-      "touches": 6,
-      "evidence": "tested 6x in base period; 1.7% below current"
+      "touches": 4,
+      "evidence": "tested 4x in base period; 5.0% below current"
+    },
+    {
+      "level": 100.0,
+      "label": "S2",
+      "touches": 9,
+      "evidence": "mid-base support, tested 9x"
     },
     {
       "level": 96.0,
-      "label": "S2",
-      "touches": 18,
-      "evidence": "mid-base support, tested 18x"
+      "label": "S3",
+      "touches": 12,
+      "evidence": "mid-base support, tested 12x"
     },
     {
-      "level": 92.0,
-      "label": "S3 bottom",
-      "touches": 10,
-      "evidence": "structural bottom, near crash low 89.99"
+      "level": 89.99,
+      "label": "S4 crash low",
+      "touches": 1,
+      "evidence": "crash low 2026-11-20, structural bottom"
     }
   ],
   "resistances": [
     {
-      "level": 102.01,
+      "level": 109.65,
       "label": "R1 today high",
-      "evidence": "today's high 102.01000213623047"
+      "evidence": "today's high 109.65"
+    },
+    {
+      "level": 111.72,
+      "label": "R3 Dec high",
+      "evidence": "box top 111.72, base period high"
     }
   ],
   "position": {
-    "current": 101.68,
-    "in_box_pct": 96.7,
-    "nearest_support": "S1 KEY (100.0)",
-    "nearest_resistance": "R1 today high (102.01)"
+    "current": 109.46,
+    "in_box_pct": 89.6,
+    "nearest_support": "S1 KEY (104.0)",
+    "nearest_resistance": "R1 today high (109.65)"
   },
   "kline_today": {
     "type": "neutral",
     "touched_R1": true,
-    "touched_S1": true,
+    "touched_S1": false,
     "close_position": "upper_half",
-    "O": 99.24,
-    "H": 102.01,
-    "L": 98.75,
-    "C": 101.68,
-    "body_pct": 75.0,
-    "upper_wick_pct": 10.1,
-    "lower_wick_pct": 14.9
+    "O": 108.33,
+    "H": 109.65,
+    "L": 107.21,
+    "C": 109.46,
+    "body_pct": 46.1,
+    "upper_wick_pct": 7.8,
+    "lower_wick_pct": 46.1
   },
   "bias": {
     "short": {
@@ -92,26 +103,30 @@
       "reason": "making new lows"
     },
     "long": {
-      "bias": "near_peak",
-      "reason": "near all-time peak"
+      "bias": "below_peak_recovery",
+      "reason": "still well below all-time peak"
     }
   },
   "scenarios": [
     {
-      "if": "hold 100.0 (KEY support)",
-      "then": "still range; watch 102.01 for next test"
+      "if": "hold 104.0 (KEY support)",
+      "then": "still range; watch 109.65 for next test"
     },
     {
-      "if": "break 100.0 on close",
-      "then": "target 96.0 → 92.0 (short-term bearish)"
+      "if": "break 104.0 on close",
+      "then": "target 100.0 → 96.0 (short-term bearish)"
     },
     {
-      "if": "break 92.0 (crash low)",
+      "if": "break 89.99 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 102.01 on close",
-      "then": "short-term bullish; next test next R"
+      "if": "reclaim 109.65 on close",
+      "then": "short-term bullish; next test 111.72"
+    },
+    {
+      "if": "break 111.72 (box top)",
+      "then": "leave consolidation; mid-term recovery, watch next R"
     }
   ],
   "common_misjudgments": [
@@ -135,63 +150,63 @@
   "action_plan": {
     "verdict": "SELL",
     "strategy": "SELL_R1",
-    "trigger_price": 105.08,
-    "target_price": 97.53,
-    "stop_price": 111.34,
-    "risk_pct": 5.95,
-    "reward_pct": 7.18,
-    "rr_ratio": 1.21,
+    "trigger_price": 111.72,
+    "target_price": 100.85,
+    "stop_price": 117.83,
+    "risk_pct": 5.47,
+    "reward_pct": 9.73,
+    "rr_ratio": 1.78,
     "phase_match": true,
-    "r1": 105.08,
+    "r1": 111.72,
     "s1": 89.99,
-    "s2": 101.41,
+    "s2": 95.43,
     "r2": 118.65,
     "r3": 124.71,
-    "s3": 107.53,
+    "s3": 107.36,
     "s4": 75.2,
-    "current_position_pct": 77.5,
-    "notes": "SELL_R1: in box (90-105), entry at R1 105, target mid 98, stop 111 ｜ 52.2 條規則（SELL plan，resistance 105.08）：① 跌到 105.08、收市守住喺 105.08 上面 → 照 BUY 條 plan 做（入場 105.08，止蝕 111.34，目標 97.53）。② 收市跌穿 105.08 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 105.08 上面』。"
+    "current_position_pct": 89.6,
+    "notes": "SELL_R1: in box (90-112), entry at R1 112, target mid 101, stop 118 ｜ 52.2 條規則（SELL plan，resistance 111.72）：① 跌到 111.72、收市守住喺 111.72 上面 → 照 BUY 條 plan 做（入場 111.72，止蝕 117.83，目標 100.85）。② 收市跌穿 111.72 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 111.72 上面』。"
   },
   "patterns": [
     {
       "name": "利好反擊線",
       "bias": "bullish",
       "date": "2026-11-27",
-      "low": 95.30000305175781,
-      "high": 97.0999984741211,
-      "i": 197
+      "low": 95.3,
+      "high": 97.1,
+      "i": 194
     },
     {
       "name": "刺穿線",
       "bias": "bullish",
       "date": "2026-11-16",
-      "low": 93.9000015258789,
-      "high": 96.22000122070312,
-      "i": 189
+      "low": 93.9,
+      "high": 96.22,
+      "i": 186
     },
     {
       "name": "烏雲蓋頂",
       "bias": "bearish",
       "date": "2026-10-12",
-      "low": 114.12999725341797,
-      "high": 118.2699966430664,
-      "i": 164
+      "low": 114.13,
+      "high": 118.27,
+      "i": 161
     },
     {
       "name": "刺穿線",
       "bias": "bullish",
       "date": "2026-09-11",
-      "low": 108.36000061035156,
-      "high": 112.22000122070312,
-      "i": 143
+      "low": 108.36,
+      "high": 112.22,
+      "i": 140
     },
     {
       "name": "三隻烏鴉",
       "bias": "bearish",
       "date": "2026-08-11",
-      "low": 120.12000274658203,
-      "high": 123.16000366210938,
-      "i": 121
+      "low": 120.12,
+      "high": 123.16,
+      "i": 118
     }
   ]
 }

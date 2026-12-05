@@ -3,20 +3,20 @@
   "ticker_user": "00300.HK",
   "name": "MIDEA GROUP",
   "data_source": "yfinance+futu",
-  "data_range": "2026-02-09 → 2026-12-01 (200 daily bars)",
+  "data_range": "2026-02-12 → 2026-12-04 (200 daily bars)",
   "last_bar": {
-    "date": "2026-12-01",
-    "O": 99.3,
-    "H": 99.95,
-    "L": 98.15,
-    "C": 99.75,
-    "prev_close": 100.1,
-    "chg_pct": -0.35
+    "date": "2026-12-04",
+    "O": 98.95,
+    "H": 101.1,
+    "L": 98.3,
+    "C": 101.1,
+    "prev_close": 98.75,
+    "chg_pct": 2.38
   },
   "phase": "base_building",
-  "adx": 31.54,
-  "plus_di": 17.96,
-  "minus_di": 19.34,
+  "adx": 26.98,
+  "plus_di": 21.13,
+  "minus_di": 15.98,
   "regime": "trend",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 104.5 (2026-11-19), trough 91.55 (2026-10-27), box top 104.5 (2026-11-19)",
@@ -32,29 +32,35 @@
     "top": 104.5,
     "top_date": "2026-11-19",
     "bottom": 91.55,
-    "period": "2026-10-27 to 2026-12-01"
+    "period": "2026-10-27 to 2026-12-04"
   },
-  "drop_from_peak_pct": 4.5,
-  "recovery_from_crash_pct": 9.0,
+  "drop_from_peak_pct": 3.3,
+  "recovery_from_crash_pct": 10.4,
   "supports": [
     {
-      "level": 96.0,
+      "level": 100.0,
       "label": "S1 KEY",
-      "touches": 9,
-      "evidence": "tested 9x in base period; 3.8% below current"
+      "touches": 8,
+      "evidence": "tested 8x in base period; 1.1% below current"
+    },
+    {
+      "level": 96.0,
+      "label": "S2",
+      "touches": 15,
+      "evidence": "mid-base support, tested 15x"
     },
     {
       "level": 92.0,
-      "label": "S2 bottom",
-      "touches": 9,
+      "label": "S3 bottom",
+      "touches": 6,
       "evidence": "structural bottom, near crash low 91.55"
     }
   ],
   "resistances": [
     {
-      "level": 99.95,
+      "level": 101.1,
       "label": "R1 today high",
-      "evidence": "today's high 99.95"
+      "evidence": "today's high 101.1"
     },
     {
       "level": 104.5,
@@ -63,23 +69,23 @@
     }
   ],
   "position": {
-    "current": 99.75,
-    "in_box_pct": 62.0,
-    "nearest_support": "S1 KEY (96.0)",
-    "nearest_resistance": "R1 today high (99.95)"
+    "current": 101.1,
+    "in_box_pct": 72.8,
+    "nearest_support": "S1 KEY (100.0)",
+    "nearest_resistance": "R3 Nov high (104.5)"
   },
   "kline_today": {
-    "type": "bullish_hold",
+    "type": "neutral",
     "touched_R1": true,
-    "touched_S1": false,
+    "touched_S1": true,
     "close_position": "upper_half",
-    "O": 99.3,
-    "H": 99.95,
-    "L": 98.15,
-    "C": 99.75,
-    "body_pct": 25.0,
-    "upper_wick_pct": 11.1,
-    "lower_wick_pct": 63.9
+    "O": 98.95,
+    "H": 101.1,
+    "L": 98.3,
+    "C": 101.1,
+    "body_pct": 76.8,
+    "upper_wick_pct": 0.0,
+    "lower_wick_pct": 23.2
   },
   "bias": {
     "short": {
@@ -97,19 +103,19 @@
   },
   "scenarios": [
     {
-      "if": "hold 96.0 (KEY support)",
-      "then": "still range; watch 99.95 for next test"
+      "if": "hold 100.0 (KEY support)",
+      "then": "still range; watch 101.1 for next test"
     },
     {
-      "if": "break 96.0 on close",
-      "then": "target 92.0 → lower (short-term bearish)"
+      "if": "break 100.0 on close",
+      "then": "target 96.0 → 92.0 (short-term bearish)"
     },
     {
       "if": "break 92.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 99.95 on close",
+      "if": "reclaim 101.1 on close",
       "then": "short-term bullish; next test 104.5"
     },
     {
@@ -137,23 +143,23 @@
   ],
   "action_plan": {
     "verdict": "WAIT",
-    "strategy": "WAIT_REGIME",
+    "strategy": "WAIT_RANGE",
     "trigger_price": null,
     "target_price": null,
     "stop_price": null,
     "risk_pct": 0.0,
     "reward_pct": 0.0,
     "rr_ratio": 0.0,
-    "phase_match": false,
+    "phase_match": true,
     "r1": 104.5,
-    "s1": 97.75,
+    "s1": 97.95,
     "s2": 90.0,
     "r2": 101.3,
     "r3": 101.7,
     "s3": 78.1,
     "s4": 77.65,
-    "current_position_pct": 29.6,
-    "notes": "WAIT_RANGE: in box (98-104), pos 30%, no clear setup"
+    "current_position_pct": 48.1,
+    "notes": "WAIT_RANGE: in box (98-104), pos 48%, no clear setup"
   },
   "patterns": [
     {
@@ -162,7 +168,7 @@
       "date": "2026-11-27",
       "low": 99.8,
       "high": 103.3,
-      "i": 197
+      "i": 194
     },
     {
       "name": "利好吞噬",
@@ -170,7 +176,7 @@
       "date": "2026-10-08",
       "low": 90.15,
       "high": 93.35,
-      "i": 162
+      "i": 159
     },
     {
       "name": "刺穿線",
@@ -178,7 +184,7 @@
       "date": "2026-09-28",
       "low": 94.55,
       "high": 96.3,
-      "i": 155
+      "i": 152
     },
     {
       "name": "利淡反擊線",
@@ -186,7 +192,7 @@
       "date": "2026-08-27",
       "low": 97.7,
       "high": 99.7,
-      "i": 133
+      "i": 130
     },
     {
       "name": "利淡吞噬",
@@ -194,7 +200,7 @@
       "date": "2026-08-14",
       "low": 95.6,
       "high": 96.6,
-      "i": 124
+      "i": 121
     }
   ]
 }

@@ -3,23 +3,23 @@
   "ticker_user": "DHR",
   "name": "Danaher Corporation",
   "data_source": "yfinance",
-  "data_range": "2026-02-17 → 2026-12-01 (200 daily bars)",
+  "data_range": "2026-02-20 → 2026-12-04 (200 daily bars)",
   "last_bar": {
-    "date": "2026-12-01",
-    "O": 230.28,
-    "H": 232.46,
-    "L": 224.63,
-    "C": 224.79,
-    "prev_close": 228.98,
-    "chg_pct": -1.83
+    "date": "2026-12-04",
+    "O": 228.6,
+    "H": 232.84,
+    "L": 228.26,
+    "C": 232.6,
+    "prev_close": 228.38,
+    "chg_pct": 1.85
   },
-  "phase": "downtrend_active",
-  "adx": 16.99,
-  "plus_di": 16.76,
-  "minus_di": 22.54,
+  "phase": "range",
+  "adx": 16.27,
+  "plus_di": 18.6,
+  "minus_di": 20.09,
   "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
-  "phase_evidence": "Peak 238.46 (2026-10-30), trough 219.92 (2026-11-20), box top 232.6 (2026-11-24)",
+  "phase_evidence": "Peak 238.46 (2026-10-30), trough 219.92 (2026-11-20), box top 232.84 (2026-12-04)",
   "peak": {
     "date": "2026-10-30",
     "price": 238.46
@@ -29,58 +29,52 @@
     "price": 219.92
   },
   "box": {
-    "top": 232.6,
-    "top_date": "2026-11-24",
+    "top": 232.84,
+    "top_date": "2026-12-04",
     "bottom": 219.92,
-    "period": "2026-11-20 to 2026-12-01"
+    "period": "2026-11-20 to 2026-12-04"
   },
-  "drop_from_peak_pct": 5.7,
-  "recovery_from_crash_pct": 2.2,
+  "drop_from_peak_pct": 2.5,
+  "recovery_from_crash_pct": 5.8,
   "supports": [
     {
-      "level": 220.0,
+      "level": 228.0,
       "label": "S1 KEY",
       "touches": 7,
-      "evidence": "tested 7x in base period; 2.1% below current"
+      "evidence": "tested 7x in base period; 2.0% below current"
     },
     {
-      "level": 216.0,
-      "label": "S2",
-      "touches": 6,
-      "evidence": "mid-base support, tested 6x"
-    },
-    {
-      "level": 212.0,
-      "label": "S3 bottom",
-      "touches": 5,
+      "level": 224.0,
+      "label": "S2 bottom",
+      "touches": 17,
       "evidence": "structural bottom, near crash low 219.92"
     }
   ],
   "resistances": [
     {
-      "level": 232.46,
+      "level": 232.84,
       "label": "R1 today high",
-      "evidence": "today's high 232.4600067138672"
+      "evidence": "today's high 232.84"
     }
   ],
   "position": {
-    "current": 224.79,
-    "in_box_pct": 62.5,
-    "nearest_support": "S1 KEY (220.0)",
-    "nearest_resistance": "R1 today high (232.46)"
+    "current": 232.6,
+    "in_box_pct": 97.3,
+    "nearest_support": "S1 KEY (228.0)",
+    "nearest_resistance": "R1 today high (232.84)"
   },
   "kline_today": {
-    "type": "bearish_pullback",
+    "type": "neutral",
     "touched_R1": true,
-    "touched_S1": false,
-    "close_position": "lower_half",
-    "O": 230.28,
-    "H": 232.46,
-    "L": 224.63,
-    "C": 224.79,
-    "body_pct": 70.1,
-    "upper_wick_pct": 27.8,
-    "lower_wick_pct": 2.0
+    "touched_S1": true,
+    "close_position": "upper_half",
+    "O": 228.6,
+    "H": 232.84,
+    "L": 228.26,
+    "C": 232.6,
+    "body_pct": 87.3,
+    "upper_wick_pct": 5.2,
+    "lower_wick_pct": 7.4
   },
   "bias": {
     "short": {
@@ -88,29 +82,29 @@
       "reason": "mid-box, no clear signal"
     },
     "mid": {
-      "bias": "bearish_continuation",
-      "reason": "making new lows"
+      "bias": "neutral",
+      "reason": "no clear direction"
     },
     "long": {
-      "bias": "below_peak_recovery",
-      "reason": "still well below all-time peak"
+      "bias": "near_peak",
+      "reason": "near all-time peak"
     }
   },
   "scenarios": [
     {
-      "if": "hold 220.0 (KEY support)",
-      "then": "still range; watch 232.46 for next test"
+      "if": "hold 228.0 (KEY support)",
+      "then": "still range; watch 232.84 for next test"
     },
     {
-      "if": "break 220.0 on close",
-      "then": "target 216.0 → 212.0 (short-term bearish)"
+      "if": "break 228.0 on close",
+      "then": "target 224.0 → lower (short-term bearish)"
     },
     {
-      "if": "break 212.0 (crash low)",
+      "if": "break 224.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 232.46 on close",
+      "if": "reclaim 232.84 on close",
       "then": "short-term bullish; next test next R"
     }
   ],
@@ -134,7 +128,7 @@
   ],
   "action_plan": {
     "verdict": "WAIT",
-    "strategy": "WAIT_RANGE",
+    "strategy": "WAIT_RR_TOO_THIN",
     "trigger_price": null,
     "target_price": null,
     "stop_price": null,
@@ -142,48 +136,48 @@
     "reward_pct": 0.0,
     "rr_ratio": 0.0,
     "phase_match": false,
-    "r1": 238.45,
+    "r1": 237.95,
     "s1": 219.92,
     "s2": 199.09,
     "r2": 238.46,
     "r3": 220.67,
     "s3": 165.75,
     "s4": 160.93,
-    "current_position_pct": 26.3,
-    "notes": "WAIT_RANGE: in box (220-238), pos 26%, no clear setup"
+    "current_position_pct": 70.3,
+    "notes": "WAIT_RR_TOO_THIN: stop 已加闊到 1.5×ATR 但 R:R 唔夠 — 等更好嘅位置先入場。 ｜ 52.2 條規則（SELL plan，resistance 237.95）：① 跌到 237.95、收市守住喺 237.95 上面 → 照 BUY 條 plan 做（入場 237.95，止蝕 246.67，目標 228.94）。② 收市跌穿 237.95 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 237.95 上面』。 ｜ rr_floor: stop 加闊到 1.5×ATR 後 R:R < 1.2，賠率唔夠，降級 WAIT。等價格更近 trigger 或者波動收窄先再睇。"
   },
   "patterns": [
     {
       "name": "平頭頂",
       "bias": "bearish",
       "date": "2026-11-17",
-      "low": 225.07000732421875,
-      "high": 231.3000030517578,
-      "i": 190
+      "low": 225.07,
+      "high": 231.3,
+      "i": 187
     },
     {
       "name": "利淡吞噬",
       "bias": "bearish",
       "date": "2026-11-04",
-      "low": 229.9199981689453,
-      "high": 236.6699981689453,
-      "i": 181
+      "low": 229.92,
+      "high": 236.67,
+      "i": 178
     },
     {
       "name": "烏雲蓋頂",
       "bias": "bearish",
       "date": "2026-10-22",
-      "low": 228.1699981689453,
-      "high": 238.1300048828125,
-      "i": 172
+      "low": 228.17,
+      "high": 238.13,
+      "i": 169
     },
     {
       "name": "烏雲蓋頂",
       "bias": "bearish",
       "date": "2026-08-04",
-      "low": 192.91000366210938,
-      "high": 200.36000061035156,
-      "i": 116
+      "low": 192.91,
+      "high": 200.36,
+      "i": 113
     }
   ]
 }

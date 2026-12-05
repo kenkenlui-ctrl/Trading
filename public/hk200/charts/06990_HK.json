@@ -3,20 +3,20 @@
   "ticker_user": "06990.HK",
   "name": "SKB BIO",
   "data_source": "yfinance+futu",
-  "data_range": "2026-02-09 → 2026-12-01 (200 daily bars)",
+  "data_range": "2026-02-12 → 2026-12-04 (200 daily bars)",
   "last_bar": {
-    "date": "2026-12-01",
-    "O": 453.0,
-    "H": 453.0,
-    "L": 416.8,
-    "C": 426.6,
-    "prev_close": 433.2,
-    "chg_pct": -1.52
+    "date": "2026-12-04",
+    "O": 434.4,
+    "H": 449.2,
+    "L": 425.6,
+    "C": 435.0,
+    "prev_close": 435.4,
+    "chg_pct": -0.09
   },
   "phase": "downtrend_active",
-  "adx": 13.36,
-  "plus_di": 23.9,
-  "minus_di": 18.07,
+  "adx": 14.18,
+  "plus_di": 22.92,
+  "minus_di": 15.11,
   "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 562.5 (2026-08-20), trough 390.4 (2026-11-23), box top 453.0 (2026-12-01)",
@@ -32,55 +32,66 @@
     "top": 453.0,
     "top_date": "2026-12-01",
     "bottom": 390.4,
-    "period": "2026-11-23 to 2026-12-01"
+    "period": "2026-11-23 to 2026-12-04"
   },
-  "drop_from_peak_pct": 24.2,
-  "recovery_from_crash_pct": 9.3,
+  "drop_from_peak_pct": 22.7,
+  "recovery_from_crash_pct": 11.4,
   "supports": [
     {
-      "level": 416.0,
+      "level": 424.0,
       "label": "S1 KEY",
-      "touches": 6,
-      "evidence": "tested 6x in base period; 2.5% below current"
+      "touches": 3,
+      "evidence": "tested 3x in base period; 2.5% below current"
     },
     {
-      "level": 404.0,
+      "level": 420.0,
       "label": "S2",
       "touches": 4,
       "evidence": "mid-base support, tested 4x"
     },
     {
-      "level": 396.0,
-      "label": "S3 bottom",
-      "touches": 6,
-      "evidence": "structural bottom, near crash low 390.4"
+      "level": 416.0,
+      "label": "S3",
+      "touches": 4,
+      "evidence": "mid-base support, tested 4x"
+    },
+    {
+      "level": 390.4,
+      "label": "S4 crash low",
+      "touches": 1,
+      "evidence": "crash low 2026-11-23, structural bottom"
     }
   ],
   "resistances": [
     {
-      "level": 453.0,
+      "level": 449.2,
       "label": "R1 today high",
-      "evidence": "today's high 453.0"
+      "evidence": "today's high 449.2"
+    },
+    {
+      "level": 453.0,
+      "label": "R3 Dec high",
+      "evidence": "box top 453.0, base period high"
     }
   ],
   "position": {
-    "current": 426.6,
-    "in_box_pct": 53.7,
-    "nearest_support": "S1 KEY (416.0)",
-    "nearest_resistance": "R1 today high (453.0)"
+    "current": 435.0,
+    "in_box_pct": 71.2,
+    "nearest_support": "S1 KEY (424.0)",
+    "nearest_resistance": "R1 today high (449.2)"
   },
   "kline_today": {
-    "type": "neutral",
+    "type": "bullish_hold",
     "touched_R1": true,
-    "touched_S1": true,
+    "touched_S1": false,
     "close_position": "lower_half",
-    "O": 453.0,
-    "H": 453.0,
-    "L": 416.8,
-    "C": 426.6,
-    "body_pct": 72.9,
-    "upper_wick_pct": 0.0,
-    "lower_wick_pct": 27.1
+    "O": 434.4,
+    "H": 449.2,
+    "L": 425.6,
+    "C": 435.0,
+    "body_pct": 2.5,
+    "upper_wick_pct": 60.2,
+    "lower_wick_pct": 37.3
   },
   "bias": {
     "short": {
@@ -98,20 +109,24 @@
   },
   "scenarios": [
     {
-      "if": "hold 416.0 (KEY support)",
-      "then": "still range; watch 453.0 for next test"
+      "if": "hold 424.0 (KEY support)",
+      "then": "still range; watch 449.2 for next test"
     },
     {
-      "if": "break 416.0 on close",
-      "then": "target 404.0 → 396.0 (short-term bearish)"
+      "if": "break 424.0 on close",
+      "then": "target 420.0 → 416.0 (short-term bearish)"
     },
     {
-      "if": "break 396.0 (crash low)",
+      "if": "break 390.4 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 453.0 on close",
-      "then": "short-term bullish; next test next R"
+      "if": "reclaim 449.2 on close",
+      "then": "short-term bullish; next test 453.0"
+    },
+    {
+      "if": "break 453.0 (box top)",
+      "then": "leave consolidation; mid-term recovery, watch next R"
     }
   ],
   "common_misjudgments": [
@@ -147,10 +162,10 @@
     "s2": 392.4,
     "r2": 502.0,
     "r3": 562.5,
-    "s3": 378.2,
+    "s3": 386.4,
     "s4": 339.6,
-    "current_position_pct": 39.6,
-    "notes": "WAIT_RANGE: in box (390-482), pos 40%, no clear setup"
+    "current_position_pct": 48.8,
+    "notes": "WAIT_RANGE: in box (390-482), pos 49%, no clear setup"
   },
   "patterns": [
     {
@@ -159,7 +174,7 @@
       "date": "2026-11-11",
       "low": 449.4,
       "high": 466.0,
-      "i": 185
+      "i": 182
     },
     {
       "name": "刺穿線",
@@ -167,7 +182,7 @@
       "date": "2026-11-04",
       "low": 396.6,
       "high": 443.8,
-      "i": 180
+      "i": 177
     },
     {
       "name": "利好反擊線",
@@ -175,7 +190,7 @@
       "date": "2026-10-16",
       "low": 449.0,
       "high": 470.2,
-      "i": 168
+      "i": 165
     },
     {
       "name": "利好身懷六甲",
@@ -183,7 +198,7 @@
       "date": "2026-09-29",
       "low": 460.6,
       "high": 479.4,
-      "i": 156
+      "i": 153
     },
     {
       "name": "平頭頂",
@@ -191,7 +206,7 @@
       "date": "2026-08-26",
       "low": 517.0,
       "high": 542.5,
-      "i": 132
+      "i": 129
     }
   ]
 }

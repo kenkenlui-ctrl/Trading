@@ -3,23 +3,23 @@
   "ticker_user": "TTWO",
   "name": "Take-Two Interactive Software,",
   "data_source": "yfinance",
-  "data_range": "2026-02-17 → 2026-12-01 (200 daily bars)",
+  "data_range": "2026-02-20 → 2026-12-04 (200 daily bars)",
   "last_bar": {
-    "date": "2026-12-01",
-    "O": 238.49,
-    "H": 243.1,
-    "L": 235.52,
-    "C": 240.78,
-    "prev_close": 237.61,
-    "chg_pct": 1.33
+    "date": "2026-12-04",
+    "O": 229.41,
+    "H": 234.17,
+    "L": 227.28,
+    "C": 232.38,
+    "prev_close": 229.2,
+    "chg_pct": 1.39
   },
   "phase": "base_building",
-  "adx": 16.59,
-  "plus_di": 26.91,
-  "minus_di": 15.61,
+  "adx": 16.34,
+  "plus_di": 23.14,
+  "minus_di": 19.08,
   "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
-  "phase_evidence": "Peak 265.94 (2026-07-07), trough 183.86 (2026-10-30), box top 243.1 (2026-12-01)",
+  "phase_evidence": "Peak 265.94 (2026-07-07), trough 183.86 (2026-10-30), box top 244.54 (2026-12-02)",
   "peak": {
     "date": "2026-07-07",
     "price": 265.94
@@ -29,31 +29,31 @@
     "price": 183.86
   },
   "box": {
-    "top": 243.1,
-    "top_date": "2026-12-01",
+    "top": 244.54,
+    "top_date": "2026-12-02",
     "bottom": 183.86,
-    "period": "2026-10-30 to 2026-12-01"
+    "period": "2026-10-30 to 2026-12-04"
   },
-  "drop_from_peak_pct": 9.5,
-  "recovery_from_crash_pct": 31.0,
+  "drop_from_peak_pct": 12.6,
+  "recovery_from_crash_pct": 26.4,
   "supports": [
     {
       "level": 228.0,
       "label": "S1 KEY",
-      "touches": 6,
-      "evidence": "tested 6x in base period; 5.3% below current"
+      "touches": 10,
+      "evidence": "tested 10x in base period; 1.9% below current"
+    },
+    {
+      "level": 224.0,
+      "label": "S2",
+      "touches": 4,
+      "evidence": "mid-base support, tested 4x"
     },
     {
       "level": 208.0,
-      "label": "S2",
-      "touches": 11,
-      "evidence": "mid-base support, tested 11x"
-    },
-    {
-      "level": 204.0,
       "label": "S3",
-      "touches": 5,
-      "evidence": "mid-base support, tested 5x"
+      "touches": 10,
+      "evidence": "mid-base support, tested 10x"
     },
     {
       "level": 183.86,
@@ -64,29 +64,34 @@
   ],
   "resistances": [
     {
-      "level": 243.1,
+      "level": 234.17,
       "label": "R1 today high",
-      "evidence": "today's high 243.1020050048828"
+      "evidence": "today's high 234.17"
+    },
+    {
+      "level": 244.54,
+      "label": "R3 Dec high",
+      "evidence": "box top 244.54, base period high"
     }
   ],
   "position": {
-    "current": 240.78,
-    "in_box_pct": 96.1,
+    "current": 232.38,
+    "in_box_pct": 80.0,
     "nearest_support": "S1 KEY (228.0)",
-    "nearest_resistance": "R1 today high (243.1)"
+    "nearest_resistance": "R1 today high (234.17)"
   },
   "kline_today": {
     "type": "neutral",
     "touched_R1": true,
-    "touched_S1": false,
+    "touched_S1": true,
     "close_position": "upper_half",
-    "O": 238.49,
-    "H": 243.1,
-    "L": 235.52,
-    "C": 240.78,
-    "body_pct": 30.3,
-    "upper_wick_pct": 30.6,
-    "lower_wick_pct": 39.1
+    "O": 229.41,
+    "H": 234.17,
+    "L": 227.28,
+    "C": 232.38,
+    "body_pct": 43.1,
+    "upper_wick_pct": 26.0,
+    "lower_wick_pct": 30.9
   },
   "bias": {
     "short": {
@@ -98,26 +103,30 @@
       "reason": "consolidating after big move"
     },
     "long": {
-      "bias": "near_peak",
-      "reason": "near all-time peak"
+      "bias": "below_peak_recovery",
+      "reason": "still well below all-time peak"
     }
   },
   "scenarios": [
     {
       "if": "hold 228.0 (KEY support)",
-      "then": "still range; watch 243.1 for next test"
+      "then": "still range; watch 234.17 for next test"
     },
     {
       "if": "break 228.0 on close",
-      "then": "target 208.0 → 204.0 (short-term bearish)"
+      "then": "target 224.0 → 208.0 (short-term bearish)"
     },
     {
       "if": "break 183.86 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 243.1 on close",
-      "then": "short-term bullish; next test next R"
+      "if": "reclaim 234.17 on close",
+      "then": "short-term bullish; next test 244.54"
+    },
+    {
+      "if": "break 244.54 (box top)",
+      "then": "leave consolidation; mid-term recovery, watch next R"
     }
   ],
   "common_misjudgments": [
@@ -140,7 +149,7 @@
   ],
   "action_plan": {
     "verdict": "WAIT",
-    "strategy": "WAIT_RR_TOO_THIN",
+    "strategy": "WAIT_VOLATILE",
     "trigger_price": null,
     "target_price": null,
     "stop_price": null,
@@ -148,56 +157,56 @@
     "reward_pct": 0.0,
     "rr_ratio": 0.0,
     "phase_match": false,
-    "r1": 243.1,
-    "s1": 192.96,
+    "r1": 244.54,
+    "s1": 200.01,
     "s2": 183.86,
     "r2": 224.26,
     "r3": 265.94,
-    "s3": 206.0,
+    "s3": 208.52,
     "s4": 187.63,
-    "current_position_pct": 95.4,
-    "notes": "WAIT_RR_TOO_THIN: stop 已加闊到 1.5×ATR 但 R:R 唔夠 — 等更好嘅位置先入場。 ｜ 52.2 條規則（SELL plan，resistance 243.10）：① 跌到 243.10、收市守住喺 243.10 上面 → 照 BUY 條 plan 做（入場 243.10，止蝕 264.29，目標 218.03）。② 收市跌穿 243.10 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 243.10 上面』。 ｜ rr_floor: stop 加闊到 1.5×ATR 後 R:R < 1.2，賠率唔夠，降級 WAIT。等價格更近 trigger 或者波動收窄先再睇。"
+    "current_position_pct": 72.7,
+    "notes": "WAIT_VOLATILE: ATR14 6.0% / box width 19% — 波動太大（thresholds: ATR≥6% 或 box≥35%），range mean-reversion 暫停，等波動收窄先再睇。"
   },
   "patterns": [
+    {
+      "name": "利淡反擊線",
+      "bias": "bearish",
+      "date": "2026-12-03",
+      "low": 226.16,
+      "high": 236.77,
+      "i": 198
+    },
     {
       "name": "刺穿線",
       "bias": "bullish",
       "date": "2026-11-24",
-      "low": 206.5500030517578,
-      "high": 226.25999450683594,
-      "i": 195
+      "low": 206.55,
+      "high": 226.26,
+      "i": 192
     },
     {
       "name": "利好吞噬",
       "bias": "bullish",
       "date": "2026-10-22",
-      "low": 206.4499969482422,
+      "low": 206.45,
       "high": 212.0,
-      "i": 172
+      "i": 169
     },
     {
       "name": "刺穿線",
       "bias": "bullish",
       "date": "2026-09-16",
-      "low": 210.72000122070312,
+      "low": 210.72,
       "high": 215.0,
-      "i": 146
+      "i": 143
     },
     {
       "name": "利好身懷六甲",
       "bias": "bullish",
       "date": "2026-09-04",
-      "low": 211.3300018310547,
-      "high": 216.99000549316406,
-      "i": 139
-    },
-    {
-      "name": "黃昏之星",
-      "bias": "bearish",
-      "date": "2026-08-13",
-      "low": 239.52000427246094,
-      "high": 245.42999267578125,
-      "i": 123
+      "low": 211.33,
+      "high": 216.99,
+      "i": 136
     }
   ]
 }

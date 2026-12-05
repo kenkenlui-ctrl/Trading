@@ -3,20 +3,20 @@
   "ticker_user": "F",
   "name": "Ford Motor Company",
   "data_source": "yfinance",
-  "data_range": "2026-02-17 → 2026-12-01 (200 daily bars)",
+  "data_range": "2026-02-20 → 2026-12-04 (200 daily bars)",
   "last_bar": {
-    "date": "2026-12-01",
-    "O": 12.25,
-    "H": 12.34,
-    "L": 12.01,
-    "C": 12.32,
-    "prev_close": 12.31,
-    "chg_pct": 0.08
+    "date": "2026-12-04",
+    "O": 11.55,
+    "H": 11.98,
+    "L": 11.55,
+    "C": 11.98,
+    "prev_close": 11.32,
+    "chg_pct": 5.83
   },
   "phase": "downtrend_active",
-  "adx": 18.13,
-  "plus_di": 22.85,
-  "minus_di": 23.26,
+  "adx": 18.49,
+  "plus_di": 25.72,
+  "minus_di": 30.38,
   "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 17.78 (2026-05-29), trough 11.05 (2026-11-19), box top 12.38 (2026-11-27)",
@@ -32,16 +32,16 @@
     "top": 12.38,
     "top_date": "2026-11-27",
     "bottom": 11.05,
-    "period": "2026-11-19 to 2026-12-01"
+    "period": "2026-11-19 to 2026-12-04"
   },
-  "drop_from_peak_pct": 30.7,
-  "recovery_from_crash_pct": 11.5,
+  "drop_from_peak_pct": 32.6,
+  "recovery_from_crash_pct": 8.4,
   "supports": [
     {
       "level": 12.0,
       "label": "S1 KEY",
-      "touches": 48,
-      "evidence": "tested 48x in base period; 2.6% below current"
+      "touches": 22,
+      "evidence": "tested 22x in base period; -0.2% below current"
     },
     {
       "level": 11.05,
@@ -52,9 +52,14 @@
   ],
   "resistances": [
     {
-      "level": 12.34,
+      "level": 11.98,
       "label": "R1 today high",
-      "evidence": "today's high 12.34000015258789"
+      "evidence": "today's high 11.98"
+    },
+    {
+      "level": 12.38,
+      "label": "R3 Nov high",
+      "evidence": "box top 12.38, base period high"
     },
     {
       "level": 15.0,
@@ -63,23 +68,23 @@
     }
   ],
   "position": {
-    "current": 12.32,
-    "in_box_pct": 32.2,
+    "current": 11.98,
+    "in_box_pct": 69.9,
     "nearest_support": "S1 KEY (12.0)",
-    "nearest_resistance": "R1 today high (12.34)"
+    "nearest_resistance": "R3 Nov high (12.38)"
   },
   "kline_today": {
-    "type": "bullish_hold",
+    "type": "neutral",
     "touched_R1": true,
     "touched_S1": true,
     "close_position": "upper_half",
-    "O": 12.25,
-    "H": 12.34,
-    "L": 12.01,
-    "C": 12.32,
-    "body_pct": 21.2,
-    "upper_wick_pct": 6.1,
-    "lower_wick_pct": 72.7
+    "O": 11.55,
+    "H": 11.98,
+    "L": 11.55,
+    "C": 11.98,
+    "body_pct": 100.0,
+    "upper_wick_pct": 0.0,
+    "lower_wick_pct": 0.0
   },
   "bias": {
     "short": {
@@ -98,7 +103,7 @@
   "scenarios": [
     {
       "if": "hold 12.0 (KEY support)",
-      "then": "still range; watch 12.34 for next test"
+      "then": "still range; watch 11.98 for next test"
     },
     {
       "if": "break 12.0 on close",
@@ -109,8 +114,12 @@
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 12.34 on close",
-      "then": "short-term bullish; next test 15.0"
+      "if": "reclaim 11.98 on close",
+      "then": "short-term bullish; next test 12.38"
+    },
+    {
+      "if": "break 12.38 (box top)",
+      "then": "leave consolidation; mid-term recovery, watch next R"
     }
   ],
   "common_misjudgments": [
@@ -132,57 +141,57 @@
     }
   ],
   "action_plan": {
-    "verdict": "SELL",
-    "strategy": "SELL_R1",
-    "trigger_price": 12.86,
-    "target_price": 11.95,
-    "stop_price": 13.39,
-    "risk_pct": 4.13,
-    "reward_pct": 7.04,
-    "rr_ratio": 1.7,
-    "phase_match": true,
-    "r1": 12.86,
+    "verdict": "WAIT",
+    "strategy": "WAIT_RANGE",
+    "trigger_price": null,
+    "target_price": null,
+    "stop_price": null,
+    "risk_pct": 0.0,
+    "reward_pct": 0.0,
+    "rr_ratio": 0.0,
+    "phase_match": false,
+    "r1": 12.71,
     "s1": 11.05,
     "s2": 11.44,
-    "r2": 14.6,
+    "r2": 14.13,
     "r3": 16.29,
-    "s3": 13.22,
+    "s3": 13.15,
     "s4": 11.11,
-    "current_position_pct": 70.2,
-    "notes": "SELL_R1: in box (11-13), entry at R1 13, target mid 12, stop 13 ｜ 52.2 條規則（SELL plan，resistance 12.86）：① 跌到 12.86、收市守住喺 12.86 上面 → 照 BUY 條 plan 做（入場 12.86，止蝕 13.39，目標 11.95）。② 收市跌穿 12.86 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 12.86 上面』。"
+    "current_position_pct": 56.0,
+    "notes": "WAIT_RANGE: in box (11-13), pos 56%, no clear setup"
   },
   "patterns": [
     {
       "name": "烏雲蓋頂",
       "bias": "bearish",
       "date": "2026-11-05",
-      "low": 12.3100004196167,
-      "high": 12.859999656677246,
-      "i": 182
+      "low": 12.31,
+      "high": 12.86,
+      "i": 179
     },
     {
       "name": "刺穿線",
       "bias": "bullish",
       "date": "2026-10-22",
-      "low": 11.789999961853027,
-      "high": 12.050000190734863,
-      "i": 172
+      "low": 11.79,
+      "high": 12.05,
+      "i": 169
     },
     {
       "name": "刺穿線",
       "bias": "bullish",
       "date": "2026-09-02",
-      "low": 13.770000457763672,
-      "high": 14.239999771118164,
-      "i": 137
+      "low": 13.77,
+      "high": 14.24,
+      "i": 134
     },
     {
       "name": "平頭底",
       "bias": "bullish",
       "date": "2026-08-11",
-      "low": 13.84000015258789,
-      "high": 14.180000305175781,
-      "i": 121
+      "low": 13.84,
+      "high": 14.18,
+      "i": 118
     }
   ]
 }

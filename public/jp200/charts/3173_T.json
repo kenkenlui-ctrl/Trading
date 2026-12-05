@@ -3,20 +3,20 @@
   "ticker_user": "3173.T",
   "name": "COMINIX CO LTD",
   "data_source": "yfinance+futu",
-  "data_range": "2026-02-04 → 2026-12-01 (200 daily bars)",
+  "data_range": "2026-02-09 → 2026-12-04 (200 daily bars)",
   "last_bar": {
-    "date": "2026-12-01",
-    "O": 1433.0,
-    "H": 1434.0,
-    "L": 1422.0,
-    "C": 1433.0,
-    "prev_close": 1422.0,
-    "chg_pct": 0.77
+    "date": "2026-12-04",
+    "O": 1431.0,
+    "H": 1440.0,
+    "L": 1402.0,
+    "C": 1403.0,
+    "prev_close": 1431.0,
+    "chg_pct": -1.96
   },
   "phase": "downtrend_active",
-  "adx": 11.46,
-  "plus_di": 27.13,
-  "minus_di": 26.41,
+  "adx": 10.06,
+  "plus_di": 25.92,
+  "minus_di": 27.08,
   "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 1730.0 (2026-08-13), trough 1299.0 (2026-11-06), box top 1588.0 (2026-11-16)",
@@ -32,29 +32,23 @@
     "top": 1588.0,
     "top_date": "2026-11-16",
     "bottom": 1299.0,
-    "period": "2026-11-06 to 2026-12-01"
+    "period": "2026-11-06 to 2026-12-04"
   },
-  "drop_from_peak_pct": 17.2,
-  "recovery_from_crash_pct": 10.3,
+  "drop_from_peak_pct": 18.9,
+  "recovery_from_crash_pct": 8.0,
   "supports": [
     {
-      "level": 1400.0,
-      "label": "S1 KEY",
-      "touches": 6,
-      "evidence": "tested 6x in base period; 2.3% below current"
-    },
-    {
-      "level": 1299.0,
-      "label": "S4 crash low",
-      "touches": 1,
-      "evidence": "crash low 2026-11-06, structural bottom"
+      "level": 1360.0,
+      "label": "S1 bottom",
+      "touches": 0,
+      "evidence": "structural bottom, near crash low 1299.0"
     }
   ],
   "resistances": [
     {
-      "level": 1434.0,
+      "level": 1440.0,
       "label": "R1 today high",
-      "evidence": "today's high 1434.0"
+      "evidence": "today's high 1440.0"
     },
     {
       "level": 1588.0,
@@ -63,28 +57,28 @@
     }
   ],
   "position": {
-    "current": 1433.0,
-    "in_box_pct": 46.4,
-    "nearest_support": "S1 KEY (1400.0)",
-    "nearest_resistance": "R1 today high (1434.0)"
+    "current": 1403.0,
+    "in_box_pct": 18.9,
+    "nearest_support": "S1 bottom (1360.0)",
+    "nearest_resistance": "R1 today high (1440.0)"
   },
   "kline_today": {
-    "type": "neutral",
+    "type": "bearish_pullback",
     "touched_R1": true,
     "touched_S1": false,
-    "close_position": "upper_half",
-    "O": 1433.0,
-    "H": 1434.0,
-    "L": 1422.0,
-    "C": 1433.0,
-    "body_pct": 0.0,
-    "upper_wick_pct": 8.3,
-    "lower_wick_pct": 91.7
+    "close_position": "lower_half",
+    "O": 1431.0,
+    "H": 1440.0,
+    "L": 1402.0,
+    "C": 1403.0,
+    "body_pct": 73.7,
+    "upper_wick_pct": 23.7,
+    "lower_wick_pct": 2.6
   },
   "bias": {
     "short": {
-      "bias": "neutral",
-      "reason": "mid-box, no clear signal"
+      "bias": "bearish_cautious",
+      "reason": "rejection at R1 + near support (19% of box)"
     },
     "mid": {
       "bias": "bearish_continuation",
@@ -97,19 +91,19 @@
   },
   "scenarios": [
     {
-      "if": "hold 1400.0 (KEY support)",
-      "then": "still range; watch 1434.0 for next test"
+      "if": "hold 1360.0 (KEY support)",
+      "then": "still range; watch 1440.0 for next test"
     },
     {
-      "if": "break 1400.0 on close",
-      "then": "target 1299.0 → lower (short-term bearish)"
+      "if": "break 1360.0 on close",
+      "then": "target next S → lower (short-term bearish)"
     },
     {
-      "if": "break 1299.0 (crash low)",
+      "if": "break 1360.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 1434.0 on close",
+      "if": "reclaim 1440.0 on close",
       "then": "short-term bullish; next test 1588.0"
     },
     {
@@ -148,21 +142,29 @@
     "r1": 1588.0,
     "s1": 1299.0,
     "s2": 1380.0,
-    "r2": 1566.0,
+    "r2": 1525.0,
     "r3": 1730.0,
-    "s3": 956.0,
-    "s4": 883.0,
-    "current_position_pct": 46.4,
-    "notes": "WAIT_RANGE: in box (1299-1588), pos 46%, no clear setup"
+    "s3": 960.0,
+    "s4": 900.0,
+    "current_position_pct": 36.0,
+    "notes": "WAIT_RANGE: in box (1299-1588), pos 36%, no clear setup"
   },
   "patterns": [
+    {
+      "name": "利淡吞噬",
+      "bias": "bearish",
+      "date": "2026-12-04",
+      "low": 1402.0,
+      "high": 1440.0,
+      "i": 199
+    },
     {
       "name": "刺穿線",
       "bias": "bullish",
       "date": "2026-11-26",
       "low": 1356.0,
       "high": 1397.0,
-      "i": 196
+      "i": 193
     },
     {
       "name": "平頭頂",
@@ -170,7 +172,7 @@
       "date": "2026-10-07",
       "low": 1458.0,
       "high": 1487.0,
-      "i": 163
+      "i": 160
     },
     {
       "name": "倒錘頭",
@@ -178,7 +180,7 @@
       "date": "2026-09-16",
       "low": 1410.0,
       "high": 1436.0,
-      "i": 151
+      "i": 148
     },
     {
       "name": "利淡反擊線",
@@ -186,15 +188,7 @@
       "date": "2026-09-07",
       "low": 1480.0,
       "high": 1492.0,
-      "i": 144
-    },
-    {
-      "name": "吊頸",
-      "bias": "bearish",
-      "date": "2026-08-31",
-      "low": 1532.0,
-      "high": 1559.0,
-      "i": 139
+      "i": 141
     }
   ]
 }

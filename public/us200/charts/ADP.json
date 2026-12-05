@@ -3,89 +3,84 @@
   "ticker_user": "ADP",
   "name": "Automatic Data Processing, Inc.",
   "data_source": "yfinance",
-  "data_range": "2026-02-17 → 2026-12-01 (200 daily bars)",
+  "data_range": "2026-02-20 → 2026-12-04 (200 daily bars)",
   "last_bar": {
-    "date": "2026-12-01",
-    "O": 314.33,
-    "H": 315.82,
-    "L": 310.98,
-    "C": 312.42,
-    "prev_close": 315.16,
-    "chg_pct": -0.87
+    "date": "2026-12-04",
+    "O": 320.0,
+    "H": 324.45,
+    "L": 318.31,
+    "C": 320.06,
+    "prev_close": 315.21,
+    "chg_pct": 1.54
   },
-  "phase": "base_building",
-  "adx": 23.63,
-  "plus_di": 34.4,
-  "minus_di": 23.05,
+  "phase": "range",
+  "adx": 23.57,
+  "plus_di": 38.01,
+  "minus_di": 20.34,
   "regime": "dead",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
-  "phase_evidence": "Peak 319.92 (2026-11-27), trough 282.73 (2026-10-28), box top 319.92 (2026-11-27)",
+  "phase_evidence": "Peak 324.45 (2026-12-04), trough 298.62 (2026-11-23), box top 324.45 (2026-12-04)",
   "peak": {
-    "date": "2026-11-27",
-    "price": 319.92
+    "date": "2026-12-04",
+    "price": 324.45
   },
   "trough": {
-    "date": "2026-10-28",
-    "price": 282.73
+    "date": "2026-11-23",
+    "price": 298.62
   },
   "box": {
-    "top": 319.92,
-    "top_date": "2026-11-27",
-    "bottom": 282.73,
-    "period": "2026-10-28 to 2026-12-01"
+    "top": 324.45,
+    "top_date": "2026-12-04",
+    "bottom": 298.62,
+    "period": "2026-11-23 to 2026-12-04"
   },
-  "drop_from_peak_pct": 2.3,
-  "recovery_from_crash_pct": 10.5,
+  "drop_from_peak_pct": 1.4,
+  "recovery_from_crash_pct": 7.2,
   "supports": [
     {
-      "level": 300.0,
+      "level": 312.0,
       "label": "S1 KEY",
-      "touches": 14,
-      "evidence": "tested 14x in base period; 4.0% below current"
+      "touches": 12,
+      "evidence": "tested 12x in base period; 2.5% below current"
+    },
+    {
+      "level": 300.0,
+      "label": "S2",
+      "touches": 16,
+      "evidence": "mid-base support, tested 16x"
     },
     {
       "level": 296.0,
-      "label": "S2",
-      "touches": 7,
-      "evidence": "mid-base support, tested 7x"
-    },
-    {
-      "level": 292.0,
       "label": "S3 bottom",
-      "touches": 8,
-      "evidence": "structural bottom, near crash low 282.73"
+      "touches": 7,
+      "evidence": "structural bottom, near crash low 298.62"
     }
   ],
   "resistances": [
     {
-      "level": 315.82,
+      "level": 324.45,
       "label": "R1 today high",
-      "evidence": "today's high 315.82000732421875"
-    },
-    {
-      "level": 319.92,
-      "label": "R3 Nov high",
-      "evidence": "box top 319.92, base period high"
+      "evidence": "today's high 324.45"
     }
   ],
   "position": {
-    "current": 312.42,
-    "in_box_pct": 73.1,
-    "nearest_support": "S1 KEY (300.0)",
-    "nearest_resistance": "R1 today high (315.82)"
+    "current": 320.06,
+    "in_box_pct": 84.6,
+    "nearest_support": "S1 KEY (312.0)",
+    "nearest_resistance": "R1 today high (324.45)"
   },
   "kline_today": {
-    "type": "bearish_pullback",
+    "type": "bullish_hold",
     "touched_R1": true,
     "touched_S1": false,
     "close_position": "lower_half",
-    "O": 314.33,
-    "H": 315.82,
-    "L": 310.98,
-    "C": 312.42,
-    "body_pct": 39.5,
-    "upper_wick_pct": 30.8,
-    "lower_wick_pct": 29.8
+    "O": 320.0,
+    "H": 324.45,
+    "L": 318.31,
+    "C": 320.06,
+    "body_pct": 1.0,
+    "upper_wick_pct": 71.5,
+    "lower_wick_pct": 27.5
   },
   "bias": {
     "short": {
@@ -93,8 +88,8 @@
       "reason": "mid-box, no clear signal"
     },
     "mid": {
-      "bias": "neutral_consolidation",
-      "reason": "consolidating after big move"
+      "bias": "neutral",
+      "reason": "no clear direction"
     },
     "long": {
       "bias": "below_peak_recovery",
@@ -103,24 +98,20 @@
   },
   "scenarios": [
     {
-      "if": "hold 300.0 (KEY support)",
-      "then": "still range; watch 315.82 for next test"
+      "if": "hold 312.0 (KEY support)",
+      "then": "still range; watch 324.45 for next test"
     },
     {
-      "if": "break 300.0 on close",
-      "then": "target 296.0 → 292.0 (short-term bearish)"
+      "if": "break 312.0 on close",
+      "then": "target 300.0 → 296.0 (short-term bearish)"
     },
     {
-      "if": "break 292.0 (crash low)",
+      "if": "break 296.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 315.82 on close",
-      "then": "short-term bullish; next test 319.92"
-    },
-    {
-      "if": "break 319.92 (box top)",
-      "then": "leave consolidation; mid-term recovery, watch next R"
+      "if": "reclaim 324.45 on close",
+      "then": "short-term bullish; next test next R"
     }
   ],
   "common_misjudgments": [
@@ -144,63 +135,63 @@
   "action_plan": {
     "verdict": "SELL",
     "strategy": "SELL_R1",
-    "trigger_price": 319.92,
-    "target_price": 306.11,
-    "stop_price": 328.82,
-    "risk_pct": 2.78,
-    "reward_pct": 4.32,
-    "rr_ratio": 1.55,
+    "trigger_price": 324.45,
+    "target_price": 309.94,
+    "stop_price": 334.08,
+    "risk_pct": 2.97,
+    "reward_pct": 4.47,
+    "rr_ratio": 1.51,
     "phase_match": true,
-    "r1": 319.92,
-    "s1": 292.29,
+    "r1": 324.45,
+    "s1": 295.43,
     "s2": 255.96,
-    "r2": 309.4,
+    "r2": 310.98,
     "r3": 288.0,
     "s3": 213.8,
     "s4": 188.16,
-    "current_position_pct": 72.9,
-    "notes": "SELL_R1: in box (292-320), entry at R1 320, target mid 306, stop 329 ｜ 52.2 條規則（SELL plan，resistance 319.92）：① 跌到 319.92、收市守住喺 319.92 上面 → 照 BUY 條 plan 做（入場 319.92，止蝕 328.82，目標 306.11）。② 收市跌穿 319.92 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 319.92 上面』。"
+    "current_position_pct": 84.9,
+    "notes": "SELL_R1: in box (295-324), entry at R1 324, target mid 310, stop 334 ｜ 52.2 條規則（SELL plan，resistance 324.45）：① 跌到 324.45、收市守住喺 324.45 上面 → 照 BUY 條 plan 做（入場 324.45，止蝕 334.08，目標 309.94）。② 收市跌穿 324.45 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 324.45 上面』。"
   },
   "patterns": [
     {
       "name": "三隻烏鴉",
       "bias": "bearish",
       "date": "2026-11-17",
-      "low": 307.92999267578125,
-      "high": 311.45001220703125,
-      "i": 190
+      "low": 307.93,
+      "high": 311.45,
+      "i": 187
     },
     {
       "name": "上升三法",
       "bias": "bullish",
       "date": "2026-10-29",
-      "low": 283.5799865722656,
-      "high": 289.8900146484375,
-      "i": 177
+      "low": 283.58,
+      "high": 289.89,
+      "i": 174
     },
     {
       "name": "烏雲蓋頂",
       "bias": "bearish",
       "date": "2026-10-19",
-      "low": 285.2799987792969,
-      "high": 288.5400085449219,
-      "i": 169
+      "low": 285.28,
+      "high": 288.54,
+      "i": 166
     },
     {
       "name": "利好身懷六甲",
       "bias": "bullish",
       "date": "2026-10-05",
-      "low": 255.9600067138672,
-      "high": 260.7799987792969,
-      "i": 159
+      "low": 255.96,
+      "high": 260.78,
+      "i": 156
     },
     {
       "name": "利好反擊線",
       "bias": "bullish",
       "date": "2026-09-28",
-      "low": 259.29998779296875,
-      "high": 264.8699951171875,
-      "i": 154
+      "low": 259.3,
+      "high": 264.87,
+      "i": 151
     }
   ]
 }

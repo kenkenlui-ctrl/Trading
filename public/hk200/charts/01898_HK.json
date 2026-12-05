@@ -2,24 +2,24 @@
   "ticker": "HK.01898",
   "ticker_user": "01898.HK",
   "name": "CHINA COAL",
-  "data_source": "yfinance",
-  "data_range": "2026-02-09 → 2026-12-01 (200 daily bars)",
+  "data_source": "yfinance+futu",
+  "data_range": "2026-02-12 → 2026-12-04 (200 daily bars)",
   "last_bar": {
-    "date": "2026-12-01",
-    "O": 9.56,
-    "H": 9.82,
-    "L": 9.49,
-    "C": 9.82,
-    "prev_close": 9.56,
-    "chg_pct": 2.67
+    "date": "2026-12-04",
+    "O": 9.73,
+    "H": 9.79,
+    "L": 9.51,
+    "C": 9.59,
+    "prev_close": 9.76,
+    "chg_pct": -1.79
   },
   "phase": "downtrend_active",
-  "adx": 11.97,
-  "plus_di": 19.29,
-  "minus_di": 17.54,
+  "adx": 10.99,
+  "plus_di": 17.39,
+  "minus_di": 20.8,
   "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
-  "phase_evidence": "Peak 15.24 (2026-03-13), trough 9.17 (2026-11-25), box top 9.82 (2026-12-01)",
+  "phase_evidence": "Peak 15.24 (2026-03-13), trough 9.17 (2026-11-25), box top 9.85 (2026-12-03)",
   "peak": {
     "date": "2026-03-13",
     "price": 15.24
@@ -29,65 +29,70 @@
     "price": 9.17
   },
   "box": {
-    "top": 9.82,
-    "top_date": "2026-12-01",
+    "top": 9.85,
+    "top_date": "2026-12-03",
     "bottom": 9.17,
-    "period": "2026-11-25 to 2026-12-01"
+    "period": "2026-11-25 to 2026-12-04"
   },
-  "drop_from_peak_pct": 35.6,
-  "recovery_from_crash_pct": 7.1,
+  "drop_from_peak_pct": 37.1,
+  "recovery_from_crash_pct": 4.5,
   "supports": [
     {
       "level": 8.0,
       "label": "S1 bottom",
-      "touches": 44,
+      "touches": 10,
       "evidence": "structural bottom, near crash low 9.17"
     }
   ],
   "resistances": [
     {
-      "level": 9.82,
+      "level": 9.79,
       "label": "R1 today high",
-      "evidence": "today's high 9.824999809265137"
+      "evidence": "today's high 9.785"
+    },
+    {
+      "level": 9.85,
+      "label": "R3 Dec high",
+      "evidence": "box top 9.85, base period high"
     }
   ],
   "position": {
-    "current": 9.82,
-    "in_box_pct": 100.0,
+    "current": 9.59,
+    "in_box_pct": 85.7,
     "nearest_support": "S1 bottom (8.0)",
-    "nearest_resistance": "R1 today high (9.82)"
+    "nearest_resistance": "R1 today high (9.79)"
   },
   "kline_today": {
-    "type": "bullish_reclaim",
+    "type": "bearish_pullback",
     "touched_R1": true,
     "touched_S1": false,
-    "close_position": "upper_half",
-    "O": 9.56,
-    "H": 9.82,
-    "L": 9.49,
-    "C": 9.82,
-    "body_pct": 78.8,
-    "upper_wick_pct": 1.5,
-    "lower_wick_pct": 19.7
+    "close_position": "lower_half",
+    "O": 9.73,
+    "H": 9.79,
+    "L": 9.51,
+    "C": 9.59,
+    "body_pct": 51.8,
+    "upper_wick_pct": 19.6,
+    "lower_wick_pct": 28.6
   },
   "bias": {
     "short": {
-      "bias": "bullish_trying",
-      "reason": "reclaim above mid-box"
+      "bias": "neutral",
+      "reason": "mid-box, no clear signal"
     },
     "mid": {
       "bias": "bearish_continuation",
       "reason": "making new lows"
     },
     "long": {
-      "bias": "near_peak",
-      "reason": "near all-time peak"
+      "bias": "below_peak_recovery",
+      "reason": "still well below all-time peak"
     }
   },
   "scenarios": [
     {
       "if": "hold 8.0 (KEY support)",
-      "then": "still range; watch 9.82 for next test"
+      "then": "still range; watch 9.79 for next test"
     },
     {
       "if": "break 8.0 on close",
@@ -98,8 +103,12 @@
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 9.82 on close",
-      "then": "short-term bullish; next test next R"
+      "if": "reclaim 9.79 on close",
+      "then": "short-term bullish; next test 9.85"
+    },
+    {
+      "if": "break 9.85 (box top)",
+      "then": "leave consolidation; mid-term recovery, watch next R"
     }
   ],
   "common_misjudgments": [
@@ -121,65 +130,65 @@
     }
   ],
   "action_plan": {
-    "verdict": "SELL",
-    "strategy": "SELL_R1",
-    "trigger_price": 10.24,
-    "target_price": 9.7,
-    "stop_price": 10.68,
-    "risk_pct": 4.3,
-    "reward_pct": 5.22,
-    "rr_ratio": 1.21,
-    "phase_match": true,
+    "verdict": "WAIT",
+    "strategy": "WAIT_RANGE",
+    "trigger_price": null,
+    "target_price": null,
+    "stop_price": null,
+    "risk_pct": 0.0,
+    "reward_pct": 0.0,
+    "rr_ratio": 0.0,
+    "phase_match": false,
     "r1": 10.24,
     "s1": 9.17,
     "s2": 9.31,
-    "r2": 11.69,
+    "r2": 11.62,
     "r3": 12.33,
     "s3": 9.7,
-    "s4": 11.61,
-    "current_position_pct": 60.7,
-    "notes": "SELL_R1: in box (9-10), entry at R1 10, target mid 10, stop 11 ｜ 52.2 條規則（SELL plan，resistance 10.24）：① 跌到 10.24、收市守住喺 10.24 上面 → 照 BUY 條 plan 做（入場 10.24，止蝕 10.68，目標 9.70）。② 收市跌穿 10.24 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 10.24 上面』。"
+    "s4": 11.27,
+    "current_position_pct": 38.8,
+    "notes": "WAIT_RANGE: in box (9-10), pos 39%, no clear setup"
   },
   "patterns": [
     {
       "name": "刺穿線",
       "bias": "bullish",
       "date": "2026-12-01",
-      "low": 9.494999885559082,
-      "high": 9.824999809265137,
-      "i": 199
+      "low": 9.495,
+      "high": 9.825,
+      "i": 196
     },
     {
       "name": "利好反擊線",
       "bias": "bullish",
       "date": "2026-11-23",
-      "low": 9.420000076293945,
-      "high": 9.619999885559082,
-      "i": 193
+      "low": 9.42,
+      "high": 9.62,
+      "i": 190
     },
     {
       "name": "利好吞噬",
       "bias": "bullish",
       "date": "2026-11-06",
       "low": 9.5,
-      "high": 9.819999694824219,
-      "i": 182
+      "high": 9.82,
+      "i": 179
     },
     {
       "name": "利好吞噬",
       "bias": "bullish",
       "date": "2026-09-28",
-      "low": 10.4399995803833,
-      "high": 10.779999732971191,
-      "i": 155
+      "low": 10.44,
+      "high": 10.78,
+      "i": 152
     },
     {
       "name": "利淡反擊線",
       "bias": "bearish",
       "date": "2026-08-20",
-      "low": 11.109999656677246,
-      "high": 11.460000038146973,
-      "i": 128
+      "low": 11.11,
+      "high": 11.46,
+      "i": 125
     }
   ]
 }

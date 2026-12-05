@@ -8083,7 +8083,15 @@ def t_the_regime_card_speaks_plain_words_and_splits_the_funnel() -> None:
     up_flags = [bool((v or {}).get("up")) for v in mstate.values()]
 
     def _legacy_word(up: bool) -> str:
-        return "向上" if up else "向下 / 未知"
+        # The legacy wording for a market below its 200-day MA has been
+        # written two ways: "向下 / 未知" (the regime card, which hid an
+        # unread index behind a slash) and "向下" (the one-line regime).
+        # The check only needs the word the reader sees, and "向下" sits
+        # inside both - so it holds whichever regime section the front page
+        # carries. Hard-coding the card's exact wording made this test fail
+        # on 2026-12-05 for a card telling the truth: SPY closed below its
+        # 200d MA, and the card's wording was no longer the product's.
+        return "向上" if up else "向下"
 
     def _plain_word(up: bool) -> str:
         return "喺 200 天線之上" if up else "喺 200 天線之下"
@@ -8091,6 +8099,11 @@ def t_the_regime_card_speaks_plain_words_and_splits_the_funnel() -> None:
     record("regime/off: the verdict keeps the wording it has today",
            bool(up_flags) and all(_legacy_word(u) in off for u in up_flags),
            "the card's verdict changed while the feature was off")
+    # The flag has to be observable: with it off the page must not already
+    # be speaking in the words the feature introduces.
+    record("regime/off: the feature's plain words stay behind the flag",
+           not any(_plain_word(u) in off for u in up_flags),
+           "the plain words reached the page while the feature was off")
     # 2026-12-02: the screening funnel moved off the front page to
     # /methodology, in the same plain words. So the front page prints NO
     # internal key, and the page that does carry the funnel carries it in

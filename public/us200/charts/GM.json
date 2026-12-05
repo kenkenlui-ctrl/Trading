@@ -3,23 +3,23 @@
   "ticker_user": "GM",
   "name": "General Motors Company",
   "data_source": "yfinance",
-  "data_range": "2026-02-17 → 2026-12-01 (200 daily bars)",
+  "data_range": "2026-02-20 → 2026-12-04 (200 daily bars)",
   "last_bar": {
-    "date": "2026-12-01",
-    "O": 84.05,
-    "H": 86.12,
-    "L": 82.97,
-    "C": 85.62,
-    "prev_close": 84.43,
-    "chg_pct": 1.41
+    "date": "2026-12-04",
+    "O": 82.2,
+    "H": 84.97,
+    "L": 82.2,
+    "C": 84.39,
+    "prev_close": 81.58,
+    "chg_pct": 3.44
   },
   "phase": "downtrend_active",
-  "adx": 15.83,
-  "plus_di": 23.33,
-  "minus_di": 22.24,
+  "adx": 14.14,
+  "plus_di": 26.1,
+  "minus_di": 24.03,
   "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
-  "phase_evidence": "Peak 93.7 (2026-11-04), trough 78.31 (2026-11-20), box top 86.12 (2026-12-01)",
+  "phase_evidence": "Peak 93.7 (2026-11-04), trough 78.31 (2026-11-20), box top 86.13 (2026-12-01)",
   "peak": {
     "date": "2026-11-04",
     "price": 93.7
@@ -29,89 +29,86 @@
     "price": 78.31
   },
   "box": {
-    "top": 86.12,
+    "top": 86.13,
     "top_date": "2026-12-01",
     "bottom": 78.31,
-    "period": "2026-11-20 to 2026-12-01"
+    "period": "2026-11-20 to 2026-12-04"
   },
-  "drop_from_peak_pct": 8.6,
-  "recovery_from_crash_pct": 9.3,
+  "drop_from_peak_pct": 9.9,
+  "recovery_from_crash_pct": 7.8,
   "supports": [
     {
-      "level": 84.0,
-      "label": "S1 KEY",
-      "touches": 22,
-      "evidence": "tested 22x in base period; 1.9% below current"
-    },
-    {
       "level": 80.0,
-      "label": "S2",
-      "touches": 26,
-      "evidence": "mid-base support, tested 26x"
-    },
-    {
-      "level": 76.0,
-      "label": "S3 bottom",
-      "touches": 13,
+      "label": "S1 bottom",
+      "touches": 16,
       "evidence": "structural bottom, near crash low 78.31"
     }
   ],
   "resistances": [
     {
-      "level": 86.12,
+      "level": 84.97,
       "label": "R1 today high",
-      "evidence": "today's high 86.125"
+      "evidence": "today's high 84.97"
+    },
+    {
+      "level": 86.13,
+      "label": "R3 Dec high",
+      "evidence": "box top 86.13, base period high"
     }
   ],
   "position": {
-    "current": 85.62,
-    "in_box_pct": 95.1,
-    "nearest_support": "S1 KEY (84.0)",
-    "nearest_resistance": "R1 today high (86.12)"
+    "current": 84.39,
+    "in_box_pct": 71.6,
+    "nearest_support": "S1 bottom (80.0)",
+    "nearest_resistance": "R1 today high (84.97)"
   },
   "kline_today": {
-    "type": "neutral",
+    "type": "bullish_reclaim",
     "touched_R1": true,
-    "touched_S1": true,
+    "touched_S1": false,
     "close_position": "upper_half",
-    "O": 84.05,
-    "H": 86.12,
-    "L": 82.97,
-    "C": 85.62,
-    "body_pct": 49.8,
-    "upper_wick_pct": 16.0,
-    "lower_wick_pct": 34.2
+    "O": 82.2,
+    "H": 84.97,
+    "L": 82.2,
+    "C": 84.39,
+    "body_pct": 79.1,
+    "upper_wick_pct": 20.9,
+    "lower_wick_pct": 0.0
   },
   "bias": {
     "short": {
-      "bias": "neutral",
-      "reason": "mid-box, no clear signal"
+      "bias": "bullish_trying",
+      "reason": "reclaim above mid-box"
     },
     "mid": {
       "bias": "bearish_continuation",
       "reason": "making new lows"
     },
     "long": {
-      "bias": "near_peak",
-      "reason": "near all-time peak"
+      "bias": "below_peak_recovery",
+      "reason": "still well below all-time peak"
     }
   },
   "scenarios": [
     {
-      "if": "hold 84.0 (KEY support)",
-      "then": "still range; watch 86.12 for next test"
+      "if": "hold 80.0 (KEY support)",
+      "then": "still range; watch 84.97 for next test"
     },
     {
-      "if": "break 84.0 on close",
-      "then": "target 80.0 → 76.0 (short-term bearish)"
+      "if": "break 80.0 on close",
+      "then": "target next S → lower (short-term bearish)"
     },
     {
-      "if": "break 76.0 (crash low)",
+      "if": "break 80.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 86.12 on close",
-      "then": "short-term bullish; next test next R"
+      "if": "reclaim 84.97 on close",
+      "then": "short-term bullish; next test 86.13"
+    },
+    {
+      "if": "break 86.13 (box top)",
+      "then": "leave consolidation; mid-term recovery, watch next R"
     }
   ],
   "common_misjudgments": [
@@ -142,56 +139,56 @@
     "reward_pct": 0.0,
     "rr_ratio": 0.0,
     "phase_match": false,
-    "r1": 93.7,
+    "r1": 90.11,
     "s1": 78.31,
     "s2": 74.59,
-    "r2": 90.04,
+    "r2": 93.7,
     "r3": 91.85,
     "s3": 74.22,
     "s4": 70.43,
-    "current_position_pct": 47.5,
-    "notes": "WAIT_RANGE: in box (78-94), pos 47%, no clear setup"
+    "current_position_pct": 51.5,
+    "notes": "WAIT_RANGE: in box (78-90), pos 52%, no clear setup"
   },
   "patterns": [
     {
       "name": "早晨之星",
       "bias": "bullish",
       "date": "2026-11-25",
-      "low": 81.30000305175781,
-      "high": 85.05000305175781,
-      "i": 196
+      "low": 81.3,
+      "high": 85.05,
+      "i": 193
     },
     {
       "name": "烏雲蓋頂",
       "bias": "bearish",
       "date": "2026-11-10",
-      "low": 88.3499984741211,
-      "high": 89.44000244140625,
-      "i": 185
+      "low": 88.35,
+      "high": 89.44,
+      "i": 182
     },
     {
       "name": "錘頭",
       "bias": "bullish",
       "date": "2026-10-27",
-      "low": 78.37000274658203,
-      "high": 81.58999633789062,
-      "i": 175
+      "low": 78.37,
+      "high": 81.59,
+      "i": 172
     },
     {
       "name": "三隻烏鴉",
       "bias": "bearish",
       "date": "2026-10-19",
-      "low": 82.33999633789062,
-      "high": 83.81999969482422,
-      "i": 169
+      "low": 82.34,
+      "high": 83.82,
+      "i": 166
     },
     {
       "name": "刺穿線",
       "bias": "bullish",
       "date": "2026-10-08",
-      "low": 80.11000061035156,
-      "high": 82.4800033569336,
-      "i": 162
+      "low": 80.11,
+      "high": 82.48,
+      "i": 159
     }
   ]
 }

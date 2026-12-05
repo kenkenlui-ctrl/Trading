@@ -3,23 +3,23 @@
   "ticker_user": "2002.T",
   "name": "Nisshin Seifun Group Inc.",
   "data_source": "yfinance+futu",
-  "data_range": "2026-02-04 → 2026-12-01 (200 daily bars)",
+  "data_range": "2026-02-09 → 2026-12-04 (200 daily bars)",
   "last_bar": {
-    "date": "2026-12-01",
-    "O": 2356.5,
-    "H": 2419.0,
-    "L": 2339.0,
-    "C": 2416.0,
-    "prev_close": 2387.5,
-    "chg_pct": 1.19
+    "date": "2026-12-04",
+    "O": 2421.5,
+    "H": 2458.0,
+    "L": 2378.0,
+    "C": 2446.0,
+    "prev_close": 2423.5,
+    "chg_pct": 0.93
   },
   "phase": "range",
-  "adx": 25.88,
-  "plus_di": 22.44,
-  "minus_di": 20.15,
-  "regime": "trend",
+  "adx": 22.43,
+  "plus_di": 21.46,
+  "minus_di": 20.16,
+  "regime": "dead",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
-  "phase_evidence": "Peak 2512.5 (2026-11-17), trough 2312.0 (2026-11-24), box top 2438.0 (2026-11-25)",
+  "phase_evidence": "Peak 2512.5 (2026-11-17), trough 2312.0 (2026-11-24), box top 2458.0 (2026-12-04)",
   "peak": {
     "date": "2026-11-17",
     "price": 2512.5
@@ -29,28 +29,28 @@
     "price": 2312.0
   },
   "box": {
-    "top": 2438.0,
-    "top_date": "2026-11-25",
+    "top": 2458.0,
+    "top_date": "2026-12-04",
     "bottom": 2312.0,
-    "period": "2026-11-24 to 2026-12-01"
+    "period": "2026-11-24 to 2026-12-04"
   },
-  "drop_from_peak_pct": 3.8,
-  "recovery_from_crash_pct": 4.5,
+  "drop_from_peak_pct": 2.6,
+  "recovery_from_crash_pct": 5.8,
   "supports": [
     {
-      "level": 2360.0,
+      "level": 2376.0,
       "label": "S1 KEY",
-      "touches": 4,
-      "evidence": "tested 4x in base period; 2.3% below current"
+      "touches": 6,
+      "evidence": "tested 6x in base period; 2.9% below current"
+    },
+    {
+      "level": 2360.0,
+      "label": "S2",
+      "touches": 6,
+      "evidence": "mid-base support, tested 6x"
     },
     {
       "level": 2060.0,
-      "label": "S2",
-      "touches": 3,
-      "evidence": "mid-base support, tested 3x"
-    },
-    {
-      "level": 2052.0,
       "label": "S3 bottom",
       "touches": 3,
       "evidence": "structural bottom, near crash low 2312.0"
@@ -58,34 +58,29 @@
   ],
   "resistances": [
     {
-      "level": 2419.0,
+      "level": 2458.0,
       "label": "R1 today high",
-      "evidence": "today's high 2419.0"
-    },
-    {
-      "level": 2438.0,
-      "label": "R3 Nov high",
-      "evidence": "box top 2438.0, base period high"
+      "evidence": "today's high 2458.0"
     }
   ],
   "position": {
-    "current": 2416.0,
-    "in_box_pct": 94.3,
-    "nearest_support": "S1 KEY (2360.0)",
-    "nearest_resistance": "R1 today high (2419.0)"
+    "current": 2446.0,
+    "in_box_pct": 97.0,
+    "nearest_support": "S1 KEY (2376.0)",
+    "nearest_resistance": "R1 today high (2458.0)"
   },
   "kline_today": {
-    "type": "neutral",
+    "type": "bullish_hold",
     "touched_R1": true,
     "touched_S1": true,
     "close_position": "upper_half",
-    "O": 2356.5,
-    "H": 2419.0,
-    "L": 2339.0,
-    "C": 2416.0,
-    "body_pct": 74.4,
-    "upper_wick_pct": 3.8,
-    "lower_wick_pct": 21.9
+    "O": 2421.5,
+    "H": 2458.0,
+    "L": 2378.0,
+    "C": 2446.0,
+    "body_pct": 30.6,
+    "upper_wick_pct": 15.0,
+    "lower_wick_pct": 54.4
   },
   "bias": {
     "short": {
@@ -103,24 +98,20 @@
   },
   "scenarios": [
     {
-      "if": "hold 2360.0 (KEY support)",
-      "then": "still range; watch 2419.0 for next test"
+      "if": "hold 2376.0 (KEY support)",
+      "then": "still range; watch 2458.0 for next test"
     },
     {
-      "if": "break 2360.0 on close",
-      "then": "target 2060.0 → 2052.0 (short-term bearish)"
+      "if": "break 2376.0 on close",
+      "then": "target 2360.0 → 2060.0 (short-term bearish)"
     },
     {
-      "if": "break 2052.0 (crash low)",
+      "if": "break 2060.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 2419.0 on close",
-      "then": "short-term bullish; next test 2438.0"
-    },
-    {
-      "if": "break 2438.0 (box top)",
-      "then": "leave consolidation; mid-term recovery, watch next R"
+      "if": "reclaim 2458.0 on close",
+      "then": "short-term bullish; next test next R"
     }
   ],
   "common_misjudgments": [
@@ -142,24 +133,24 @@
     }
   ],
   "action_plan": {
-    "verdict": "WAIT",
-    "strategy": "WAIT_RANGE",
-    "trigger_price": null,
-    "target_price": null,
-    "stop_price": null,
-    "risk_pct": 0.0,
-    "reward_pct": 0.0,
-    "rr_ratio": 0.0,
+    "verdict": "SELL",
+    "strategy": "SELL_R1",
+    "trigger_price": 2512.5,
+    "target_price": 2391.25,
+    "stop_price": 2609.13,
+    "risk_pct": 3.85,
+    "reward_pct": 4.83,
+    "rr_ratio": 1.25,
     "phase_match": true,
     "r1": 2512.5,
-    "s1": 2236.5,
+    "s1": 2270.0,
     "s2": 1937.0,
-    "r2": 2236.5,
+    "r2": 2440.0,
     "r3": 2189.5,
     "s3": 1878.0,
     "s4": 1836.0,
-    "current_position_pct": 65.0,
-    "notes": "WAIT_RANGE: in box (2236-2512), pos 65%, no clear setup"
+    "current_position_pct": 72.6,
+    "notes": "SELL_R1: in box (2270-2512), entry at R1 2512, target mid 2391, stop 2609 ｜ 52.2 條規則（SELL plan，resistance 2512.50）：① 跌到 2512.50、收市守住喺 2512.50 上面 → 照 BUY 條 plan 做（入場 2512.50，止蝕 2609.13，目標 2391.25）。② 收市跌穿 2512.50 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 2512.50 上面』。"
   },
   "patterns": [
     {
@@ -168,7 +159,7 @@
       "date": "2026-11-26",
       "low": 2358.0,
       "high": 2430.0,
-      "i": 196
+      "i": 193
     },
     {
       "name": "利淡吞噬",
@@ -176,7 +167,7 @@
       "date": "2026-11-20",
       "low": 2382.5,
       "high": 2443.0,
-      "i": 193
+      "i": 190
     },
     {
       "name": "利淡反擊線",
@@ -184,7 +175,7 @@
       "date": "2026-11-11",
       "low": 2337.0,
       "high": 2414.0,
-      "i": 186
+      "i": 183
     },
     {
       "name": "錘頭",
@@ -192,7 +183,7 @@
       "date": "2026-10-13",
       "low": 1995.0,
       "high": 2015.5,
-      "i": 166
+      "i": 163
     },
     {
       "name": "刺穿線",
@@ -200,23 +191,23 @@
       "date": "2026-10-07",
       "low": 1952.0,
       "high": 1985.5,
-      "i": 163
+      "i": 160
     }
   ],
-  "asof": "2026-12-01",
+  "asof": "2026-12-04",
   "close": 2382.5,
   "chg_pct": -1.9749022834807617,
   "kline": {
-    "type": "neutral",
+    "type": "bullish_hold",
     "touched_R1": true,
     "touched_S1": true,
     "close_position": "upper_half",
-    "O": 2356.5,
-    "H": 2419.0,
-    "L": 2339.0,
-    "C": 2416.0,
-    "body_pct": 74.4,
-    "upper_wick_pct": 3.8,
-    "lower_wick_pct": 21.9
+    "O": 2421.5,
+    "H": 2458.0,
+    "L": 2378.0,
+    "C": 2446.0,
+    "body_pct": 30.6,
+    "upper_wick_pct": 15.0,
+    "lower_wick_pct": 54.4
   }
 }

@@ -3,23 +3,23 @@
   "ticker_user": "9531.T",
   "name": "Tokyo Gas Co.,Ltd.",
   "data_source": "yfinance+futu",
-  "data_range": "2026-02-04 → 2026-12-01 (200 daily bars)",
+  "data_range": "2026-02-09 → 2026-12-04 (200 daily bars)",
   "last_bar": {
-    "date": "2026-12-01",
-    "O": 6810.0,
-    "H": 7028.0,
-    "L": 6750.0,
-    "C": 7028.0,
-    "prev_close": 6772.0,
-    "chg_pct": 3.78
+    "date": "2026-12-04",
+    "O": 7188.0,
+    "H": 7256.0,
+    "L": 7015.0,
+    "C": 7234.0,
+    "prev_close": 7262.0,
+    "chg_pct": -0.39
   },
   "phase": "base_building",
-  "adx": 21.4,
-  "plus_di": 32.6,
-  "minus_di": 15.15,
-  "regime": "dead",
+  "adx": 26.44,
+  "plus_di": 40.19,
+  "minus_di": 18.2,
+  "regime": "trend",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
-  "phase_evidence": "Peak 7967.0 (2026-03-05), trough 5791.0 (2026-10-08), box top 7028.0 (2026-12-01)",
+  "phase_evidence": "Peak 7967.0 (2026-03-05), trough 5791.0 (2026-10-08), box top 7552.0 (2026-12-03)",
   "peak": {
     "date": "2026-03-05",
     "price": 7967.0
@@ -29,19 +29,19 @@
     "price": 5791.0
   },
   "box": {
-    "top": 7028.0,
-    "top_date": "2026-12-01",
+    "top": 7552.0,
+    "top_date": "2026-12-03",
     "bottom": 5791.0,
-    "period": "2026-10-08 to 2026-12-01"
+    "period": "2026-10-08 to 2026-12-04"
   },
-  "drop_from_peak_pct": 11.8,
-  "recovery_from_crash_pct": 21.4,
+  "drop_from_peak_pct": 9.2,
+  "recovery_from_crash_pct": 24.9,
   "supports": [
     {
       "level": 6756.0,
       "label": "S1 KEY",
       "touches": 4,
-      "evidence": "tested 4x in base period; 3.9% below current"
+      "evidence": "tested 4x in base period; 6.6% below current"
     },
     {
       "level": 6648.0,
@@ -64,29 +64,34 @@
   ],
   "resistances": [
     {
-      "level": 7028.0,
+      "level": 7256.0,
       "label": "R1 today high",
-      "evidence": "today's high 7028.0"
+      "evidence": "today's high 7256.0"
+    },
+    {
+      "level": 7552.0,
+      "label": "R3 Dec high",
+      "evidence": "box top 7552.0, base period high"
     }
   ],
   "position": {
-    "current": 7028.0,
-    "in_box_pct": 100.0,
+    "current": 7234.0,
+    "in_box_pct": 81.9,
     "nearest_support": "S1 KEY (6756.0)",
-    "nearest_resistance": null
+    "nearest_resistance": "R1 today high (7256.0)"
   },
   "kline_today": {
-    "type": "neutral",
+    "type": "bullish_hold",
     "touched_R1": true,
-    "touched_S1": true,
+    "touched_S1": false,
     "close_position": "upper_half",
-    "O": 6810.0,
-    "H": 7028.0,
-    "L": 6750.0,
-    "C": 7028.0,
-    "body_pct": 78.4,
-    "upper_wick_pct": 0.0,
-    "lower_wick_pct": 21.6
+    "O": 7188.0,
+    "H": 7256.0,
+    "L": 7015.0,
+    "C": 7234.0,
+    "body_pct": 19.1,
+    "upper_wick_pct": 9.1,
+    "lower_wick_pct": 71.8
   },
   "bias": {
     "short": {
@@ -98,14 +103,14 @@
       "reason": "consolidating after big move"
     },
     "long": {
-      "bias": "near_peak",
-      "reason": "near all-time peak"
+      "bias": "below_peak_recovery",
+      "reason": "still well below all-time peak"
     }
   },
   "scenarios": [
     {
       "if": "hold 6756.0 (KEY support)",
-      "then": "still range; watch 7028.0 for next test"
+      "then": "still range; watch 7256.0 for next test"
     },
     {
       "if": "break 6756.0 on close",
@@ -116,8 +121,12 @@
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 7028.0 on close",
-      "then": "short-term bullish; next test next R"
+      "if": "reclaim 7256.0 on close",
+      "then": "short-term bullish; next test 7552.0"
+    },
+    {
+      "if": "break 7552.0 (box top)",
+      "then": "leave consolidation; mid-term recovery, watch next R"
     }
   ],
   "common_misjudgments": [
@@ -139,24 +148,24 @@
     }
   ],
   "action_plan": {
-    "verdict": "SELL",
-    "strategy": "SELL_R1",
-    "trigger_price": 7028.0,
-    "target_price": 6610.0,
-    "stop_price": 7269.93,
-    "risk_pct": 3.44,
-    "reward_pct": 5.95,
-    "rr_ratio": 1.73,
-    "phase_match": true,
-    "r1": 7028.0,
+    "verdict": "WAIT",
+    "strategy": "WAIT_REGIME",
+    "trigger_price": null,
+    "target_price": null,
+    "stop_price": null,
+    "risk_pct": 0.0,
+    "reward_pct": 0.0,
+    "rr_ratio": 0.0,
+    "phase_match": false,
+    "r1": 7552.0,
     "s1": 6192.0,
     "s2": 5791.0,
-    "r2": 6599.0,
+    "r2": 6846.0,
     "r3": 6471.0,
     "s3": 5876.0,
     "s4": 6033.0,
-    "current_position_pct": 100.0,
-    "notes": "SELL_R1: in box (6192-7028), entry at R1 7028, target mid 6610, stop 7270 ｜ 52.2 條規則（SELL plan，resistance 7028.00）：① 跌到 7028.00、收市守住喺 7028.00 上面 → 照 BUY 條 plan 做（入場 7028.00，止蝕 7269.93，目標 6610.00）。② 收市跌穿 7028.00 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 7028.00 上面』。"
+    "current_position_pct": 76.6,
+    "notes": "WAIT_RANGE: in box (6192-7552), pos 77%, no clear setup"
   },
   "patterns": [
     {
@@ -165,7 +174,7 @@
       "date": "2026-11-30",
       "low": 6757.0,
       "high": 6846.0,
-      "i": 198
+      "i": 195
     },
     {
       "name": "利淡反擊線",
@@ -173,7 +182,7 @@
       "date": "2026-11-17",
       "low": 6650.0,
       "high": 6829.0,
-      "i": 190
+      "i": 187
     },
     {
       "name": "烏雲蓋頂",
@@ -181,7 +190,7 @@
       "date": "2026-11-11",
       "low": 6466.0,
       "high": 6617.0,
-      "i": 186
+      "i": 183
     },
     {
       "name": "利好吞噬",
@@ -189,7 +198,7 @@
       "date": "2026-10-06",
       "low": 5990.0,
       "high": 6098.0,
-      "i": 162
+      "i": 159
     },
     {
       "name": "烏雲蓋頂",
@@ -197,23 +206,23 @@
       "date": "2026-09-04",
       "low": 6117.0,
       "high": 6340.0,
-      "i": 143
+      "i": 140
     }
   ],
-  "asof": "2026-12-01",
+  "asof": "2026-12-04",
   "close": 6560.0,
   "chg_pct": -2.1333731165149916,
   "kline": {
-    "type": "neutral",
+    "type": "bullish_hold",
     "touched_R1": true,
-    "touched_S1": true,
+    "touched_S1": false,
     "close_position": "upper_half",
-    "O": 6810.0,
-    "H": 7028.0,
-    "L": 6750.0,
-    "C": 7028.0,
-    "body_pct": 78.4,
-    "upper_wick_pct": 0.0,
-    "lower_wick_pct": 21.6
+    "O": 7188.0,
+    "H": 7256.0,
+    "L": 7015.0,
+    "C": 7234.0,
+    "body_pct": 19.1,
+    "upper_wick_pct": 9.1,
+    "lower_wick_pct": 71.8
   }
 }

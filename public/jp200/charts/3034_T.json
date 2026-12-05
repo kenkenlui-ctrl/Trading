@@ -3,20 +3,20 @@
   "ticker_user": "3034.T",
   "name": "Qol Holdings Co., Ltd.",
   "data_source": "yfinance+futu",
-  "data_range": "2026-02-04 → 2026-12-01 (200 daily bars)",
+  "data_range": "2026-02-09 → 2026-12-04 (200 daily bars)",
   "last_bar": {
-    "date": "2026-12-01",
-    "O": 2260.0,
-    "H": 2282.0,
-    "L": 2241.0,
-    "C": 2276.0,
-    "prev_close": 2296.0,
-    "chg_pct": -0.87
+    "date": "2026-12-04",
+    "O": 2320.0,
+    "H": 2378.0,
+    "L": 2288.0,
+    "C": 2376.0,
+    "prev_close": 2327.0,
+    "chg_pct": 2.11
   },
   "phase": "base_building",
-  "adx": 10.65,
-  "plus_di": 17.62,
-  "minus_di": 30.89,
+  "adx": 10.5,
+  "plus_di": 21.67,
+  "minus_di": 24.5,
   "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 2655.0 (2026-08-14), trough 2175.0 (2026-09-10), box top 2596.0 (2026-11-10)",
@@ -32,23 +32,35 @@
     "top": 2596.0,
     "top_date": "2026-11-10",
     "bottom": 2175.0,
-    "period": "2026-09-10 to 2026-12-01"
+    "period": "2026-09-10 to 2026-12-04"
   },
-  "drop_from_peak_pct": 14.3,
-  "recovery_from_crash_pct": 4.6,
+  "drop_from_peak_pct": 10.5,
+  "recovery_from_crash_pct": 9.2,
   "supports": [
     {
-      "level": 2208.0,
-      "label": "S1 bottom",
-      "touches": 0,
+      "level": 2324.0,
+      "label": "S1 KEY",
+      "touches": 5,
+      "evidence": "tested 5x in base period; 2.2% below current"
+    },
+    {
+      "level": 2288.0,
+      "label": "S2",
+      "touches": 7,
+      "evidence": "mid-base support, tested 7x"
+    },
+    {
+      "level": 2240.0,
+      "label": "S3 bottom",
+      "touches": 4,
       "evidence": "structural bottom, near crash low 2175.0"
     }
   ],
   "resistances": [
     {
-      "level": 2282.0,
+      "level": 2378.0,
       "label": "R1 today high",
-      "evidence": "today's high 2282.0"
+      "evidence": "today's high 2378.0"
     },
     {
       "level": 2596.0,
@@ -57,28 +69,28 @@
     }
   ],
   "position": {
-    "current": 2276.0,
-    "in_box_pct": 17.5,
-    "nearest_support": "S1 bottom (2208.0)",
-    "nearest_resistance": "R1 today high (2282.0)"
+    "current": 2376.0,
+    "in_box_pct": 38.2,
+    "nearest_support": "S1 KEY (2324.0)",
+    "nearest_resistance": "R1 today high (2378.0)"
   },
   "kline_today": {
     "type": "neutral",
     "touched_R1": true,
-    "touched_S1": false,
+    "touched_S1": true,
     "close_position": "upper_half",
-    "O": 2260.0,
-    "H": 2282.0,
-    "L": 2241.0,
-    "C": 2276.0,
-    "body_pct": 39.0,
-    "upper_wick_pct": 14.6,
-    "lower_wick_pct": 46.3
+    "O": 2320.0,
+    "H": 2378.0,
+    "L": 2288.0,
+    "C": 2376.0,
+    "body_pct": 62.2,
+    "upper_wick_pct": 2.2,
+    "lower_wick_pct": 35.6
   },
   "bias": {
     "short": {
-      "bias": "defensive",
-      "reason": "near box bottom (18% of box)"
+      "bias": "neutral",
+      "reason": "mid-box, no clear signal"
     },
     "mid": {
       "bias": "neutral_consolidation",
@@ -91,19 +103,19 @@
   },
   "scenarios": [
     {
-      "if": "hold 2208.0 (KEY support)",
-      "then": "still range; watch 2282.0 for next test"
+      "if": "hold 2324.0 (KEY support)",
+      "then": "still range; watch 2378.0 for next test"
     },
     {
-      "if": "break 2208.0 on close",
-      "then": "target next S → lower (short-term bearish)"
+      "if": "break 2324.0 on close",
+      "then": "target 2288.0 → 2240.0 (short-term bearish)"
     },
     {
-      "if": "break 2208.0 (crash low)",
+      "if": "break 2240.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 2282.0 on close",
+      "if": "reclaim 2378.0 on close",
       "then": "short-term bullish; next test 2596.0"
     },
     {
@@ -130,33 +142,41 @@
     }
   ],
   "action_plan": {
-    "verdict": "BUY",
-    "strategy": "BUY_S1",
-    "trigger_price": 2241.0,
-    "target_price": 2418.5,
-    "stop_price": 2133.61,
-    "risk_pct": 4.79,
-    "reward_pct": 7.92,
-    "rr_ratio": 1.65,
+    "verdict": "WAIT",
+    "strategy": "WAIT_RANGE",
+    "trigger_price": null,
+    "target_price": null,
+    "stop_price": null,
+    "risk_pct": 0.0,
+    "reward_pct": 0.0,
+    "rr_ratio": 0.0,
     "phase_match": true,
     "r1": 2596.0,
-    "s1": 2241.0,
+    "s1": 2240.0,
     "s2": 2175.0,
-    "r2": 2481.0,
+    "r2": 2549.0,
     "r3": 2655.0,
     "s3": 1811.0,
     "s4": 1681.0,
-    "current_position_pct": 9.9,
-    "notes": "BUY_S1: in box (2241-2596), entry at S1 2241, target mid 2418, stop 2134 ｜ 52.2 條規則（BUY plan，support 2241.00）：① 跌到 2241.00、收市守住喺 2241.00 上面 → 照 BUY 條 plan 做（入場 2241.00，止蝕 2133.61，目標 2418.50）。② 收市跌穿 2241.00 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 2241.00 上面』。"
+    "current_position_pct": 38.2,
+    "notes": "WAIT_RANGE: in box (2240-2596), pos 38%, no clear setup"
   },
   "patterns": [
+    {
+      "name": "利好吞噬",
+      "bias": "bullish",
+      "date": "2026-12-04",
+      "low": 2288.0,
+      "high": 2378.0,
+      "i": 199
+    },
     {
       "name": "平頭頂",
       "bias": "bearish",
       "date": "2026-11-27",
       "low": 2330.0,
       "high": 2397.0,
-      "i": 197
+      "i": 194
     },
     {
       "name": "早晨之星",
@@ -164,7 +184,7 @@
       "date": "2026-11-02",
       "low": 2351.0,
       "high": 2403.0,
-      "i": 180
+      "i": 177
     },
     {
       "name": "吊頸",
@@ -172,7 +192,7 @@
       "date": "2026-10-02",
       "low": 2324.0,
       "high": 2372.0,
-      "i": 160
+      "i": 157
     },
     {
       "name": "刺穿線",
@@ -180,31 +200,23 @@
       "date": "2026-09-10",
       "low": 2175.0,
       "high": 2234.0,
-      "i": 147
-    },
-    {
-      "name": "上升三法",
-      "bias": "bullish",
-      "date": "2026-09-04",
-      "low": 2260.0,
-      "high": 2301.0,
-      "i": 143
+      "i": 144
     }
   ],
-  "asof": "2026-12-01",
+  "asof": "2026-12-04",
   "close": 2415.0,
   "chg_pct": -0.9840098400983988,
   "kline": {
     "type": "neutral",
     "touched_R1": true,
-    "touched_S1": false,
+    "touched_S1": true,
     "close_position": "upper_half",
-    "O": 2260.0,
-    "H": 2282.0,
-    "L": 2241.0,
-    "C": 2276.0,
-    "body_pct": 39.0,
-    "upper_wick_pct": 14.6,
-    "lower_wick_pct": 46.3
+    "O": 2320.0,
+    "H": 2378.0,
+    "L": 2288.0,
+    "C": 2376.0,
+    "body_pct": 62.2,
+    "upper_wick_pct": 2.2,
+    "lower_wick_pct": 35.6
   }
 }

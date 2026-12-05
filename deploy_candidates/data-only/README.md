@@ -1,11 +1,11 @@
 # candidate: data-only
 
-Built:            2026-12-05T00:33:22+00:00
-Manifest written: 2026-12-05T08:34:32.638020+08:00
+Built:            2026-12-05T01:13:26+00:00
+Manifest written: 2026-12-05T09:14:07.389416+08:00
 Base commit:      1cedf09ee
                   feat(guard): a published close must be the SETTLED close
-Sessions:         HK 2026-12-01  US 2026-12-01  JP 2026-12-01
-Files:            3250  (77302787 bytes)
+Sessions:         HK 2026-12-04  US 2026-12-04  JP 2026-12-04
+Files:            3250  (77027007 bytes)
 Gates:            self_test 737/738 passed, 1 skipped  |  sprint2 79/79 passed   (17 of them must-fail guards)
 Gates green:      True
 

@@ -3,63 +3,58 @@
   "ticker_user": "07552.HK",
   "name": "XI2CSOPHSTECH",
   "data_source": "yfinance+futu",
-  "data_range": "2026-02-09 → 2026-12-01 (200 daily bars)",
+  "data_range": "2026-02-12 → 2026-12-04 (200 daily bars)",
   "last_bar": {
-    "date": "2026-12-01",
-    "O": 2.62,
-    "H": 2.68,
-    "L": 2.61,
-    "C": 2.65,
-    "prev_close": 2.54,
-    "chg_pct": 4.25
+    "date": "2026-12-04",
+    "O": 2.78,
+    "H": 2.89,
+    "L": 2.65,
+    "C": 2.87,
+    "prev_close": 2.76,
+    "chg_pct": 3.84
   },
   "phase": "range",
-  "adx": 29.63,
-  "plus_di": 27.75,
-  "minus_di": 20.18,
+  "adx": 29.0,
+  "plus_di": 30.48,
+  "minus_di": 16.21,
   "regime": "trend",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
-  "phase_evidence": "Peak 3.06 (2026-11-25), trough 2.03 (2026-11-05), box top 3.06 (2026-11-25)",
+  "phase_evidence": "Peak 3.06 (2026-11-25), trough 2.51 (2026-11-30), box top 2.89 (2026-12-04)",
   "peak": {
     "date": "2026-11-25",
     "price": 3.06
   },
   "trough": {
-    "date": "2026-11-05",
-    "price": 2.03
+    "date": "2026-11-30",
+    "price": 2.51
   },
   "box": {
-    "top": 3.06,
-    "top_date": "2026-11-25",
-    "bottom": 2.03,
-    "period": "2026-11-05 to 2026-12-01"
+    "top": 2.89,
+    "top_date": "2026-12-04",
+    "bottom": 2.51,
+    "period": "2026-11-30 to 2026-12-04"
   },
-  "drop_from_peak_pct": 13.4,
-  "recovery_from_crash_pct": 30.7,
+  "drop_from_peak_pct": 6.2,
+  "recovery_from_crash_pct": 14.3,
   "supports": [
     {
       "level": 4.0,
       "label": "S1 KEY",
-      "touches": 37,
-      "evidence": "tested 37x in base period; -51.1% below current"
+      "touches": 76,
+      "evidence": "tested 76x in base period; -39.5% below current"
     },
     {
-      "level": 2.03,
+      "level": 2.51,
       "label": "S4 crash low",
       "touches": 1,
-      "evidence": "crash low 2026-11-05, structural bottom"
+      "evidence": "crash low 2026-11-30, structural bottom"
     }
   ],
   "resistances": [
     {
-      "level": 2.68,
+      "level": 2.89,
       "label": "R1 today high",
-      "evidence": "today's high 2.676"
-    },
-    {
-      "level": 3.06,
-      "label": "R3 Nov high",
-      "evidence": "box top 3.06, base period high"
+      "evidence": "today's high 2.89"
     },
     {
       "level": 5.0,
@@ -68,28 +63,28 @@
     }
   ],
   "position": {
-    "current": 2.65,
-    "in_box_pct": 60.0,
+    "current": 2.87,
+    "in_box_pct": 14.4,
     "nearest_support": "S1 KEY (4.0)",
-    "nearest_resistance": "R1 today high (2.68)"
+    "nearest_resistance": "R1 today high (2.89)"
   },
   "kline_today": {
-    "type": "neutral",
+    "type": "bullish_hold",
     "touched_R1": true,
     "touched_S1": true,
     "close_position": "upper_half",
-    "O": 2.62,
-    "H": 2.68,
-    "L": 2.61,
-    "C": 2.65,
-    "body_pct": 48.5,
-    "upper_wick_pct": 42.4,
-    "lower_wick_pct": 9.1
+    "O": 2.78,
+    "H": 2.89,
+    "L": 2.65,
+    "C": 2.87,
+    "body_pct": 35.8,
+    "upper_wick_pct": 9.2,
+    "lower_wick_pct": 55.0
   },
   "bias": {
     "short": {
-      "bias": "neutral",
-      "reason": "mid-box, no clear signal"
+      "bias": "defensive",
+      "reason": "near box bottom (14% of box)"
     },
     "mid": {
       "bias": "neutral",
@@ -103,23 +98,19 @@
   "scenarios": [
     {
       "if": "hold 4.0 (KEY support)",
-      "then": "still range; watch 2.68 for next test"
+      "then": "still range; watch 2.89 for next test"
     },
     {
       "if": "break 4.0 on close",
-      "then": "target 2.03 → lower (short-term bearish)"
+      "then": "target 2.51 → lower (short-term bearish)"
     },
     {
-      "if": "break 2.03 (crash low)",
+      "if": "break 2.51 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 2.68 on close",
-      "then": "short-term bullish; next test 3.06"
-    },
-    {
-      "if": "break 3.06 (box top)",
-      "then": "leave consolidation; mid-term recovery, watch next R"
+      "if": "reclaim 2.89 on close",
+      "then": "short-term bullish; next test 5.0"
     }
   ],
   "common_misjudgments": [
@@ -142,23 +133,23 @@
   ],
   "action_plan": {
     "verdict": "WAIT",
-    "strategy": "WAIT_RANGE",
+    "strategy": "WAIT_VOLATILE",
     "trigger_price": null,
     "target_price": null,
     "stop_price": null,
     "risk_pct": 0.0,
     "reward_pct": 0.0,
     "rr_ratio": 0.0,
-    "phase_match": true,
+    "phase_match": false,
     "r1": 3.06,
     "s1": 2.03,
-    "s2": 1.76,
+    "s2": 1.8,
     "r2": 2.6,
     "r3": 2.15,
     "s3": 1.52,
-    "s4": 1.41,
-    "current_position_pct": 60.4,
-    "notes": "WAIT_RANGE: in box (2-3), pos 60%, no clear setup"
+    "s4": 1.44,
+    "current_position_pct": 81.7,
+    "notes": "WAIT_VOLATILE: ATR14 6.9% / box width 36% — 波動太大（thresholds: ATR≥6% 或 box≥35%），range mean-reversion 暫停，等波動收窄先再睇。"
   },
   "patterns": [
     {
@@ -167,7 +158,7 @@
       "date": "2026-11-11",
       "low": 2.134,
       "high": 2.18,
-      "i": 185
+      "i": 182
     },
     {
       "name": "烏雲蓋頂",
@@ -175,7 +166,7 @@
       "date": "2026-10-30",
       "low": 2.456,
       "high": 2.598,
-      "i": 177
+      "i": 174
     },
     {
       "name": "上升三法",
@@ -183,7 +174,7 @@
       "date": "2026-09-22",
       "low": 1.8,
       "high": 1.872,
-      "i": 151
+      "i": 148
     },
     {
       "name": "射擊之星",
@@ -191,7 +182,7 @@
       "date": "2026-09-04",
       "low": 1.728,
       "high": 1.792,
-      "i": 139
+      "i": 136
     },
     {
       "name": "刺穿線",
@@ -199,7 +190,7 @@
       "date": "2026-08-14",
       "low": 1.628,
       "high": 1.682,
-      "i": 124
+      "i": 121
     }
   ]
 }

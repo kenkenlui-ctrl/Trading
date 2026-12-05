@@ -3,20 +3,20 @@
   "ticker_user": "FDX",
   "name": "FedEx Corporation",
   "data_source": "yfinance",
-  "data_range": "2026-02-17 → 2026-12-01 (200 daily bars)",
+  "data_range": "2026-02-20 → 2026-12-04 (200 daily bars)",
   "last_bar": {
-    "date": "2026-12-01",
-    "O": 317.83,
-    "H": 324.3,
-    "L": 313.2,
-    "C": 322.5,
-    "prev_close": 316.04,
-    "chg_pct": 2.04
+    "date": "2026-12-04",
+    "O": 326.76,
+    "H": 327.0,
+    "L": 321.62,
+    "C": 324.28,
+    "prev_close": 324.91,
+    "chg_pct": -0.19
   },
   "phase": "base_building",
-  "adx": 24.62,
-  "plus_di": 23.0,
-  "minus_di": 18.38,
+  "adx": 22.01,
+  "plus_di": 23.2,
+  "minus_di": 18.71,
   "regime": "dead",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 345.37 (2026-06-15), trough 279.23 (2026-09-25), box top 332.0 (2026-11-05)",
@@ -32,16 +32,16 @@
     "top": 332.0,
     "top_date": "2026-11-05",
     "bottom": 279.23,
-    "period": "2026-09-25 to 2026-12-01"
+    "period": "2026-09-25 to 2026-12-04"
   },
-  "drop_from_peak_pct": 6.6,
-  "recovery_from_crash_pct": 15.5,
+  "drop_from_peak_pct": 6.1,
+  "recovery_from_crash_pct": 16.1,
   "supports": [
     {
       "level": 316.0,
       "label": "S1 KEY",
-      "touches": 6,
-      "evidence": "tested 6x in base period; 2.0% below current"
+      "touches": 8,
+      "evidence": "tested 8x in base period; 2.6% below current"
     },
     {
       "level": 312.0,
@@ -64,9 +64,9 @@
   ],
   "resistances": [
     {
-      "level": 324.3,
+      "level": 327.0,
       "label": "R1 today high",
-      "evidence": "today's high 324.29998779296875"
+      "evidence": "today's high 327.0"
     },
     {
       "level": 332.0,
@@ -75,23 +75,23 @@
     }
   ],
   "position": {
-    "current": 322.5,
-    "in_box_pct": 82.0,
+    "current": 324.28,
+    "in_box_pct": 85.4,
     "nearest_support": "S1 KEY (316.0)",
-    "nearest_resistance": "R1 today high (324.3)"
+    "nearest_resistance": "R1 today high (327.0)"
   },
   "kline_today": {
-    "type": "neutral",
+    "type": "bearish_pullback",
     "touched_R1": true,
-    "touched_S1": true,
-    "close_position": "upper_half",
-    "O": 317.83,
-    "H": 324.3,
-    "L": 313.2,
-    "C": 322.5,
-    "body_pct": 42.1,
-    "upper_wick_pct": 16.2,
-    "lower_wick_pct": 41.7
+    "touched_S1": false,
+    "close_position": "lower_half",
+    "O": 326.76,
+    "H": 327.0,
+    "L": 321.62,
+    "C": 324.28,
+    "body_pct": 46.1,
+    "upper_wick_pct": 4.5,
+    "lower_wick_pct": 49.4
   },
   "bias": {
     "short": {
@@ -110,7 +110,7 @@
   "scenarios": [
     {
       "if": "hold 316.0 (KEY support)",
-      "then": "still range; watch 324.3 for next test"
+      "then": "still range; watch 327.0 for next test"
     },
     {
       "if": "break 316.0 on close",
@@ -121,7 +121,7 @@
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 324.3 on close",
+      "if": "reclaim 327.0 on close",
       "then": "short-term bullish; next test 332.0"
     },
     {
@@ -148,33 +148,33 @@
     }
   ],
   "action_plan": {
-    "verdict": "SELL",
-    "strategy": "SELL_R1",
-    "trigger_price": 332.0,
-    "target_price": 316.59,
-    "stop_price": 344.09,
-    "risk_pct": 3.64,
-    "reward_pct": 4.64,
-    "rr_ratio": 1.28,
-    "phase_match": true,
-    "r1": 332.0,
+    "verdict": "WAIT",
+    "strategy": "WAIT_RR_TOO_THIN",
+    "trigger_price": null,
+    "target_price": null,
+    "stop_price": null,
+    "risk_pct": 0.0,
+    "reward_pct": 0.0,
+    "rr_ratio": 0.0,
+    "phase_match": false,
+    "r1": 328.77,
     "s1": 301.17,
     "s2": 279.23,
-    "r2": 321.78,
-    "r3": 345.37,
+    "r2": 332.0,
+    "r3": 342.14,
     "s3": 303.0,
     "s4": 274.98,
-    "current_position_pct": 69.2,
-    "notes": "SELL_R1: in box (301-332), entry at R1 332, target mid 317, stop 344 ｜ 52.2 條規則（SELL plan，resistance 332.00）：① 跌到 332.00、收市守住喺 332.00 上面 → 照 BUY 條 plan 做（入場 332.00，止蝕 344.09，目標 316.59）。② 收市跌穿 332.00 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 332.00 上面』。"
+    "current_position_pct": 83.7,
+    "notes": "WAIT_RR_TOO_THIN: stop 已加闊到 1.5×ATR 但 R:R 唔夠 — 等更好嘅位置先入場。 ｜ 52.2 條規則（SELL plan，resistance 328.77）：① 跌到 328.77、收市守住喺 328.77 上面 → 照 BUY 條 plan 做（入場 328.77，止蝕 340.75，目標 314.97）。② 收市跌穿 328.77 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 328.77 上面』。 ｜ rr_floor: stop 加闊到 1.5×ATR 後 R:R < 1.2，賠率唔夠，降級 WAIT。等價格更近 trigger 或者波動收窄先再睇。"
   },
   "patterns": [
     {
       "name": "利好反擊線",
       "bias": "bullish",
       "date": "2026-11-27",
-      "low": 309.2300109863281,
-      "high": 312.92999267578125,
-      "i": 197
+      "low": 309.23,
+      "high": 312.93,
+      "i": 194
     },
     {
       "name": "烏雲蓋頂",
@@ -182,23 +182,23 @@
       "date": "2026-11-05",
       "low": 315.75,
       "high": 332.0,
-      "i": 182
+      "i": 179
     },
     {
       "name": "利淡吞噬",
       "bias": "bearish",
       "date": "2026-08-27",
-      "low": 331.20001220703125,
-      "high": 335.0299987792969,
-      "i": 133
+      "low": 331.2,
+      "high": 335.03,
+      "i": 130
     },
     {
       "name": "上升三法",
       "bias": "bullish",
       "date": "2026-08-20",
-      "low": 325.3800048828125,
-      "high": 333.2300109863281,
-      "i": 128
+      "low": 325.38,
+      "high": 333.23,
+      "i": 125
     }
   ]
 }

@@ -3,20 +3,20 @@
   "ticker_user": "1332.T",
   "name": "Nissui Corporation",
   "data_source": "yfinance+futu",
-  "data_range": "2026-02-04 → 2026-12-01 (200 daily bars)",
+  "data_range": "2026-02-09 → 2026-12-04 (200 daily bars)",
   "last_bar": {
-    "date": "2026-12-01",
-    "O": 1082.0,
-    "H": 1107.0,
-    "L": 1074.5,
-    "C": 1101.5,
-    "prev_close": 1090.0,
-    "chg_pct": 1.06
+    "date": "2026-12-04",
+    "O": 1101.0,
+    "H": 1111.5,
+    "L": 1089.0,
+    "C": 1105.0,
+    "prev_close": 1100.0,
+    "chg_pct": 0.45
   },
   "phase": "downtrend_active",
-  "adx": 17.32,
-  "plus_di": 18.02,
-  "minus_di": 26.87,
+  "adx": 17.89,
+  "plus_di": 15.67,
+  "minus_di": 25.02,
   "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 1570.0 (2026-03-02), trough 1016.0 (2026-11-06), box top 1162.0 (2026-11-16)",
@@ -32,23 +32,29 @@
     "top": 1162.0,
     "top_date": "2026-11-16",
     "bottom": 1016.0,
-    "period": "2026-11-06 to 2026-12-01"
+    "period": "2026-11-06 to 2026-12-04"
   },
-  "drop_from_peak_pct": 29.8,
-  "recovery_from_crash_pct": 8.4,
+  "drop_from_peak_pct": 29.6,
+  "recovery_from_crash_pct": 8.8,
   "supports": [
     {
-      "level": 1068.0,
-      "label": "S1 bottom",
-      "touches": 0,
-      "evidence": "structural bottom, near crash low 1016.0"
+      "level": 1080.0,
+      "label": "S1 KEY",
+      "touches": 6,
+      "evidence": "tested 6x in base period; 2.3% below current"
+    },
+    {
+      "level": 1016.0,
+      "label": "S4 crash low",
+      "touches": 1,
+      "evidence": "crash low 2026-11-06, structural bottom"
     }
   ],
   "resistances": [
     {
-      "level": 1107.0,
+      "level": 1111.5,
       "label": "R1 today high",
-      "evidence": "today's high 1107.0"
+      "evidence": "today's high 1111.5"
     },
     {
       "level": 1162.0,
@@ -57,23 +63,23 @@
     }
   ],
   "position": {
-    "current": 1101.5,
-    "in_box_pct": 35.6,
-    "nearest_support": "S1 bottom (1068.0)",
-    "nearest_resistance": "R1 today high (1107.0)"
+    "current": 1105.0,
+    "in_box_pct": 61.0,
+    "nearest_support": "S1 KEY (1080.0)",
+    "nearest_resistance": "R1 today high (1111.5)"
   },
   "kline_today": {
-    "type": "neutral",
+    "type": "bullish_hold",
     "touched_R1": true,
     "touched_S1": false,
     "close_position": "upper_half",
-    "O": 1082.0,
-    "H": 1107.0,
-    "L": 1074.5,
-    "C": 1101.5,
-    "body_pct": 60.0,
-    "upper_wick_pct": 16.9,
-    "lower_wick_pct": 23.1
+    "O": 1101.0,
+    "H": 1111.5,
+    "L": 1089.0,
+    "C": 1105.0,
+    "body_pct": 17.8,
+    "upper_wick_pct": 28.9,
+    "lower_wick_pct": 53.3
   },
   "bias": {
     "short": {
@@ -91,19 +97,19 @@
   },
   "scenarios": [
     {
-      "if": "hold 1068.0 (KEY support)",
-      "then": "still range; watch 1107.0 for next test"
+      "if": "hold 1080.0 (KEY support)",
+      "then": "still range; watch 1111.5 for next test"
     },
     {
-      "if": "break 1068.0 on close",
-      "then": "target next S → lower (short-term bearish)"
+      "if": "break 1080.0 on close",
+      "then": "target 1016.0 → lower (short-term bearish)"
     },
     {
-      "if": "break 1068.0 (crash low)",
+      "if": "break 1016.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 1107.0 on close",
+      "if": "reclaim 1111.5 on close",
       "then": "short-term bullish; next test 1162.0"
     },
     {
@@ -130,24 +136,24 @@
     }
   ],
   "action_plan": {
-    "verdict": "WAIT",
-    "strategy": "WAIT_RANGE",
-    "trigger_price": null,
-    "target_price": null,
-    "stop_price": null,
-    "risk_pct": 0.0,
-    "reward_pct": 0.0,
-    "rr_ratio": 0.0,
-    "phase_match": false,
+    "verdict": "SELL",
+    "strategy": "SELL_R1",
+    "trigger_price": 1162.0,
+    "target_price": 1089.0,
+    "stop_price": 1200.65,
+    "risk_pct": 3.33,
+    "reward_pct": 6.28,
+    "rr_ratio": 1.89,
+    "phase_match": true,
     "r1": 1162.0,
     "s1": 1016.0,
     "s2": 1065.0,
-    "r2": 1294.5,
+    "r2": 1278.5,
     "r3": 1346.0,
     "s3": 1206.0,
     "s4": 1170.0,
-    "current_position_pct": 58.6,
-    "notes": "WAIT_RANGE: in box (1016-1162), pos 59%, no clear setup"
+    "current_position_pct": 61.0,
+    "notes": "SELL_R1: in box (1016-1162), entry at R1 1162, target mid 1089, stop 1201 ｜ 52.2 條規則（SELL plan，resistance 1162.00）：① 跌到 1162.00、收市守住喺 1162.00 上面 → 照 BUY 條 plan 做（入場 1162.00，止蝕 1200.65，目標 1089.00）。② 收市跌穿 1162.00 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 1162.00 上面』。"
   },
   "patterns": [
     {
@@ -156,7 +162,7 @@
       "date": "2026-11-11",
       "low": 1068.0,
       "high": 1091.0,
-      "i": 186
+      "i": 183
     },
     {
       "name": "利好身懷六甲",
@@ -164,7 +170,7 @@
       "date": "2026-10-22",
       "low": 1091.5,
       "high": 1104.0,
-      "i": 173
+      "i": 170
     },
     {
       "name": "刺穿線",
@@ -172,7 +178,7 @@
       "date": "2026-10-15",
       "low": 1083.5,
       "high": 1103.0,
-      "i": 168
+      "i": 165
     },
     {
       "name": "利好反擊線",
@@ -180,7 +186,7 @@
       "date": "2026-09-11",
       "low": 1158.5,
       "high": 1173.0,
-      "i": 148
+      "i": 145
     },
     {
       "name": "三隻烏鴉",
@@ -188,23 +194,23 @@
       "date": "2026-08-27",
       "low": 1290.5,
       "high": 1316.0,
-      "i": 137
+      "i": 134
     }
   ],
-  "asof": "2026-12-01",
+  "asof": "2026-12-04",
   "close": 1104.5,
   "chg_pct": -2.472406181015452,
   "kline": {
-    "type": "neutral",
+    "type": "bullish_hold",
     "touched_R1": true,
     "touched_S1": false,
     "close_position": "upper_half",
-    "O": 1082.0,
-    "H": 1107.0,
-    "L": 1074.5,
-    "C": 1101.5,
-    "body_pct": 60.0,
-    "upper_wick_pct": 16.9,
-    "lower_wick_pct": 23.1
+    "O": 1101.0,
+    "H": 1111.5,
+    "L": 1089.0,
+    "C": 1105.0,
+    "body_pct": 17.8,
+    "upper_wick_pct": 28.9,
+    "lower_wick_pct": 53.3
   }
 }

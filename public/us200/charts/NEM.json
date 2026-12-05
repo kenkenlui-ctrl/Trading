@@ -3,23 +3,23 @@
   "ticker_user": "NEM",
   "name": "Newmont Corporation",
   "data_source": "yfinance",
-  "data_range": "2026-02-17 → 2026-12-01 (200 daily bars)",
+  "data_range": "2026-02-20 → 2026-12-04 (200 daily bars)",
   "last_bar": {
-    "date": "2026-12-01",
-    "O": 106.92,
-    "H": 107.08,
-    "L": 105.04,
-    "C": 106.07,
-    "prev_close": 105.56,
-    "chg_pct": 0.48
+    "date": "2026-12-04",
+    "O": 112.64,
+    "H": 115.22,
+    "L": 111.71,
+    "C": 114.43,
+    "prev_close": 110.84,
+    "chg_pct": 3.24
   },
   "phase": "downtrend_active",
-  "adx": 23.83,
-  "plus_di": 21.58,
-  "minus_di": 36.28,
+  "adx": 20.56,
+  "plus_di": 28.97,
+  "minus_di": 29.44,
   "regime": "dead",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
-  "phase_evidence": "Peak 135.29 (2026-08-25), trough 93.9 (2026-11-20), box top 107.08 (2026-12-01)",
+  "phase_evidence": "Peak 135.29 (2026-08-25), trough 93.9 (2026-11-20), box top 115.22 (2026-12-04)",
   "peak": {
     "date": "2026-08-25",
     "price": 135.29
@@ -29,19 +29,31 @@
     "price": 93.9
   },
   "box": {
-    "top": 107.08,
-    "top_date": "2026-12-01",
+    "top": 115.22,
+    "top_date": "2026-12-04",
     "bottom": 93.9,
-    "period": "2026-11-20 to 2026-12-01"
+    "period": "2026-11-20 to 2026-12-04"
   },
-  "drop_from_peak_pct": 21.6,
-  "recovery_from_crash_pct": 13.0,
+  "drop_from_peak_pct": 15.4,
+  "recovery_from_crash_pct": 21.9,
   "supports": [
     {
-      "level": 100.0,
+      "level": 112.0,
       "label": "S1 KEY",
+      "touches": 10,
+      "evidence": "tested 10x in base period; 2.1% below current"
+    },
+    {
+      "level": 108.0,
+      "label": "S2",
       "touches": 6,
-      "evidence": "tested 6x in base period; 5.7% below current"
+      "evidence": "mid-base support, tested 6x"
+    },
+    {
+      "level": 104.0,
+      "label": "S3",
+      "touches": 8,
+      "evidence": "mid-base support, tested 8x"
     },
     {
       "level": 93.9,
@@ -52,65 +64,60 @@
   ],
   "resistances": [
     {
-      "level": 107.08,
+      "level": 115.22,
       "label": "R1 today high",
-      "evidence": "today's high 107.08000183105469"
-    },
-    {
-      "level": 125.0,
-      "label": "R5",
-      "evidence": "pre-crash supply, top before breakdown"
+      "evidence": "today's high 115.22"
     }
   ],
   "position": {
-    "current": 106.07,
-    "in_box_pct": 39.1,
-    "nearest_support": "S1 KEY (100.0)",
-    "nearest_resistance": "R1 today high (107.08)"
+    "current": 114.43,
+    "in_box_pct": 96.3,
+    "nearest_support": "S1 KEY (112.0)",
+    "nearest_resistance": "R1 today high (115.22)"
   },
   "kline_today": {
-    "type": "bearish_pullback",
+    "type": "neutral",
     "touched_R1": true,
-    "touched_S1": false,
+    "touched_S1": true,
     "close_position": "upper_half",
-    "O": 106.92,
-    "H": 107.08,
-    "L": 105.04,
-    "C": 106.07,
-    "body_pct": 41.7,
-    "upper_wick_pct": 7.8,
-    "lower_wick_pct": 50.5
+    "O": 112.64,
+    "H": 115.22,
+    "L": 111.71,
+    "C": 114.43,
+    "body_pct": 51.0,
+    "upper_wick_pct": 22.5,
+    "lower_wick_pct": 26.5
   },
   "bias": {
     "short": {
-      "bias": "bearish_cautious",
-      "reason": "rejection at R1 + near support (39% of box)"
+      "bias": "neutral",
+      "reason": "mid-box, no clear signal"
     },
     "mid": {
       "bias": "bearish_continuation",
       "reason": "making new lows"
     },
     "long": {
-      "bias": "below_peak_recovery",
-      "reason": "still well below all-time peak"
+      "bias": "near_peak",
+      "reason": "near all-time peak"
     }
   },
   "scenarios": [
     {
-      "if": "hold 100.0 (KEY support)",
-      "then": "still range; watch 107.08 for next test"
+      "if": "hold 112.0 (KEY support)",
+      "then": "still range; watch 115.22 for next test"
     },
     {
-      "if": "break 100.0 on close",
-      "then": "target 93.9 → lower (short-term bearish)"
+      "if": "break 112.0 on close",
+      "then": "target 108.0 → 104.0 (short-term bearish)"
     },
     {
       "if": "break 93.9 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 107.08 on close",
-      "then": "short-term bullish; next test 125.0"
+      "if": "reclaim 115.22 on close",
+      "then": "short-term bullish; next test next R"
     }
   ],
   "common_misjudgments": [
@@ -132,65 +139,65 @@
     }
   ],
   "action_plan": {
-    "verdict": "WAIT",
-    "strategy": "WAIT_RANGE",
-    "trigger_price": null,
-    "target_price": null,
-    "stop_price": null,
-    "risk_pct": 0.0,
-    "reward_pct": 0.0,
-    "rr_ratio": 0.0,
-    "phase_match": false,
+    "verdict": "SELL",
+    "strategy": "SELL_R1",
+    "trigger_price": 127.28,
+    "target_price": 110.59,
+    "stop_price": 135.5,
+    "risk_pct": 6.45,
+    "reward_pct": 13.11,
+    "rr_ratio": 2.03,
+    "phase_match": true,
     "r1": 127.28,
     "s1": 93.9,
     "s2": 104.51,
-    "r2": 130.48,
+    "r2": 129.26,
     "r3": 135.29,
     "s3": 88.75,
-    "s4": 92.63,
-    "current_position_pct": 36.5,
-    "notes": "WAIT_RANGE: in box (94-127), pos 36%, no clear setup"
+    "s4": 92.02,
+    "current_position_pct": 61.5,
+    "notes": "SELL_R1: in box (94-127), entry at R1 127, target mid 111, stop 135 ｜ 52.2 條規則（SELL plan，resistance 127.28）：① 跌到 127.28、收市守住喺 127.28 上面 → 照 BUY 條 plan 做（入場 127.28，止蝕 135.50，目標 110.59）。② 收市跌穿 127.28 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 127.28 上面』。"
   },
   "patterns": [
     {
       "name": "利好身懷六甲",
       "bias": "bullish",
       "date": "2026-11-04",
-      "low": 112.05000305175781,
-      "high": 118.37999725341797,
-      "i": 181
+      "low": 112.05,
+      "high": 118.38,
+      "i": 178
     },
     {
       "name": "刺穿線",
       "bias": "bullish",
       "date": "2026-10-26",
-      "low": 106.95999908447266,
-      "high": 110.55000305175781,
-      "i": 174
+      "low": 106.96,
+      "high": 110.55,
+      "i": 171
     },
     {
       "name": "利好反擊線",
       "bias": "bullish",
       "date": "2026-09-28",
-      "low": 114.62999725341797,
-      "high": 117.29000091552734,
-      "i": 154
+      "low": 114.63,
+      "high": 117.29,
+      "i": 151
     },
     {
       "name": "烏雲蓋頂",
       "bias": "bearish",
       "date": "2026-08-28",
-      "low": 127.11000061035156,
-      "high": 132.88999938964844,
-      "i": 134
+      "low": 127.11,
+      "high": 132.89,
+      "i": 131
     },
     {
       "name": "利淡反擊線",
       "bias": "bearish",
       "date": "2026-08-12",
-      "low": 117.6500015258789,
-      "high": 120.19000244140625,
-      "i": 122
+      "low": 117.65,
+      "high": 120.19,
+      "i": 119
     }
   ]
 }
