@@ -1,0 +1,898 @@
+  PASS  us200/chart series matches the published analysis payload
+  PASS  hk200/chart series matches the published analysis payload
+  PASS  jp200/chart series matches the published analysis payload
+  PASS  hk200/a page behind the market either fresh or self-declared
+  PASS  jp200/a page behind the market either fresh or self-declared
+  PASS  us200/a page behind the market either fresh or self-declared
+
+t_quote_never_zero
+  PASS  quote/hk nested reads close
+  PASS  quote/jp flat shape reads close
+  PASS  quote/must-fail: missing close -> None (not 0)
+
+t_badge_is_data_driven
+  PASS  badge/site_t1 returns a real date
+  PASS  badge/site_t1 >= every market's own T-1
+  PASS  badge/must-fail: not a bare calendar guess
+
+t_no_zero_prices
+  PASS  page/hk200 has no fabricated price
+  PASS  page/us200 has no fabricated price
+  PASS  page/jp200 has no fabricated price
+
+A badge must name a session the page actually carries.
+  PASS  badge/every page's badge equals its own market's data date
+  PASS  badge/must-fail: tree carries exactly the per-market labels
+  PASS  badge/must-fail: no '—' placeholder anywhere
+
+t_restamp_idempotent
+  PASS  restamp/idempotent (no-op on a stamped tree)
+  PASS  restamp/must-fail: '—' gets stamped
+  PASS  restamp/editorial text untouched
+
+t_sitemap_guard
+  PASS  sitemap/has URLs
+  PASS  sitemap/covers every ticker page on disk
+  PASS  sitemap/must-fail: truncated sitemap is detected
+  PASS  sitemap/must-fail: empty-date path is guarded
+  PASS  sitemap/single writer
+  PASS  sitemap/every URL is the page's own canonical
+  PASS  MUST-FAIL a sitemap URL that is not the canonical is rejected
+
+t_v2_bars_fresh
+  PASS  v2/session-match must-fail: one day behind is rejected
+  PASS  v2/session-match must-fail: two days behind is rejected
+  PASS  v2/session-match must-fail: bars ahead of the cap are rejected
+  PASS  v2/session-match must-pass: the session itself is accepted
+  PASS  v2/hk200 bars at the session refresh.sh was given (2026-12-01, 222/222)  — modal 222/222 names at 2026-12-01
+  PASS  v2/us200 bars at the session refresh.sh was given (2026-12-01, 243/243)  — modal 243/243 names at 2026-12-01
+  PASS  v2/jp200 bars at the session refresh.sh was given (2026-12-01, 202/202)  — modal 202/202 names at 2026-12-01
+  PASS  v2/us200 published payload records bars_asof
+  PASS  v2/jp200 published payload records bars_asof
+
+The withdrawn Japan portfolio figures may only appear as history.
+  PASS  jp/retest summary is readable and is the source of the JP figures
+  PASS  jp/withdrawn JP figures appear only inside a withdrawal notice
+  PASS  jp/withdrawn-claim rule must-fail: a bare claim is rejected
+  PASS  jp/withdrawn-claim rule must-pass: a correction notice is allowed
+  PASS  jp/methodology carries the verified JP figures
+  PASS  jp/methodology body quotes no withdrawn JP figure
+
+The data gate has to catch corrupt bars WITHOUT eating real market moves.
+  PASS  glitch/mask reads the re-fetched store
+  PASS  glitch/known corrupt bar is masked
+  PASS  glitch/real gap kept: MRNA 2026-08-19
+  PASS  glitch/real gap kept: APP 2024-11-07
+  PASS  glitch/AAPL clean copy has no false positives
+  PASS  glitch/detector finds an injected 6x print
+  PASS  glitch/trade inside a corrupted window is dropped, clear trade kept
+
+A jump the pipeline lets through has to say who verified it.
+  PASS  jump/the verified-jump record file is readable
+  PASS  jump/every record names who verified it and where from  — 1 record(s), all named
+  PASS  jump/continuity alone accepts a session that traded back to the old close  — accepted on continuity alone
+  PASS  jump/a gap-up with no record is refused  — refused without a record
+  PASS  jump/a record that names no verifier is refused  — refused
+  PASS  jump/a thread record that names no reporter is refused  — refused
+  PASS  jump/a record that disagrees with the vendor is refused  — refused
+  PASS  jump/a reason that claims its own verifier is refused  — refused
+  PASS  jump/a complete record is accepted  — accepted
+  PASS  jump/the published reason names the verification source  — 核實來源：thread
+  PASS  jump/the published reason names the REPORTER  — 報名人：Kenneth
+  PASS  jump/the published reason names the VERIFIER  — 實際核實：Mavis (session agent)
+  PASS  jump/Kenneth is the reporter, not the verifier  — 報名人：Kenneth
+  PASS  jump/the published reason says what the pipeline checked  — pipeline 已獨立重驗價格
+
+Every page links /leeks.css at the CURRENT content hash — zero literals.
+  PASS  css/every linked page uses the current hash
+  PASS  css/must-fail: a frozen literal is rejected
+  PASS  css/restamp is called from build_static main()
+  PASS  finalize/refresh.sh runs finalize.py and nothing writes public/ after it
+  PASS  finalize/deploy_gate.py writes nothing under public/
+  PASS  finalize/build_state.py writes nothing under public/
+
+No public page may advertise the retired v1 engine or its withdrawn stats.
+  PASS  every v1 plan page also states the v2 verdict
+  PASS  retired-claim detector must-fail: a real v1 page trips it
+  PASS  homepage carries no v1 strategy name at all
+  PASS  homepage does not claim HK coverage without disclosing it
+  PASS  the retired faq.html duplicate is not shipped again  — no duplicate claims page ships; one source of truth
+  PASS  external /faq and /faq.html still redirect to methodology  — /faq and /faq.html still 301 to methodology.html
+  PASS  us200 published set == pages on disk
+  PASS  us200 reconciliation must-fail: a dropped entry is detected
+  PASS  equity curves come from the v2 rule set and say so
+  PASS  equity hub at /equity_curve_t10 is v2, not the retired v1 swing page
+  PASS  retired v1 equity builder writes nothing
+  PASS  refresh.sh does not run the retired v1 equity builder
+  PASS  run_monthly_backtest.sh does not run the retired v1 equity builder
+
+No published candle may carry a null, NaN or non-positive price.
+  PASS  ohlc/no published candle carries a null or non-positive price
+  PASS  ohlc/must-fail: a NaN candle is detected
+  PASS  ohlc/a too-short-to-plot series must be self-declared, fresh ones may be short
+
+/track-record/ must publish the measured bar, and declare its source.
+  PASS  track-record/ names both data sources and shows the empty state
+  PASS  track-record/ is reachable at the URL the sitemap advertises
+  PASS  track-record/ builder reads the benchmark instead of hardcoding it
+
+Short P&L must settle correctly, checked against an independent hand-calc.
+  PASS  portfolio/short settlement matches an independent hand-calc
+  PASS  portfolio/short P&L carries the correct sign
+  PASS  momentum/engine script exists
+  PASS  momentum/no production script imports the engine
+  PASS  momentum/PARAMS['lookback_bars'] still 252
+  PASS  momentum/PARAMS['top_fraction'] still 0.20
+  PASS  momentum/PARAMS['rebalance_every_bars'] still 21
+  PASS  momentum/look-ahead probe compares the member set, not the count
+  PASS  momentum/event robustness does not re-scale a percentage
+  PASS  portfolio/PT.walk silently drops every short
+
+The product may not call itself an AI engine while denying one.
+  PASS  homepage does not brand itself as an AI engine
+
+A published page must still be reachable by the daily fetch.
+  PASS  universe/every published US ticker is still fetchable
+  PASS  universe/refresh.sh does not regenerate the universe (cloud owns it)
+  PASS  universe/all three markets are cadence-gated
+
+A published share count must be an order a broker would accept.
+  PASS  v2 sizing/every published count is a whole multiple of the tradable unit
+  PASS  v2 sizing/a signal that cannot be sized must say so, not print a bare 0
+  PASS  v2 sizing/an unsizeable note must not quote a limit it does not breach
+  PASS  v2 sizing/the unit size carries its provenance (measured vs assumed)
+  PASS  v2 sizing/the capital basis travels with the numbers
+
+JSON-LD must exist, parse, and describe what the page actually shows.
+  PASS  seo/homepage declares an Organization entity
+  PASS  seo/homepage WebSite publishes the same Organization entity
+  PASS  seo/homepage structured data describes v2, not the retired v1 engine
+  PASS  seo//en/ homepage declares an Organization entity
+  PASS  seo/methodology.html FAQPage claims exactly the questions on the page
+  PASS  seo/backtest.html FAQPage claims exactly the questions on the page
+
+llms.txt must not imply Hong Kong is a v2 market.
+  PASS  seo/llms.txt marks Hong Kong as outside v2
+
+public/jp200/ohlc must not carry two parallel filenames per ticker.
+  PASS  ohlc/jp200 uses a single filename scheme
+
+/en/ must be out of service, or rebuilt — never silently stale.
+  PASS  seo/retired /en/ pages carry noindex
+  PASS  seo/retired /en/ is out of sitemap.xml
+  PASS  seo/the /en/ redirects outlive the files they served
+
+public/<mkt>/ohlc/ must hold exactly one file per published ticker page.
+  PASS  ohlc/hk200 holds only published series
+  PASS  ohlc/us200 holds only published series
+  PASS  ohlc/jp200 holds only published series
+  PASS  MUST-FAIL an unreachable ohlc file is detected
+
+A published signal must belong to a ticker we actually track.
+  PASS  v2/every published signal is a tracked ticker
+  PASS  v2/jp200 has no page for an untracked ticker
+  PASS  v2/us200 has no page for an untracked ticker
+  PASS  v2/hk200 has no page for an untracked ticker
+
+Every <script>/<img>/data-* asset URL carries ?v=<sha1 of that file>.
+  PASS  assets/every fetched asset is content-stamped
+  PASS  assets/must-fail: unstamped url is rejected
+  PASS  assets/must-fail: stale stamp is rejected
+  PASS  assets/dated form is also accepted
+  PASS  assets/must-fail: the current stamp is accepted
+  PASS  assets/_canvas_js_version is called by build_dashboard
+  PASS  assets/every noscript data link resolves to a real file
+  PASS  assets/must-fail: a bogus noscript link is caught
+  PASS  assets/must-fail: a real noscript link passes
+
+P0-1: equity-curve pages must cite the v2 engine, never the retired v1 JSON.
+  PASS  equity curve pages exist
+  PASS  equity curves never present v1 backtest as their source
+  PASS  any v1 mention on equity curves sits in a withdrawal notice
+  PASS  every equity curve states its v2 source file
+  PASS  equity_curve_t10.html is the hub and links all four horizons
+  PASS  must-fail: v1 stated as the page source is rejected
+  PASS  must-fail: v1 named inside a withdrawal notice is allowed
+  PASS  must-fail: hub without the four links is rejected
+
+Home-page v2-vs-equal-weight figures must be rendered FROM
+  PASS  retest summary exists
+  PASS  home page exists
+  PASS  page renders the retest summary's own figures
+  PASS  no unfilled format placeholder on the page
+  PASS  lede carries no literal performance figures
+  PASS  withdrawn hardcoded US figures are gone
+
+docs/win9you-p0-fix-spec-2026-10-18.md's four acceptance criteria,
+  PASS  every artifact and page the P0 check needs is present
+  PASS  llms.txt quotes the retest summary's own figures: []
+  PASS  llms.txt still carries a pre-fix literal: []
+  PASS  llms.txt's US per-trade line is the artifact's
+  PASS  llms.txt's JP per-trade line is the artifact's
+  PASS  methodology quotes a gap no artifact contains: []
+  PASS  a retracted figure is quoted outside a retraction notice: []
+  PASS  the methodology page's old 'US trails by 0.2pp' line is gone
+  PASS  the methodology FAQ's old '50-54%' win rate is gone
+  PASS  the methodology FAQ's US per-trade figures are the artifact's
+  PASS  the methodology FAQ's JP per-trade figures are the artifact's
+  PASS  us200 publishes a retired strategy as a signal: []
+  PASS  jp200 publishes a retired strategy as a signal: []
+  PASS  /backtest still carries the +814.07% figure
+  PASS  /backtest's Headline table still has a Total column
+  PASS  /backtest quotes 44.02 outside a withdrawal notice
+  PASS  /backtest quotes 4.05 outside a withdrawal notice
+  PASS  the OG image generator carries no retired figure
+  PASS  MUST-FAIL a tampered llms.txt figure is rejected
+
+The OG image must carry the site's numbers, and card 1 must name the
+  PASS  every file the OG-image gate needs is present
+  PASS  the OG generator's card logic runs
+  PASS  the OG image has four cards: 4
+  PASS  card 1 prints the engine universe's total: '446' vs 446
+  PASS  card 1 names exactly the engine's markets: 'US · JP' vs ['US', 'JP']
+  PASS  card 1 does not carry the retired '200+200' claim: '446' 'US · JP'
+  PASS  card 2 is the T+10 average from the artifact: ('+1.63%', 'T+10 avg/trade') vs +1.63%
+  PASS  card 3 is the T+1 average from the artifact: ('+0.76%', 'T+1 avg/trade') vs +0.76%
+  PASS  card 4 is the US out-of-sample win rate from the artifact: ('59.2%', 'US win rate, OOS') vs 59.2%
+  PASS  the OG image's brand line names the same markets as its universe card
+  PASS  the OG generator types no universe number: []
+  PASS  the OG generator holds no universe figure as text: []
+  PASS  the OG image's sidecar records the card the generator printed
+  PASS  the OG image's sidecar universe counts are the published tree's
+  PASS  the OG image's sidecar records the markets the generator used
+  PASS  the OG image's sidecar records the brand line the generator printed
+  PASS  the sidecar's image has four cards: 4
+  PASS  card 1 prints the engine universe's total: '446' vs 446
+  PASS  card 1 names exactly the engine's markets: 'US · JP' vs ['US', 'JP']
+  PASS  card 1 does not carry the retired '200+200' claim: '446' 'US · JP'
+  PASS  card 2 is the T+10 average from the artifact: ('+1.63%', 'T+10 avg/trade') vs +1.63%
+  PASS  card 3 is the T+1 average from the artifact: ('+0.76%', 'T+1 avg/trade') vs +0.76%
+  PASS  card 4 is the US out-of-sample win rate from the artifact: ('59.2%', 'US win rate, OOS') vs 59.2%
+  PASS  MUST-FAIL a wrong universe count on the sidecar is rejected
+  PASS  the sidecar is restored after the control
+  PASS  MUST-FAIL a typed universe total in the generator is rejected
+  PASS  the generator is restored after the control
+  PASS  MUST-FAIL a brand line that drops a market is rejected
+  PASS  the generator is restored after the brand-line control
+  PASS  MUST-FAIL a universe figure held as text in the generator is rejected
+  PASS  the generator is restored after the text control
+
+A hub page must quote the number of names it actually lists.
+  PASS  every hub page the universe-count gate needs is present
+  PASS  the 港股 hub's title says 港股 257
+  PASS  the 港股 hub's og:title says 港股 257
+  PASS  the 港股 hub's kicker says HK · 257 names
+  PASS  the 港股 hub's hero says the universe is 257 names
+  PASS  the 港股 hub's FAQ names 257
+  PASS  the 港股 hub's FAQ quotes 257 隻
+  PASS  the 港股 hub carries no stale universe claim: []
+  PASS  the 港股 hub lists 257 ticker links
+  PASS  the 港股 hub's static row counter says 257 of 257
+  PASS  the 美股 hub's title says 美股 244
+  PASS  the 美股 hub's og:title says 美股 244
+  PASS  the 美股 hub's kicker says US · 244 names
+  PASS  the 美股 hub's hero says the universe is 244 names
+  PASS  the 美股 hub's FAQ names 244
+  PASS  the 美股 hub's FAQ quotes 244 隻
+  PASS  the 美股 hub carries no stale universe claim: []
+  PASS  the 美股 hub lists 244 ticker links
+  PASS  the 美股 hub's static row counter says 244 of 244
+  PASS  the 日股 hub's title says 日股 202
+  PASS  the 日股 hub's og:title says 日股 202
+  PASS  the 日股 hub's kicker says JP · 202 names
+  PASS  the 日股 hub's hero says the universe is 202 names
+  PASS  the 日股 hub's FAQ names 202
+  PASS  the 日股 hub's FAQ quotes 202 隻
+  PASS  the 日股 hub carries no stale universe claim: []
+  PASS  the 日股 hub lists 202 ticker links
+  PASS  the 日股 hub's static row counter says 202 of 202
+  PASS  the homepage's v2 universe matches the US and JP hubs
+  PASS  the homepage's v2 badge matches its own lede
+  PASS  the OG image's universe total is the homepage's v2 universe
+  PASS  MUST-FAIL a hub that quotes the wrong universe size is rejected
+  PASS  the hub page is restored after the control
+  PASS  MUST-FAIL a hub whose row counter contradicts its table is rejected
+  PASS  the hub page is restored after the row-counter control
+
+A page's JSON-LD dateModified must be the date of its own data.
+  PASS  ticker pages are present for the dateModified gate
+  PASS  every ticker page's dateModified is its own data date
+  PASS  MUST-FAIL a page whose dateModified is not its data date is rejected
+  PASS  the ticker page is restored after the control
+
+The page that publishes the failures must be exactly what the reports say.
+  PASS  every file the honest-results gate needs is present
+  PASS  the negative-results page is indexable
+  PASS  the negative-results page is in the sitemap
+  PASS  the canonical, the sitemap entry and the nav href are the same URL
+  PASS  the page is a directory page, so that URL returns 200 directly
+  PASS  MUST-FAIL a canonical pointing at the redirecting URL is rejected
+  PASS  the negative-results page can be rebuilt from the reports
+  PASS  the negative-results page is exactly what the reports produce
+  PASS  the methodology page states the trial-ledger total
+  PASS  every ledger row on the methodology page matches the reports
+  PASS  the methodology page links to the negative-results page
+  PASS  the home page's nav links to the negative-results page
+  PASS  MUST-FAIL an edited negative-results page is rejected
+  PASS  the negative-results page is restored after the control
+  PASS  MUST-FAIL a report that changed under the page is rejected
+  PASS  the report file is restored after the control
+
+/research/selection-dead/ must be exactly what the two Direction A
+  PASS  every file the selection-dead gate needs is present
+  PASS  the selection-dead page is indexable
+  PASS  the selection-dead page is in the sitemap
+  PASS  the selection-dead canonical, sitemap entry and nav href agree
+  PASS  the selection-dead page is a directory page
+  PASS  MUST-FAIL a canonical pointing at the redirecting URL is rejected
+  PASS  the selection-dead page can be rebuilt from the reports
+  PASS  the selection-dead page is exactly what the reports produce
+  PASS  every headline figure on the page is the report's figure
+  PASS  MUST-FAIL an edited selection-dead page is rejected
+  PASS  the selection-dead page is restored after the control
+  PASS  MUST-FAIL a report that changed under the page is rejected
+  PASS  the Direction A report is restored after the control
+
+/research/fill-rate/ must be exactly what the research artifacts
+  PASS  every file the fill-rate gate needs is present
+  PASS  the fill-rate page is indexable
+  PASS  the fill-rate page is in the sitemap
+  PASS  the fill-rate canonical, sitemap entry and nav href agree
+  PASS  the fill-rate page is a directory page
+  PASS  MUST-FAIL a canonical pointing at the redirecting URL is rejected
+  PASS  the fill-rate page can be rebuilt from the artifacts
+  PASS  the fill-rate page is exactly what the artifacts produce
+  PASS  every headline figure on the page is the artifact's figure
+  PASS  MUST-FAIL an edited fill-rate page is rejected
+  PASS  the fill-rate page is restored after the control
+  PASS  MUST-FAIL an artifact that changed under the page is rejected
+  PASS  the fill-rate artifact is restored after the control
+
+/research/forward-record/ must be exactly what the forward record's
+  PASS  every file the forward-record gate needs is present
+  PASS  the forward-record page is indexable
+  PASS  the forward-record page is in the sitemap
+  PASS  the forward-record canonical, sitemap entry and nav href agree
+  PASS  the forward-record page is a directory page
+  PASS  MUST-FAIL a canonical pointing at the redirecting URL is rejected
+  PASS  the forward-record page can be rebuilt from the artifact
+  PASS  the forward-record page is exactly what the artifact produces
+  PASS  every headline figure on the page is the artifact's figure
+  PASS  the record's plan total counts plans, not arm-scores
+  PASS  both arms agree on how many plans were judged
+  PASS  the research page does not switch the production forward record on
+  PASS  the page publishes no return figure while nothing is judged
+  PASS  MUST-FAIL an edited forward-record page is rejected
+  PASS  the forward-record page is restored after the control
+  PASS  MUST-FAIL an artifact that changed under the page is rejected
+  PASS  the forward-record artifact is restored after the control
+
+The forward record must score the shipped rule and the implementable
+  PASS  the forward record artifact is present
+  PASS  the forward record has at least one cohort
+  PASS  the forward record's two arms satisfy their invariants
+  PASS  the forward record holds the published session's cohort
+  PASS  the forward record's plan and the published plan are present
+  PASS  the registered plan is the published plan, signal for signal
+  PASS  the forward record's cohort is the published plan's size
+  PASS  the forward record names the one fill implementation
+  PASS  the shipped arm fills a session that closed holding the level
+  PASS  MUST-FAIL the shipped arm rejects a session that closed below S1
+  PASS  MUST-FAIL the implementable arm still takes that session
+  PASS  the shipped arm is the production scorer's own result
+  PASS  MUST-FAIL a forward record whose two arms contradict each other is rejected
+
+2-into-1 (2026-10-18): the site must have exactly ONE engine that is
+  PASS  v2-signals.json exists for the single-authority check
+  PASS  ticker pages found for the single-authority check
+  PASS  no retired verdict is rendered as an action
+  PASS  withdrawn strategy names appear only in the withdrawal notice
+  PASS  every ticker page's action agrees with v2-signals.json
+  PASS  HK pages say 'not covered by v2', never 'no signal'
+  PASS  index tables match v2-signals.json name by name
+  PASS  a us200 page with a live v2 signal exists to probe  — AAPL.html
+  PASS  control: the unmutated probe agrees with the source
+  PASS  MUST-FAIL a page with its action line removed is detected
+  PASS  MUST-FAIL an injected retired verdict is caught
+  PASS  MUST-FAIL an action state that disagrees with the source is caught
+  PASS  MUST-FAIL a wrong stop level is caught
+
+An equity-curve page must not contradict itself or its own model.
+  PASS  equity-curve export exists
+  PASS  equity-curve export records its own model
+  PASS  equity curves caption the model the walk actually used
+  PASS  Final Equity and Total Return describe the same run
+  PASS  Calmar matches the exported walk
+  PASS  MUST-FAIL a tampered Initial Capital is detected
+
+A figure that has been retracted must not still be rendered anywhere.
+  PASS  no retracted figure is rendered outside a withdrawal notice
+  PASS  at least one withdrawal notice is present (control)
+  PASS  MUST-FAIL an unretracted claim is caught
+  PASS  MUST-FAIL a ticker's own -4.05% move is not treated as the claim
+
+No page may publish an out-of-sample per-trade figure the run disowns.
+  PASS  ab_close_hold.json exists
+  PASS  no page publishes the disowned per-trade sample counts
+  PASS  methodology table carries the measured US row
+  PASS  methodology table carries the measured JP row
+  PASS  llms.txt publishes the measured US per-trade figures
+  PASS  llms.txt publishes the measured JP per-trade figures
+  PASS  MUST-FAIL the shipped transcription error is flagged
+
+Every published v2 signal must come from a market the market filter
+  PASS  the v2 signal payload exists
+  PASS  the payload records a market state for every market it covers
+  PASS  the payload count equals the number of signals it lists
+  PASS  no published signal comes from a market the filter switched off
+  PASS  every market that published a signal had the filter on
+  PASS  a market the filter switched off is recorded as switched off
+  PASS  the published rule text declares the market filter
+  PASS  MUST-FAIL a tampered market state is rejected
+  PASS  MUST-FAIL a tampered market state is rejected (fixture)
+
+The market filter is an operator decision, not a hard switch.
+  PASS  the market filter bypass is a known production flag
+  PASS  the market filter bypass defaults to OFF in code (today's behaviour)
+  PASS  a missing or corrupt config still fails closed to OFF
+  PASS  a missing config reads the market filter bypass as OFF
+  PASS  a corrupt config reads the market filter bypass as OFF
+  PASS  the producer exposes the market-filter decision
+  PASS  bypass OFF + index below its MA -> the market is withheld
+  PASS  bypass ON + index below its MA -> the market still publishes
+  PASS  bypass OFF + unreadable index -> the market is withheld
+  PASS  bypass ON + unreadable index -> the market still publishes
+  PASS  an index above its MA publishes under either flag
+  PASS  MUST-FAIL a gate that never withholds is rejected
+  PASS  the v2 signal payload exists
+  PASS  the payload's bypass state agrees with the flag
+  PASS  no market is marked as gated while the bypass is on
+  PASS  the rule text says the filter does not gate while it is bypassed
+
+The index cache must not be able to hand back a stale verdict.
+  PASS  the live primary proxies are the ones the cache keeps
+  PASS  a stale fallback verdict cannot survive in the cache
+  PASS  the live proxy's own reading is kept
+  PASS  MUST-FAIL pruning is not a no-op
+
+The published page must describe the rule the product actually follows.
+  PASS  the v2 signal payload exists
+  PASS  the methodology page exists
+  PASS  the methodology page describes the filter the product follows
+  PASS  a removed filter is published as tested and removed
+  PASS  the homepage lede says the filter was tested and removed
+
+The rule must be written in ONE place, and every surface renders it.
+  PASS  the homepage lede renders the rule source's rule
+  PASS  the homepage's structured data states the rule source's rule
+  PASS  the homepage's regime card states what the filter does now
+
+The signal rows must come before a thousand characters of lede.
+  PASS  hierarchy/off: the lede is still in the hero
+  PASS  hierarchy/off: the signal rows still come after the lede
+  PASS  hierarchy/on: the signal rows come before the lede
+  PASS  hierarchy/on: the lede is folded, not deleted
+  PASS  hierarchy/on: the folded text is the same text
+
+The regime card must say what the filter did, in words a reader has.
+  PASS  regime/off: the verdict keeps the wording it has today
+  PASS  regime/off: the internal screen keys are still printed as they were
+  PASS  regime/on: the verdict is in plain words
+  PASS  regime/on: no internal screen key reaches the reader
+
+Splitting the funnel per market must not change any number.
+  SKIP  the per-market funnel agrees with the flat funnel  — the published payload carries no per-market counters
+
+One canonical version per URL, and no link to a retired language.
+  PASS  seo/off: the retired language switch is still on the page
+  PASS  seo/off: the nav still uses the redirecting .html forms
+  PASS  seo/on: the retired language switch is gone
+  PASS  seo/on: the nav points at each page's canonical URL
+  PASS  seo/on: hreflang names the language the site is written in
+  PASS  seo/on: no hreflang names a language the site does not publish
+
+One canonical per page, and it must be the URL that is actually served.
+  PASS  every indexable page declares exactly one canonical
+  PASS  no canonical points at a URL that redirects
+
+The frozen baseline must not be able to run without the market gate.
+  PASS  the frozen engine requires a market verdict
+  PASS  the live path and the frozen engines share one market-filter module
+
+The methodology page must not claim one source for numbers it read
+  PASS  the methodology page exists
+  PASS  the methodology page names every source it uses
+  PASS  MUST-FAIL the blanket over-claim is rejected
+  PASS  MUST-FAIL an unnamed per-trade source is rejected
+
+Sprint 2 A1: the freshness state is derived, and a stale fixture makes
+  PASS  the hub and ticker templates render the staleness banner
+  PASS  the home page renders the staleness banner
+  PASS  a market whose bars cover the latest closed session is FRESH
+  PASS  a FRESH market renders no banner
+  PASS  a fixture with older bars than the market's session is STALE
+  PASS  a stale fixture is NOT claimed to be fresh
+  PASS  the stale banner names the staleness and the two dates
+  PASS  a market with no session record is NOT_RUN
+  PASS  a market whose vendor was unreachable is SOURCE_DOWN
+  PASS  a confirmation older than the 36-hour limit is NOT_RUN
+  PASS  MUST-FAIL a state function that always claims FRESH is rejected
+
+Sprint 2 C1: the cost at which the v2-vs-equal-weight gap changes
+  PASS  the cost-flip table has a row per market and window
+  PASS  every measured leg on the table is the artifact's leg
+  PASS  Japan's full-period crossing lies between the two measured legs
+  PASS  Japan's gap really changes sign between 0.10% and 0.25%
+  PASS  the US full-period crossing is labelled as an extrapolation
+  PASS  a market that trails at zero cost is reported as never crossing
+  PASS  MUST-FAIL a tampered retest artifact moves the crossing
+
+Sprint 2 C2: the signal-label section of the methodology page must be
+  PASS  the methodology page carries the generated label section
+  PASS  the label section matches the artifact exactly
+  PASS  the label study's filled subset is the authoritative trade set
+  PASS  MUST-FAIL a tampered label artifact moves the rendered section
+
+The VIX-regime negative result (2026-10-08) is published as a research
+  PASS  the VIX regime research note exists
+  PASS  the VIX regime note is not indexable
+  PASS  the VIX regime note is not in the sitemap
+  PASS  the failure log links to the VIX regime note
+  PASS  MUST-FAIL a failure log without the link is rejected
+
+A site that was built once and then sat there must still say so.
+  PASS  the request-time freshness script exists
+  PASS  the freshness decision core exists
+  PASS  the freshness script reads the embedded facts
+  PASS  the freshness script marks the live claim when stale
+  PASS  the freshness decision code passes its own cases
+  PASS  MUST-FAIL a broken freshness decision is rejected
+  PASS  index.html carries the freshness facts
+  PASS  index.html loads the freshness script
+  PASS  hk200/index.html carries the freshness facts
+  PASS  hk200/index.html loads the freshness script
+  PASS  us200/ticker/AAPL.html carries the freshness facts
+  PASS  us200/ticker/AAPL.html loads the freshness script
+  PASS  every market's freshness facts are complete
+  PASS  the embedded freshness payload parses as JSON
+  PASS  MUST-FAIL a page without the freshness facts is rejected
+  PASS  the shipped source does not assert 'Live'
+  PASS  the shipped source states the session its data covers
+  PASS  the shipped source marks the claim the browser may upgrade
+  PASS  MUST-FAIL a source that asserts 'Live' is rejected
+
+A build that fails must be visible to the NEXT build and to the site.
+  PASS  a failed previous build is reported loudly
+  PASS  a failed previous build is not reported as a success
+  PASS  a successful previous build is reported without drama
+  PASS  the build state carries a status and a reason slot
+  PASS  MUST-FAIL a check that swallows a failed build is rejected
+
+The methodology page's 'last updated' must be generated, not typed.
+  PASS  the methodology page exists
+  PASS  the methodology page states when it was updated
+  PASS  the methodology page carries a build stamp
+  PASS  the visible date matches the build stamp
+  PASS  the visible date is a real date
+  PASS  MUST-FAIL a hand-edited 'last updated' is rejected
+
+The shipped close-hold rule must rest on a real, pre-registered control.
+  PASS  the shipped run recorded a placebo block
+  PASS  all four pre-registered cells are present
+  PASS  every control has power (sd != 0)
+  PASS  verdict re-derived from the cells
+  PASS  the four required cells clear the pre-registered bar
+  PASS  artifact z_crit equals the pre-registered 1.96
+  PASS  the pre-registration still declares the 1.96 bar
+  PASS  the pre-registration predates the run
+  PASS  /backtest scopes the withdrawal to a dead pipeline, not the question
+  PASS  /backtest publishes the placebo-backed A/B section
+  PASS  /backtest states the A/B does not test the hold length
+  PASS  /backtest does not claim the A/B answers the hold-length question
+  PASS  /backtest points the hold question at the Sprint 1 hold sweep
+  PASS  MUST-FAIL a zero-sd control is voided, not passed
+  PASS  MUST-FAIL a sub-threshold z is not counted as a pass
+  PASS  MUST-FAIL a negative gap is not counted as a pass
+  PASS  MUST-FAIL a loosened z_crit does not rescue a weak run
+
+No published page may contain an f-string that was never interpolated.
+  PASS  no page renders an unexpanded f-string placeholder
+  PASS  MUST-FAIL the shipped broken verdict line is caught
+  PASS  MUST-FAIL-free control: interpolated text and real CSS/JS pass
+
+The 2026-10-17 benchmark defect must not reappear in any script.
+  PASS  no script executes the defective transform('mean') EW benchmark
+  PASS  MUST-FAIL the Sprint 1 copy of the defect is caught
+  PASS  MUST-FAIL-free control: the fixed function's own note is not flagged
+  PASS  signal_search_s1 imports hk_retest's benchmark, not its own
+
+Decisions taken on 2026-10-19 must be visible where they apply.
+  PASS  P1 is recorded as a decision not to run it
+  PASS  methodology says the test has ONE control, not two
+  PASS  methodology no longer claims P1 was merely un-run
+  PASS  monthly_swing_backtest.py carries a RETIRED tombstone
+  PASS  monthly_swing_backtest refuses to run without an explicit override
+  PASS  the retirement names the experiment that answers the question instead
+  PASS  the Sprint 1 re-run was pre-registered before running
+  PASS  the pre-run note states which outputs must NOT move
+  PASS  the Sprint 2 pre-registration fixes how axis B is read
+  PASS  the Sprint 2 pre-registration separates 'no gate' from 'random gate'
+  PASS  the Sprint 2 pre-registration names which anchors the reading uses
+  PASS  the Sprint 1 appendix does not mix two runs' numbers
+  PASS  the Sprint 1 appendix records what cannot be audited retroactively
+  PASS  the axis A outcome records its own vacuous first null
+  PASS  the axis A outcome records the units bug it had
+  PASS  the axis A run is deployment-matched, so the cell is not void
+  PASS  the axis A null has power (sd > 0 in both windows)
+  PASS  axis A spec quotes the measured 2016-2020 percentile
+  PASS  axis A spec quotes the measured 2021-2026 percentile
+  PASS  the axis B run is deployment-matched, so the cell is not void
+  PASS  the axis B null has power (sd > 0 in both windows)
+  PASS  the axis B outcome names which pre-committed reading applied
+  PASS  the axis B outcome places the null against both anchors
+  PASS  the axis B outcome withdraws the 'not harmful' wording
+  PASS  the axis B outcome flags regime=none as a confounded anchor
+  PASS  MUST-FAIL the old 'still pending' phrasing is rejected
+
+The no-gate / coin-flip / gate ordering is a positive claim, so its
+  PASS  the ordering table row 'real' matches the artifact
+  PASS  the ordering table row 'coin-flip' matches the artifact
+  PASS  the ordering table row 'no' matches the artifact
+  PASS  the no-gate discount cites the measured deployment multiple
+  PASS  Sprint 2 is closed and no further randomization is planned
+  PASS  MUST-FAIL a fabricated no-gate figure is rejected
+  PASS  MUST-FAIL a one-trade error in the deployment column is rejected
+
+A construction bug fixed in silence is a result nobody can re-check.
+  PASS  the Sprint 3 pre-registration exists
+  PASS  Amendment 1 records that the original null was undefined
+  PASS  Amendment 1 kept every threshold unchanged
+  PASS  Amendment 1 pre-commits a power condition
+  PASS  Amendment 2 records the exposure-weighting defect
+  PASS  Amendment 2 records the resolution mismatch
+  PASS  the over-stated 10.2pp figure was withdrawn, not left standing
+  PASS  the pilot is explicitly not a result
+  PASS  the corrected naive figure is reconciled with Sprint 1
+  PASS  Amendment 3 pre-commits a reading for every outcome
+  PASS  Amendment 3 discloses the bias it was written under
+  PASS  Amendment 3 distinguishes a real edge from a matched beta
+  PASS  MUST-FAIL a loosened z_crit is rejected
+  PASS  MUST-FAIL an unrecorded sd = 0 defect is rejected
+
+Sprint 3's outcome is read from the report, never retyped.
+  PASS  arm A's null row in the doc matches the report
+  PASS  arm A's z row in the doc matches the report
+  PASS  arm A's matched gap row matches the report
+  PASS  arm B's null row in the doc matches the report
+  PASS  arm B's z row in the doc matches the report
+  PASS  arm B's matched gap row matches the report
+  PASS  the documented verdict matches the report
+  PASS  every reported cell has power (sd > 0)
+  PASS  both arms are deployment-matched
+  PASS  matched exposure is 100% on both arms
+  PASS  the scorer identity residual is exactly zero in all four cells
+  PASS  the run returned a verdict rather than a void
+  PASS  the outcome names which pre-committed branch applied
+  PASS  the outcome does not claim the per-trade edge is gone
+  PASS  MUST-FAIL a fabricated null row is rejected
+  PASS  MUST-FAIL a fabricated z is rejected
+
+The Edge→Alpha programme must be sealed before it is read, and every
+  PASS  the Edge→Alpha pre-registration exists
+  PASS  Amendment A fixes the construction the spec did not specify
+  PASS  Amendment A records the fill-lag sensitivity as mandatory
+  PASS  Amendment B pre-commits a reading for each outcome
+  PASS  Amendment B distinguishes a real edge from a lucky one
+  PASS  Amendment B discloses the prior it was written under
+  PASS  Amendment C defines every Direction C level before implementation
+  PASS  Amendment C states what C may not do
+  PASS  the reported gaps are the difference of the two arms' CAGRs
+  PASS  the reported z-scores follow from the gaps and the nulls
+  PASS  the classification is what the pre-registered rule produces
+  PASS  the two arms are exposure-matched
+  PASS  the documented Direction A verdict matches the report
+  PASS  the documented decision threshold matches the report
+  PASS  the outcome's threshold row label matches the report
+  PASS  the documented CAGR row for 2016-20 matches the report
+  PASS  the documented Sharpe row for 2016-20 matches the report
+  PASS  the documented CAGR row for 2021-26 matches the report
+  PASS  the documented Sharpe row for 2021-26 matches the report
+  PASS  the documented headline gap for arm 1 matches the report
+  PASS  the documented headline gap for arm 1, no gate matches the report
+  PASS  the documented placebo row for arm 1 2016-20 matches the report
+  PASS  the documented placebo row for arm 1 2021-26 matches the report
+  PASS  the documented placebo row for arm 1, no gate 2016-20 matches the report
+  PASS  the documented placebo row for arm 1, no gate 2021-26 matches the report
+  PASS  the documented exposure gaps match the report
+  PASS  the documented full-sample figures match the report
+  PASS  the outcome records that the glitch mask has no US coverage
+  PASS  the outcome discloses the firing-day decomposition
+  PASS  the documented firing-day row for 2016-2020 matches the report
+  PASS  the documented firing-day row for 2021-2026 matches the report
+  PASS  the outcome states what the firing-day diagnostic found
+  PASS  the outcome states what the no-look-ahead audit covers
+  PASS  the outcome states what the no-look-ahead audit does not cover
+  PASS  the outcome's claim about the site's paper-trade guidance is still true
+  PASS  the VOID rule's exposure half is implemented, not only measured
+  PASS  each arm reports the exposure gap the VOID rule is applied to
+  PASS  the no-look-ahead audit passed
+  PASS  the audit ran every check it claims to have run
+  PASS  the audit covered the whole universe at several cutoffs
+  PASS  every placebo null has power
+  PASS  the outcome reports the fill-lag sensitivity's verdict
+  PASS  the outcome states the full-sample comparison with the published figures
+  PASS  the engine self-test suite covers the no-look-ahead prefix check
+  PASS  the engine self-test suite pins the cohort arithmetic by hand
+  PASS  MUST-FAIL a loosened decision threshold is rejected
+  PASS  MUST-FAIL a dropped outcome reading is rejected
+  PASS  MUST-FAIL a rewritten arm CAGR is rejected
+  PASS  MUST-FAIL a rewritten placebo null is rejected
+
+Direction C's grid must be recorded, and every figure in it must be the
+  PASS  the pre-registration exists
+  PASS  every Benjamini-Hochberg q-value in the report is reproducible
+  PASS  the report's significance rule is the pre-registered one
+  PASS  only cells that are the baseline configuration are void
+  PASS  every non-baseline cell moves exactly one dimension
+  PASS  no cell is significant while favouring itself
+  PASS  the Kelly weights are the minority of the name-day weights
+  PASS  the documented Direction C verdict matches the report
+  PASS  the documented Benjamini-Hochberg threshold matches the report
+  PASS  the documented numbers for baseline match the report
+  PASS  the documented numbers for C1_risk1pct match the report
+  PASS  the documented numbers for C1_equal match the report
+  PASS  the documented numbers for C1_kelly match the report
+  PASS  the documented numbers for C1_volscaled match the report
+  PASS  the documented numbers for C2_max10 match the report
+  PASS  the documented numbers for C2_max5 match the report
+  PASS  the documented numbers for C2_max20 match the report
+  PASS  the documented numbers for C2_unlimited match the report
+  PASS  the documented numbers for C3_t10 match the report
+  PASS  the documented numbers for C3_t5 match the report
+  PASS  the documented numbers for C3_t20 match the report
+  PASS  the documented numbers for C3_trailing match the report
+  PASS  the documented numbers for C4_cap60 match the report
+  PASS  the documented numbers for C4_uncapped match the report
+  PASS  the documented numbers for C4_riskparity match the report
+  PASS  the documented baseline metrics match the report
+  PASS  the outcome states that no Direction C result is a v2 recommendation
+  PASS  the outcome names the Direction A verdict that binds C
+  PASS  the outcome discloses that the pooled months are not held-out data
+  PASS  the outcome discloses the Kelly fallback rate
+  PASS  MUST-FAIL a loosened Benjamini-Hochberg threshold is rejected
+  PASS  MUST-FAIL a dropped binding caveat is rejected
+  PASS  MUST-FAIL a tampered cell number is rejected
+
+A2 — the artefact that ships must say where it came from.
+  PASS  A2: the artefact and the pin both exist
+  PASS  A2: the pin names this engine
+  PASS  A2: the shipped artefact passes the deploy gate's receipt check
+  PASS  A2: the receipt names a real commit
+  PASS  A2: the receipt records when it was generated
+  PASS  A2: the receipt hashes the inputs, not a token amount
+  PASS  A2: the receipt's config hash is a digest
+  PASS  MUST-FAIL a version-drifted receipt is rejected by the same gate expression
+  PASS  MUST-FAIL a receipt whose input hash no longer matches is rejected
+
+2026-11-22: the published plan list carries the historical fill rate.
+  PASS  the presentation feature is off by default
+  PASS  the feature off attaches no presentation block
+  PASS  the feature on attaches a presentation block
+  PASS  the us200 headline fill rate equals the artifact's number
+  PASS  the jp200 headline fill rate equals the artifact's number
+  PASS  every row's rate is its own bucket's rate from the artifact
+  PASS  MUST-FAIL a distance outside every bucket gets no rate at all
+  PASS  MUST-FAIL a rate from the nearest bucket was available and NOT used
+  PASS  MUST-FAIL a plan exactly on a boundary uses the bucket it is in
+  PASS  the entry session is the market's own session date
+  PASS  MUST-FAIL the reader-timezone session date is a different day
+  PASS  a row without the payload fields renders exactly as before
+  PASS  a row with the payload fields shows the rate and the entry session
+  PASS  the feature off leaves the plan-count card exactly as it was
+  PASS  the feature on names the session and the historical rate
+
+2026-11-22: the site's own forward record.
+  PASS  the forward record feature is off by default
+  PASS  the feature off writes no plan, no log and no published record
+  forward record: scored 2026-11-13 plans=167 filled=1 expected=1.23
+  forward record: scored 2026-11-13 plans=167 filled=1 expected=1.23
+  PASS  the feature on saves the plan, scores it and publishes the record
+  PASS  re-running the record does not double-count the plan
+  PASS  the published historical rate is the tracked cohort's own number
+  PASS  the tracked cohort reproduces the published expectation exactly
+  PASS  MUST-FAIL moving every entry level changes what filled
+  PASS  the track-record page renders the forward record
+  PASS  without a published record the page renders no section at all
+
+Item 1: the executability tier, and the win rate's denominator.
+  PASS  MUST-FAIL a halted day classifies UNFILLABLE
+  PASS  MUST-FAIL a normal fill day classifies FILLABLE
+  PASS  MUST-FAIL a day with missing bars classifies UNJUDGED
+  PASS  MUST-FAIL a missing bar is never FILLABLE or UNFILLABLE
+  PASS  the research module imports the shared classifier
+  PASS  the executability tier feature is off by default
+  PASS  the feature off attaches no tier and no denominator counts
+  PASS  the feature on attaches a tier to every plan
+  PASS  a live plan's tier says UNJUDGED, because its session is ahead
+  PASS  the denominator counts are the tracked artifact's own numbers
+  PASS  a row without the tier renders exactly as before
+  PASS  a row with the tier shows the tier label
+
+Item 4: an independent read-back, and the three-layer receipt.
+  PASS  a live page that matches the build passes the read-back
+  PASS  MUST-FAIL a live page showing the previous build's date is rejected
+  PASS  MUST-FAIL a live page showing a different plan count is rejected
+  PASS  MUST-FAIL a live page carrying no stamp at all is rejected
+  PASS  the read-back names a source the build pipeline does not write
+  PASS  the read-back records WHY its source is independent
+  PASS  a run with (a) and (b) but a failed (c) is STALE, not done
+  PASS  all three layers green is DONE
+  PASS  the receipt names all three layers
+  PASS  the live page's stamp can be read
+
+2026-11-22: /methodology states what the confirmation window costs.
+  PASS  the confirmation-cost feature is off by default
+  PASS  the feature off renders no section at all
+  PASS  the feature on renders a section
+  PASS  every measured number in the section comes from the artifact
+  PASS  the section quotes the artifact's own basis sentence
+  PASS  the placebo verdict is reported per market as measured
+  PASS  a tampered artifact moves the published number
+  PASS  a tampered artifact moves the published verdict
+  PASS  a missing artifact renders no section (fail closed)
+  PASS  the generated page body carries the section when on
+  PASS  the generated page body carries nothing when off
+
+2026-11-22: the cautionary side of a signal reaches the reader.
+  PASS  the directional-coverage feature is off by default
+  PASS  the feature off attaches no caution field
+  PASS  the feature on attaches a caution field to every row
+  PASS  a clean plan carries no caution
+  PASS  a plan that cannot be sized carries the noise label
+  PASS  the published tier and the cautionary context become labels
+  PASS  an unknown relative strength invents no caution
+  PASS  a strong relative strength is not a caution
+  PASS  the producer's list and the shared classifier agree
+  PASS  the signal card prints the caution label
+  PASS  the ticker action card prints the caution label
+  PASS  a caution the card already shows is not printed twice
+  PASS  the plan table prints the caution column
+  PASS  the published coverage line counts the plans it shows
+  PASS  MUST-FAIL the whole-page measurement counts another plan's label
+  PASS  MUST-FAIL a caution hidden in a data attribute does not count
+  PASS  the feature off renders no caution column and no coverage line
+  PASS  the tier column exists only when the payload carries tiers
+
+2026-11-22: the site states how much of the cautionary side arrived.
+  PASS  the directional-coverage feature is off by default
+  PASS  the per-plan coverage counts only each plan's own page
+  PASS  MUST-FAIL another plan's page does not deliver this plan's caution
+  PASS  the hub table states the page scope and the market scope
+  PASS  the methodology page states the site-wide total
+  PASS  the methodology page names the plan whose caution did not arrive
+  PASS  the methodology page is empty when the feature is off
+  PASS  the methodology page keeps the coverage section on a day with no plans
+  PASS  the empty coverage section states no rate and shows no table
+  PASS  the hub table states nothing when the market published no plans
+
+The close that gets published must be the SETTLED close.
+  PASS  the 2026-11-30 disagreements are caught by the tolerance in force
+  PASS  MUST-FAIL a basis-sized tolerance would miss the 2026-11-30 disagreement
+  PASS  a close the two vendors agree on exactly is accepted
+  PASS  a market whose closes all agree with Futu is accepted
+  PASS  a market published on unsettled closes is refused
+  PASS  a close that could not be verified refuses the market
+  PASS  MUST-FAIL the refusal above is caused by the disagreements alone
+  PASS  the refresh runs the settled-close gate
+  PASS  a session whose index close is not published yet is still a session
+  PASS  the unpublished index close is reported as missing, not as a value
+  PASS  a session dated in the future is not a closed session
+  PASS  a session still in progress is not a closed session
+  PASS  Futu's spelling of a hyphenated class share is the dotted one
+  PASS  an ordinary ticker's Futu spelling is untouched
+  PASS  the request pacer spaces the requests inside the window
+  PASS  the request pacer stays under the vendor's own limit
+
+============================================================
+737/738 passed, 1 skipped
+  SKIPPED: the per-market funnel agrees with the flat funnel  the published payload carries no per-market counters

@@ -1,0 +1,106 @@
+==============================================================================
+Sprint 2 integrity self-tests — research only, no production changes
+==============================================================================
+
+A1 — freshness states and banner
+  PASS  A1 state: within limit -> FRESH  — got FRESH
+  PASS  A1 state: exactly at limit -> FRESH  — got FRESH
+  PASS  A1 state: just over limit -> STALE  — got STALE
+  PASS  A1 state: 58h old (the real incident) -> STALE  — got STALE
+  PASS  A1 state: no input -> NOT_RUN  — got NOT_RUN
+  PASS  A1 state: vendor down -> SOURCE_DOWN  — got SOURCE_DOWN
+  PASS  A1 FRESH renders no banner  — banner must be empty when FRESH, got: ''
+  PASS  MUST-FAIL a STALE page does render a banner  — the banner check cannot distinguish fresh from stale
+  PASS  A1 STALE renders a banner
+  PASS  A1 banner shows as-of, staleness and market/session  — 資料過期 · us200 2026-10-16 · 最後輸入 2026-10-14T14:00:00+00:00，已過 58.0 小時（上限 36 小時）
+  PASS  A1 NOT_RUN banner never claims previous-session numbers
+  PASS  MUST-FAIL stale payload carries STALE and a banner  — a stale export must not be serialisable as fresh
+  PASS  MUST-FAIL SOURCE_DOWN outranks a stale-looking timestamp  — state=SOURCE_DOWN
+
+A2 — fail-closed deploy gate
+  PASS  A2 good export passes  — ok
+  PASS  [must-fail] version-mismatched export blocked: BLOCKED — demo_engine:version_mismatch
+  PASS  [must-fail] receipt-less export blocked: BLOCKED — demo_engine:missing_receipt
+  PASS  [must-fail] receipt-tampered export blocked: BLOCKED — demo_engine:input_drift:input_a.txt
+  PASS  [must-fail] vanished input blocked: BLOCKED — demo_engine:input_missing:input_a.txt
+  PASS  [must-fail] self-test failure blocks deploy: BLOCKED — self_test_failed
+  PASS  [must-fail] crossval disagreement blocks deploy: BLOCKED — crossval_failed
+  PASS  [must-fail] unpinned engine blocked: BLOCKED — demo_engine:version_not_pinned
+  PASS  MUST-FAIL receipt overwrite refused  — payload already carries a '__receipt__'; refusing to overwri
+
+A2 — the production deploy gate blocks what it should
+  PASS  A2 production probe: the artefact to be published exists
+  PASS  A2 production gate: the shipped artefact passes  — ok
+  PASS  [must-fail] A2 production gate blocks a version-drifted receipt: BLOCKED — v2_signals:version_mismatch
+  PASS  [must-fail] A2 production gate blocks an artefact with no receipt: BLOCKED — v2_signals:missing_receipt
+  PASS  [must-fail] A2 production gate blocks when a real input file changed: BLOCKED — v2_signals:input_drift:data/lot_sizes.json
+  PASS  A2 production probe restored the artefact byte-for-byte  — the probe left the file it corrupted in a different state
+
+A3 — process fingerprints
+  PASS  A3 two records appended  — 2 lines
+  PASS  A3 lookup by run_id
+  PASS  A3 terminal_state recorded
+  PASS  A3 receipt joins to fingerprint record
+  PASS  MUST-FAIL invalid terminal_state refused  — refusing to append a record with no valid terminal_state
+  PASS  MUST-FAIL orphan receipt does not resolve to a run
+
+B1 — independent second implementation
+  PASS  B1 independent plan returns a decision  — not in uptrend
+  PASS  B1 reports bars used = n, never n+1  — bars_used=400
+  PASS  B1 identical implementations agree
+  PASS  [must-fail] disagreeing signal blocked: BLOCKED — differing=['entry_s1']
+  PASS  MUST-FAIL rejection receipt carries both hashes
+
+B1 — no-look-ahead probe
+  PASS  probe: T-day bar present in input
+  PASS  no-look-ahead: T-day bar changes nothing  — asof 2026-10-16 == T-1 2026-10-16, bars_used 400 of 401
+  PASS  MUST-FAIL probe has teeth (a T-1 cutoff that includes T-day DOES move it)  — leaked entry_s1=0.01 vs T-1 96.8436
+
+B1 — agreement against the PRIMARY implementation on real bars
+  PASS  B1 real-data agreement  — 407/407 agree (100.00%), 0 disagree
+
+B2 — vendor restatement tracking
+  PASS  B2 first ingest is NEW_SESSION  — NEW_SESSION
+  PASS  B2 byte-identical re-ingest is UNCHANGED  — UNCHANGED
+  PASS  B2 vendor re-issue is RESTATEMENT  — RESTATEMENT
+  PASS  B2 restatement carries before/after hashes  — c0c60ec3ffa5 -> a214c8ac2464
+  PASS  B2 vendor version markers captured  — {"exported_at": "2026-10-17T06:00:00Z", "file_version": "4"}
+  PASS  B2 restatements() lists the event
+  PASS  MUST-FAIL a genuinely new bar is NOT called a restatement  — event=NEW_SESSION
+  PASS  [must-fail] restatement names its dependents: BLOCKED — dependents=['data/v2_signals.json']
+
+B3 — data-gap receipts
+  PASS  B3 receipt carries rows_returned=0
+  PASS  B3 gap excluded from candidates  — ['AAPL', 'AVB', 'MSFT', 'NVDA'] -> ['AAPL', 'MSFT', 'NVDA']
+  PASS  B3 gap excluded from DENOMINATORS too  — ['AAPL', 'AVB', 'MSFT', 'NVDA', 'AMD'] -> ['AAPL', 'MSFT', 'NVDA', 'AMD']
+  PASS  B3 other symbols untouched in both sets
+  PASS  B3 receipt logged
+  PASS  MUST-FAIL non-empty gap receipt refused  — a MISSING_BAR receipt must carry rows_returned == 0
+  PASS  MUST-FAIL gap and rule rejection counted separately  — {"MISSING_BAR": 1, "SOURCE_LATE": 0, "RULE_REJECTION": 1, "QUARANTINED": 0}
+  PASS  MUST-FAIL rule rejection does not silently shrink denominators  — cands=['AAPL', 'AVB', 'MSFT', 'NVDA'] denoms=['AAPL', 'AVB', 'MSFT', 'NVDA', 'AMD']
+  PASS  B3 unfilled gap quarantined at next session  — {"session": "2026-10-16", "market": "us200", "symbol": "AVB", "reason": "QUARANTINED", "action": "QUARANTINE", "query_time": "2026-12-05T00:33:58+00:00", "observed_at": "2026-12-05T00:33:58+00:00", "rows_returned": 0}
+  PASS  B3 refilled gap is not quarantined
+  PASS  MUST-FAIL a rule rejection is never quarantined as a gap  — ['QUARANTINED']
+
+Guardrail — one flag on, wired narrowly
+  PASS  the only flags on are the ones Kenneth approved  — {"staleness_banner_flag": true, "deploy_gate_flag": true, "fingerprint_flag": false, "crossval_flag": false, "restatement_flag": false, "gap_receipt_flag": false, "signal_context_labels_flag": true, "signal_presentation_flag": false, "forward_record_flag": false, "market_filter_bypass_flag": true, "homepage_hierarchy_flag": false, "market_regime_card_flag": false, "seo_head_flag": false, "geo_llms_flag": false}
+  PASS  the flags that must be on are on  — {"staleness_banner_flag": true, "deploy_gate_flag": true, "fingerprint_flag": false, "crossval_flag": false, "restatement_flag": false, "gap_receipt_flag": false, "signal_context_labels_flag": true, "signal_presentation_flag": false, "forward_record_flag": false, "market_filter_bypass_flag": true, "homepage_hierarchy_flag": false, "market_regime_card_flag": false, "seo_head_flag": false, "geo_llms_flag": false}
+  PASS  enabled_flags() agrees with the file  — ['staleness_banner_flag', 'deploy_gate_flag', 'signal_context_labels_flag', 'market_filter_bypass_flag']
+  PASS  flag file exists and is committed-shaped  — config/integrity_flags.json
+  PASS  missing flag config → everything OFF
+  PASS  [must-fail] no sprint2 identifier in any build/deploy path outside the A2 wiring: BLOCKED — 0 references across 9 unwired production scripts
+  PASS  [must-fail] the kit is only ever reached from inside a function body: BLOCKED — 0 module-level kit imports in production
+  PASS  deploy gate off → the producer attaches no receipt  — keys=['x']
+  PASS  deploy gate on → the producer attaches a receipt naming this engine  — {"schema": "sprint2.receipt/1", "engine": "v2_signals", "engine_version": "2.0.0"}
+  PASS  the pin names this engine at the version the code declares  — pin=2.0.0 code=2.0.0
+  PASS  refresh.sh calls the A2 deploy gate  — lines=[570]
+  PASS  refresh.sh runs the post-deploy read-back gate AFTER the deploy  — read-back at line [708], deploy at line [698]
+  PASS  [must-fail] the A2 gate runs BEFORE the wrangler deploy: BLOCKED — gate at line [570], deploy at line [698]
+  PASS  the control moved the PRE-DEPLOY gate to after the deploy  — gate at line [698], deploy at line [697]
+  PASS  [must-fail] the ordering check rejects a gate that runs AFTER the deploy: BLOCKED — moving the gate call after the deploy did not change the verdict, so the check cannot see the difference
+  PASS  [must-fail] the module-level import check flags a top-level kit import: BLOCKED — the checker did not see a top-level kit import
+  PASS  the module-level import check ignores a function-local import  — the checker flagged a function-local import
+
+==============================================================================
+79/79 passed   (17 of them must-fail guards)
+==============================================================================
