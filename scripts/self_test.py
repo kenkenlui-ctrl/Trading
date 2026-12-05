@@ -3784,6 +3784,26 @@ def t_the_forward_record_says_when_each_plan_was_frozen() -> None:
            bool(late) or ("冇人喺嗰個 session 做得到" not in text),
            "the page warns about a late freeze but no cohort is late")
 
+def t_the_mobile_more_panel_lists_the_methodology_page_once() -> None:
+    """2026-12-05 — B2. The More panel must not list the same page twice.
+
+    It listed /methodology AND /methodology.html — the same page under two
+    labels, one of them bare English. A reader scanning the panel counted
+    the methodology twice, and one of the two entries was a form the site
+    only answers by redirect.
+    """
+    import mobile_nav as MN
+    nav = MN.mobile_bottom_nav()
+    links = re.findall(r'href="([^"]+)"', nav)
+    meth = [h for h in links
+            if h.split("#")[0] in ("/methodology", "/methodology.html")]
+    record("the More panel lists the methodology page exactly once",
+           len(meth) == 1,
+           f"methodology links in the panel: {meth}")
+    record("the one methodology link is the canonical URL",
+           meth == ["/methodology"],
+           f"methodology links: {meth}")
+
 def t_the_forward_record_scores_both_arms() -> None:
     """The forward record must score the shipped rule and the implementable
     rule on the SAME published cohort, and the two arms must satisfy the
@@ -8476,6 +8496,7 @@ def main() -> int:
                t_the_forward_record_page_matches_the_artifact,
                t_the_forward_record_does_not_claim_a_publication_it_cannot_see,
                t_the_forward_record_says_when_each_plan_was_frozen,
+               t_the_mobile_more_panel_lists_the_methodology_page_once,
                t_the_forward_record_scores_both_arms,
                t_one_action_authority_per_page,
                t_equity_curve_stats_are_internally_consistent,

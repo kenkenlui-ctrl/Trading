@@ -55,7 +55,15 @@ def mobile_bottom_nav(active: str = "", en: bool = False) -> str:
     # language link for a language that no longer exists (the /en/ tree was
     # retired on 2026-10-08; every such link 301s back here).
     #
-    # OFF keeps the panel exactly as it is today.
+    # 2026-12-05 — B2, the duplicate. The More panel listed /methodology AND
+    # /methodology.html — the same page twice, one Chinese-labelled and one
+    # not. Only the clean /methodology survives: it is the form the footer's
+    # nav, the page body and the seo_head branch all use, it is the canonical
+    # URL of the page, and the live site answers it. The other entries in this
+    # OFF branch still point at the .html form (backtest, insights) - that is
+    # the state of the panel today and it is not what this fix is about.
+    #
+    # OFF keeps the panel as it is today apart from that one duplicate.
     if _seo_head():
         _more = [
             '<a href="/backtest">Backtest · 回測</a>',
@@ -76,7 +84,6 @@ def mobile_bottom_nav(active: str = "", en: bool = False) -> str:
             '<a href="/insights.html">Insights · 研究</a>',
             '<a href="/compare/">Compare · 對比</a>',
             '<a href="/methodology">Methodology · 方法論</a>',
-            '<a href="/methodology.html">Methodology</a>',
             '<a href="/track-record/">Track record</a>',
             '<a href="/research/negative-results/">Negative results</a>',
             '<a href="/research/selection-dead/">Selection test</a>',
