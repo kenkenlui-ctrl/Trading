@@ -3996,6 +3996,132 @@ def t_the_forward_record_scores_both_arms() -> None:
            "is rejected", bool(bad2), f"failures={bad2}")
 
 
+def t_a_published_session_cannot_be_rebuilt_differently() -> None:
+    """A published session's plan is a fixed artefact, and the build says so.
+
+    2026-12-08. On 2026-12-07 the rebuild of session 12-04 read SPY
+    successfully, so the same session's plan came out with a different index
+    reference (7.3% instead of the 6.2% that Yahoo's ^GSPC fallback had
+    answered on the day) and the registered plan no longer matched the
+    published payload. A published plan that can be rebuilt into something
+    else is not a plan that can be scored later.
+
+    So the build checks the rebuilt signals against the plan the session
+    already published and fails closed if they differ. A guard nobody can
+    trip is a guard nobody has: the MUST-FAIL controls below change the
+    published plan's signals and require the guard to reject the build.
+    """
+    try:
+        import build_v2_signals as BVS
+    except SystemExit as e:
+        record("the producer module imports", False, "import failed: " + str(e))
+        return
+
+    sig_p = PUBLIC / "v2-signals.json"
+    if not sig_p.is_file():
+        record("the published payload exists", False, "missing: " + str(sig_p))
+        return
+    pub = json.loads(sig_p.read_text(encoding="utf-8"))
+    sigs = pub.get("signals") or []
+    session = max((str(s.get("asof") or "")[:10] for s in sigs), default="")
+    plan_p = (REPO / "research" / "2026-11-23-forward-record" / "plans"
+              / f"{session}.json")
+    if not plan_p.is_file():
+        record_skip("the published session has a registered plan",
+                    f"no registered plan for session {session}")
+        return
+
+    # ---- the guard accepts a rebuild that matches the published plan ----
+    try:
+        BVS.guard_published_plan(session, sigs)
+        accepted, why = True, ""
+    except SystemExit as e:
+        accepted, why = False, str(e)
+    record("the guard accepts a rebuild that matches the published plan",
+           accepted, why)
+
+    # ---- MUST-FAIL: a changed signal must be rejected -------------------
+    changed = json.loads(json.dumps(sigs))
+    changed[0] = dict(changed[0])
+    changed[0]["entry_s1"] = (changed[0].get("entry_s1") or 0) + 1.0
+    try:
+        BVS.guard_published_plan(session, changed)
+        rejected, why = False, "the guard accepted a changed plan"
+    except SystemExit as e:
+        rejected, why = True, str(e)
+    record("MUST-FAIL a rebuild whose signals differ from the published plan "
+           "is rejected", rejected, why)
+    record("the rejection names the signal that differs and how many differ",
+           rejected
+           and f"{changed[0].get('market')}:{changed[0].get('symbol')}" in why
+           and "1 signal" in why, why)
+
+    # ---- MUST-FAIL: a plan that lost a signal is rejected --------------
+    dropped = json.loads(json.dumps(sigs[:-1]))
+    try:
+        BVS.guard_published_plan(session, dropped)
+        rejected2, why2 = False, "the guard accepted a plan missing a signal"
+    except SystemExit as e:
+        rejected2, why2 = True, str(e)
+    record("MUST-FAIL a rebuild that dropped a published signal is rejected",
+           rejected2, why2)
+
+    # ---- a session that was never published is not blocked --------------
+    try:
+        BVS.guard_published_plan("1970-01-01", sigs)
+        fresh, why3 = True, ""
+    except SystemExit as e:
+        fresh, why3 = False, str(e)
+    record("a session with no registered plan is not blocked", fresh, why3)
+
+    # ---- the index read says WHICH symbol answered ----------------------
+    real_read = BVS._read_index
+
+    def fallback_read(sym, asof=None):
+        if sym == "SPY":
+            raise RuntimeError("Yahoo 429 (control)")
+        return True, "2026-12-04", 0.062, None, False
+
+    try:
+        BVS._read_index = fallback_read
+        reading = BVS.index_up("SPY", ["^GSPC", "^NDX", "VOO"],
+                                asof="2026-12-04")
+    finally:
+        BVS._read_index = real_read
+    record("the index read names the fallback symbol that answered",
+           reading.read == "^GSPC" and reading.fallback is True
+           and reading.roc250 == 0.062, str(reading))
+
+    def primary_read(sym, asof=None):
+        return False, "2026-12-04", 0.073, None, False
+
+    try:
+        BVS._read_index = primary_read
+        reading2 = BVS.index_up("SPY", ["^GSPC"], asof="2026-12-04")
+    finally:
+        BVS._read_index = real_read
+    record("the index read names the primary when the primary answers",
+           reading2.read == "SPY" and reading2.fallback is False,
+           str(reading2))
+
+    # ---- the plan carries the symbol that actually answered -------------
+    try:
+        sys.path.insert(0, str(REPO / "scripts" / "research"))
+        import forward_record as FR
+    except Exception as e:
+        record("the forward record module imports", False, str(e))
+        return
+    ms = FR.plan_market_state({"us200": {"index": "SPY", "up": False,
+                                          "index_read": "^GSPC",
+                                          "index_fallback": True}})
+    record("a registered plan carries the symbol that actually answered",
+           ms["us200"].get("index_read") == "^GSPC"
+           and ms["us200"].get("index_fallback") is True, str(ms))
+    ms_old = FR.plan_market_state({"us200": {"index": "SPY", "up": False}})
+    record("a plan published before the attribution existed is not given one",
+           "index_read" not in ms_old["us200"], str(ms_old))
+
+
 def t_one_action_authority_per_page() -> None:
     """2-into-1 (2026-10-18): the site must have exactly ONE engine that is
     allowed to state an action, and it must be v2.
@@ -8620,6 +8746,7 @@ def main() -> int:
                t_the_mobile_more_panel_lists_the_methodology_page_once,
                t_the_daily_refresh_never_publishes_by_itself,
                t_the_forward_record_scores_both_arms,
+               t_a_published_session_cannot_be_rebuilt_differently,
                t_one_action_authority_per_page,
                t_equity_curve_stats_are_internally_consistent,
                t_no_withdrawn_figures_are_published,

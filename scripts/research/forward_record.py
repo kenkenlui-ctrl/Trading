@@ -122,6 +122,39 @@ METHOD = {
 
 
 # --------------------------------------------------------------------------
+# 2026-12-08 — which index actually answered.
+#
+# market_state names the CONFIGURED index (SPY) whatever answered the read.
+# On 2026-12-04 SPY was rate-limited, Yahoo's ^GSPC fallback answered, and
+# the plan still said SPY: the number was right and the label was wrong,
+# which is the kind of wrong nobody can check afterwards. The engine now
+# publishes index_read / index_fallback per market, and a registered plan
+# carries them.
+# --------------------------------------------------------------------------
+def plan_market_state(market_state: dict | None) -> dict:
+    """The market state a registered plan carries.
+
+    The two attribution fields travel together: a plan that says which
+    symbol answered without saying whether it was a fallback leaves the
+    reader guessing. A plan published BEFORE the attribution existed has
+    NEITHER field and is left exactly as it was published - those plan
+    files are the verbatim record of what the site published, and they are
+    never rewritten.
+    """
+    out: dict = {}
+    for mkt, state in (market_state or {}).items():
+        if not isinstance(state, dict):
+            out[mkt] = state
+            continue
+        st = dict(state)
+        if ("index_read" in st) != ("index_fallback" in st):
+            st.pop("index_read", None)
+            st.pop("index_fallback", None)
+        out[mkt] = st
+    return out
+
+
+# --------------------------------------------------------------------------
 # The published plan
 # --------------------------------------------------------------------------
 def published_plan() -> dict:
@@ -146,7 +179,7 @@ def published_plan() -> dict:
     return {
         "plan_session": asof,
         "screen": p.get("screen"),
-        "market_state": p.get("market_state"),
+        "market_state": plan_market_state(p.get("market_state")),
         "rules": p.get("rules"),
         "signals": sigs,
     }
@@ -158,6 +191,12 @@ def register(plans: list[dict], when: str) -> list[str]:
     Idempotent: a plan already on disk is not rewritten, so the file stays
     the plan as it was published and the record does not drift when the
     site republishes.
+
+    That is also why the index attribution - which symbol actually answered
+    the read - reaches only the plans registered from 2026-12-08 onwards.
+    The older plan files are the record of what the site published then, and
+    giving them an attribution nobody measured would be a guess dressed up
+    as a fact.
     """
     PLANS_DIR.mkdir(parents=True, exist_ok=True)
     out = []

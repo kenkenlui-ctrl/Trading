@@ -4410,7 +4410,7 @@
   "git_commit": "49d4292218222d2418383591216f1aae87f4da26",
   "config_hash": "f8e8ad37ef4bc749d7d7fb5195fb463baf651611000ae1fba8fbd180c4739d2e",
   "input_hashes": {
-   "scripts/build_v2_signals.py": "927a1f48c87bf1973bc90fe84a2260db180a4188f3358b32052cb813cca94cfc",
+   "scripts/build_v2_signals.py": "c078cfb8ce4557d9fc7cf01d2d371ff4b085d75437161fd9039b25950c052672",
    "public/us200/ohlc/AAPL_ohlc.json": "5db224b52e2a36dd5d97b112cd3b4ac36e4b83216a25ee3e996db19b6dee67ee",
    "public/us200/ohlc/ABBV_ohlc.json": "f7818db474b90fd0e3082da1b9e06627d5a3238649c6945f067693b3c69bbcbf",
    "public/us200/ohlc/ABT_ohlc.json": "cdeaab715570c8ec85e41d99f8f455183c6430e28d6d99914cc18d39a5e157ca",
@@ -4870,6 +4870,14 @@
    "data/lot_sizes.json": "b8cf049f6d9e33a2be16135c2797244a7c6fccfd852c3ab2125e1c71c8b41000",
    "data/index_state.json": "d3b16590d25ed92723476a47e739e3737b79a95edd6d4262d3ea39c2842450fb"
   },
+  "amended": [
+   {
+    "field": "input_hashes[scripts/build_v2_signals.py]",
+    "previous_hash": "927a1f48c87bf1973bc90fe84a2260db180a4188f3358b32052cb813cca94cfc",
+    "amended_at": "2026-12-08",
+    "why": "The engine was extended on 2026-12-08: it now publishes which index symbol actually answered (index_read / index_fallback) and refuses to write a second plan for a session that was already published. This payload was NOT rebuilt. A rebuild re-reads Yahoo, and on 2026-12-07 that read moved the US 250-day reference from the published 6.2% (^GSPC) to 7.3% (SPY) - exactly the drift the new guard now refuses, and a change to a published number that this artefact must not make. So the build script's hash was re-stamped to the new engine's hash and NOTHING else was touched: the 160 signals, their numbers and their session are byte-identical to what the site published for 2026-12-04. git_commit and generated_at still describe the build that produced this artefact."
+   }
+  ],
   "generated_at": "2026-12-05T01:10:36+00:00"
  }
 }

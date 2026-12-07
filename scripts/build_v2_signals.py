@@ -34,6 +34,7 @@ import json
 import sys
 from datetime import date
 from pathlib import Path
+from typing import NamedTuple
 
 import pandas as pd
 
@@ -319,12 +320,31 @@ def _cache_write(sym: str, up: bool, asof: str, roc250: float | None = None) -> 
     INDEX_CACHE.write_text(json.dumps(d, indent=1), encoding="utf-8")
 
 
+class IndexReading(NamedTuple):
+    """One index reading, and WHERE it came from.
+
+    2026-12-08: `read` and `fallback` exist because the payload used to name
+    the CONFIGURED index whatever actually answered. On 2026-12-04 SPY was
+    rate-limited, Yahoo's ^GSPC fallback answered, and the payload still said
+    SPY - so the published number was right and the published label was
+    wrong, which is the worst kind of wrong: nobody can check it afterwards.
+    """
+    up: bool | None
+    asof: str | None
+    roc250: float | None
+    error: str | None
+    from_cache: bool
+    read: str | None = None
+    fallback: bool = False
+
+
 def index_up(index_sym: str, fallback: list[str] | None = None,
-             asof: str | None = None
-             ) -> tuple[bool | None, str | None, float | None, str | None, bool]:
+             asof: str | None = None) -> IndexReading:
     """Market filter: index T-1 close above its own 200d MA.
 
-    Returns (up, asof, roc250, error, from_cache).
+    Returns an IndexReading: up, asof, roc250, error, from_cache, and the
+    attribution - `read` is the symbol whose series actually answered and
+    `fallback` says whether it was one of the fallback symbols.
 
     2026-10-02: this used to return False on ANY exception, so a Yahoo
     rate-limit was indistinguishable from a bearish market and silently zeroed
@@ -343,14 +363,20 @@ def index_up(index_sym: str, fallback: list[str] | None = None,
     errors = []
     for sym in [index_sym] + list(fallback or []):
         try:
-            return _read_index(sym, asof=asof)
+            up, asof_read, roc250, err, cached = _read_index(sym, asof=asof)
+            return IndexReading(up, asof_read, roc250, err, cached,
+                                sym, sym != index_sym)
         except Exception as e:
             errors.append(f"{sym}: {type(e).__name__}")
     c = _cache_read().get(index_sym)
     if c:
-        return bool(c["up"]), c["asof"], c.get("roc250"), \
-            f"全部候選取數失敗（{', '.join(errors)}）；用 {c['asof']} 快取", True
-    return None, None, None, "全部候選取數失敗：" + ", ".join(errors), False
+        # The cache is keyed by the primary, so a cached reading is the
+        # primary's own last good verdict - never a fallback's.
+        return IndexReading(bool(c["up"]), c["asof"], c.get("roc250"),
+                            f"全部候選取數失敗（{', '.join(errors)}）；用 {c['asof']} 快取",
+                            True, index_sym, False)
+    return IndexReading(None, None, None,
+                        "全部候選取數失敗：" + ", ".join(errors), False, None, False)
 
 
 # --------------------------------------------------------------------------
@@ -1272,6 +1298,92 @@ def attach_directional_if_enabled(payload: dict, rows: list[dict]) -> bool:
     return True
 
 
+# --------------------------------------------------------------------------
+# 2026-12-08 — a published session's plan is a FIXED artefact.
+#
+# The forward record's whole premise is that a plan can be scored later
+# against the market that actually happened. That premise dies the moment a
+# session's plan can be rebuilt into something else: on 2026-12-07 the
+# rebuild of session 12-04 read SPY successfully (7.3% instead of the 6.2%
+# ^GSPC had answered on the day), so the same session's plan came out
+# different and the site was one rebuild away from publishing two plans for
+# one session.
+#
+# So the build checks itself against the plan that session already
+# published, BEFORE it writes anything, and fails closed if the signals
+# differ. A second plan for a published session is not a correction, it is a
+# hole in the record.
+#
+# The check is on the SIGNALS, not on the whole payload: the payload also
+# carries the receipt and the market state, and the market state is exactly
+# what the attribution change touches.
+# --------------------------------------------------------------------------
+PUBLISHED_PLANS_DIR = REPO / "research" / "2026-11-23-forward-record" / "plans"
+
+
+def _signal_key(signal: dict) -> str:
+    return f"{signal.get('market')}:{signal.get('symbol')}"
+
+
+def diff_signals(published: list[dict], rebuilt: list[dict]) -> list[str]:
+    """The signals that differ between a published plan and a rebuild.
+
+    One line per differing signal, naming it: a guard that says "something
+    changed" is a guard nobody can act on.
+    """
+    pub = {_signal_key(s): s for s in published}
+    reb = {_signal_key(s): s for s in rebuilt}
+    out: list[str] = []
+    for key in sorted(set(pub) | set(reb)):
+        a, b = pub.get(key), reb.get(key)
+        if a is None:
+            out.append(f"{key} is in this build but not in the published plan")
+        elif b is None:
+            out.append(f"{key} is in the published plan but not in this build")
+        else:
+            fields = sorted(k for k in set(a) | set(b) if a.get(k) != b.get(k))
+            if fields:
+                shown = ", ".join(
+                    f"{f} {b.get(f)!r} != {a.get(f)!r}" for f in fields[:3])
+                if len(fields) > 3:
+                    shown += f", +{len(fields) - 3} more"
+                out.append(f"{key} changed ({shown})")
+    return out
+
+
+def guard_published_plan(session: str, signals: list[dict]) -> None:
+    """Refuse to publish a second, different plan for a published session.
+
+    Fail closed: a plan that cannot be read is not a plan that can be
+    checked, so the build stops and says so rather than writing a plan
+    nobody can compare with the one this session already published.
+    """
+    if not session:
+        return
+    plan_p = PUBLISHED_PLANS_DIR / f"{session}.json"
+    if not plan_p.is_file():
+        return
+    try:
+        plan = json.loads(plan_p.read_text(encoding="utf-8"))
+    except Exception as e:
+        raise SystemExit(
+            f"v2 signals: session {session} has a registered plan at "
+            f"{plan_p.relative_to(REPO)} that cannot be read ({e}). Refusing "
+            f"to publish a plan that cannot be checked against the one this "
+            f"session already published.")
+    diffs = diff_signals(plan.get("signals") or [], signals)
+    if not diffs:
+        return
+    shown = "; ".join(diffs[:10])
+    if len(diffs) > 10:
+        shown += f"; and {len(diffs) - 10} more"
+    raise SystemExit(
+        f"v2 signals: session {session} was already published "
+        f"({plan_p.relative_to(REPO)}) and this build differs from that plan "
+        f"in {len(diffs)} signal(s): {shown}. Refusing to publish a second, "
+        f"different plan for a session that is already published.")
+
+
 def main() -> None:
     equity = equity_basis("us200")
     for m in ("jp200", "hk200"):
@@ -1322,10 +1434,19 @@ def main() -> None:
         # fact about its own session, not about the day the build ran.
         bars = bars_from_public(mkt)
         bar_date, at_modal, total = bars_freshness(bars)
-        up, idx_date, idx_roc250, err, cached = index_up(
-            cfg["index"], cfg.get("fallback"), asof=bar_date or None)
+        reading = index_up(cfg["index"], cfg.get("fallback"),
+                           asof=bar_date or None)
+        up, idx_date, idx_roc250, err, cached = reading
         market_state[mkt] = {"index": cfg["index"], "index_asof": idx_date,
-                             "up": up, "error": err, "from_cache": cached}
+                             "up": up, "error": err, "from_cache": cached,
+                             # 2026-12-08: WHICH symbol answered.
+                             # `index` is the CONFIGURED proxy; `index_read`
+                             # is the series the numbers were measured on and
+                             # `index_fallback` says whether it was a
+                             # fallback. Without them a reader cannot check
+                             # the reference the site published.
+                             "index_read": reading.read,
+                             "index_fallback": reading.fallback}
         publish, gate_key, note = market_filter_gate(mkt, up, err, bypass)
         if gate_key:
             screen[gate_key] = 1
@@ -1398,6 +1519,13 @@ def main() -> None:
                 out_rows.append(p)
 
     out_rows.sort(key=lambda r: (r["market"], r["ret_5d_pct"]))  # most oversold first
+
+    # 2026-12-08 — before anything is written for this session, the rebuilt
+    # signals have to match the plan this session already published. The
+    # payload, the CSV and any plan copy all come after this line, so a
+    # drifted session writes NOTHING.
+    session = max((str(s.get("asof") or "")[:10] for s in out_rows), default="")
+    guard_published_plan(session, out_rows)
 
     payload = {
         "generated_for": "T-1 close",
