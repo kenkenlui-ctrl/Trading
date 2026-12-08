@@ -1,0 +1,9 @@
+#!/bin/bash
+# Pre-commit guard: a card that says do not commit, does not get committed.
+#
+# 2026-12-09. A card's constraint used to be text in the card, and a worker
+# committed anyway (11ebecec4). The constraint now lives in
+# config/card_constraints.json and this hook is what reads it.
+set -eo pipefail
+HOOK_DIR="$(cd "$(dirname "$0")" && pwd)"
+exec python3 "$HOOK_DIR/../card_constraints.py" --op commit

@@ -1,0 +1,44 @@
+{
+  "schema": "w9.card_constraints/1",
+  "note": "A card can forbid an operation. Text in a card is a comment; an entry here is a control, because the git hooks and the publish path read it and refuse the operation. Scope is a list of repo-relative path prefixes — an operation is blocked when a path it touches is inside one of them. Override: W9_CARD_OVERRIDE=<card id>:<reason>, written to logs/card_overrides.log.",
+  "cards": [
+    {
+      "id": "7616e02f",
+      "title": "Index reproducibility — reconcile the published 6.2% index reading against the 7.3% primary reading, then pin it",
+      "state": "active",
+      "forbid": [
+        "commit",
+        "push",
+        "publish"
+      ],
+      "scope": [
+        "scripts/build_v2_signals.py",
+        "scripts/research/forward_record.py",
+        "research/2026-12-08-index-attribution/"
+      ],
+      "reason": "The published US reading is ^GSPC 6.2% (asof 2026-12-04) while the primary symbol SPY reads 7.3%; the fallback entry was pruned from data/index_state.json. The card stays open until the next refresh reconciles the two and pins symbol+asof+window.",
+      "since": "2026-12-09",
+      "until": null,
+      "released_by": null,
+      "release_note": null
+    },
+    {
+      "id": "11ebecec4",
+      "title": "Home-page attribution card — recorded because its constraint was overridden",
+      "state": "released",
+      "forbid": [
+        "commit",
+        "push",
+        "publish"
+      ],
+      "scope": [
+        "scripts/build_home.py"
+      ],
+      "reason": "This card's text said do not commit, do not push, do not publish. The commit went in anyway, so the constraint was a comment and not a control. It is recorded here, released, so the regression stays visible instead of being forgotten.",
+      "since": "2026-12-08",
+      "until": "2026-12-09",
+      "released_by": "mavis",
+      "release_note": "Released after the fact: the work was already committed, and the mechanism that would have blocked it is now in place."
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+#!/bin/bash
+# Pre-push guard: the same registry, the push side.
+set -eo pipefail
+HOOK_DIR="$(cd "$(dirname "$0")" && pwd)"
+exec python3 "$HOOK_DIR/../card_constraints.py" --op push
