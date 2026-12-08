@@ -88,6 +88,26 @@ if ! python3 "$REPO_ROOT/scripts/card_constraints.py" --op publish --tree "$SRC"
   exit 4
 fi
 
+# --- The pre-publish gate --------------------------------------------------
+# 2026-12-09. refresh.sh ran the A2 gate one layer above the deploy, so the
+# gate was only ever enforced on the nightly refresh. But this script is also
+# a way to publish on its own - one command, any tree - and on that path the
+# gate never ran: a publish could go out with a missing receipt, an unpinned
+# engine version, an input that had drifted, or a self-test that failed.
+#
+# So the gate lives HERE, in the publish path itself, and fails closed: a
+# non-zero exit means nothing is staged and nothing is published. It runs
+# before the credential check, so a tree that is not fit to publish is
+# rejected before anything is touched.
+#
+# Cost: the gate runs the site's self-test, so a nightly refresh now runs it
+# twice (once here, once in refresh.sh before the commit). That is deliberate:
+# the second run is the one that happens immediately before the publish.
+if ! python3 "$REPO_ROOT/scripts/deploy_gate.py"; then
+  echo "  ✗ A2 deploy gate FAILED - nothing was staged, nothing was deployed" >&2
+  exit 6
+fi
+
 # --- Credentials ------------------------------------------------------------
 # 2026-12-08: the token used to publish was whatever CLOUDFLARE_API_TOKEN
 # happened to be in the shell environment, and this machine's shell exports

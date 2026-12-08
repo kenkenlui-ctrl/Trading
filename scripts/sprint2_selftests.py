@@ -1197,6 +1197,56 @@ def test_a2_receipt_inputs_complete():
                                      receipt.get("git_commit")))
 
 
+def _publish_gate_lines(lines: list[str]) -> list[int]:
+    """The lines that run the A2 PRE-publish gate inside the publish script.
+
+    2026-12-09. refresh.sh ran the gate, so the gate was enforced only on the
+    nightly refresh; publishing with deploy_site_tree.sh on its own skipped it
+    entirely. The gate now lives in the publish path, and this locator is
+    what proves it is still there and still BEFORE the deploy. The read-back
+    call is excluded: it runs after the deploy, by design.
+    """
+    out = []
+    for i, l in enumerate(lines):
+        s = l.strip()
+        if s.startswith("#"):
+            continue
+        if "deploy_gate.py" in l and "--readback" not in l:
+            out.append(i)
+    return out
+
+
+def test_publish_runs_the_gate():
+    print("\nGuardrail - the publish path runs the A2 gate itself")
+    ds_lines = (HERE / "deploy_site_tree.sh").read_text(
+        encoding="utf-8", errors="replace").splitlines()
+    gate_at = _publish_gate_lines(ds_lines)
+    deploy_at = _publish_deploy_lines(ds_lines)
+    record("deploy_site_tree.sh runs the A2 gate before it publishes",
+           bool(gate_at) and bool(deploy_at) and max(gate_at) < min(deploy_at),
+           "gate at line %s, deploy at line %s"
+           % ([i + 1 for i in gate_at], [i + 1 for i in deploy_at]))
+
+    if gate_at and deploy_at:
+        moved = list(ds_lines)
+        call = moved.pop(max(gate_at))
+        moved_deploy = _publish_deploy_lines(moved)
+        moved.insert(max(moved_deploy) + 1, call)
+        moved_gate = _publish_gate_lines(moved)
+        must_fail("the ordering check rejects a gate that runs AFTER the deploy",
+                  not (bool(moved_gate) and bool(moved_deploy)
+                       and max(moved_gate) < min(moved_deploy)),
+                  "moving the gate after the deploy did not change the verdict, "
+                  "so the check cannot see the difference")
+
+    # The gate must fail the publish, not merely be called.
+    record("a failing gate stops the publish",
+           any("deploy_gate.py" in l
+               and "exit 6" in "\n".join(ds_lines[i + 1: i + 4])
+               for i, l in enumerate(ds_lines)),
+           "the gate's failure does not stop the publish")
+
+
 def main() -> int:
     global TMP
     print("=" * 78)
@@ -1218,6 +1268,7 @@ def main() -> int:
         test_readback_is_in_force()
         test_card_constraint_guard()
         test_a2_receipt_inputs_complete()
+        test_publish_runs_the_gate()
 
     n = len(RESULTS)
     npass = sum(1 for r in RESULTS if r["ok"])
