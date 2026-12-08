@@ -31,6 +31,15 @@ DB_PATH = REPO / "data" / "dsa_hk.db"
 FUTU_HOST = "127.0.0.1"
 FUTU_PORT = 11111
 
+# 2026-12-08. The table this script writes to is defined in src/db.py, so the
+# repo root has to be on sys.path before importing it (same pattern as the
+# other scripts in scripts/ that write to the DB).
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from src.db import init_db  # noqa: E402
+
 # Map ticker → futu code
 def to_futu_code(ticker: str) -> str:
     if ticker.endswith(".HK"):
@@ -77,6 +86,12 @@ def main():
     ap.add_argument("--time-range", type=int, default=7, help="days window for unusual scan")
     args = ap.parse_args()
 
+    # 2026-12-08. capital_anomaly was missing from the schema entirely, so
+    # every run died with "no such table: capital_anomaly". init_db() creates
+    # it (idempotent, works on an existing DB and on a fresh one) before we
+    # insert anything.
+    init_db()
+
     check_opend()
     from futu import OpenQuoteContext, RET_OK
     import logging
@@ -87,6 +102,15 @@ def main():
 
     con = sqlite3.connect(DB_PATH, timeout=30)
     con.execute("PRAGMA journal_mode=WAL")
+
+    # If the table still isn't there (e.g. DATABASE_PATH points at another
+    # file), stop loudly instead of silently storing nothing.
+    if con.execute(
+        "SELECT name FROM sqlite_master WHERE type='table' AND name='capital_anomaly'"
+    ).fetchone() is None:
+        print(f"❌ capital_anomaly 表格唔存在於 {DB_PATH}。", file=sys.stderr)
+        print("   檢查 DATABASE_PATH 設定，再跑 python3 -m src.db 初始化資料庫。", file=sys.stderr)
+        sys.exit(1)
 
     ctx = OpenQuoteContext(host=FUTU_HOST, port=FUTU_PORT)
     ok = err = no_data = 0

@@ -151,6 +151,20 @@ CREATE TABLE IF NOT EXISTS market_state (
     regime TEXT,
     captured_at TEXT
 );
+
+-- capital_anomaly (2026-12-08): Futu 資金面異動 (get_financial_unusual) results.
+-- scripts/fetch_capital_anomaly.py has always inserted into this table, but
+-- the schema never created it, so every run died with
+-- "no such table: capital_anomaly". The composite primary key matches the
+-- script's INSERT OR REPLACE: a re-reported anomaly replaces the old row
+-- instead of piling up duplicates. Only anomalous tickers are stored.
+CREATE TABLE IF NOT EXISTS capital_anomaly (
+    code TEXT NOT NULL,          -- ticker, e.g. 00700.HK
+    report_date TEXT NOT NULL,   -- label date of the report (YYYY-MM-DD)
+    anomaly_type TEXT NOT NULL,  -- funds_flow / funds_distribution_broker / short_selling
+    content TEXT,                -- raw paragraph text from Futu get_financial_unusual
+    PRIMARY KEY (code, report_date, anomaly_type)
+);
 """
 
 
