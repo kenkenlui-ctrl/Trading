@@ -39,6 +39,7 @@ import json
 import re
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
@@ -206,6 +207,13 @@ def _log(report: dict, repo: Path = REPO) -> None:
 # --------------------------------------------------------------------------
 LIVE_URL = "https://www.win9you.com/"
 
+# How hard the read-back tries before it calls the live page stale. The CDN
+# can serve the previous page for a few seconds after a deploy reports
+# success; one attempt would call that lag a failure, and a guard that cries
+# wolf gets ignored.
+_READBACK_ATTEMPTS = 5
+_READBACK_DELAY_SECONDS = 6
+
 
 def fetch_live(url: str = LIVE_URL) -> tuple[str, str]:
     """The live page, as a reader sees it.
@@ -292,36 +300,76 @@ def three_layer_receipt(build: dict, published: dict, readback: dict) -> dict:
     }
 
 
-def readback_main(deploy_id: str = "") -> int:
+def _readback_paths(tree: str = "") -> tuple[Path, Path]:
+    """The two files the read-back compares: the page and the payload.
+
+    With a tree (the staged directory that was just published) BOTH come
+    from that tree, so the comparison is against WHAT WENT OUT and not
+    against whatever happens to sit in the working copy.
+    """
+    if tree:
+        t = Path(tree)
+        return t / "index.html", t / "v2-signals.json"
+    return REPO / "public" / "index.html", REPO / "public" / "v2-signals.json"
+
+
+def readback_main(deploy_id: str = "", tree: str = "") -> int:
     """The post-deploy read-back.
 
     It runs AFTER the deploy, because before the deploy the live page is by
     definition the previous build. A read-back that ran before would be
     checking the wrong thing and would fail every time.
+
+    2026-12-09. This used to ask the RESEARCH registry whether it was in
+    force (FG.on("gate") -> gate_independence_flag, which is OFF), so it
+    printed "not in force" and returned 0 — a fail-open that let a publish
+    claim success while nothing had checked the live page. It now asks the
+    PRODUCTION deploy gate, and "not in force" is its own exit code (4),
+    so a publish that cannot prove the live page is blocked rather than
+    silently passing.
+
+    Exit codes: 0 = the live page shows this build. 1 = it does not (or the
+    comparison could not be made). 4 = the read-back is not in force.
     """
     try:
         import feature_gate as FG
-        on = bool(FG.on("gate"))
+        on = bool(FG.on("deploy_gate"))
     except Exception:
         on = False
     if not on:
-        print("A2 read-back: the read-back feature is OFF — not in force.")
-        return 0
+        print("A2 read-back: NOT IN FORCE — the deploy gate is off, so "
+              "nothing can prove the live page shows this build.")
+        return 4
 
-    try:
-        artefacts = collect_artefacts()
-    except Exception as e:  # noqa: BLE001
-        print(f"  ✗ A2 read-back: could not load the manifest — {e}")
-        return 1
-    manifest = artefacts[0][1] if artefacts else {}
-
-    local_page = REPO / "public" / "index.html"
+    index_path, payload_path = _readback_paths(tree)
     expected_asof = ""
-    if local_page.is_file():
-        expected_asof = live_stamp(local_page.read_text(encoding="utf-8")).get(
+    if index_path.is_file():
+        expected_asof = live_stamp(index_path.read_text(encoding="utf-8")).get(
             "asof", "")
+    count = None
+    if payload_path.is_file():
+        try:
+            count = json.loads(
+                payload_path.read_text(encoding="utf-8")).get("count")
+        except Exception:  # noqa: BLE001
+            count = None
+
+    manifest = {"count": count}
     html, source = fetch_live()
     rb = readback_layer(manifest, expected_asof, html, source)
+
+    # The CDN can serve the previous page for a few seconds after the deploy
+    # reports success, so a mismatch is retried before it is called a
+    # failure. A single mismatch is a CDN lag; a mismatch that survives
+    # every attempt is a real STALE.
+    attempt = 0
+    while not rb["ok"] and attempt < _READBACK_ATTEMPTS - 1:
+        attempt += 1
+        print(f"    (live page still does not show this build — retrying, "
+              f"attempt {attempt + 1}/{_READBACK_ATTEMPTS})")
+        time.sleep(_READBACK_DELAY_SECONDS)
+        html, source = fetch_live()
+        rb = readback_layer(manifest, expected_asof, html, source)
 
     receipt = three_layer_receipt(
         {"ok": True, "evidence": "the artefacts' own receipts and the "
@@ -358,7 +406,12 @@ def main(argv: list[str] | None = None) -> int:
             i = argv.index("--deploy-id")
             if i + 1 < len(argv):
                 _id = argv[i + 1]
-        return readback_main(_id)
+        _tree = ""
+        if "--tree" in argv:
+            i = argv.index("--tree")
+            if i + 1 < len(argv):
+                _tree = argv[i + 1]
+        return readback_main(_id, _tree)
 
     flags, _ = _kit()
     if not flags.flag("deploy_gate_flag"):

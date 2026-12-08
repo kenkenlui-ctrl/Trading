@@ -44,6 +44,12 @@ REPO = SCRIPTS.parent
 _PRODUCTION = {
     "presentation": "signal_presentation_flag",
     "forward": "forward_record_flag",
+    # 2026-12-09: the post-deploy read-back belongs to the DEPLOY gate, not
+    # to the research registry. It used to borrow the research "gate" key
+    # (gate_independence_flag, which is OFF), so the read-back was never in
+    # force and a publish could report success while nothing had checked
+    # whether the live page showed the build that went out.
+    "deploy_gate": "deploy_gate_flag",
     # 2026-11-22: the market filter (index T-1 close vs its 200d MA) stops
     # being a hard publication switch and becomes an operator decision. The
     # flag is a BYPASS flag, so OFF = today's behaviour — which keeps the

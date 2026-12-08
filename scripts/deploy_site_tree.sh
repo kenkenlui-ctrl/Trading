@@ -73,6 +73,21 @@ if [ "$(find "$SRC" -type f | wc -l | tr -d ' ')" -eq 0 ]; then
   exit 2
 fi
 
+# --- Card constraints -------------------------------------------------------
+# 2026-12-09. A card can say "do not publish". That used to be text in the
+# card and nothing else: on 2026-12-08 a card said "do not commit" and the
+# commit went in anyway. The constraints now live in one committed registry
+# (config/card_constraints.json), the git hooks read it for commits and
+# pushes, and this is the publish side of the same guard - so the card does
+# not have to remember to ask, the operation asks the registry.
+#
+# Fail-closed: if the registry cannot be read, nothing is published. A
+# constraint that cannot be read cannot be shown to be absent.
+if ! python3 "$REPO_ROOT/scripts/card_constraints.py" --op publish --tree "$SRC"; then
+  echo "  ✗ a card constraint refuses this publish - nothing was staged, nothing was deployed" >&2
+  exit 4
+fi
+
 # --- Credentials ------------------------------------------------------------
 # 2026-12-08: the token used to publish was whatever CLOUDFLARE_API_TOKEN
 # happened to be in the shell environment, and this machine's shell exports
@@ -250,3 +265,27 @@ if [ "$_deploy_rc" -ne 0 ]; then
   exit "$_deploy_rc"
 fi
 printf '%s' "$_deploy_out"
+echo
+
+# --- Read the LIVE site back and PROVE it shows this build -------------------
+# 2026-12-09. "The deploy went out" and "the live site shows the deploy" are
+# two different claims, and only the second one is what a reader gets. This
+# script used to end at wrangler's success message, so nothing proved the live
+# page had changed - the read-back was a separate, optional step that a human
+# had to remember.
+#
+# The read-back fetches the live page over the network and compares its data
+# date and its plan count with the tree that was just published. It runs
+# AFTER the deploy, because before the deploy the live page is by definition
+# the previous build. A publish that cannot prove the live page FAILS here,
+# loudly, with a non-zero exit.
+_deploy_id=$(printf '%s' "$_deploy_out" | grep -oE 'https://[a-z0-9]+[.]leeks-terminal[.]pages[.]dev' | head -1 || true)
+set +e
+python3 "$REPO_ROOT/scripts/deploy_gate.py" --readback --tree "$STAGE" --deploy-id "${_deploy_id:-unknown}"
+_rb_rc=$?
+set -e
+if [ "$_rb_rc" -ne 0 ]; then
+  echo "  ✗ A2 read-back did not confirm the live page (exit $_rb_rc)" >&2
+  echo "    the deploy went out, but the live site is NOT proven to show it" >&2
+  exit "$_rb_rc"
+fi
