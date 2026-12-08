@@ -44,9 +44,9 @@ t_v2_bars_fresh
   PASS  v2/session-match must-fail: two days behind is rejected
   PASS  v2/session-match must-fail: bars ahead of the cap are rejected
   PASS  v2/session-match must-pass: the session itself is accepted
-  PASS  v2/hk200 bars at the session refresh.sh was given (2026-12-04, 222/222)  — modal 222/222 names at 2026-12-04
-  PASS  v2/us200 bars at the session refresh.sh was given (2026-12-04, 243/243)  — modal 243/243 names at 2026-12-04
-  PASS  v2/jp200 bars at the session refresh.sh was given (2026-12-04, 202/202)  — modal 202/202 names at 2026-12-04
+  PASS  v2/hk200 bars at the session refresh.sh was given (2026-12-08, 222/222)  — modal 222/222 names at 2026-12-08
+  PASS  v2/us200 bars at the session refresh.sh was given (2026-12-07, 243/243)  — modal 243/243 names at 2026-12-07
+  PASS  v2/jp200 bars at the session refresh.sh was given (2026-12-08, 202/202)  — modal 202/202 names at 2026-12-08
   PASS  v2/us200 published payload records bars_asof
   PASS  v2/jp200 published payload records bars_asof
 
@@ -367,6 +367,34 @@ The page that publishes the failures must be exactly what the reports say.
   PASS  MUST-FAIL an artifact that changed under the page is rejected
   PASS  the forward-record artifact is restored after the control
 
+2026-12-02: the coverage table must not claim the site PUBLISHED a
+  PASS  the forward-record page is present
+  PASS  the coverage table names THIS version's plan session
+  PASS  the page does not claim the site published a session
+  PASS  the page says this version and this page ship together
+  PASS  the page says the record keeps a verbatim copy of the plan
+  PASS  MUST-FAIL a page that claims a publication the record cannot see is caught
+
+2026-12-02: every cohort must say WHEN its plan was frozen.
+  PASS  the forward-record page is present
+  PASS  every cohort says when its plan was frozen
+  PASS  the page says the freeze time is not the publish time
+  PASS  no cohort was frozen after its entry session closed, or it is flagged
+  PASS  the late-freeze flag is absent while no cohort is late
+
+2026-12-05 — B2. The More panel must not list the same page twice.
+  PASS  the More panel lists the methodology page exactly once
+  PASS  the one methodology link is the canonical URL
+
+2026-12-05: the web UI's refresh button must not publish anything.
+  PASS  the publish step runs on its own
+  PASS  the publish step never pushes
+  PASS  the publish step stages only its own paths
+  PASS  --skip-push actually skips the publish step
+  PASS  --skip-push leaves no push behind
+  PASS  the script has no executed git push left
+  PASS  the script has no git add -A left
+
 The forward record must score the shipped rule and the implementable
   PASS  the forward record artifact is present
   PASS  the forward record has at least one cohort
@@ -381,6 +409,17 @@ The forward record must score the shipped rule and the implementable
   PASS  MUST-FAIL the implementable arm still takes that session
   PASS  the shipped arm is the production scorer's own result
   PASS  MUST-FAIL a forward record whose two arms contradict each other is rejected
+
+A published session's plan is a fixed artefact, and the build says so.
+  PASS  the guard accepts a rebuild that matches the published plan
+  PASS  MUST-FAIL a rebuild whose signals differ from the published plan is rejected
+  PASS  the rejection names the signal that differs and how many differ
+  PASS  MUST-FAIL a rebuild that dropped a published signal is rejected
+  PASS  a session with no registered plan is not blocked
+  PASS  the index read names the fallback symbol that answered
+  PASS  the index read names the primary when the primary answers
+  PASS  a registered plan carries the symbol that actually answered
+  PASS  a plan published before the attribution existed is not given one
 
 2-into-1 (2026-10-18): the site must have exactly ONE engine that is
   PASS  v2-signals.json exists for the single-authority check
@@ -449,6 +488,14 @@ The market filter is an operator decision, not a hard switch.
   PASS  no market is marked as gated while the bypass is on
   PASS  the rule text says the filter does not gate while it is bypassed
 
+The index reading must be pinned to the session the plan is for.
+  PASS  the control series reads as an up-trend
+  PASS  a later bar can flip the verdict
+  PASS  the reading is clipped to the plan's session
+  PASS  the clipped reading is the session's own verdict
+  PASS  MUST-FAIL a reading that keeps the later bar is rejected
+  PASS  the producer pins the index reading to the session
+
 The index cache must not be able to hand back a stale verdict.
   PASS  the live primary proxies are the ones the cache keeps
   PASS  a stale fallback verdict cannot survive in the cache
@@ -460,23 +507,27 @@ The published page must describe the rule the product actually follows.
   PASS  the methodology page exists
   PASS  the methodology page describes the filter the product follows
   PASS  a removed filter is published as tested and removed
-  PASS  the homepage lede says the filter was tested and removed
+  PASS  the methodology says the filter was tested and removed
+  PASS  the front page carries no market-filter essay
 
 The rule must be written in ONE place, and every surface renders it.
-  PASS  the homepage lede renders the rule source's rule
+  PASS  the methodology renders every clause of the rule source's rule
+  PASS  the front page states the rule in the rule source's words
   PASS  the homepage's structured data states the rule source's rule
-  PASS  the homepage's regime card states what the filter does now
+  PASS  the methodology says what the market filter does now
 
 The signal rows must come before a thousand characters of lede.
-  PASS  hierarchy/off: the lede is still in the hero
-  PASS  hierarchy/off: the signal rows still come after the lede
+  PASS  hierarchy/off: the front page carries no lede
+  PASS  hierarchy/off: the signal rows are the first thing on the page
   PASS  hierarchy/on: the signal rows come before the lede
   PASS  hierarchy/on: the lede is folded, not deleted
-  PASS  hierarchy/on: the folded text is the same text
+  PASS  hierarchy/on: the folded text is the catalogue's lede
 
 The regime card must say what the filter did, in words a reader has.
   PASS  regime/off: the verdict keeps the wording it has today
-  PASS  regime/off: the internal screen keys are still printed as they were
+  PASS  regime/off: the feature's plain words stay behind the flag
+  PASS  regime/off: the front page prints no internal screen key
+  PASS  regime/off: the screening funnel moved to the methodology, in words
   PASS  regime/on: the verdict is in plain words
   PASS  regime/on: no internal screen key reaches the reader
 
@@ -893,6 +944,39 @@ The close that gets published must be the SETTLED close.
   PASS  the request pacer spaces the requests inside the window
   PASS  the request pacer stays under the vendor's own limit
 
+2026-12-02: the front page shows today's signals and nothing else.
+  PASS  the front page shows today's signals
+  PASS  the front page states the regime in one line
+  PASS  the front page states the rule in one line
+  PASS  the front page links to the methodology
+  PASS  the front page carries no lede
+  PASS  the front page carries no screening funnel
+  PASS  the methodology carries the screening funnel
+  PASS  the methodology carries the HK exclusion
+  PASS  the front page keeps its disclaimers
+  PASS  the footer nav carries the hubs and the record
+  PASS  a plan's cautionary label reaches the row that lists it
+  PASS  the coverage line no longer points at nothing
+
+2026-12-08: the companion index must not publish an intraday price
+  PASS  the companion index publishes the last settled close, not the bar in progress
+  PASS  the companion index labels the session it published
+  PASS  the companion index records when it fetched the reading and where from
+  PASS  the companion index says the reading is a settled close
+  PASS  the companion index 200d line belongs to the session it published
+  PASS  the companion index cache file carries the provenance fields
+  PASS  no price of the session in progress is left in the cache
+  PASS  with no settled bar the companion index cache is left alone
+  PASS  with no settled bar no price is published
+  PASS  an unsettled reading is never worded as a close
+  PASS  an unsettled reading says it is provisional
+  PASS  the home page does not print the close wording for an unsettled reading
+  PASS  the companion index cache is restored after the control
+
+2026-12-08: a NamedTuple grew a field and the build did not follow.
+  PASS  the build unpacks the index reading
+  PASS  the build unpacks every field the index reading carries
+
 ============================================================
-737/738 passed, 1 skipped
+803/804 passed, 1 skipped
   SKIPPED: the per-market funnel agrees with the flat funnel  the published payload carries no per-market counters
