@@ -88,6 +88,22 @@ if ! python3 "$REPO_ROOT/scripts/card_constraints.py" --op publish --tree "$SRC"
   exit 4
 fi
 
+# --- A retired tree is not publishable -------------------------------------
+# 2026-12-09. The data-only candidate's README and its printed publish hint
+# still called it "the site's LAST DEPLOYED structure", while the live site
+# had moved on to public/ at a newer commit. Following that hint would have
+# replaced the live site with an older structure: the 2026-12-08 footer fix
+# and the 2026-12-09 methodology additions would have been rolled back.
+#
+# So a retired tree says so, and the publish path refuses it. The marker
+# lives in the candidate's own directory, not in the published tree, so it
+# never reaches a reader. Deleting the marker is how a tree is un-retired.
+if [ -f "$SRC/RETIRED" ] || [ -f "$(dirname "$SRC")/RETIRED" ]; then
+  echo "  x this tree is RETIRED - nothing was staged, nothing was deployed" >&2
+  echo "    (a retired tree is a record, not a publish candidate)" >&2
+  exit 7
+fi
+
 # --- The pre-publish gate --------------------------------------------------
 # 2026-12-09. refresh.sh ran the A2 gate one layer above the deploy, so the
 # gate was only ever enforced on the nightly refresh. But this script is also
@@ -103,8 +119,8 @@ fi
 # Cost: the gate runs the site's self-test, so a nightly refresh now runs it
 # twice (once here, once in refresh.sh before the commit). That is deliberate:
 # the second run is the one that happens immediately before the publish.
-if ! python3 "$REPO_ROOT/scripts/deploy_gate.py"; then
-  echo "  ✗ A2 deploy gate FAILED - nothing was staged, nothing was deployed" >&2
+if ! python3 "$REPO_ROOT/scripts/verify_publish_chain.py" --phase pre; then
+  echo "  ✗ the publish chain FAILED - nothing was staged, nothing was deployed" >&2
   exit 6
 fi
 
@@ -301,7 +317,7 @@ echo
 # loudly, with a non-zero exit.
 _deploy_id=$(printf '%s' "$_deploy_out" | grep -oE 'https://[a-z0-9]+[.]leeks-terminal[.]pages[.]dev' | head -1 || true)
 set +e
-python3 "$REPO_ROOT/scripts/deploy_gate.py" --readback --tree "$STAGE" --deploy-id "${_deploy_id:-unknown}"
+python3 "$REPO_ROOT/scripts/verify_publish_chain.py" --phase post --tree "$STAGE" --deploy-id "${_deploy_id:-unknown}"
 _rb_rc=$?
 set -e
 if [ "$_rb_rc" -ne 0 ]; then

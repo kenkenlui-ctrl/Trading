@@ -643,19 +643,13 @@ echo "[6b/7] Staging public/ to local disk (parallel iCloud materialisation)..."
 # discovery fails unless the account id is supplied explicitly.
 export CLOUDFLARE_ACCOUNT_ID="${CLOUDFLARE_ACCOUNT_ID:-569063f557ea8d8f2c3f7d214c9ead8c}"
 
-_deploy_log="$(mktemp "${TMPDIR:-/tmp}/w9deploy.XXXXXX")"
-bash scripts/deploy_site_tree.sh public | tee "$_deploy_log"
-_deploy_id=$(grep -oE 'https://[a-z0-9]+[.]leeks-terminal[.]pages[.]dev' "$_deploy_log" | head -1)
-rm -f "$_deploy_log"
-
-# 2026-11-22 — Item 4, layer (c): read the LIVE page back and check it
-# shows this build. It runs AFTER the deploy, because before the deploy
-# the live page is by definition the previous build. The gate decides for
-# itself whether the read-back is in force.
-if ! python3 scripts/deploy_gate.py --readback --deploy-id "${_deploy_id:-unknown}"; then
-  echo "  ✗ A2 read-back FAILED — the live page does not show this build"
-  exit 1
-fi
+# 2026-12-09: the publish path now runs the whole chain itself - the gate
+# before the deploy, and the read-back after it - and writes one receipt
+# (logs/publish_chain.json) with one verdict. The separate read-back call
+# that used to live here is gone: it duplicated the publish path's own
+# read-back, and the chain's post phase checks the tree that was actually
+# published, which is the stricter comparison.
+bash scripts/deploy_site_tree.sh public
 
 echo
 # Record the outcome: the next build (and the page) must be able to
