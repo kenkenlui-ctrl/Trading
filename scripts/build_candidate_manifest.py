@@ -58,6 +58,46 @@ def gate_summary(path: Path) -> dict:
     }
 
 
+def isolation_block(report_path: str) -> dict:
+    """What the isolation check found, for the manifest to carry.
+
+    The report is written by scripts/verify_candidate_isolation.py, which
+    fingerprints the repository's data/ and charts/ before the build and
+    compares them afterwards. The manifest records the verdict and the
+    fingerprint that was compared, so the candidate's own record shows the
+    build did not write into the source tree.
+
+    No report means the build was not checked. That is recorded as such
+    rather than as a pass: "checked" and "unchanged" are two different
+    claims, and only the first one is true here.
+    """
+    if not report_path:
+        return {"checked": False,
+                "ok": None,
+                "statement": "the isolation check was not run for this build"}
+    try:
+        rep = json.loads(Path(report_path).read_text(encoding="utf-8"))
+    except Exception as e:
+        return {"checked": True,
+                "ok": False,
+                "statement": "the isolation report could not be read: %s" % e}
+    return {
+        "checked": True,
+        "ok": bool(rep.get("ok")),
+        "repo": rep.get("repo", ""),
+        "checked_at": rep.get("checked_at", ""),
+        "roots": rep.get("roots", []),
+        "n_files": rep.get("n_files", 0),
+        "manifest_sha256": rep.get("manifest_sha256", ""),
+        "pre_manifest_sha256": rep.get("pre_manifest_sha256", ""),
+        "post_manifest_sha256": rep.get("post_manifest_sha256", ""),
+        "changed_files": rep.get("changed_files", []),
+        "added_files": rep.get("added_files", []),
+        "removed_files": rep.get("removed_files", []),
+        "statement": rep.get("statement", ""),
+    }
+
+
 def tree_build_time(tree: Path) -> str:
     """When the tree was built, read from the receipt inside it."""
     p = tree / "v2-signals.json"
@@ -87,6 +127,7 @@ def readme(doc: dict) -> str:
         "Gates:            self_test " + str(st.get("summary"))
         + "  |  sprint2 " + str(sp.get("summary")),
         "Gates green:      " + str(doc.get("gates_ok")),
+        "Isolation:        " + str((doc.get("isolation") or {}).get("statement", "")),
         "",
         "## What this is",
         "",
@@ -129,6 +170,7 @@ def main() -> int:
     ap.add_argument("--asof-us", default="")
     ap.add_argument("--asof-jp", default="")
     ap.add_argument("--gates-dir", default="")
+    ap.add_argument("--isolation-report", default="")
     a = ap.parse_args()
 
     tree = Path(a.tree).resolve()
@@ -159,6 +201,8 @@ def main() -> int:
             g = gate_summary(gd / name)
             gates[name.replace(".txt", "")] = g
 
+    isolation = isolation_block(a.isolation_report)
+
     doc = {
         "label": a.label,
         "built_at": datetime.now(timezone.utc).astimezone().isoformat(),
@@ -171,6 +215,7 @@ def main() -> int:
         "total_bytes": total,
         "gates": gates,
         "gates_ok": all(g.get("ok") for g in gates.values()) if gates else False,
+        "isolation": isolation,
         "files": files,
     }
     outp = Path(a.out)

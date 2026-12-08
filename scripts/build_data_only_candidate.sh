@@ -20,6 +20,64 @@
 #   else; the tree is compared against the live site before it is offered
 #   for review.
 #
+#   The rewrite covers scripts/ AND src/ (and core/). src/analyzer.py and
+#   src/features.py open the repository's data/dsa_hk.db by absolute path,
+#   and that database is in WAL mode: even a read-only query puts
+#   data/dsa_hk.db-wal and -shm next to the real one. build_static.py
+#   imports src.pipeline, which imports src.analyzer, so the build does
+#   reach those opens. Rewriting src/ points them at the worktree's COPY
+#   of the database instead of the repository's.
+#
+# WHY data/ AND charts/ ARE NOT SYMLINKED (2026-12-08)
+#   This recipe used to link the repository's data/ and charts/ into the
+#   worktree:
+#
+#       rm -rf data charts
+#       ln -s "$REPO/data" data
+#       ln -s "$REPO/charts" charts
+#
+#   The build WRITES into those directories - build_v2_signals.py's cache
+#   write lands in data/index_state.json, and it also writes
+#   data/v2_signals.csv and data/forward/ - so the symlink sent every one
+#   of those writes into the real repository instead of into the worktree.
+#   The candidate build was editing the source tree it was reading:
+#   data/index_state.json came back carrying the build's own mtime, one
+#   second before the tree's receipt.
+#
+#   So the worktree gets its OWN copy of every path the build writes into
+#   or regenerates, and a symlink is kept only for the large read-only
+#   bulk that the build never writes:
+#
+#       data/index_state.json          copy  - build_v2_signals.py writes it
+#       data/v2_signals.csv            copy  - build_v2_signals.py writes it
+#       data/forward/                  copy  - build_v2_signals.py writes it
+#       data/companion_index_state.json copy - build_home.py writes it
+#       data/dsa_hk.db                 copy  - opened read-write by SQLite
+#       data/leeks_terminal.db         copy  - SQLite creates tables in an
+#                                              empty file it opens
+#       data/jp200/                    copy  - the JP snapshots are
+#                                              regenerated per market
+#       charts/hk200/ charts/us200/    copy  - the per-market chart trees
+#       charts/jp200/                  copy  - are regenerated per market
+#       data/<bulk>/  charts/<bulk>/   link  - read-only, never written
+#
+#   The copies are made with cp -c, which is an APFS clone: the copy
+#   shares its blocks with the repository's file until something writes to
+#   it, so a copy costs no space and no time, and a write into the
+#   worktree's copy CANNOT reach the repository's file. That property is
+#   the whole point of the correction, and it is checked by the isolation
+#   step below rather than assumed.
+#
+# WHY THE ISOLATION CHECK
+#   The copy list above is a statement about what the build writes today.
+#   That write set can change tomorrow, and a build that quietly edits
+#   the repository is exactly the failure this tree exists to prevent. So
+#   the repository's data/ and charts/ are fingerprinted before the build
+#   and again afterwards; if a single file differs, the build fails closed
+#   and every file that moved is named. The verdict and the fingerprint
+#   are recorded in the candidate's manifest.json, so the candidate's own
+#   record shows the build did not touch the source tree.
+#
 # WHY THESE THINGS COME FROM HEAD, NOT FROM THE BASE COMMIT
 #   scripts/build_v2_signals.py
 #       the market filter now reads the index as of the plan's own session
@@ -75,12 +133,67 @@ git worktree prune
 git worktree add --detach "$WT" "$BASE" 2>&1 | tail -1
 cd "$WT"
 
-# --- the gitignored inputs the build reads -------------------------------
+# --- the gitignored inputs the build reads, and where it writes -----------
+# The build READS most of data/ and charts/, and WRITES a little of it.
+# The writes are the problem: a symlink to the repository turns them into
+# writes to the repository. So every writable path is COPIED into the
+# worktree, and only the bulk the build never writes stays a symlink.
+#
+# cp -c is an APFS clone: the copy shares blocks with the original until
+# something writes to it, so this costs no space and no time, and a write
+# into the worktree's copy cannot reach the repository's file. If the
+# volume does not support cloning, fall back to a plain copy, which is
+# slower and uses space but is just as isolated.
+copy_into_worktree() {
+  # copy_into_worktree <repository path> <worktree path>
+  if [ -d "$1" ]; then
+    cp -cRp "$1" "$2" 2>/dev/null || cp -Rp "$1" "$2"
+  else
+    cp -cp "$1" "$2" 2>/dev/null || cp -p "$1" "$2"
+  fi
+}
+
+is_copied() {
+  # is_copied <name>  - the paths that get a real copy, not a symlink
+  case "$1" in
+    index_state.json|v2_signals.csv|companion_index_state.json|dsa_hk.db|leeks_terminal.db|forward|jp200) return 0 ;;
+    hk200|us200) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
 rm -rf data charts
-ln -s "$REPO/data" data
-ln -s "$REPO/charts" charts
+mkdir -p data charts
+
+for d in "$REPO"/data/*; do
+  n="$(basename "$d")"
+  if is_copied "$n"; then
+    copy_into_worktree "$d" "data/$n"
+  else
+    ln -s "$d" "data/$n"
+  fi
+done
+for d in "$REPO"/charts/*; do
+  n="$(basename "$d")"
+  if is_copied "$n"; then
+    copy_into_worktree "$d" "charts/$n"
+  else
+    ln -s "$d" "charts/$n"
+  fi
+done
+
 mkdir -p reports
 cp -R "$REPO/reports/." reports/ 2>/dev/null || true
+
+# --- fingerprint the repository BEFORE the build --------------------------
+# The copies above are a claim about what the build writes today. This is
+# the proof: the repository's data/ and charts/ are hashed now, and hashed
+# again after the build. If anything moved, the build fails closed.
+ISO_DIR="$WT/.isolation"
+mkdir -p "$ISO_DIR"
+echo "### isolation: recording the repository's data/ and charts/"
+python3 "$REPO/scripts/verify_candidate_isolation.py" record \
+  --repo "$REPO" --out "$ISO_DIR/pre.json"
 
 # --- the current receipts and the current record --------------------------
 rm -rf config
@@ -91,9 +204,21 @@ cp "$REPO/scripts/build_forward_record_page.py" scripts/
 cp "$REPO/scripts/build_v2_signals.py" scripts/
 
 # --- point the hard-coded repository paths at this worktree ---------------
+# scripts/ has always been rewritten. src/ and core/ are the library code
+# and they matter just as much: src/analyzer.py and src/features.py open
+# the repository's data/dsa_hk.db by absolute path, and that database is
+# in WAL mode, so even a read-only query leaves data/dsa_hk.db-wal and
+# -shm next to the real one. Only Python is rewritten under src/ and
+# core/: a .json or .md there is data, not code.
 grep -rl '/Users/kenken/dev/dsa-hk' scripts/ 2>/dev/null | while read -r f; do
   sed -i '' "s|/Users/kenken/dev/dsa-hk|$WT|g" "$f"
 done || true
+for d in src core; do
+  [ -d "$d" ] || continue
+  grep -rl --include='*.py' '/Users/kenken/dev/dsa-hk' "$d" 2>/dev/null | while read -r f; do
+    sed -i '' "s|/Users/kenken/dev/dsa-hk|$WT|g" "$f"
+  done || true
+done
 
 echo "### build"
 python3 scripts/mirror_ohlc.py 2>&1 | tail -3
@@ -125,13 +250,27 @@ python3 scripts/sprint2_selftests.py > "$OUT/gates/sprint2.txt" 2>&1 || GATE_OK=
 tail -3 "$OUT/gates/self_test.txt"
 tail -3 "$OUT/gates/sprint2.txt"
 
+# --- isolation: the repository must be unchanged by that build ------------
+# This runs AFTER the build and the gates, but BEFORE the tree is placed
+# and BEFORE the manifest is written, so a build that wrote into the
+# repository never produces a candidate.
+echo "### isolation: verifying the repository's data/ and charts/"
+ISO_OK=1
+python3 "$REPO/scripts/verify_candidate_isolation.py" verify \
+  --repo "$REPO" --manifest "$ISO_DIR/pre.json" --out "$ISO_DIR/post.json" || ISO_OK=0
+if [ "$ISO_OK" -ne 1 ]; then
+  echo "=== ISOLATION FAILED - the build wrote into the repository ==="
+  echo "=== NO CANDIDATE WAS PLACED. See the file list above. ==="
+  exit 1
+fi
+
 echo "### place the tree"
 rm -rf "$OUT/public"
 mkdir -p "$OUT"
 cp -R "$WT/public" "$OUT/public"
 
 echo "### manifest"
-python3 "$REPO/scripts/build_candidate_manifest.py"   --tree "$OUT/public"   --out "$OUT/manifest.json"   --repo "$REPO"   --label "$LABEL"   --base "$BASE"   --asof-hk "$ASOF_HK" --asof-us "$ASOF_US" --asof-jp "$ASOF_JP"   --gates-dir "$OUT/gates"
+python3 "$REPO/scripts/build_candidate_manifest.py"   --tree "$OUT/public"   --out "$OUT/manifest.json"   --repo "$REPO"   --label "$LABEL"   --base "$BASE"   --asof-hk "$ASOF_HK" --asof-us "$ASOF_US" --asof-jp "$ASOF_JP"   --gates-dir "$OUT/gates"   --isolation-report "$ISO_DIR/post.json"
 
 echo "  candidate at $OUT/public"
 if [ "$GATE_OK" -eq 1 ]; then
