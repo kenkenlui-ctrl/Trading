@@ -8742,6 +8742,103 @@ def t_the_build_unpacks_every_field_the_index_reading_carries() -> None:
            "%d name(s) unpacked (%s) against %d field(s) (%s)"
            % (len(names), ", ".join(names), len(fields), ", ".join(fields)))
 
+def t_the_homepage_names_the_symbol_that_answered() -> None:
+    """The page must name the series the numbers were MEASURED on.
+
+    2026-12-08. The payload publishes `index_read` and `index_fallback`
+    per market - the symbol whose series actually answered, and whether it
+    was a fallback. On 2026-12-04 SPY was rate-limited, Yahoo's ^GSPC
+    fallback answered, and the published US reference (6.2%) was ^GSPC's
+    reading under SPY's name: the number was right, the label was not, and
+    a reader could not check it from the page.
+
+    The payload layer was fixed (commit eac52a5bc). The RENDER layer was
+    not: build_home.py printed `market_state[mkt]["index"]` - the
+    CONFIGURED proxy - and never read `index_read` at all. So the page
+    would have said "SPY 向下" for a number ^GSPC produced. The payload
+    carried the truth and the renderer refused to look at it.
+
+    What has to hold:
+      1. a fallback reading is NAMED - the rendered line carries the symbol
+         that answered, not only the configured one;
+      2. a reading that WAS the configured index reads exactly as before,
+         so today's page does not move a byte;
+      3. a payload with no `index_read` still names the index - a missing
+         field must never become a missing symbol.
+    """
+    import build_home as BH
+
+    # ---- 1. a fallback reading names the series that answered ----------
+    fb = {"us200": {"index": "SPY", "index_read": "^GSPC",
+                    "index_fallback": True, "up": False}}
+    line = BH._regime_line(fb)
+    record("a fallback reading names the symbol that answered",
+           "^GSPC" in line,
+           f"the rendered line does not carry the answering symbol: {line!r}")
+    record("a fallback reading still names the configured proxy",
+           "SPY" in line,
+           f"the rendered line dropped the configured proxy: {line!r}")
+
+    rows = BH._regime_rows(fb)
+    record("a fallback reading names the symbol that answered, on the card too",
+           "^GSPC" in rows,
+           f"the rendered row does not carry the answering symbol: {rows!r}")
+
+    # ---- 2. the ordinary case is unchanged, byte for byte --------------
+    same = {"us200": {"index": "SPY", "index_read": "SPY",
+                      "index_fallback": False, "up": False}}
+    same_line = BH._regime_line(same)
+    record("a reading that was the configured index reads exactly as before",
+           same_line == '<span class="text-bear">SPY 向下</span>',
+           f"the ordinary rendering changed: {same_line!r}")
+    record("a reading that was the configured index carries no extra wording",
+           "實際讀數" not in same_line and "（" not in same_line,
+           f"the ordinary rendering grew extra wording: {same_line!r}")
+
+    # ---- 3. a missing index_read must not become a missing symbol ------
+    bare = {"us200": {"index": "SPY", "up": False}}
+    bare_line = BH._regime_line(bare)
+    record("a payload without index_read still names the index",
+           "SPY" in bare_line and "?" not in bare_line,
+           f"the rendered line lost the symbol: {bare_line!r}")
+    bare_rows = BH._regime_rows(bare)
+    record("a payload without index_read still names the index, on the card too",
+           "SPY" in bare_rows and "?" not in bare_rows,
+           f"the rendered row lost the symbol: {bare_rows!r}")
+
+    # ---- MUST-FAIL: the control has to discriminate --------------------
+    # A control that passes for the wrong reason proves nothing. This one
+    # changes the ANSWERING symbol and requires the render to change with
+    # it: if the renderer still printed the configured proxy, the check
+    # above would be satisfied by a page that names the wrong series.
+    other = {"us200": {"index": "SPY", "index_read": "^NDX",
+                       "index_fallback": True, "up": False}}
+    other_line = BH._regime_line(other)
+    record("MUST-FAIL a render that ignores the answering symbol is rejected",
+           "^NDX" in other_line and "^GSPC" not in other_line,
+           f"the control does not discriminate: the render followed the "
+           f"configured proxy instead of the answering symbol: {other_line!r}")
+
+    # ---- the published payload must carry the attribution at all -------
+    p = PUBLIC / "v2-signals.json"
+    if not p.is_file():
+        record("the published payload exists", False, "missing: " + str(p))
+        return
+    payload = json.loads(p.read_text(encoding="utf-8"))
+    mstate = payload.get("market_state") or {}
+    record("the published payload carries the attribution per market",
+           bool(mstate) and all(
+               ("index_read" in st and "index_fallback" in st)
+               for st in mstate.values()),
+           f"market_state={mstate}")
+    for _mkt, _st in sorted(mstate.items()):
+        record(f"the published {_mkt} reading names its own series",
+               _st.get("index_read") == _st.get("index"),
+               f"{_mkt} read={_st.get('index_read')} "
+               f"configured={_st.get('index')} "
+               f"fallback={_st.get('index_fallback')}")
+
+
 def t_the_companion_index_publishes_only_settled_closes() -> None:
     """2026-12-08: the companion index must not publish an intraday price
     as a close.
@@ -9001,7 +9098,8 @@ def main() -> int:
                t_the_settled_close_is_verified_against_a_second_vendor,
                t_the_front_page_is_signals_first,
                t_the_companion_index_publishes_only_settled_closes,
-               t_the_build_unpacks_every_field_the_index_reading_carries):
+               t_the_build_unpacks_every_field_the_index_reading_carries,
+               t_the_homepage_names_the_symbol_that_answered):
         print(f"\n{fn.__doc__.splitlines()[0] if fn.__doc__ else fn.__name__}")
         try:
             fn()

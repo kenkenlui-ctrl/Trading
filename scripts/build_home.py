@@ -197,6 +197,41 @@ def _mf_phrase() -> str:
     return clauses.get("大市過濾", "大市指數都要喺自己嘅 200 天線之上")
 
 
+def _index_label(v: dict) -> str:
+    """The symbol a reader can check the numbers against.
+
+    2026-12-08: the payload names the CONFIGURED index (`index`) whatever
+    answered the read. On 2026-12-04 SPY was rate-limited, Yahoo's ^GSPC
+    fallback answered, and the published US reference - 6.2% - was ^GSPC's
+    reading under SPY's name. The number was right; the label was not, and
+    nothing on the page let a reader check which series produced it.
+
+    The payload now also carries `index_read` (the series that actually
+    answered) and `index_fallback`. So the page names the series behind
+    the number, and a fallback says so out loud: "SPY（實際讀數 ^GSPC）".
+
+    The wording is deliberately unchanged whenever the read WAS the
+    configured index, so a page whose reading came from its own proxy does
+    not move a byte. Only a fallback says anything new.
+
+    A missing `index_read` is not a reason to print "?" - that is how a
+    reader ends up with no symbol at all. It falls back to the configured
+    name, which is what the page said before the attribution existed. The
+    values are the engine's own configured symbols, not reader input, so
+    they need no escaping here any more than `index` never did.
+    """
+    configured = str(v.get("index") or "")
+    read = str(v.get("index_read") or "")
+    if not read or read == configured:
+        return configured or "?"
+    if v.get("index_fallback"):
+        return f"{configured}（實際讀數 {read}）"
+    # index_read names a different series but the payload does not claim a
+    # fallback happened: name the series that answered, without asserting
+    # more than the payload asserts.
+    return read
+
+
 def _regime_rows(mstate: dict) -> str:
     """The market-filter card's rows, in words a reader can use.
 
@@ -216,7 +251,7 @@ def _regime_rows(mstate: dict) -> str:
             verdict, cls = "喺 200 天線之下", "text-bear"
         rows.append(
             f'<div class="flex justify-between"><span class="text-dim">'
-            f'{k.upper()} 指數 {v.get("index", "?")}</span>'
+            f'{k.upper()} 指數 {_index_label(v)}</span>'
             f'<span class="mono {cls}">{verdict}</span></div>')
     return "".join(rows) or '<div class="text-dim">—</div>'
 
@@ -250,7 +285,7 @@ def _regime_line(mstate: dict) -> str:
     except Exception:
         order = lambda k: str(k)
     for k, v in sorted((mstate or {}).items(), key=lambda kv: order(kv[0])):
-        idx = v.get("index", "?")
+        idx = _index_label(v)
         if v.get("error"):
             bits.append(f'<span class="text-dim">{idx} 讀唔到</span>')
         elif v.get("up"):
