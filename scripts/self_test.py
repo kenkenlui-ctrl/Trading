@@ -9157,6 +9157,231 @@ def t_the_companion_index_publishes_only_settled_closes() -> None:
            "the cache was left holding a price this test made up")
 
 
+# --------------------------------------------------------------------------
+# 2026-12-08: the render must not talk to the vendor or write a file
+# --------------------------------------------------------------------------
+def t_rendering_the_page_does_not_touch_the_companion_cache() -> None:
+    """Rendering the home page must not fetch from the vendor or write a file.
+
+    2026-12-08. build_home_page() -> _cash_index_footnote() ->
+    _cash_index_state() did a LIVE yfinance fetch and wrote
+    data/companion_index_state.json as a side effect of RENDERING. So
+    every test that rendered the home page depended on the vendor being
+    reachable and un-rate-limited, and rewrote a gitignored file that
+    nothing restored - the suite mutated the machine it ran on.
+
+    The two jobs are now separate: the render READS the cache, and the
+    build (main()) REFRESHES it before the page is rendered - so a
+    published build still carries a fresh settled close with its
+    fetched_at / source / settled provenance.
+
+    This test holds the render to its half. It installs a vendor that
+    records being used, renders the page with the regime card ON (the
+    branch that used to fetch), and asserts that the vendor was not called
+    and that the cache file is byte-identical afterwards.
+
+    The control at the end calls the refresh path and asserts the cache IS
+    written. Without it, "byte-identical" would also be the truth for a
+    cache nothing can write, and the check would prove nothing.
+    """
+    import types
+    import pandas as pd
+    from datetime import date as _date, timedelta as _td
+    import build_home as BH
+
+    cache_p = BH._COMPANION_CACHE
+    before = cache_p.read_bytes() if cache_p.exists() else None
+
+    used: list[str] = []
+
+    class _Tripwire:
+        def __init__(self, sym):
+            used.append(sym)
+
+        def history(self, period=None, auto_adjust=True):
+            raise RuntimeError("the render asked the vendor for a reading")
+
+    _mod = types.ModuleType("yfinance")
+    _mod.Ticker = _Tripwire
+    _orig_yf = sys.modules.get("yfinance")
+    sys.modules["yfinance"] = _mod
+    try:
+        _home_with_feature("regime_card", True)
+    finally:
+        if _orig_yf is None:
+            sys.modules.pop("yfinance", None)
+        else:
+            sys.modules["yfinance"] = _orig_yf
+
+    after = cache_p.read_bytes() if cache_p.exists() else None
+    record("rendering the page leaves the companion cache byte-identical",
+           before == after,
+           "the render rewrote data/companion_index_state.json")
+    record("rendering the page never asks the vendor for a reading",
+           not used,
+           f"the render asked for {used}")
+
+    # --- the control: the refresh path really does write the cache ------
+    _end = _date.today() - _td(days=7)
+    _days = [_end - _td(days=_k) for _k in range(200, -1, -1)]
+    _closes = [1000.0 + _i for _i in range(len(_days))]
+
+    class _Vendor:
+        def __init__(self, sym):
+            self._sym = sym
+
+        def history(self, period=None, auto_adjust=True):
+            _idx = pd.DatetimeIndex([pd.Timestamp(_d) for _d in _days])
+            return pd.DataFrame({"Close": _closes}, index=_idx)
+
+    _mod2 = types.ModuleType("yfinance")
+    _mod2.Ticker = _Vendor
+    _orig_yf2 = sys.modules.get("yfinance")
+    sys.modules["yfinance"] = _mod2
+    _refreshed = None
+    try:
+        BH._cash_index_state(live=True)
+        # Read the file BEFORE it is restored: measuring after the restore
+        # would compare the original against itself and the control could
+        # never fail.
+        _refreshed = cache_p.read_bytes() if cache_p.exists() else None
+    finally:
+        if _orig_yf2 is None:
+            sys.modules.pop("yfinance", None)
+        else:
+            sys.modules["yfinance"] = _orig_yf2
+        if before is None:
+            if cache_p.exists():
+                cache_p.unlink()
+        else:
+            cache_p.parent.mkdir(parents=True, exist_ok=True)
+            cache_p.write_bytes(before)
+
+    record("MUST-FAIL: the refresh path does rewrite the cache",
+           _refreshed != before,
+           "the refresh wrote nothing, so the byte-identical result above "
+           "would be the trivial truth")
+    record("the companion index cache is restored after this control",
+           (cache_p.read_bytes() if cache_p.exists() else None) == before,
+           "the cache was left holding a price this test made up")
+
+
+# --------------------------------------------------------------------------
+# 2026-12-08: the footer must say where the data came from, and the
+# restamper must not eat the answer
+# --------------------------------------------------------------------------
+def t_the_footer_names_where_the_data_came_from() -> None:
+    """The footer must name the data source, and restamp must not eat it.
+
+    2026-12-08. build_home.py wrote the source into the very element that
+    build_static.py's restamp rewrites:
+
+        (<div class="mono text-dim">T-1 · )([^<]*)(</div>)
+
+    The restamp replaces the whole content of that div with the T-1 label,
+    so the source was deleted from every page it touched - the site
+    published "T-1 · <date>" and said nothing about where the bars came
+    from. And the source it DID try to write, "Futu OpenD", is wrong for
+    the US and the JP bars, which come from Yahoo Finance.
+
+    So the source has to live OUTSIDE that div, and it has to name the
+    vendor per market - the split the repo already states in
+    scripts/build_seo.py (llms.txt): "T-1 daily OHLC. Hong Kong: Futu
+    OpenD. US and Japan: Yahoo Finance."
+
+    The vendor names are read from that file rather than typed here, so
+    the footer cannot drift away from the site's own description of its
+    data.
+
+    The control reproduces the old shape - the source inside the div the
+    restamper rewrites - and shows the restamper deleting it. A control
+    that only removed a string would prove that a string can be removed,
+    which is not the bug.
+    """
+    import build_home as BH
+    import build_static as bs
+
+    # The vendors, taken from the repo's own description of its data.
+    _seo = (REPO / "scripts" / "build_seo.py").read_text(encoding="utf-8")
+    _m = re.search(r"T-1 daily OHLC\. Hong Kong: ([^.]+)\. "
+                   r"US and Japan: ([^.]+)\.", _seo)
+    record("the repo states which vendor covers which market", _m is not None,
+           "build_seo.py no longer states the data sources")
+    if _m is None:
+        return
+    _hk_vendor, _us_jp_vendor = _m.group(1).strip(), _m.group(2).strip()
+
+    def _footer_source(html: str) -> str:
+        """The footer's source attribution, or "" when it names no source."""
+        _f = re.search(r"<footer\b.*?</footer>", html, re.S)
+        if not _f:
+            return ""
+        _foot = _f.group(0)
+        if _hk_vendor in _foot and _us_jp_vendor in _foot:
+            return _foot
+        return ""
+
+    html = BH.build_home_page()
+    record("the home page footer names where the data came from",
+           bool(_footer_source(html)),
+           "the footer names no vendor at all")
+    record("the footer names the Hong Kong vendor",
+           _hk_vendor in _footer_source(html),
+           f"expected {_hk_vendor!r}")
+    record("the footer names the US and Japan vendor",
+           _us_jp_vendor in _footer_source(html),
+           f"expected {_us_jp_vendor!r}")
+
+    # MUST-PASS: the restamper must leave the attribution alone.
+    with tempfile.TemporaryDirectory() as td:
+        _d = Path(td)
+        _f = _d / "index.html"
+        _f.write_text(html, encoding="utf-8")
+        _orig_dir = bs.PUBLIC_DIR
+        bs.PUBLIC_DIR = _d
+        try:
+            bs.restamp_t1_badges()
+            _after = _f.read_text(encoding="utf-8")
+        finally:
+            bs.PUBLIC_DIR = _orig_dir
+    record("the restamper does not eat the footer's source attribution",
+           bool(_footer_source(_after)),
+           "the source was deleted by the restamp")
+    record("the T-1 stamp is still in the element the restamper rewrites",
+           '<div class="mono text-dim">T-1 · ' in _after,
+           "the stamp moved out of the restamper's reach, so it can no "
+           "longer be corrected")
+
+    # MUST-FAIL control: the OLD shape - the source inside the div the
+    # restamper rewrites - loses it. That is the bug, so the control has
+    # to reproduce the bug.
+    _old = re.sub(
+        r'<div class="mono text-dim">(T-1 · [^<]*)</div>\s*'
+        r'<span class="text-dim">數據來源[^<]*</span>',
+        r'<div class="mono text-dim">\1 · ' + _hk_vendor + r'</div>',
+        html, count=1)
+    record("the control really is the old footer shape",
+           _hk_vendor in _old and "數據來源" not in _old,
+           "the control was not built")
+    with tempfile.TemporaryDirectory() as td:
+        _d = Path(td)
+        _f = _d / "index.html"
+        _f.write_text(_old, encoding="utf-8")
+        _orig_dir = bs.PUBLIC_DIR
+        bs.PUBLIC_DIR = _d
+        try:
+            bs.restamp_t1_badges()
+            _old_after = _f.read_text(encoding="utf-8")
+        finally:
+            bs.PUBLIC_DIR = _orig_dir
+    record("MUST-FAIL: the old footer shape loses its source to the restamp",
+           _hk_vendor not in _old_after,
+           "the restamp kept the source, so this check could not fail")
+    record("MUST-FAIL: a footer with no source fails the same check",
+           not _footer_source(_old_after),
+           "the check reported a source that is not there")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--json", action="store_true")
@@ -9241,7 +9466,9 @@ def main() -> int:
                t_the_companion_index_publishes_only_settled_closes,
                t_the_build_unpacks_every_field_the_index_reading_carries,
                t_the_homepage_names_the_symbol_that_answered,
-               t_a_vendor_rate_limit_does_not_kill_the_refresh):
+               t_a_vendor_rate_limit_does_not_kill_the_refresh,
+               t_rendering_the_page_does_not_touch_the_companion_cache,
+               t_the_footer_names_where_the_data_came_from):
         print(f"\n{fn.__doc__.splitlines()[0] if fn.__doc__ else fn.__name__}")
         try:
             fn()

@@ -977,7 +977,12 @@ def _cash_index_footnote() -> str:
     base = ('<p class="text-dim" style="margin-top: var(--sp-2); font-size: var(--text-xs);">'
             '註腳：呢張卡嘅 US200 指數係 <b>SPY（ETF）</b>，唔係標普 500 現貨指數 —— '
             'SPY 嘅 200 天線用股息再投資調整價計，現貨指數係價指數唔派息，兩條線唔同一個口徑。')
-    st = _cash_index_state()
+    # The render reads the CACHE and writes nothing. The refresh that asks
+    # the vendor lives in main(), before the page is rendered, so a
+    # published build still carries a fresh settled close - and rendering
+    # the page on its own (which the test suite does) neither calls the
+    # vendor nor rewrites a file.
+    st = _cash_index_state(live=False)
     spx = (st or {}).get("spx")
     rsp = (st or {}).get("rsp")
     if not spx:
@@ -1465,7 +1470,8 @@ function toggleTheme(){{
     </nav>
     <div class="row">
       <div>© {datetime.now().year} Leeks Terminal · win9you.com</div>
-      <div class="mono text-dim">T-1 · {t1_label} · Futu OpenD</div>
+      <div class="mono text-dim">T-1 · {t1_label}</div>
+      <span class="text-dim">數據來源：T-1 每日 OHLC · 香港 Futu OpenD · 美股日股 Yahoo Finance</span>
     </div>
   </div>
 </footer>
@@ -1476,6 +1482,12 @@ function toggleTheme(){{
 
 def main():
     print("=== build_home.py ===")
+    # 2026-12-08: the companion reading is refreshed HERE, before the page
+    # is rendered, not inside the render. The render reads the cache and
+    # writes nothing, so rendering the page - which the test suite does,
+    # over and over - does not call the vendor and does not rewrite
+    # data/companion_index_state.json.
+    _cash_index_state(live=True)
     html = build_home_page()
     out = PUBLIC / "index.html"
     out.write_text(html, encoding="utf-8")
