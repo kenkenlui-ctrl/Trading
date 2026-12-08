@@ -1436,7 +1436,7 @@ def main() -> None:
         bar_date, at_modal, total = bars_freshness(bars)
         reading = index_up(cfg["index"], cfg.get("fallback"),
                            asof=bar_date or None)
-        up, idx_date, idx_roc250, err, cached = reading
+        up, idx_date, idx_roc250, err, cached, idx_read, idx_fallback = reading
         market_state[mkt] = {"index": cfg["index"], "index_asof": idx_date,
                              "up": up, "error": err, "from_cache": cached,
                              # 2026-12-08: WHICH symbol answered.
@@ -1445,8 +1445,8 @@ def main() -> None:
                              # `index_fallback` says whether it was a
                              # fallback. Without them a reader cannot check
                              # the reference the site published.
-                             "index_read": reading.read,
-                             "index_fallback": reading.fallback}
+                             "index_read": idx_read,
+                             "index_fallback": idx_fallback}
         publish, gate_key, note = market_filter_gate(mkt, up, err, bypass)
         if gate_key:
             screen[gate_key] = 1

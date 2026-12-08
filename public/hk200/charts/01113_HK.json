@@ -2,21 +2,21 @@
   "ticker": "HK.01113",
   "ticker_user": "01113.HK",
   "name": "CK ASSET",
-  "data_source": "yfinance+futu",
-  "data_range": "2026-02-12 → 2026-12-04 (200 daily bars)",
+  "data_source": "yfinance",
+  "data_range": "2026-02-16 → 2026-12-08 (200 daily bars)",
   "last_bar": {
-    "date": "2026-12-04",
-    "O": 49.16,
-    "H": 49.56,
-    "L": 48.92,
-    "C": 49.38,
-    "prev_close": 49.52,
-    "chg_pct": -0.28
+    "date": "2026-12-08",
+    "O": 49.2,
+    "H": 50.25,
+    "L": 49.2,
+    "C": 50.1,
+    "prev_close": 49.36,
+    "chg_pct": 1.5
   },
   "phase": "base_building",
-  "adx": 22.83,
-  "plus_di": 19.91,
-  "minus_di": 16.77,
+  "adx": 20.69,
+  "plus_di": 20.71,
+  "minus_di": 16.31,
   "regime": "dead",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 52.35 (2026-05-07), trough 42.94 (2026-07-07), box top 50.7 (2026-11-18)",
@@ -32,29 +32,29 @@
     "top": 50.7,
     "top_date": "2026-11-18",
     "bottom": 42.94,
-    "period": "2026-07-07 to 2026-12-04"
+    "period": "2026-07-07 to 2026-12-08"
   },
-  "drop_from_peak_pct": 5.7,
-  "recovery_from_crash_pct": 15.0,
+  "drop_from_peak_pct": 4.3,
+  "recovery_from_crash_pct": 16.7,
   "supports": [
     {
       "level": 48.0,
       "label": "S1 KEY",
-      "touches": 48,
-      "evidence": "tested 48x in base period; 2.8% below current"
+      "touches": 72,
+      "evidence": "tested 72x in base period; 4.2% below current"
     },
     {
       "level": 44.0,
       "label": "S2 bottom",
-      "touches": 55,
+      "touches": 53,
       "evidence": "structural bottom, near crash low 42.94"
     }
   ],
   "resistances": [
     {
-      "level": 49.56,
+      "level": 50.25,
       "label": "R1 today high",
-      "evidence": "today's high 49.56"
+      "evidence": "today's high 50.25"
     },
     {
       "level": 50.7,
@@ -63,42 +63,42 @@
     }
   ],
   "position": {
-    "current": 49.38,
-    "in_box_pct": 80.3,
+    "current": 50.1,
+    "in_box_pct": 91.0,
     "nearest_support": "S1 KEY (48.0)",
-    "nearest_resistance": "R1 today high (49.56)"
+    "nearest_resistance": "R1 today high (50.25)"
   },
   "kline_today": {
-    "type": "neutral",
+    "type": "bullish_reclaim",
     "touched_R1": true,
     "touched_S1": false,
     "close_position": "upper_half",
-    "O": 49.16,
-    "H": 49.56,
-    "L": 48.92,
-    "C": 49.38,
-    "body_pct": 34.4,
-    "upper_wick_pct": 28.1,
-    "lower_wick_pct": 37.5
+    "O": 49.2,
+    "H": 50.25,
+    "L": 49.2,
+    "C": 50.1,
+    "body_pct": 85.7,
+    "upper_wick_pct": 14.3,
+    "lower_wick_pct": 0.0
   },
   "bias": {
     "short": {
-      "bias": "neutral",
-      "reason": "mid-box, no clear signal"
+      "bias": "bullish_trying",
+      "reason": "reclaim above mid-box"
     },
     "mid": {
       "bias": "neutral_consolidation",
       "reason": "consolidating after big move"
     },
     "long": {
-      "bias": "below_peak_recovery",
-      "reason": "still well below all-time peak"
+      "bias": "near_peak",
+      "reason": "near all-time peak"
     }
   },
   "scenarios": [
     {
       "if": "hold 48.0 (KEY support)",
-      "then": "still range; watch 49.56 for next test"
+      "then": "still range; watch 50.25 for next test"
     },
     {
       "if": "break 48.0 on close",
@@ -109,7 +109,7 @@
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 49.56 on close",
+      "if": "reclaim 50.25 on close",
       "then": "short-term bullish; next test 50.7"
     },
     {
@@ -137,32 +137,32 @@
   ],
   "action_plan": {
     "verdict": "WAIT",
-    "strategy": "WAIT_RANGE",
+    "strategy": "WAIT_RR_TOO_THIN",
     "trigger_price": null,
     "target_price": null,
     "stop_price": null,
     "risk_pct": 0.0,
     "reward_pct": 0.0,
     "rr_ratio": 0.0,
-    "phase_match": true,
+    "phase_match": false,
     "r1": 50.7,
     "s1": 47.96,
     "s2": 43.56,
-    "r2": 49.54,
+    "r2": 50.0,
     "r3": 48.98,
     "s3": 42.94,
     "s4": 43.08,
-    "current_position_pct": 51.8,
-    "notes": "WAIT_RANGE: in box (48-51), pos 52%, no clear setup"
+    "current_position_pct": 78.1,
+    "notes": "WAIT_RR_TOO_THIN: stop 已加闊到 1.5×ATR 但 R:R 唔夠 — 等更好嘅位置先入場。 ｜ 52.2 條規則（SELL plan，resistance 50.70）：① 跌到 50.70、收市守住喺 50.70 上面 → 照 BUY 條 plan 做（入場 50.70，止蝕 52.38，目標 49.33）。② 收市跌穿 50.70 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 50.70 上面』。 ｜ rr_floor: stop 加闊到 1.5×ATR 後 R:R < 1.2，賠率唔夠，降級 WAIT。等價格更近 trigger 或者波動收窄先再睇。"
   },
   "patterns": [
     {
       "name": "平頭底",
       "bias": "bullish",
       "date": "2026-10-27",
-      "low": 44.88,
-      "high": 46.22,
-      "i": 171
+      "low": 44.880001068115234,
+      "high": 46.220001220703125,
+      "i": 169
     },
     {
       "name": "利好反擊線",
@@ -170,23 +170,15 @@
       "date": "2026-09-02",
       "low": 45.0,
       "high": 46.0,
-      "i": 134
+      "i": 132
     },
     {
       "name": "三隻烏鴉",
       "bias": "bearish",
       "date": "2026-08-06",
-      "low": 46.26,
-      "high": 47.94,
-      "i": 115
-    },
-    {
-      "name": "利淡反擊線",
-      "bias": "bearish",
-      "date": "2026-07-31",
-      "low": 47.32,
-      "high": 48.62,
-      "i": 111
+      "low": 46.2599983215332,
+      "high": 47.939998626708984,
+      "i": 113
     }
   ]
 }

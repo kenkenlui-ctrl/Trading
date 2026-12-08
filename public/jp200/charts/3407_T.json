@@ -3,20 +3,20 @@
   "ticker_user": "3407.T",
   "name": "Asahi Kasei Corporation",
   "data_source": "yfinance+futu",
-  "data_range": "2026-02-09 → 2026-12-04 (200 daily bars)",
+  "data_range": "2026-02-12 → 2026-12-08 (200 daily bars)",
   "last_bar": {
-    "date": "2026-12-04",
-    "O": 1734.0,
-    "H": 1734.0,
-    "L": 1656.0,
-    "C": 1664.5,
-    "prev_close": 1721.0,
-    "chg_pct": -3.28
+    "date": "2026-12-08",
+    "O": 1601.0,
+    "H": 1620.0,
+    "L": 1590.0,
+    "C": 1615.5,
+    "prev_close": 1633.0,
+    "chg_pct": -1.07
   },
   "phase": "downtrend_active",
-  "adx": 17.49,
-  "plus_di": 34.98,
-  "minus_di": 25.68,
+  "adx": 15.66,
+  "plus_di": 30.21,
+  "minus_di": 31.84,
   "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 1906.0 (2026-07-06), trough 1472.5 (2026-11-20), box top 1734.0 (2026-12-04)",
@@ -32,55 +32,60 @@
     "top": 1734.0,
     "top_date": "2026-12-04",
     "bottom": 1472.5,
-    "period": "2026-11-20 to 2026-12-04"
+    "period": "2026-11-20 to 2026-12-08"
   },
-  "drop_from_peak_pct": 12.7,
-  "recovery_from_crash_pct": 13.0,
+  "drop_from_peak_pct": 15.2,
+  "recovery_from_crash_pct": 9.7,
   "supports": [
     {
-      "level": 1608.0,
+      "level": 1568.0,
       "label": "S1 KEY",
       "touches": 3,
-      "evidence": "tested 3x in base period; 3.4% below current"
-    },
-    {
-      "level": 1568.0,
-      "label": "S2",
-      "touches": 3,
-      "evidence": "mid-base support, tested 3x"
+      "evidence": "tested 3x in base period; 2.9% below current"
     },
     {
       "level": 1524.0,
-      "label": "S3 bottom",
+      "label": "S2",
       "touches": 4,
+      "evidence": "mid-base support, tested 4x"
+    },
+    {
+      "level": 1472.0,
+      "label": "S3 bottom",
+      "touches": 3,
       "evidence": "structural bottom, near crash low 1472.5"
     }
   ],
   "resistances": [
     {
-      "level": 1734.0,
+      "level": 1620.0,
       "label": "R1 today high",
-      "evidence": "today's high 1734.0"
+      "evidence": "today's high 1620.0"
+    },
+    {
+      "level": 1734.0,
+      "label": "R3 Dec high",
+      "evidence": "box top 1734.0, base period high"
     }
   ],
   "position": {
-    "current": 1664.5,
-    "in_box_pct": 66.9,
-    "nearest_support": "S1 KEY (1608.0)",
-    "nearest_resistance": "R1 today high (1734.0)"
+    "current": 1615.5,
+    "in_box_pct": 54.8,
+    "nearest_support": "S1 KEY (1568.0)",
+    "nearest_resistance": "R1 today high (1620.0)"
   },
   "kline_today": {
-    "type": "bearish_pullback",
+    "type": "neutral",
     "touched_R1": true,
     "touched_S1": false,
-    "close_position": "lower_half",
-    "O": 1734.0,
-    "H": 1734.0,
-    "L": 1656.0,
-    "C": 1664.5,
-    "body_pct": 89.1,
-    "upper_wick_pct": 0.0,
-    "lower_wick_pct": 10.9
+    "close_position": "upper_half",
+    "O": 1601.0,
+    "H": 1620.0,
+    "L": 1590.0,
+    "C": 1615.5,
+    "body_pct": 48.3,
+    "upper_wick_pct": 15.0,
+    "lower_wick_pct": 36.7
   },
   "bias": {
     "short": {
@@ -98,20 +103,24 @@
   },
   "scenarios": [
     {
-      "if": "hold 1608.0 (KEY support)",
-      "then": "still range; watch 1734.0 for next test"
+      "if": "hold 1568.0 (KEY support)",
+      "then": "still range; watch 1620.0 for next test"
     },
     {
-      "if": "break 1608.0 on close",
-      "then": "target 1568.0 → 1524.0 (short-term bearish)"
+      "if": "break 1568.0 on close",
+      "then": "target 1524.0 → 1472.0 (short-term bearish)"
     },
     {
-      "if": "break 1524.0 (crash low)",
+      "if": "break 1472.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 1734.0 on close",
-      "then": "short-term bullish; next test next R"
+      "if": "reclaim 1620.0 on close",
+      "then": "short-term bullish; next test 1734.0"
+    },
+    {
+      "if": "break 1734.0 (box top)",
+      "then": "leave consolidation; mid-term recovery, watch next R"
     }
   ],
   "common_misjudgments": [
@@ -133,24 +142,24 @@
     }
   ],
   "action_plan": {
-    "verdict": "SELL",
-    "strategy": "SELL_R1",
-    "trigger_price": 1734.0,
-    "target_price": 1603.25,
-    "stop_price": 1806.16,
-    "risk_pct": 4.16,
-    "reward_pct": 7.54,
-    "rr_ratio": 1.81,
-    "phase_match": true,
+    "verdict": "WAIT",
+    "strategy": "WAIT_RANGE",
+    "trigger_price": null,
+    "target_price": null,
+    "stop_price": null,
+    "risk_pct": 0.0,
+    "reward_pct": 0.0,
+    "rr_ratio": 0.0,
+    "phase_match": false,
     "r1": 1734.0,
     "s1": 1472.5,
-    "s2": 1518.0,
+    "s2": 1474.0,
     "r2": 1681.0,
     "r3": 1906.0,
     "s3": 1558.5,
     "s4": 1450.0,
-    "current_position_pct": 73.4,
-    "notes": "SELL_R1: in box (1472-1734), entry at R1 1734, target mid 1603, stop 1806 ｜ 52.2 條規則（SELL plan，resistance 1734.00）：① 跌到 1734.00、收市守住喺 1734.00 上面 → 照 BUY 條 plan 做（入場 1734.00，止蝕 1806.16，目標 1603.25）。② 收市跌穿 1734.00 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 1734.00 上面』。"
+    "current_position_pct": 54.7,
+    "notes": "WAIT_RANGE: in box (1472-1734), pos 55%, no clear setup"
   },
   "patterns": [
     {
@@ -159,7 +168,7 @@
       "date": "2026-11-16",
       "low": 1606.0,
       "high": 1642.5,
-      "i": 186
+      "i": 184
     },
     {
       "name": "利淡反擊線",
@@ -167,7 +176,7 @@
       "date": "2026-09-29",
       "low": 1603.0,
       "high": 1628.0,
-      "i": 154
+      "i": 152
     },
     {
       "name": "三個白武士",
@@ -175,7 +184,7 @@
       "date": "2026-09-14",
       "low": 1530.0,
       "high": 1566.5,
-      "i": 146
+      "i": 144
     },
     {
       "name": "刺穿線",
@@ -183,7 +192,7 @@
       "date": "2026-08-31",
       "low": 1595.0,
       "high": 1644.0,
-      "i": 136
+      "i": 134
     },
     {
       "name": "利好吞噬",
@@ -191,23 +200,23 @@
       "date": "2026-08-12",
       "low": 1691.0,
       "high": 1737.5,
-      "i": 123
+      "i": 121
     }
   ],
-  "asof": "2026-12-04",
+  "asof": "2026-12-08",
   "close": 1472.5,
   "chg_pct": -4.28989275268118,
   "kline": {
-    "type": "bearish_pullback",
+    "type": "neutral",
     "touched_R1": true,
     "touched_S1": false,
-    "close_position": "lower_half",
-    "O": 1734.0,
-    "H": 1734.0,
-    "L": 1656.0,
-    "C": 1664.5,
-    "body_pct": 89.1,
-    "upper_wick_pct": 0.0,
-    "lower_wick_pct": 10.9
+    "close_position": "upper_half",
+    "O": 1601.0,
+    "H": 1620.0,
+    "L": 1590.0,
+    "C": 1615.5,
+    "body_pct": 48.3,
+    "upper_wick_pct": 15.0,
+    "lower_wick_pct": 36.7
   }
 }

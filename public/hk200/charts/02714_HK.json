@@ -3,20 +3,20 @@
   "ticker_user": "02714.HK",
   "name": "MUYUAN",
   "data_source": "yfinance+futu",
-  "data_range": "2026-02-12 → 2026-12-04 (200 daily bars)",
+  "data_range": "2026-02-16 → 2026-12-08 (200 daily bars)",
   "last_bar": {
-    "date": "2026-12-04",
-    "O": 38.24,
-    "H": 38.8,
-    "L": 37.7,
-    "C": 38.6,
-    "prev_close": 38.24,
-    "chg_pct": 0.94
+    "date": "2026-12-08",
+    "O": 38.52,
+    "H": 39.72,
+    "L": 38.52,
+    "C": 39.56,
+    "prev_close": 39.02,
+    "chg_pct": 1.38
   },
   "phase": "base_building",
-  "adx": 15.13,
-  "plus_di": 22.43,
-  "minus_di": 18.44,
+  "adx": 15.46,
+  "plus_di": 24.81,
+  "minus_di": 16.06,
   "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 50.7 (2026-03-09), trough 27.02 (2026-06-25), box top 40.92 (2026-11-17)",
@@ -32,20 +32,26 @@
     "top": 40.92,
     "top_date": "2026-11-17",
     "bottom": 27.02,
-    "period": "2026-06-25 to 2026-12-04"
+    "period": "2026-06-25 to 2026-12-08"
   },
-  "drop_from_peak_pct": 23.9,
-  "recovery_from_crash_pct": 42.9,
+  "drop_from_peak_pct": 22.0,
+  "recovery_from_crash_pct": 46.4,
   "supports": [
     {
-      "level": 36.0,
+      "level": 40.0,
       "label": "S1 KEY",
-      "touches": 59,
-      "evidence": "tested 59x in base period; 6.7% below current"
+      "touches": 27,
+      "evidence": "tested 27x in base period; -1.1% below current"
+    },
+    {
+      "level": 36.0,
+      "label": "S2",
+      "touches": 61,
+      "evidence": "mid-base support, tested 61x"
     },
     {
       "level": 32.0,
-      "label": "S2",
+      "label": "S3",
       "touches": 43,
       "evidence": "mid-base support, tested 43x"
     },
@@ -58,9 +64,9 @@
   ],
   "resistances": [
     {
-      "level": 38.8,
+      "level": 39.72,
       "label": "R1 today high",
-      "evidence": "today's high 38.8"
+      "evidence": "today's high 39.72"
     },
     {
       "level": 40.92,
@@ -69,23 +75,23 @@
     }
   ],
   "position": {
-    "current": 38.6,
-    "in_box_pct": 83.3,
-    "nearest_support": "S1 KEY (36.0)",
-    "nearest_resistance": "R1 today high (38.8)"
+    "current": 39.56,
+    "in_box_pct": 90.2,
+    "nearest_support": "S1 KEY (40.0)",
+    "nearest_resistance": "R1 today high (39.72)"
   },
   "kline_today": {
     "type": "neutral",
     "touched_R1": true,
-    "touched_S1": false,
+    "touched_S1": true,
     "close_position": "upper_half",
-    "O": 38.24,
-    "H": 38.8,
-    "L": 37.7,
-    "C": 38.6,
-    "body_pct": 32.7,
-    "upper_wick_pct": 18.2,
-    "lower_wick_pct": 49.1
+    "O": 38.52,
+    "H": 39.72,
+    "L": 38.52,
+    "C": 39.56,
+    "body_pct": 86.7,
+    "upper_wick_pct": 13.3,
+    "lower_wick_pct": 0.0
   },
   "bias": {
     "short": {
@@ -97,25 +103,25 @@
       "reason": "consolidating after big move"
     },
     "long": {
-      "bias": "below_peak_recovery",
-      "reason": "still well below all-time peak"
+      "bias": "near_peak",
+      "reason": "near all-time peak"
     }
   },
   "scenarios": [
     {
-      "if": "hold 36.0 (KEY support)",
-      "then": "still range; watch 38.8 for next test"
+      "if": "hold 40.0 (KEY support)",
+      "then": "still range; watch 39.72 for next test"
     },
     {
-      "if": "break 36.0 on close",
-      "then": "target 32.0 → 27.02 (short-term bearish)"
+      "if": "break 40.0 on close",
+      "then": "target 36.0 → 32.0 (short-term bearish)"
     },
     {
       "if": "break 27.02 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 38.8 on close",
+      "if": "reclaim 39.72 on close",
       "then": "short-term bullish; next test 40.92"
     },
     {
@@ -143,23 +149,23 @@
   ],
   "action_plan": {
     "verdict": "WAIT",
-    "strategy": "WAIT_RANGE",
+    "strategy": "WAIT_RR_TOO_THIN",
     "trigger_price": null,
     "target_price": null,
     "stop_price": null,
     "risk_pct": 0.0,
     "reward_pct": 0.0,
     "rr_ratio": 0.0,
-    "phase_match": true,
+    "phase_match": false,
     "r1": 40.92,
     "s1": 37.46,
     "s2": 33.9,
     "r2": 40.0,
     "r3": 40.06,
     "s3": 27.02,
-    "s4": 30.9,
-    "current_position_pct": 32.9,
-    "notes": "WAIT_RANGE: in box (37-41), pos 33%, no clear setup"
+    "s4": 30.34,
+    "current_position_pct": 60.7,
+    "notes": "WAIT_RR_TOO_THIN: stop 已加闊到 1.5×ATR 但 R:R 唔夠 — 等更好嘅位置先入場。 ｜ 52.2 條規則（SELL plan，resistance 40.92）：① 跌到 40.92、收市守住喺 40.92 上面 → 照 BUY 條 plan 做（入場 40.92，止蝕 42.80，目標 39.19）。② 收市跌穿 40.92 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 40.92 上面』。 ｜ rr_floor: stop 加闊到 1.5×ATR 後 R:R < 1.2，賠率唔夠，降級 WAIT。等價格更近 trigger 或者波動收窄先再睇。"
   },
   "patterns": [
     {
@@ -168,7 +174,7 @@
       "date": "2026-11-26",
       "low": 37.68,
       "high": 38.92,
-      "i": 193
+      "i": 191
     },
     {
       "name": "烏雲蓋頂",
@@ -176,7 +182,7 @@
       "date": "2026-11-11",
       "low": 38.14,
       "high": 39.26,
-      "i": 182
+      "i": 180
     },
     {
       "name": "利淡反擊線",
@@ -184,7 +190,7 @@
       "date": "2026-10-27",
       "low": 36.7,
       "high": 37.38,
-      "i": 171
+      "i": 169
     },
     {
       "name": "利淡吞噬",
@@ -192,7 +198,7 @@
       "date": "2026-09-24",
       "low": 36.02,
       "high": 37.82,
-      "i": 150
+      "i": 148
     },
     {
       "name": "平頭頂",
@@ -200,7 +206,7 @@
       "date": "2026-09-10",
       "low": 37.48,
       "high": 39.4,
-      "i": 140
+      "i": 138
     }
   ]
 }

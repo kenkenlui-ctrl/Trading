@@ -3,45 +3,45 @@
   "ticker_user": "MCK",
   "name": "McKesson Corporation",
   "data_source": "yfinance",
-  "data_range": "2026-02-20 → 2026-12-04 (200 daily bars)",
+  "data_range": "2026-02-23 → 2026-12-07 (200 daily bars)",
   "last_bar": {
-    "date": "2026-12-04",
-    "O": 1070.78,
-    "H": 1075.28,
-    "L": 1064.14,
-    "C": 1073.8,
-    "prev_close": 1054.86,
-    "chg_pct": 1.8
+    "date": "2026-12-07",
+    "O": 1084.45,
+    "H": 1085.8,
+    "L": 1073.0,
+    "C": 1080.1,
+    "prev_close": 1073.8,
+    "chg_pct": 0.59
   },
-  "phase": "base_building",
-  "adx": 20.44,
-  "plus_di": 25.43,
-  "minus_di": 24.06,
-  "regime": "dead",
+  "phase": "downtrend_active",
+  "adx": 19.62,
+  "plus_di": 27.64,
+  "minus_di": 23.12,
+  "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
-  "phase_evidence": "Peak 1121.5 (2026-11-05), trough 954.05 (2026-10-28), box top 1121.5 (2026-11-05)",
+  "phase_evidence": "Peak 1121.5 (2026-11-05), trough 1040.67 (2026-12-01), box top 1085.8 (2026-12-07)",
   "peak": {
     "date": "2026-11-05",
     "price": 1121.5
   },
   "trough": {
-    "date": "2026-10-28",
-    "price": 954.05
+    "date": "2026-12-01",
+    "price": 1040.67
   },
   "box": {
-    "top": 1121.5,
-    "top_date": "2026-11-05",
-    "bottom": 954.05,
-    "period": "2026-10-28 to 2026-12-04"
+    "top": 1085.8,
+    "top_date": "2026-12-07",
+    "bottom": 1040.67,
+    "period": "2026-12-01 to 2026-12-07"
   },
-  "drop_from_peak_pct": 4.3,
-  "recovery_from_crash_pct": 12.6,
+  "drop_from_peak_pct": 3.7,
+  "recovery_from_crash_pct": 3.8,
   "supports": [
     {
       "level": 1048.0,
       "label": "S1 KEY",
       "touches": 4,
-      "evidence": "tested 4x in base period; 2.4% below current"
+      "evidence": "tested 4x in base period; 3.0% below current"
     },
     {
       "level": 1044.0,
@@ -51,47 +51,36 @@
     },
     {
       "level": 1040.0,
-      "label": "S3",
+      "label": "S3 bottom",
       "touches": 6,
-      "evidence": "mid-base support, tested 6x"
-    },
-    {
-      "level": 954.05,
-      "label": "S4 crash low",
-      "touches": 1,
-      "evidence": "crash low 2026-10-28, structural bottom"
+      "evidence": "structural bottom, near crash low 1040.67"
     }
   ],
   "resistances": [
     {
-      "level": 1075.28,
+      "level": 1085.8,
       "label": "R1 today high",
-      "evidence": "today's high 1075.28"
-    },
-    {
-      "level": 1121.5,
-      "label": "R3 Nov high",
-      "evidence": "box top 1121.5, base period high"
+      "evidence": "today's high 1085.800048828125"
     }
   ],
   "position": {
-    "current": 1073.8,
-    "in_box_pct": 71.5,
+    "current": 1080.1,
+    "in_box_pct": 87.6,
     "nearest_support": "S1 KEY (1048.0)",
-    "nearest_resistance": "R1 today high (1075.28)"
+    "nearest_resistance": "R1 today high (1085.8)"
   },
   "kline_today": {
-    "type": "bullish_hold",
+    "type": "bearish_pullback",
     "touched_R1": true,
     "touched_S1": false,
     "close_position": "upper_half",
-    "O": 1070.78,
-    "H": 1075.28,
-    "L": 1064.14,
-    "C": 1073.8,
-    "body_pct": 27.1,
-    "upper_wick_pct": 13.3,
-    "lower_wick_pct": 59.6
+    "O": 1084.45,
+    "H": 1085.8,
+    "L": 1073.0,
+    "C": 1080.1,
+    "body_pct": 34.0,
+    "upper_wick_pct": 10.5,
+    "lower_wick_pct": 55.5
   },
   "bias": {
     "short": {
@@ -99,8 +88,8 @@
       "reason": "mid-box, no clear signal"
     },
     "mid": {
-      "bias": "neutral_consolidation",
-      "reason": "consolidating after big move"
+      "bias": "bearish_continuation",
+      "reason": "making new lows"
     },
     "long": {
       "bias": "below_peak_recovery",
@@ -110,23 +99,19 @@
   "scenarios": [
     {
       "if": "hold 1048.0 (KEY support)",
-      "then": "still range; watch 1075.28 for next test"
+      "then": "still range; watch 1085.8 for next test"
     },
     {
       "if": "break 1048.0 on close",
       "then": "target 1044.0 → 1040.0 (short-term bearish)"
     },
     {
-      "if": "break 954.05 (crash low)",
+      "if": "break 1040.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 1075.28 on close",
-      "then": "short-term bullish; next test 1121.5"
-    },
-    {
-      "if": "break 1121.5 (box top)",
-      "then": "leave consolidation; mid-term recovery, watch next R"
+      "if": "reclaim 1085.8 on close",
+      "then": "short-term bullish; next test next R"
     }
   ],
   "common_misjudgments": [
@@ -156,7 +141,7 @@
     "risk_pct": 0.0,
     "reward_pct": 0.0,
     "rr_ratio": 0.0,
-    "phase_match": true,
+    "phase_match": false,
     "r1": 1118.01,
     "s1": 1040.67,
     "s2": 847.29,
@@ -164,49 +149,49 @@
     "r3": 929.95,
     "s3": 744.45,
     "s4": 723.68,
-    "current_position_pct": 42.8,
-    "notes": "WAIT_RANGE: in box (1041-1118), pos 43%, no clear setup"
+    "current_position_pct": 51.0,
+    "notes": "WAIT_RANGE: in box (1041-1118), pos 51%, no clear setup"
   },
   "patterns": [
     {
       "name": "利淡反擊線",
       "bias": "bearish",
       "date": "2026-11-17",
-      "low": 1085.17,
-      "high": 1109.37,
-      "i": 187
+      "low": 1085.1700439453125,
+      "high": 1109.3699951171875,
+      "i": 186
     },
     {
       "name": "射擊之星",
       "bias": "bearish",
       "date": "2026-11-09",
-      "low": 1055.73,
-      "high": 1069.11,
-      "i": 181
+      "low": 1055.72998046875,
+      "high": 1069.1099853515625,
+      "i": 180
     },
     {
       "name": "利好吞噬",
       "bias": "bullish",
       "date": "2026-10-01",
-      "low": 881.34,
-      "high": 924.21,
-      "i": 154
+      "low": 881.3400268554688,
+      "high": 924.2100219726562,
+      "i": 153
     },
     {
       "name": "烏雲蓋頂",
       "bias": "bearish",
       "date": "2026-09-10",
-      "low": 879.24,
-      "high": 904.83,
-      "i": 139
+      "low": 879.239990234375,
+      "high": 904.8300170898438,
+      "i": 138
     },
     {
       "name": "平頭頂",
       "bias": "bearish",
       "date": "2026-08-13",
-      "low": 856.69,
-      "high": 875.46,
-      "i": 120
+      "low": 856.6900024414062,
+      "high": 875.4600219726562,
+      "i": 119
     }
   ]
 }

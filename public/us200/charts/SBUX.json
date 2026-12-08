@@ -3,78 +3,83 @@
   "ticker_user": "SBUX",
   "name": "Starbucks Corporation",
   "data_source": "yfinance",
-  "data_range": "2026-02-20 → 2026-12-04 (200 daily bars)",
+  "data_range": "2026-02-23 → 2026-12-07 (200 daily bars)",
   "last_bar": {
-    "date": "2026-12-04",
-    "O": 109.82,
-    "H": 111.92,
-    "L": 109.29,
-    "C": 109.37,
-    "prev_close": 109.4,
-    "chg_pct": -0.03
+    "date": "2026-12-07",
+    "O": 110.72,
+    "H": 111.1,
+    "L": 109.03,
+    "C": 109.24,
+    "prev_close": 109.37,
+    "chg_pct": -0.12
   },
   "phase": "base_building",
-  "adx": 26.12,
-  "plus_di": 27.47,
-  "minus_di": 15.13,
+  "adx": 26.17,
+  "plus_di": 25.98,
+  "minus_di": 14.99,
   "regime": "trend",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
-  "phase_evidence": "Peak 112.12 (2026-12-02), trough 100.43 (2026-10-23), box top 112.12 (2026-12-02)",
+  "phase_evidence": "Peak 112.12 (2026-12-02), trough 101.04 (2026-10-26), box top 112.12 (2026-12-02)",
   "peak": {
     "date": "2026-12-02",
     "price": 112.12
   },
   "trough": {
-    "date": "2026-10-23",
-    "price": 100.43
+    "date": "2026-10-26",
+    "price": 101.04
   },
   "box": {
     "top": 112.12,
     "top_date": "2026-12-02",
-    "bottom": 100.43,
-    "period": "2026-10-23 to 2026-12-04"
+    "bottom": 101.04,
+    "period": "2026-10-26 to 2026-12-07"
   },
-  "drop_from_peak_pct": 2.5,
-  "recovery_from_crash_pct": 8.9,
+  "drop_from_peak_pct": 2.6,
+  "recovery_from_crash_pct": 8.1,
   "supports": [
     {
       "level": 108.0,
       "label": "S1 KEY",
-      "touches": 12,
-      "evidence": "tested 12x in base period; 1.3% below current"
+      "touches": 10,
+      "evidence": "tested 10x in base period; 1.1% below current"
     },
     {
       "level": 104.0,
       "label": "S2 bottom",
       "touches": 24,
-      "evidence": "structural bottom, near crash low 100.43"
+      "evidence": "structural bottom, near crash low 101.04"
     }
   ],
   "resistances": [
     {
-      "level": 111.92,
+      "level": 111.1,
       "label": "R1 today high",
-      "evidence": "rejection at 111.925 (long upper wick, close weak)"
+      "evidence": "today's high 111.0999984741211"
+    },
+    {
+      "level": 112.12,
+      "label": "R3 Dec high",
+      "evidence": "box top 112.12, base period high"
     }
   ],
   "position": {
-    "current": 109.37,
-    "in_box_pct": 67.8,
+    "current": 109.24,
+    "in_box_pct": 64.5,
     "nearest_support": "S1 KEY (108.0)",
-    "nearest_resistance": "R1 today high (111.92)"
+    "nearest_resistance": "R1 today high (111.1)"
   },
   "kline_today": {
-    "type": "bearish_rejection",
+    "type": "bearish_pullback",
     "touched_R1": true,
     "touched_S1": false,
     "close_position": "lower_half",
-    "O": 109.82,
-    "H": 111.92,
-    "L": 109.29,
-    "C": 109.37,
-    "body_pct": 17.1,
-    "upper_wick_pct": 79.9,
-    "lower_wick_pct": 3.0
+    "O": 110.72,
+    "H": 111.1,
+    "L": 109.03,
+    "C": 109.24,
+    "body_pct": 71.5,
+    "upper_wick_pct": 18.4,
+    "lower_wick_pct": 10.1
   },
   "bias": {
     "short": {
@@ -93,7 +98,7 @@
   "scenarios": [
     {
       "if": "hold 108.0 (KEY support)",
-      "then": "still range; watch 111.92 for next test"
+      "then": "still range; watch 111.1 for next test"
     },
     {
       "if": "break 108.0 on close",
@@ -104,8 +109,12 @@
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 111.92 on close",
-      "then": "short-term bullish; next test next R"
+      "if": "reclaim 111.1 on close",
+      "then": "short-term bullish; next test 112.12"
+    },
+    {
+      "if": "break 112.12 (box top)",
+      "then": "leave consolidation; mid-term recovery, watch next R"
     }
   ],
   "common_misjudgments": [
@@ -141,43 +150,51 @@
     "s2": 87.35,
     "r2": 111.5,
     "r3": 110.51,
-    "s3": 98.69,
+    "s3": 98.46,
     "s4": 85.6,
-    "current_position_pct": 70.9,
-    "notes": "WAIT_RANGE: in box (103-112), pos 71%, no clear setup"
+    "current_position_pct": 69.5,
+    "notes": "WAIT_RANGE: in box (103-112), pos 69%, no clear setup"
   },
   "patterns": [
+    {
+      "name": "利淡反擊線",
+      "bias": "bearish",
+      "date": "2026-12-07",
+      "low": 109.02999877929688,
+      "high": 111.0999984741211,
+      "i": 199
+    },
     {
       "name": "烏雲蓋頂",
       "bias": "bearish",
       "date": "2026-11-19",
-      "low": 104.06,
-      "high": 108.95,
-      "i": 189
+      "low": 104.05999755859375,
+      "high": 108.94999694824219,
+      "i": 188
     },
     {
       "name": "刺穿線",
       "bias": "bullish",
       "date": "2026-10-14",
-      "low": 91.31,
-      "high": 93.42,
-      "i": 163
+      "low": 91.30999755859375,
+      "high": 93.41999816894531,
+      "i": 162
     },
     {
       "name": "利好身懷六甲",
       "bias": "bullish",
       "date": "2026-10-01",
-      "low": 93.77,
-      "high": 94.99,
-      "i": 154
+      "low": 93.7699966430664,
+      "high": 94.98999786376953,
+      "i": 153
     },
     {
       "name": "利淡吞噬",
       "bias": "bearish",
       "date": "2026-08-31",
-      "low": 106.01,
-      "high": 107.73,
-      "i": 132
+      "low": 106.01000213623047,
+      "high": 107.7300033569336,
+      "i": 131
     }
   ]
 }

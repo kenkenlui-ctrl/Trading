@@ -3,83 +3,84 @@
   "ticker_user": "ABBV",
   "name": "AbbVie Inc.",
   "data_source": "yfinance",
-  "data_range": "2026-02-20 → 2026-12-04 (200 daily bars)",
+  "data_range": "2026-02-23 → 2026-12-07 (200 daily bars)",
   "last_bar": {
-    "date": "2026-12-04",
-    "O": 289.06,
-    "H": 290.29,
-    "L": 285.42,
-    "C": 289.55,
-    "prev_close": 285.6,
-    "chg_pct": 1.38
+    "date": "2026-12-07",
+    "O": 291.01,
+    "H": 291.96,
+    "L": 288.57,
+    "C": 289.37,
+    "prev_close": 289.55,
+    "chg_pct": -0.06
   },
   "phase": "downtrend_active",
-  "adx": 18.3,
-  "plus_di": 24.98,
-  "minus_di": 21.54,
+  "adx": 17.78,
+  "plus_di": 25.88,
+  "minus_di": 20.75,
   "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
-  "phase_evidence": "Peak 302.98 (2026-11-25), trough 279.88 (2026-11-19), box top 302.98 (2026-11-25)",
+  "phase_evidence": "Peak 302.98 (2026-11-25), trough 283.37 (2026-12-01), box top 292.14 (2026-12-01)",
   "peak": {
     "date": "2026-11-25",
     "price": 302.98
   },
   "trough": {
-    "date": "2026-11-19",
-    "price": 279.88
+    "date": "2026-12-01",
+    "price": 283.37
   },
   "box": {
-    "top": 302.98,
-    "top_date": "2026-11-25",
-    "bottom": 279.88,
-    "period": "2026-11-19 to 2026-12-04"
+    "top": 292.14,
+    "top_date": "2026-12-01",
+    "bottom": 283.37,
+    "period": "2026-12-01 to 2026-12-07"
   },
-  "drop_from_peak_pct": 4.4,
-  "recovery_from_crash_pct": 3.5,
+  "drop_from_peak_pct": 4.5,
+  "recovery_from_crash_pct": 2.1,
   "supports": [
     {
       "level": 284.0,
       "label": "S1 KEY",
-      "touches": 7,
-      "evidence": "tested 7x in base period; 1.9% below current"
+      "touches": 13,
+      "evidence": "tested 13x in base period; 1.9% below current"
     },
     {
       "level": 280.0,
-      "label": "S2 bottom",
-      "touches": 4,
-      "evidence": "structural bottom, near crash low 279.88"
+      "label": "S2",
+      "touches": 7,
+      "evidence": "mid-base support, tested 7x"
+    },
+    {
+      "level": 264.0,
+      "label": "S3 bottom",
+      "touches": 7,
+      "evidence": "structural bottom, near crash low 283.37"
     }
   ],
   "resistances": [
     {
-      "level": 290.29,
+      "level": 291.96,
       "label": "R1 today high",
-      "evidence": "today's high 290.29"
-    },
-    {
-      "level": 302.98,
-      "label": "R3 Nov high",
-      "evidence": "box top 302.98, base period high"
+      "evidence": "today's high 291.9599914550781"
     }
   ],
   "position": {
-    "current": 289.55,
-    "in_box_pct": 41.6,
+    "current": 289.37,
+    "in_box_pct": 90.7,
     "nearest_support": "S1 KEY (284.0)",
-    "nearest_resistance": "R1 today high (290.29)"
+    "nearest_resistance": "R1 today high (291.96)"
   },
   "kline_today": {
-    "type": "bullish_hold",
+    "type": "bearish_pullback",
     "touched_R1": true,
     "touched_S1": false,
-    "close_position": "upper_half",
-    "O": 289.06,
-    "H": 290.29,
-    "L": 285.42,
-    "C": 289.55,
-    "body_pct": 10.1,
-    "upper_wick_pct": 15.2,
-    "lower_wick_pct": 74.8
+    "close_position": "lower_half",
+    "O": 291.01,
+    "H": 291.96,
+    "L": 288.57,
+    "C": 289.37,
+    "body_pct": 48.4,
+    "upper_wick_pct": 28.0,
+    "lower_wick_pct": 23.6
   },
   "bias": {
     "short": {
@@ -91,30 +92,26 @@
       "reason": "making new lows"
     },
     "long": {
-      "bias": "below_peak_recovery",
-      "reason": "still well below all-time peak"
+      "bias": "near_peak",
+      "reason": "near all-time peak"
     }
   },
   "scenarios": [
     {
       "if": "hold 284.0 (KEY support)",
-      "then": "still range; watch 290.29 for next test"
+      "then": "still range; watch 291.96 for next test"
     },
     {
       "if": "break 284.0 on close",
-      "then": "target 280.0 → lower (short-term bearish)"
+      "then": "target 280.0 → 264.0 (short-term bearish)"
     },
     {
-      "if": "break 280.0 (crash low)",
+      "if": "break 264.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 290.29 on close",
-      "then": "short-term bullish; next test 302.98"
-    },
-    {
-      "if": "break 302.98 (box top)",
-      "then": "leave consolidation; mid-term recovery, watch next R"
+      "if": "reclaim 291.96 on close",
+      "then": "short-term bullish; next test next R"
     }
   ],
   "common_misjudgments": [
@@ -147,46 +144,38 @@
     "phase_match": false,
     "r1": 302.98,
     "s1": 279.88,
-    "s2": 253.92,
+    "s2": 257.8,
     "r2": 302.93,
     "r3": 267.47,
     "s3": 215.37,
     "s4": 190.75,
-    "current_position_pct": 41.9,
-    "notes": "WAIT_RANGE: in box (280-303), pos 42%, no clear setup"
+    "current_position_pct": 41.1,
+    "notes": "WAIT_RANGE: in box (280-303), pos 41%, no clear setup"
   },
   "patterns": [
     {
       "name": "利淡反擊線",
       "bias": "bearish",
       "date": "2026-11-13",
-      "low": 293.56,
+      "low": 293.55999755859375,
       "high": 297.25,
-      "i": 185
+      "i": 184
     },
     {
       "name": "烏雲蓋頂",
       "bias": "bearish",
       "date": "2026-11-05",
-      "low": 287.71,
-      "high": 302.93,
-      "i": 179
+      "low": 287.7099914550781,
+      "high": 302.92999267578125,
+      "i": 178
     },
     {
       "name": "利淡吞噬",
       "bias": "bearish",
       "date": "2026-10-19",
-      "low": 282.59,
-      "high": 287.93,
-      "i": 166
-    },
-    {
-      "name": "利淡反擊線",
-      "bias": "bearish",
-      "date": "2026-07-30",
-      "low": 253.51,
-      "high": 259.89,
-      "i": 110
+      "low": 282.5899963378906,
+      "high": 287.92999267578125,
+      "i": 165
     }
   ]
 }

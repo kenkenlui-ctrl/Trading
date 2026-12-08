@@ -3,20 +3,20 @@
   "ticker_user": "GLW",
   "name": "Corning Incorporated",
   "data_source": "yfinance",
-  "data_range": "2026-02-20 → 2026-12-04 (200 daily bars)",
+  "data_range": "2026-02-23 → 2026-12-07 (200 daily bars)",
   "last_bar": {
-    "date": "2026-12-04",
-    "O": 113.28,
-    "H": 114.09,
-    "L": 110.13,
-    "C": 112.93,
-    "prev_close": 119.63,
-    "chg_pct": -5.6
+    "date": "2026-12-07",
+    "O": 107.02,
+    "H": 108.83,
+    "L": 104.65,
+    "C": 107.1,
+    "prev_close": 112.93,
+    "chg_pct": -5.16
   },
   "phase": "downtrend_active",
-  "adx": 23.7,
-  "plus_di": 27.43,
-  "minus_di": 30.89,
+  "adx": 22.97,
+  "plus_di": 25.46,
+  "minus_di": 33.42,
   "regime": "dead",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 271.78 (2026-06-30), trough 92.78 (2026-11-25), box top 122.2 (2026-12-03)",
@@ -32,41 +32,35 @@
     "top": 122.2,
     "top_date": "2026-12-03",
     "bottom": 92.78,
-    "period": "2026-11-25 to 2026-12-04"
+    "period": "2026-11-25 to 2026-12-07"
   },
-  "drop_from_peak_pct": 58.4,
-  "recovery_from_crash_pct": 21.7,
+  "drop_from_peak_pct": 60.6,
+  "recovery_from_crash_pct": 15.4,
   "supports": [
     {
-      "level": 112.0,
+      "level": 104.0,
       "label": "S1 KEY",
       "touches": 8,
-      "evidence": "tested 8x in base period; 0.8% below current"
+      "evidence": "tested 8x in base period; 2.9% below current"
     },
     {
-      "level": 108.0,
+      "level": 100.0,
       "label": "S2",
       "touches": 6,
       "evidence": "mid-base support, tested 6x"
     },
     {
-      "level": 104.0,
-      "label": "S3",
-      "touches": 10,
-      "evidence": "mid-base support, tested 10x"
-    },
-    {
-      "level": 92.78,
-      "label": "S4 crash low",
-      "touches": 1,
-      "evidence": "crash low 2026-11-25, structural bottom"
+      "level": 92.0,
+      "label": "S3 bottom",
+      "touches": 4,
+      "evidence": "structural bottom, near crash low 92.78"
     }
   ],
   "resistances": [
     {
-      "level": 114.09,
+      "level": 108.83,
       "label": "R1 today high",
-      "evidence": "today's high 114.0899"
+      "evidence": "today's high 108.83000183105469"
     },
     {
       "level": 120.0,
@@ -85,23 +79,23 @@
     }
   ],
   "position": {
-    "current": 112.93,
-    "in_box_pct": 68.5,
-    "nearest_support": "S1 KEY (112.0)",
-    "nearest_resistance": "R1 today high (114.09)"
+    "current": 107.1,
+    "in_box_pct": 50.0,
+    "nearest_support": "S1 KEY (104.0)",
+    "nearest_resistance": "R1 today high (108.83)"
   },
   "kline_today": {
-    "type": "bearish_rejection",
+    "type": "bullish_hold",
     "touched_R1": true,
-    "touched_S1": true,
+    "touched_S1": false,
     "close_position": "upper_half",
-    "O": 113.28,
-    "H": 114.09,
-    "L": 110.13,
-    "C": 112.93,
-    "body_pct": 8.8,
-    "upper_wick_pct": 20.5,
-    "lower_wick_pct": 70.7
+    "O": 107.02,
+    "H": 108.83,
+    "L": 104.65,
+    "C": 107.1,
+    "body_pct": 1.9,
+    "upper_wick_pct": 41.4,
+    "lower_wick_pct": 56.7
   },
   "bias": {
     "short": {
@@ -119,19 +113,19 @@
   },
   "scenarios": [
     {
-      "if": "hold 112.0 (KEY support)",
-      "then": "still range; watch 114.09 for next test"
+      "if": "hold 104.0 (KEY support)",
+      "then": "still range; watch 108.83 for next test"
     },
     {
-      "if": "break 112.0 on close",
-      "then": "target 108.0 → 104.0 (short-term bearish)"
+      "if": "break 104.0 on close",
+      "then": "target 100.0 → 92.0 (short-term bearish)"
     },
     {
-      "if": "break 92.78 (crash low)",
+      "if": "break 92.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 114.09 on close",
+      "if": "reclaim 108.83 on close",
       "then": "short-term bullish; next test 120.0"
     },
     {
@@ -159,7 +153,7 @@
   ],
   "action_plan": {
     "verdict": "WAIT",
-    "strategy": "WAIT_VOLATILE",
+    "strategy": "WAIT_RANGE",
     "trigger_price": null,
     "target_price": null,
     "stop_price": null,
@@ -174,49 +168,41 @@
     "r3": 271.78,
     "s3": 114.5,
     "s4": 120.01,
-    "current_position_pct": 64.8,
-    "notes": "WAIT_VOLATILE: ATR14 7.3% / box width 28% — 波動太大（thresholds: ATR≥6% 或 box≥35%），range mean-reversion 暫停，等波動收窄先再睇。"
+    "current_position_pct": 46.1,
+    "notes": "WAIT_RANGE: in box (93-124), pos 46%, no clear setup"
   },
   "patterns": [
     {
       "name": "刺穿線",
       "bias": "bullish",
       "date": "2026-11-25",
-      "low": 92.78,
-      "high": 100.77,
-      "i": 193
+      "low": 92.77999877929688,
+      "high": 100.7699966430664,
+      "i": 192
     },
     {
       "name": "利好吞噬",
       "bias": "bullish",
       "date": "2026-11-11",
       "low": 116.5,
-      "high": 123.87,
-      "i": 183
+      "high": 123.87000274658203,
+      "i": 182
     },
     {
       "name": "烏雲蓋頂",
       "bias": "bearish",
       "date": "2026-09-14",
-      "low": 142.77,
+      "low": 142.77000427246094,
       "high": 154.25,
-      "i": 141
+      "i": 140
     },
     {
       "name": "三個白武士",
       "bias": "bullish",
       "date": "2026-09-03",
       "low": 139.25,
-      "high": 146.33,
-      "i": 135
-    },
-    {
-      "name": "刺穿線",
-      "bias": "bullish",
-      "date": "2026-07-30",
-      "low": 130.0,
-      "high": 136.09,
-      "i": 110
+      "high": 146.3300018310547,
+      "i": 134
     }
   ]
 }

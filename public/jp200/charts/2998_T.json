@@ -3,23 +3,23 @@
   "ticker_user": "2998.T",
   "name": "CREAL Inc.",
   "data_source": "yfinance+futu",
-  "data_range": "2026-02-09 → 2026-12-04 (200 daily bars)",
+  "data_range": "2026-02-12 → 2026-12-08 (200 daily bars)",
   "last_bar": {
-    "date": "2026-12-04",
-    "O": 343.0,
-    "H": 347.0,
-    "L": 333.0,
-    "C": 337.0,
-    "prev_close": 342.0,
-    "chg_pct": -1.46
+    "date": "2026-12-08",
+    "O": 333.0,
+    "H": 341.0,
+    "L": 329.0,
+    "C": 339.0,
+    "prev_close": 340.0,
+    "chg_pct": -0.29
   },
   "phase": "downtrend_active",
-  "adx": 46.95,
-  "plus_di": 17.62,
-  "minus_di": 31.28,
+  "adx": 43.97,
+  "plus_di": 16.62,
+  "minus_di": 28.29,
   "regime": "trend",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
-  "phase_evidence": "Peak 857.0 (2026-03-11), trough 301.0 (2026-11-25), box top 347.0 (2026-12-04)",
+  "phase_evidence": "Peak 857.0 (2026-03-11), trough 301.0 (2026-11-25), box top 350.0 (2026-12-07)",
   "peak": {
     "date": "2026-03-11",
     "price": 857.0
@@ -29,52 +29,63 @@
     "price": 301.0
   },
   "box": {
-    "top": 347.0,
-    "top_date": "2026-12-04",
+    "top": 350.0,
+    "top_date": "2026-12-07",
     "bottom": 301.0,
-    "period": "2026-11-25 to 2026-12-04"
+    "period": "2026-11-25 to 2026-12-08"
   },
-  "drop_from_peak_pct": 60.7,
-  "recovery_from_crash_pct": 12.0,
+  "drop_from_peak_pct": 60.4,
+  "recovery_from_crash_pct": 12.6,
   "supports": [
     {
-      "level": 312.0,
+      "level": 328.0,
       "label": "S1 KEY",
-      "touches": 6,
-      "evidence": "tested 6x in base period; 7.4% below current"
+      "touches": 4,
+      "evidence": "tested 4x in base period; 3.2% below current"
+    },
+    {
+      "level": 312.0,
+      "label": "S2",
+      "touches": 4,
+      "evidence": "mid-base support, tested 4x"
     },
     {
       "level": 304.0,
-      "label": "S2 bottom",
-      "touches": 4,
+      "label": "S3 bottom",
+      "touches": 3,
       "evidence": "structural bottom, near crash low 301.0"
     }
   ],
   "resistances": [
     {
-      "level": 347.0,
+      "level": 341.0,
       "label": "R1 today high",
-      "evidence": "today's high 347.0"
+      "evidence": "today's high 341.0"
+    },
+    {
+      "level": 350.0,
+      "label": "R3 Dec high",
+      "evidence": "box top 350.0, base period high"
     }
   ],
   "position": {
-    "current": 337.0,
-    "in_box_pct": 76.7,
-    "nearest_support": "S1 KEY (312.0)",
-    "nearest_resistance": "R1 today high (347.0)"
+    "current": 339.0,
+    "in_box_pct": 76.1,
+    "nearest_support": "S1 KEY (328.0)",
+    "nearest_resistance": "R1 today high (341.0)"
   },
   "kline_today": {
-    "type": "bearish_pullback",
+    "type": "neutral",
     "touched_R1": true,
     "touched_S1": false,
-    "close_position": "lower_half",
-    "O": 343.0,
-    "H": 347.0,
-    "L": 333.0,
-    "C": 337.0,
-    "body_pct": 42.9,
-    "upper_wick_pct": 28.6,
-    "lower_wick_pct": 28.6
+    "close_position": "upper_half",
+    "O": 333.0,
+    "H": 341.0,
+    "L": 329.0,
+    "C": 339.0,
+    "body_pct": 50.0,
+    "upper_wick_pct": 16.7,
+    "lower_wick_pct": 33.3
   },
   "bias": {
     "short": {
@@ -92,20 +103,24 @@
   },
   "scenarios": [
     {
-      "if": "hold 312.0 (KEY support)",
-      "then": "still range; watch 347.0 for next test"
+      "if": "hold 328.0 (KEY support)",
+      "then": "still range; watch 341.0 for next test"
     },
     {
-      "if": "break 312.0 on close",
-      "then": "target 304.0 → lower (short-term bearish)"
+      "if": "break 328.0 on close",
+      "then": "target 312.0 → 304.0 (short-term bearish)"
     },
     {
       "if": "break 304.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 347.0 on close",
-      "then": "short-term bullish; next test next R"
+      "if": "reclaim 341.0 on close",
+      "then": "short-term bullish; next test 350.0"
+    },
+    {
+      "if": "break 350.0 (box top)",
+      "then": "leave consolidation; mid-term recovery, watch next R"
     }
   ],
   "common_misjudgments": [
@@ -138,13 +153,13 @@
     "phase_match": false,
     "r1": 430.0,
     "s1": 301.0,
-    "s2": 405.0,
+    "s2": 389.0,
     "r2": 573.0,
     "r3": 583.0,
-    "s3": 419.0,
+    "s3": 422.0,
     "s4": 415.0,
-    "current_position_pct": 27.9,
-    "notes": "WAIT_RANGE: in box (301-430), pos 28%, no clear setup"
+    "current_position_pct": 29.5,
+    "notes": "WAIT_RANGE: in box (301-430), pos 29%, no clear setup"
   },
   "patterns": [
     {
@@ -153,7 +168,7 @@
       "date": "2026-12-01",
       "low": 307.0,
       "high": 330.0,
-      "i": 196
+      "i": 194
     },
     {
       "name": "刺穿線",
@@ -161,7 +176,7 @@
       "date": "2026-11-24",
       "low": 306.0,
       "high": 319.0,
-      "i": 191
+      "i": 189
     },
     {
       "name": "刺穿線",
@@ -169,7 +184,7 @@
       "date": "2026-10-21",
       "low": 445.0,
       "high": 451.0,
-      "i": 169
+      "i": 167
     },
     {
       "name": "利淡反擊線",
@@ -177,7 +192,7 @@
       "date": "2026-08-19",
       "low": 499.0,
       "high": 518.0,
-      "i": 128
+      "i": 126
     },
     {
       "name": "早晨之星",
@@ -185,23 +200,23 @@
       "date": "2026-08-06",
       "low": 481.0,
       "high": 494.0,
-      "i": 120
+      "i": 118
     }
   ],
-  "asof": "2026-12-04",
+  "asof": "2026-12-08",
   "close": 315.0,
   "chg_pct": -8.163265306122447,
   "kline": {
-    "type": "bearish_pullback",
+    "type": "neutral",
     "touched_R1": true,
     "touched_S1": false,
-    "close_position": "lower_half",
-    "O": 343.0,
-    "H": 347.0,
-    "L": 333.0,
-    "C": 337.0,
-    "body_pct": 42.9,
-    "upper_wick_pct": 28.6,
-    "lower_wick_pct": 28.6
+    "close_position": "upper_half",
+    "O": 333.0,
+    "H": 341.0,
+    "L": 329.0,
+    "C": 339.0,
+    "body_pct": 50.0,
+    "upper_wick_pct": 16.7,
+    "lower_wick_pct": 33.3
   }
 }

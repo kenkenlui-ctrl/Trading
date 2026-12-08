@@ -3,20 +3,20 @@
   "ticker_user": "QCOM",
   "name": "QUALCOMM Incorporated",
   "data_source": "yfinance",
-  "data_range": "2026-02-20 → 2026-12-04 (200 daily bars)",
+  "data_range": "2026-02-23 → 2026-12-07 (200 daily bars)",
   "last_bar": {
-    "date": "2026-12-04",
-    "O": 162.68,
-    "H": 167.73,
-    "L": 161.84,
-    "C": 161.97,
-    "prev_close": 169.03,
-    "chg_pct": -4.18
+    "date": "2026-12-07",
+    "O": 159.87,
+    "H": 160.54,
+    "L": 154.48,
+    "C": 155.93,
+    "prev_close": 161.97,
+    "chg_pct": -3.73
   },
-  "phase": "base_building",
-  "adx": 10.58,
-  "plus_di": 19.69,
-  "minus_di": 25.69,
+  "phase": "downtrend_recovery",
+  "adx": 11.53,
+  "plus_di": 18.5,
+  "minus_di": 30.09,
   "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 259.92 (2026-05-29), trough 142.89 (2026-08-03), box top 205.85 (2026-09-25)",
@@ -32,34 +32,33 @@
     "top": 205.85,
     "top_date": "2026-09-25",
     "bottom": 142.89,
-    "period": "2026-08-03 to 2026-12-04"
+    "period": "2026-08-03 to 2026-12-07"
   },
-  "drop_from_peak_pct": 37.7,
-  "recovery_from_crash_pct": 13.4,
+  "drop_from_peak_pct": 40.0,
+  "recovery_from_crash_pct": 9.1,
   "supports": [
     {
-      "level": 156.0,
-      "label": "S1 KEY",
-      "touches": 7,
-      "evidence": "tested 7x in base period; 3.7% below current"
-    },
-    {
       "level": 148.0,
-      "label": "S2 bottom",
+      "label": "S1 bottom",
       "touches": 4,
       "evidence": "structural bottom, near crash low 142.89"
     }
   ],
   "resistances": [
     {
-      "level": 167.73,
+      "level": 160.54,
       "label": "R1 today high",
-      "evidence": "rejection at 167.73 (long upper wick, close weak)"
+      "evidence": "today's high 160.5399932861328"
     },
     {
-      "level": 195.0,
+      "level": 180.0,
+      "label": "R5",
+      "evidence": "pre-crash supply, top before breakdown"
+    },
+    {
+      "level": 190.0,
       "label": "R4",
-      "evidence": "psychological round number, pre-crash zone 195"
+      "evidence": "psychological round number, pre-crash zone 190"
     },
     {
       "level": 200.0,
@@ -73,32 +72,32 @@
     }
   ],
   "position": {
-    "current": 161.97,
-    "in_box_pct": 24.1,
-    "nearest_support": "S1 KEY (156.0)",
-    "nearest_resistance": "R1 today high (167.73)"
+    "current": 155.93,
+    "in_box_pct": 13.7,
+    "nearest_support": "S1 bottom (148.0)",
+    "nearest_resistance": "R1 today high (160.54)"
   },
   "kline_today": {
-    "type": "bearish_rejection",
+    "type": "bearish_pullback",
     "touched_R1": true,
     "touched_S1": false,
     "close_position": "lower_half",
-    "O": 162.68,
-    "H": 167.73,
-    "L": 161.84,
-    "C": 161.97,
-    "body_pct": 12.1,
-    "upper_wick_pct": 85.7,
-    "lower_wick_pct": 2.2
+    "O": 159.87,
+    "H": 160.54,
+    "L": 154.48,
+    "C": 155.93,
+    "body_pct": 65.0,
+    "upper_wick_pct": 11.1,
+    "lower_wick_pct": 23.9
   },
   "bias": {
     "short": {
       "bias": "bearish_cautious",
-      "reason": "rejection at R1 + near support (24% of box)"
+      "reason": "rejection at R1 + near support (14% of box)"
     },
     "mid": {
-      "bias": "neutral_consolidation",
-      "reason": "consolidating after big move"
+      "bias": "neutral",
+      "reason": ""
     },
     "long": {
       "bias": "below_peak_recovery",
@@ -107,20 +106,20 @@
   },
   "scenarios": [
     {
-      "if": "hold 156.0 (KEY support)",
-      "then": "still range; watch 167.73 for next test"
+      "if": "hold 148.0 (KEY support)",
+      "then": "still range; watch 160.54 for next test"
     },
     {
-      "if": "break 156.0 on close",
-      "then": "target 148.0 → lower (short-term bearish)"
+      "if": "break 148.0 on close",
+      "then": "target next S → lower (short-term bearish)"
     },
     {
       "if": "break 148.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 167.73 on close",
-      "then": "short-term bullish; next test 195.0"
+      "if": "reclaim 160.54 on close",
+      "then": "short-term bullish; next test 180.0"
     },
     {
       "if": "break 205.85 (box top)",
@@ -146,14 +145,14 @@
     }
   ],
   "action_plan": {
-    "verdict": "WAIT",
-    "strategy": "WAIT_RANGE",
-    "trigger_price": null,
-    "target_price": null,
-    "stop_price": null,
-    "risk_pct": 0.0,
-    "reward_pct": 0.0,
-    "rr_ratio": 0.0,
+    "verdict": "BUY",
+    "strategy": "BUY_S1",
+    "trigger_price": 149.13,
+    "target_price": 166.26,
+    "stop_price": 135.8,
+    "risk_pct": 8.94,
+    "reward_pct": 11.49,
+    "rr_ratio": 1.29,
     "phase_match": true,
     "r1": 183.4,
     "s1": 149.13,
@@ -162,49 +161,49 @@
     "r3": 233.44,
     "s3": 142.89,
     "s4": 121.99,
-    "current_position_pct": 37.5,
-    "notes": "WAIT_RANGE: in box (149-183), pos 37%, no clear setup"
+    "current_position_pct": 19.8,
+    "notes": "BUY_S1: in box (149-183), entry at S1 149, target mid 166, stop 136 ｜ 52.2 條規則（BUY plan，support 149.13）：① 跌到 149.13、收市守住喺 149.13 上面 → 照 BUY 條 plan 做（入場 149.13，止蝕 135.80，目標 166.26）。② 收市跌穿 149.13 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 149.13 上面』。"
   },
   "patterns": [
     {
       "name": "平頭底",
       "bias": "bullish",
       "date": "2026-11-25",
-      "low": 155.38,
-      "high": 168.95,
-      "i": 193
+      "low": 155.3800048828125,
+      "high": 168.9499969482422,
+      "i": 192
     },
     {
       "name": "刺穿線",
       "bias": "bullish",
       "date": "2026-10-23",
-      "low": 171.48,
-      "high": 176.98,
-      "i": 170
+      "low": 171.47999572753906,
+      "high": 176.97999572753906,
+      "i": 169
     },
     {
       "name": "利好吞噬",
       "bias": "bullish",
       "date": "2026-10-15",
-      "low": 168.84,
-      "high": 179.21,
-      "i": 164
+      "low": 168.83999633789062,
+      "high": 179.2100067138672,
+      "i": 163
     },
     {
       "name": "上升三法",
       "bias": "bullish",
       "date": "2026-10-02",
-      "low": 183.36,
-      "high": 188.95,
-      "i": 155
+      "low": 183.36000061035156,
+      "high": 188.9499969482422,
+      "i": 154
     },
     {
       "name": "利淡反擊線",
       "bias": "bearish",
       "date": "2026-09-08",
-      "low": 172.04,
-      "high": 183.49,
-      "i": 137
+      "low": 172.0399932861328,
+      "high": 183.49000549316406,
+      "i": 136
     }
   ]
 }

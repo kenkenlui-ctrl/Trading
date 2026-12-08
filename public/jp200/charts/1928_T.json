@@ -3,20 +3,20 @@
   "ticker_user": "1928.T",
   "name": "Sekisui House, Ltd.",
   "data_source": "yfinance+futu",
-  "data_range": "2026-02-09 → 2026-12-04 (200 daily bars)",
+  "data_range": "2026-02-12 → 2026-12-08 (200 daily bars)",
   "last_bar": {
-    "date": "2026-12-04",
-    "O": 3371.0,
-    "H": 3388.0,
-    "L": 3338.0,
-    "C": 3376.0,
-    "prev_close": 3400.0,
-    "chg_pct": -0.71
+    "date": "2026-12-08",
+    "O": 3380.0,
+    "H": 3380.0,
+    "L": 3340.0,
+    "C": 3342.0,
+    "prev_close": 3372.0,
+    "chg_pct": -0.89
   },
   "phase": "base_building",
-  "adx": 15.77,
-  "plus_di": 17.89,
-  "minus_di": 32.1,
+  "adx": 17.62,
+  "plus_di": 16.74,
+  "minus_di": 31.22,
   "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 3832.0 (2026-02-26), trough 3181.0 (2026-06-02), box top 3767.0 (2026-07-29)",
@@ -32,29 +32,23 @@
     "top": 3767.0,
     "top_date": "2026-07-29",
     "bottom": 3181.0,
-    "period": "2026-06-02 to 2026-12-04"
+    "period": "2026-06-02 to 2026-12-08"
   },
-  "drop_from_peak_pct": 11.9,
-  "recovery_from_crash_pct": 6.1,
+  "drop_from_peak_pct": 12.8,
+  "recovery_from_crash_pct": 5.1,
   "supports": [
     {
-      "level": 3300.0,
-      "label": "S1 KEY",
-      "touches": 3,
-      "evidence": "tested 3x in base period; 2.3% below current"
-    },
-    {
       "level": 3208.0,
-      "label": "S2 bottom",
+      "label": "S1 bottom",
       "touches": 3,
       "evidence": "structural bottom, near crash low 3181.0"
     }
   ],
   "resistances": [
     {
-      "level": 3388.0,
+      "level": 3380.0,
       "label": "R1 today high",
-      "evidence": "today's high 3388.0"
+      "evidence": "today's high 3380.0"
     },
     {
       "level": 3767.0,
@@ -63,28 +57,28 @@
     }
   ],
   "position": {
-    "current": 3376.0,
-    "in_box_pct": 30.1,
-    "nearest_support": "S1 KEY (3300.0)",
-    "nearest_resistance": "R1 today high (3388.0)"
+    "current": 3342.0,
+    "in_box_pct": 24.0,
+    "nearest_support": "S1 bottom (3208.0)",
+    "nearest_resistance": "R1 today high (3380.0)"
   },
   "kline_today": {
-    "type": "bullish_hold",
+    "type": "bearish_pullback",
     "touched_R1": true,
     "touched_S1": false,
-    "close_position": "upper_half",
-    "O": 3371.0,
-    "H": 3388.0,
-    "L": 3338.0,
-    "C": 3376.0,
-    "body_pct": 10.0,
-    "upper_wick_pct": 24.0,
-    "lower_wick_pct": 66.0
+    "close_position": "lower_half",
+    "O": 3380.0,
+    "H": 3380.0,
+    "L": 3340.0,
+    "C": 3342.0,
+    "body_pct": 95.0,
+    "upper_wick_pct": 0.0,
+    "lower_wick_pct": 5.0
   },
   "bias": {
     "short": {
-      "bias": "neutral",
-      "reason": "mid-box, no clear signal"
+      "bias": "bearish_cautious",
+      "reason": "rejection at R1 + near support (24% of box)"
     },
     "mid": {
       "bias": "neutral_consolidation",
@@ -97,19 +91,19 @@
   },
   "scenarios": [
     {
-      "if": "hold 3300.0 (KEY support)",
-      "then": "still range; watch 3388.0 for next test"
+      "if": "hold 3208.0 (KEY support)",
+      "then": "still range; watch 3380.0 for next test"
     },
     {
-      "if": "break 3300.0 on close",
-      "then": "target 3208.0 → lower (short-term bearish)"
+      "if": "break 3208.0 on close",
+      "then": "target next S → lower (short-term bearish)"
     },
     {
       "if": "break 3208.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 3388.0 on close",
+      "if": "reclaim 3380.0 on close",
       "then": "short-term bullish; next test 3767.0"
     },
     {
@@ -140,10 +134,10 @@
     "strategy": "BUY_S1",
     "trigger_price": 3336.0,
     "target_price": 3495.5,
-    "stop_price": 3219.33,
-    "risk_pct": 3.5,
+    "stop_price": 3222.2,
+    "risk_pct": 3.41,
     "reward_pct": 4.78,
-    "rr_ratio": 1.37,
+    "rr_ratio": 1.4,
     "phase_match": true,
     "r1": 3655.0,
     "s1": 3336.0,
@@ -152,8 +146,8 @@
     "r3": 3767.0,
     "s3": 3202.0,
     "s4": 3181.0,
-    "current_position_pct": 12.5,
-    "notes": "BUY_S1: in box (3336-3655), entry at S1 3336, target mid 3496, stop 3219 ｜ 52.2 條規則（BUY plan，support 3336.00）：① 跌到 3336.00、收市守住喺 3336.00 上面 → 照 BUY 條 plan 做（入場 3336.00，止蝕 3219.33，目標 3495.50）。② 收市跌穿 3336.00 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 3336.00 上面』。"
+    "current_position_pct": 1.9,
+    "notes": "BUY_S1: in box (3336-3655), entry at S1 3336, target mid 3496, stop 3222 ｜ 52.2 條規則（BUY plan，support 3336.00）：① 跌到 3336.00、收市守住喺 3336.00 上面 → 照 BUY 條 plan 做（入場 3336.00，止蝕 3222.20，目標 3495.50）。② 收市跌穿 3336.00 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 3336.00 上面』。"
   },
   "patterns": [
     {
@@ -162,7 +156,7 @@
       "date": "2026-11-18",
       "low": 3543.0,
       "high": 3602.0,
-      "i": 188
+      "i": 186
     },
     {
       "name": "利淡吞噬",
@@ -170,7 +164,7 @@
       "date": "2026-11-10",
       "low": 3535.0,
       "high": 3599.0,
-      "i": 182
+      "i": 180
     },
     {
       "name": "利淡反擊線",
@@ -178,7 +172,7 @@
       "date": "2026-11-04",
       "low": 3473.0,
       "high": 3546.0,
-      "i": 178
+      "i": 176
     },
     {
       "name": "烏雲蓋頂",
@@ -186,7 +180,7 @@
       "date": "2026-10-27",
       "low": 3472.0,
       "high": 3558.0,
-      "i": 173
+      "i": 171
     },
     {
       "name": "倒錘頭",
@@ -194,23 +188,23 @@
       "date": "2026-10-09",
       "low": 3338.0,
       "high": 3373.0,
-      "i": 162
+      "i": 160
     }
   ],
-  "asof": "2026-12-04",
+  "asof": "2026-12-08",
   "close": 3431.0,
   "chg_pct": -2.4175199089874866,
   "kline": {
-    "type": "bullish_hold",
+    "type": "bearish_pullback",
     "touched_R1": true,
     "touched_S1": false,
-    "close_position": "upper_half",
-    "O": 3371.0,
-    "H": 3388.0,
-    "L": 3338.0,
-    "C": 3376.0,
-    "body_pct": 10.0,
-    "upper_wick_pct": 24.0,
-    "lower_wick_pct": 66.0
+    "close_position": "lower_half",
+    "O": 3380.0,
+    "H": 3380.0,
+    "L": 3340.0,
+    "C": 3342.0,
+    "body_pct": 95.0,
+    "upper_wick_pct": 0.0,
+    "lower_wick_pct": 5.0
   }
 }

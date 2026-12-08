@@ -2,21 +2,21 @@
   "ticker": "HK.06869",
   "ticker_user": "06869.HK",
   "name": "YOFC",
-  "data_source": "yfinance+futu",
-  "data_range": "2026-02-12 → 2026-12-04 (200 daily bars)",
+  "data_source": "yfinance",
+  "data_range": "2026-02-16 → 2026-12-08 (200 daily bars)",
   "last_bar": {
-    "date": "2026-12-04",
-    "O": 97.0,
-    "H": 97.3,
-    "L": 80.45,
-    "C": 81.7,
-    "prev_close": 93.2,
-    "chg_pct": -12.34
+    "date": "2026-12-08",
+    "O": 80.75,
+    "H": 85.2,
+    "L": 79.3,
+    "C": 84.0,
+    "prev_close": 80.9,
+    "chg_pct": 3.83
   },
   "phase": "downtrend_active",
-  "adx": 23.62,
-  "plus_di": 25.08,
-  "minus_di": 29.28,
+  "adx": 21.49,
+  "plus_di": 23.75,
+  "minus_di": 27.55,
   "regime": "dead",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 305.0 (2026-06-23), trough 66.25 (2026-11-25), box top 97.65 (2026-12-02)",
@@ -32,41 +32,40 @@
     "top": 97.65,
     "top_date": "2026-12-02",
     "bottom": 66.25,
-    "period": "2026-11-25 to 2026-12-04"
+    "period": "2026-11-25 to 2026-12-08"
   },
-  "drop_from_peak_pct": 73.2,
-  "recovery_from_crash_pct": 23.3,
+  "drop_from_peak_pct": 72.5,
+  "recovery_from_crash_pct": 26.8,
   "supports": [
     {
       "level": 80.0,
       "label": "S1 KEY",
-      "touches": 4,
-      "evidence": "tested 4x in base period; 2.1% below current"
+      "touches": 9,
+      "evidence": "tested 9x in base period; 4.8% below current"
     },
     {
       "level": 76.0,
       "label": "S2",
-      "touches": 8,
-      "evidence": "mid-base support, tested 8x"
-    },
-    {
-      "level": 72.0,
-      "label": "S3",
       "touches": 4,
       "evidence": "mid-base support, tested 4x"
     },
     {
-      "level": 66.25,
-      "label": "S4 crash low",
-      "touches": 1,
-      "evidence": "crash low 2026-11-25, structural bottom"
+      "level": 68.0,
+      "label": "S3 bottom",
+      "touches": 7,
+      "evidence": "structural bottom, near crash low 66.25"
     }
   ],
   "resistances": [
     {
-      "level": 97.3,
+      "level": 85.2,
       "label": "R1 today high",
-      "evidence": "today's high 97.3"
+      "evidence": "today's high 85.19999694824219"
+    },
+    {
+      "level": 97.65,
+      "label": "R3 Dec high",
+      "evidence": "box top 97.65, base period high"
     },
     {
       "level": 105.0,
@@ -80,28 +79,28 @@
     }
   ],
   "position": {
-    "current": 81.7,
-    "in_box_pct": 18.4,
+    "current": 84.0,
+    "in_box_pct": 54.0,
     "nearest_support": "S1 KEY (80.0)",
-    "nearest_resistance": "R1 today high (97.3)"
+    "nearest_resistance": "R1 today high (85.2)"
   },
   "kline_today": {
-    "type": "bearish_pullback",
+    "type": "neutral",
     "touched_R1": true,
-    "touched_S1": false,
-    "close_position": "lower_half",
-    "O": 97.0,
-    "H": 97.3,
-    "L": 80.45,
-    "C": 81.7,
-    "body_pct": 90.8,
-    "upper_wick_pct": 1.8,
-    "lower_wick_pct": 7.4
+    "touched_S1": true,
+    "close_position": "upper_half",
+    "O": 80.75,
+    "H": 85.2,
+    "L": 79.3,
+    "C": 84.0,
+    "body_pct": 55.1,
+    "upper_wick_pct": 20.3,
+    "lower_wick_pct": 24.6
   },
   "bias": {
     "short": {
-      "bias": "bearish_cautious",
-      "reason": "rejection at R1 + near support (18% of box)"
+      "bias": "neutral",
+      "reason": "mid-box, no clear signal"
     },
     "mid": {
       "bias": "bearish_continuation",
@@ -115,19 +114,23 @@
   "scenarios": [
     {
       "if": "hold 80.0 (KEY support)",
-      "then": "still range; watch 97.3 for next test"
+      "then": "still range; watch 85.2 for next test"
     },
     {
       "if": "break 80.0 on close",
-      "then": "target 76.0 → 72.0 (short-term bearish)"
+      "then": "target 76.0 → 68.0 (short-term bearish)"
     },
     {
-      "if": "break 66.25 (crash low)",
+      "if": "break 68.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 97.3 on close",
-      "then": "short-term bullish; next test 105.0"
+      "if": "reclaim 85.2 on close",
+      "then": "short-term bullish; next test 97.65"
+    },
+    {
+      "if": "break 97.65 (box top)",
+      "then": "leave consolidation; mid-term recovery, watch next R"
     }
   ],
   "common_misjudgments": [
@@ -164,26 +167,26 @@
     "r2": 202.6,
     "r3": 305.0,
     "s3": 91.15,
-    "s4": 108.0,
-    "current_position_pct": 40.3,
-    "notes": "WAIT_RANGE: in box (66-105), pos 40%, no clear setup"
+    "s4": 110.2,
+    "current_position_pct": 46.3,
+    "notes": "WAIT_RANGE: in box (66-105), pos 46%, no clear setup"
   },
   "patterns": [
     {
       "name": "刺穿線",
       "bias": "bullish",
       "date": "2026-11-23",
-      "low": 67.7,
-      "high": 74.55,
-      "i": 190
+      "low": 67.69999694824219,
+      "high": 74.55000305175781,
+      "i": 188
     },
     {
       "name": "利好吞噬",
       "bias": "bullish",
       "date": "2026-11-04",
-      "low": 98.8,
-      "high": 110.8,
-      "i": 177
+      "low": 98.80000305175781,
+      "high": 110.80000305175781,
+      "i": 175
     },
     {
       "name": "烏雲蓋頂",
@@ -191,15 +194,15 @@
       "date": "2026-09-24",
       "low": 184.5,
       "high": 198.0,
-      "i": 150
+      "i": 148
     },
     {
       "name": "利好吞噬",
       "bias": "bullish",
       "date": "2026-08-07",
-      "low": 116.8,
-      "high": 125.9,
-      "i": 116
+      "low": 116.80000305175781,
+      "high": 125.9000015258789,
+      "i": 114
     }
   ]
 }

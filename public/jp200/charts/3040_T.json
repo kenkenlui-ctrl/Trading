@@ -3,21 +3,21 @@
   "ticker_user": "3040.T",
   "name": "Soliton Systems K.K.",
   "data_source": "yfinance+futu",
-  "data_range": "2026-02-09 → 2026-12-04 (200 daily bars)",
+  "data_range": "2026-02-12 → 2026-12-08 (200 daily bars)",
   "last_bar": {
-    "date": "2026-12-04",
-    "O": 3100.0,
-    "H": 3210.0,
-    "L": 2961.0,
-    "C": 2991.0,
-    "prev_close": 2899.0,
-    "chg_pct": 3.17
+    "date": "2026-12-08",
+    "O": 2955.0,
+    "H": 3015.0,
+    "L": 2885.0,
+    "C": 3000.0,
+    "prev_close": 3025.0,
+    "chg_pct": -0.83
   },
   "phase": "downtrend_active",
-  "adx": 19.12,
-  "plus_di": 39.68,
-  "minus_di": 19.34,
-  "regime": "range",
+  "adx": 20.46,
+  "plus_di": 34.98,
+  "minus_di": 20.51,
+  "regime": "dead",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 3830.0 (2026-10-22), trough 2419.0 (2026-11-17), box top 3210.0 (2026-12-04)",
   "peak": {
@@ -32,16 +32,16 @@
     "top": 3210.0,
     "top_date": "2026-12-04",
     "bottom": 2419.0,
-    "period": "2026-11-17 to 2026-12-04"
+    "period": "2026-11-17 to 2026-12-08"
   },
-  "drop_from_peak_pct": 21.9,
-  "recovery_from_crash_pct": 23.6,
+  "drop_from_peak_pct": 21.7,
+  "recovery_from_crash_pct": 24.0,
   "supports": [
     {
       "level": 2656.0,
       "label": "S1 KEY",
       "touches": 4,
-      "evidence": "tested 4x in base period; 11.2% below current"
+      "evidence": "tested 4x in base period; 11.5% below current"
     },
     {
       "level": 2472.0,
@@ -52,29 +52,34 @@
   ],
   "resistances": [
     {
-      "level": 3210.0,
+      "level": 3015.0,
       "label": "R1 today high",
-      "evidence": "today's high 3210.0"
+      "evidence": "today's high 3015.0"
+    },
+    {
+      "level": 3210.0,
+      "label": "R3 Dec high",
+      "evidence": "box top 3210.0, base period high"
     }
   ],
   "position": {
-    "current": 2991.0,
-    "in_box_pct": 70.3,
+    "current": 3000.0,
+    "in_box_pct": 71.5,
     "nearest_support": "S1 KEY (2656.0)",
-    "nearest_resistance": "R1 today high (3210.0)"
+    "nearest_resistance": "R1 today high (3015.0)"
   },
   "kline_today": {
-    "type": "bearish_pullback",
+    "type": "bullish_hold",
     "touched_R1": true,
     "touched_S1": false,
-    "close_position": "lower_half",
-    "O": 3100.0,
-    "H": 3210.0,
-    "L": 2961.0,
-    "C": 2991.0,
-    "body_pct": 43.8,
-    "upper_wick_pct": 44.2,
-    "lower_wick_pct": 12.0
+    "close_position": "upper_half",
+    "O": 2955.0,
+    "H": 3015.0,
+    "L": 2885.0,
+    "C": 3000.0,
+    "body_pct": 34.6,
+    "upper_wick_pct": 11.5,
+    "lower_wick_pct": 53.8
   },
   "bias": {
     "short": {
@@ -93,7 +98,7 @@
   "scenarios": [
     {
       "if": "hold 2656.0 (KEY support)",
-      "then": "still range; watch 3210.0 for next test"
+      "then": "still range; watch 3015.0 for next test"
     },
     {
       "if": "break 2656.0 on close",
@@ -104,8 +109,12 @@
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 3210.0 on close",
-      "then": "short-term bullish; next test next R"
+      "if": "reclaim 3015.0 on close",
+      "then": "short-term bullish; next test 3210.0"
+    },
+    {
+      "if": "break 3210.0 (box top)",
+      "then": "leave consolidation; mid-term recovery, watch next R"
     }
   ],
   "common_misjudgments": [
@@ -131,10 +140,10 @@
     "strategy": "SELL_R1",
     "trigger_price": 3210.0,
     "target_price": 2814.5,
-    "stop_price": 3424.8,
-    "risk_pct": 6.69,
+    "stop_price": 3427.48,
+    "risk_pct": 6.77,
     "reward_pct": 12.32,
-    "rr_ratio": 1.84,
+    "rr_ratio": 1.82,
     "phase_match": true,
     "r1": 3210.0,
     "s1": 2419.0,
@@ -143,8 +152,8 @@
     "r3": 2593.0,
     "s3": 1875.0,
     "s4": 1650.0,
-    "current_position_pct": 72.3,
-    "notes": "SELL_R1: in box (2419-3210), entry at R1 3210, target mid 2814, stop 3425 ｜ 52.2 條規則（SELL plan，resistance 3210.00）：① 跌到 3210.00、收市守住喺 3210.00 上面 → 照 BUY 條 plan 做（入場 3210.00，止蝕 3424.80，目標 2814.50）。② 收市跌穿 3210.00 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 3210.00 上面』。"
+    "current_position_pct": 73.5,
+    "notes": "SELL_R1: in box (2419-3210), entry at R1 3210, target mid 2814, stop 3427 ｜ 52.2 條規則（SELL plan，resistance 3210.00）：① 跌到 3210.00、收市守住喺 3210.00 上面 → 照 BUY 條 plan 做（入場 3210.00，止蝕 3427.48，目標 2814.50）。② 收市跌穿 3210.00 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 3210.00 上面』。"
   },
   "patterns": [
     {
@@ -153,7 +162,7 @@
       "date": "2026-12-03",
       "low": 2737.0,
       "high": 2899.0,
-      "i": 198
+      "i": 196
     },
     {
       "name": "利淡吞噬",
@@ -161,7 +170,7 @@
       "date": "2026-10-28",
       "low": 3075.0,
       "high": 3285.0,
-      "i": 174
+      "i": 172
     },
     {
       "name": "烏雲蓋頂",
@@ -169,7 +178,7 @@
       "date": "2026-09-30",
       "low": 2569.0,
       "high": 2652.0,
-      "i": 155
+      "i": 153
     },
     {
       "name": "上升三法",
@@ -177,7 +186,7 @@
       "date": "2026-08-21",
       "low": 2346.0,
       "high": 2413.0,
-      "i": 130
+      "i": 128
     },
     {
       "name": "利好反擊線",
@@ -185,23 +194,23 @@
       "date": "2026-07-31",
       "low": 1875.0,
       "high": 1962.0,
-      "i": 116
+      "i": 114
     }
   ],
-  "asof": "2026-12-04",
+  "asof": "2026-12-08",
   "close": 2453.0,
   "chg_pct": -3.879310344827591,
   "kline": {
-    "type": "bearish_pullback",
+    "type": "bullish_hold",
     "touched_R1": true,
     "touched_S1": false,
-    "close_position": "lower_half",
-    "O": 3100.0,
-    "H": 3210.0,
-    "L": 2961.0,
-    "C": 2991.0,
-    "body_pct": 43.8,
-    "upper_wick_pct": 44.2,
-    "lower_wick_pct": 12.0
+    "close_position": "upper_half",
+    "O": 2955.0,
+    "H": 3015.0,
+    "L": 2885.0,
+    "C": 3000.0,
+    "body_pct": 34.6,
+    "upper_wick_pct": 11.5,
+    "lower_wick_pct": 53.8
   }
 }

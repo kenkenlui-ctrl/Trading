@@ -2,21 +2,21 @@
   "ticker": "HK.00016",
   "ticker_user": "00016.HK",
   "name": "SHK PPT",
-  "data_source": "yfinance+futu",
-  "data_range": "2026-02-12 → 2026-12-04 (200 daily bars)",
+  "data_source": "yfinance",
+  "data_range": "2026-02-16 → 2026-12-08 (200 daily bars)",
   "last_bar": {
-    "date": "2026-12-04",
-    "O": 109.4,
-    "H": 110.2,
-    "L": 108.5,
-    "C": 109.6,
-    "prev_close": 109.4,
-    "chg_pct": 0.18
+    "date": "2026-12-08",
+    "O": 109.6,
+    "H": 111.8,
+    "L": 109.6,
+    "C": 111.5,
+    "prev_close": 109.8,
+    "chg_pct": 1.55
   },
   "phase": "downtrend_active",
-  "adx": 12.39,
-  "plus_di": 20.74,
-  "minus_di": 17.61,
+  "adx": 12.21,
+  "plus_di": 22.58,
+  "minus_di": 16.31,
   "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 148.8 (2026-03-02), trough 103.4 (2026-10-22), box top 119.6 (2026-11-05)",
@@ -32,29 +32,23 @@
     "top": 119.6,
     "top_date": "2026-11-05",
     "bottom": 103.4,
-    "period": "2026-10-22 to 2026-12-04"
+    "period": "2026-10-22 to 2026-12-08"
   },
-  "drop_from_peak_pct": 26.3,
-  "recovery_from_crash_pct": 6.0,
+  "drop_from_peak_pct": 25.1,
+  "recovery_from_crash_pct": 7.8,
   "supports": [
     {
       "level": 108.0,
-      "label": "S1 KEY",
-      "touches": 16,
-      "evidence": "tested 16x in base period; 1.5% below current"
-    },
-    {
-      "level": 104.0,
-      "label": "S2 bottom",
-      "touches": 6,
+      "label": "S1 bottom",
+      "touches": 39,
       "evidence": "structural bottom, near crash low 103.4"
     }
   ],
   "resistances": [
     {
-      "level": 110.2,
+      "level": 111.8,
       "label": "R1 today high",
-      "evidence": "today's high 110.2"
+      "evidence": "today's high 111.80000305175781"
     },
     {
       "level": 119.6,
@@ -63,23 +57,23 @@
     }
   ],
   "position": {
-    "current": 109.6,
-    "in_box_pct": 35.9,
-    "nearest_support": "S1 KEY (108.0)",
-    "nearest_resistance": "R1 today high (110.2)"
+    "current": 111.5,
+    "in_box_pct": 30.2,
+    "nearest_support": "S1 bottom (108.0)",
+    "nearest_resistance": "R1 today high (111.8)"
   },
   "kline_today": {
-    "type": "bullish_hold",
+    "type": "bullish_reclaim",
     "touched_R1": true,
     "touched_S1": false,
     "close_position": "upper_half",
-    "O": 109.4,
-    "H": 110.2,
-    "L": 108.5,
-    "C": 109.6,
-    "body_pct": 11.8,
-    "upper_wick_pct": 35.3,
-    "lower_wick_pct": 52.9
+    "O": 109.6,
+    "H": 111.8,
+    "L": 109.6,
+    "C": 111.5,
+    "body_pct": 86.4,
+    "upper_wick_pct": 13.6,
+    "lower_wick_pct": 0.0
   },
   "bias": {
     "short": {
@@ -98,18 +92,18 @@
   "scenarios": [
     {
       "if": "hold 108.0 (KEY support)",
-      "then": "still range; watch 110.2 for next test"
+      "then": "still range; watch 111.8 for next test"
     },
     {
       "if": "break 108.0 on close",
-      "then": "target 104.0 → lower (short-term bearish)"
+      "then": "target next S → lower (short-term bearish)"
     },
     {
-      "if": "break 104.0 (crash low)",
+      "if": "break 108.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 110.2 on close",
+      "if": "reclaim 111.8 on close",
       "then": "short-term bullish; next test 119.6"
     },
     {
@@ -137,7 +131,7 @@
   ],
   "action_plan": {
     "verdict": "WAIT",
-    "strategy": "WAIT_RANGE",
+    "strategy": "WAIT_RR_TOO_THIN",
     "trigger_price": null,
     "target_price": null,
     "stop_price": null,
@@ -145,56 +139,56 @@
     "reward_pct": 0.0,
     "rr_ratio": 0.0,
     "phase_match": false,
-    "r1": 118.4,
+    "r1": 114.0,
     "s1": 105.4,
     "s2": 103.4,
     "r2": 119.6,
     "r3": 128.7,
-    "s3": 109.7,
+    "s3": 106.2,
     "s4": 113.7,
-    "current_position_pct": 32.3,
-    "notes": "WAIT_RANGE: in box (105-118), pos 32%, no clear setup"
+    "current_position_pct": 70.9,
+    "notes": "WAIT_RR_TOO_THIN: stop 已加闊到 1.5×ATR 但 R:R 唔夠 — 等更好嘅位置先入場。 ｜ 52.2 條規則（SELL plan，resistance 114.00）：① 跌到 114.00、收市守住喺 114.00 上面 → 照 BUY 條 plan 做（入場 114.00，止蝕 117.85，目標 109.70）。② 收市跌穿 114.00 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 114.00 上面』。 ｜ rr_floor: stop 加闊到 1.5×ATR 後 R:R < 1.2，賠率唔夠，降級 WAIT。等價格更近 trigger 或者波動收窄先再睇。"
   },
   "patterns": [
     {
       "name": "平頭底",
       "bias": "bullish",
       "date": "2026-11-27",
-      "low": 106.3,
+      "low": 106.30000305175781,
       "high": 108.5,
-      "i": 194
+      "i": 192
     },
     {
       "name": "利好吞噬",
       "bias": "bullish",
       "date": "2026-11-19",
-      "low": 108.1,
-      "high": 109.9,
-      "i": 188
+      "low": 108.0999984741211,
+      "high": 109.9000015258789,
+      "i": 186
     },
     {
       "name": "利好反擊線",
       "bias": "bullish",
       "date": "2026-10-30",
-      "low": 106.3,
-      "high": 109.9,
-      "i": 174
+      "low": 106.30000305175781,
+      "high": 109.9000015258789,
+      "i": 172
     },
     {
       "name": "刺穿線",
       "bias": "bullish",
       "date": "2026-10-13",
-      "low": 107.1,
-      "high": 109.9,
-      "i": 162
+      "low": 107.0999984741211,
+      "high": 109.9000015258789,
+      "i": 160
     },
     {
       "name": "錘頭",
       "bias": "bullish",
       "date": "2026-09-29",
-      "low": 105.9,
-      "high": 107.9,
-      "i": 153
+      "low": 105.9000015258789,
+      "high": 107.9000015258789,
+      "i": 151
     }
   ]
 }

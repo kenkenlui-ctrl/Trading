@@ -3,84 +3,89 @@
   "ticker_user": "01038.HK",
   "name": "CKI HOLDINGS",
   "data_source": "yfinance+futu",
-  "data_range": "2026-02-12 → 2026-12-04 (200 daily bars)",
+  "data_range": "2026-02-16 → 2026-12-08 (200 daily bars)",
   "last_bar": {
-    "date": "2026-12-04",
-    "O": 73.0,
-    "H": 73.75,
-    "L": 72.45,
-    "C": 73.65,
-    "prev_close": 73.0,
-    "chg_pct": 0.89
+    "date": "2026-12-08",
+    "O": 73.4,
+    "H": 73.95,
+    "L": 72.3,
+    "C": 72.8,
+    "prev_close": 73.65,
+    "chg_pct": -1.15
   },
-  "phase": "uptrend",
-  "adx": 22.66,
-  "plus_di": 22.14,
-  "minus_di": 19.29,
+  "phase": "range",
+  "adx": 20.83,
+  "plus_di": 22.34,
+  "minus_di": 20.34,
   "regime": "dead",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
-  "phase_evidence": "Peak 73.8 (2026-11-17), trough 68.2 (2026-11-30), box top 73.75 (2026-12-04)",
+  "phase_evidence": "Peak 74.5 (2026-12-07), trough 68.2 (2026-11-30), box top 74.5 (2026-12-07)",
   "peak": {
-    "date": "2026-11-17",
-    "price": 73.8
+    "date": "2026-12-07",
+    "price": 74.5
   },
   "trough": {
     "date": "2026-11-30",
     "price": 68.2
   },
   "box": {
-    "top": 73.75,
-    "top_date": "2026-12-04",
+    "top": 74.5,
+    "top_date": "2026-12-07",
     "bottom": 68.2,
-    "period": "2026-11-30 to 2026-12-04"
+    "period": "2026-11-30 to 2026-12-08"
   },
-  "drop_from_peak_pct": 0.2,
-  "recovery_from_crash_pct": 8.0,
+  "drop_from_peak_pct": 2.3,
+  "recovery_from_crash_pct": 6.7,
   "supports": [
     {
       "level": 72.0,
       "label": "S1 KEY",
-      "touches": 28,
-      "evidence": "tested 28x in base period; 2.2% below current"
+      "touches": 12,
+      "evidence": "tested 12x in base period; 1.1% below current"
     },
     {
       "level": 68.0,
       "label": "S2",
-      "touches": 34,
-      "evidence": "mid-base support, tested 34x"
+      "touches": 32,
+      "evidence": "mid-base support, tested 32x"
     },
     {
       "level": 64.0,
       "label": "S3 bottom",
-      "touches": 22,
+      "touches": 20,
       "evidence": "structural bottom, near crash low 68.2"
     }
   ],
   "resistances": [
     {
-      "level": 73.75,
+      "level": 73.95,
       "label": "R1 today high",
-      "evidence": "today's high 73.75"
+      "evidence": "today's high 73.95"
+    },
+    {
+      "level": 74.5,
+      "label": "R3 Dec high",
+      "evidence": "box top 74.5, base period high"
     }
   ],
   "position": {
-    "current": 73.65,
-    "in_box_pct": 99.0,
+    "current": 72.8,
+    "in_box_pct": 83.8,
     "nearest_support": "S1 KEY (72.0)",
-    "nearest_resistance": "R1 today high (73.75)"
+    "nearest_resistance": "R1 today high (73.95)"
   },
   "kline_today": {
-    "type": "neutral",
+    "type": "bearish_pullback",
     "touched_R1": true,
     "touched_S1": false,
-    "close_position": "upper_half",
-    "O": 73.0,
-    "H": 73.75,
-    "L": 72.45,
-    "C": 73.65,
-    "body_pct": 50.0,
-    "upper_wick_pct": 7.7,
-    "lower_wick_pct": 42.3
+    "close_position": "lower_half",
+    "O": 73.4,
+    "H": 73.95,
+    "L": 72.3,
+    "C": 72.8,
+    "body_pct": 36.4,
+    "upper_wick_pct": 33.3,
+    "lower_wick_pct": 30.3
   },
   "bias": {
     "short": {
@@ -88,18 +93,18 @@
       "reason": "mid-box, no clear signal"
     },
     "mid": {
-      "bias": "bullish_continuation",
-      "reason": "higher highs / higher lows"
+      "bias": "neutral",
+      "reason": "no clear direction"
     },
     "long": {
-      "bias": "near_peak",
-      "reason": "near all-time peak"
+      "bias": "below_peak_recovery",
+      "reason": "still well below all-time peak"
     }
   },
   "scenarios": [
     {
       "if": "hold 72.0 (KEY support)",
-      "then": "still range; watch 73.75 for next test"
+      "then": "still range; watch 73.95 for next test"
     },
     {
       "if": "break 72.0 on close",
@@ -110,8 +115,12 @@
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 73.75 on close",
-      "then": "short-term bullish; next test next R"
+      "if": "reclaim 73.95 on close",
+      "then": "short-term bullish; next test 74.5"
+    },
+    {
+      "if": "break 74.5 (box top)",
+      "then": "leave consolidation; mid-term recovery, watch next R"
     }
   ],
   "common_misjudgments": [
@@ -133,24 +142,24 @@
     }
   ],
   "action_plan": {
-    "verdict": "WAIT",
-    "strategy": "WAIT_RANGE",
-    "trigger_price": null,
-    "target_price": null,
-    "stop_price": null,
-    "risk_pct": 0.0,
-    "reward_pct": 0.0,
-    "rr_ratio": 0.0,
-    "phase_match": false,
-    "r1": 73.8,
+    "verdict": "SELL",
+    "strategy": "SELL_R1",
+    "trigger_price": 74.5,
+    "target_price": 71.35,
+    "stop_price": 77.09,
+    "risk_pct": 3.47,
+    "reward_pct": 4.23,
+    "rr_ratio": 1.22,
+    "phase_match": true,
+    "r1": 74.5,
     "s1": 68.2,
     "s2": 63.1,
-    "r2": 71.65,
+    "r2": 72.2,
     "r3": 66.8,
     "s3": 56.9,
     "s4": 55.25,
-    "current_position_pct": 97.3,
-    "notes": "WAIT_RANGE: in box (68-74), pos 97%, no clear setup"
+    "current_position_pct": 73.0,
+    "notes": "SELL_R1: in box (68-74), entry at R1 74, target mid 71, stop 77 ｜ 52.2 條規則（SELL plan，resistance 74.50）：① 跌到 74.50、收市守住喺 74.50 上面 → 照 BUY 條 plan 做（入場 74.50，止蝕 77.09，目標 71.35）。② 收市跌穿 74.50 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 74.50 上面』。"
   },
   "patterns": [
     {
@@ -159,7 +168,7 @@
       "date": "2026-11-27",
       "low": 69.9,
       "high": 72.3,
-      "i": 194
+      "i": 192
     },
     {
       "name": "射擊之星",
@@ -167,7 +176,7 @@
       "date": "2026-11-20",
       "low": 71.65,
       "high": 73.15,
-      "i": 189
+      "i": 187
     },
     {
       "name": "利淡吞噬",
@@ -175,7 +184,7 @@
       "date": "2026-10-22",
       "low": 66.95,
       "high": 67.85,
-      "i": 168
+      "i": 166
     },
     {
       "name": "利淡吞噬",
@@ -183,7 +192,7 @@
       "date": "2026-09-14",
       "low": 65.75,
       "high": 66.4,
-      "i": 142
+      "i": 140
     },
     {
       "name": "利好反擊線",
@@ -191,7 +200,7 @@
       "date": "2026-08-10",
       "low": 60.4,
       "high": 61.4,
-      "i": 117
+      "i": 115
     }
   ]
 }

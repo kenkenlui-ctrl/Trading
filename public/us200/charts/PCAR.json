@@ -3,20 +3,20 @@
   "ticker_user": "PCAR",
   "name": "PACCAR Inc.",
   "data_source": "yfinance",
-  "data_range": "2026-02-20 → 2026-12-04 (200 daily bars)",
+  "data_range": "2026-02-23 → 2026-12-07 (200 daily bars)",
   "last_bar": {
-    "date": "2026-12-04",
-    "O": 115.43,
-    "H": 115.7,
-    "L": 113.6,
-    "C": 113.69,
-    "prev_close": 113.11,
-    "chg_pct": 0.51
+    "date": "2026-12-07",
+    "O": 113.69,
+    "H": 114.26,
+    "L": 111.37,
+    "C": 111.46,
+    "prev_close": 113.69,
+    "chg_pct": -1.96
   },
   "phase": "downtrend_active",
-  "adx": 22.44,
-  "plus_di": 23.34,
-  "minus_di": 13.55,
+  "adx": 21.63,
+  "plus_di": 21.88,
+  "minus_di": 17.51,
   "regime": "dead",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
   "phase_evidence": "Peak 139.24 (2026-07-28), trough 100.07 (2026-10-27), box top 115.7 (2026-12-04)",
@@ -32,16 +32,16 @@
     "top": 115.7,
     "top_date": "2026-12-04",
     "bottom": 100.07,
-    "period": "2026-10-27 to 2026-12-04"
+    "period": "2026-10-27 to 2026-12-07"
   },
-  "drop_from_peak_pct": 18.3,
-  "recovery_from_crash_pct": 13.6,
+  "drop_from_peak_pct": 20.0,
+  "recovery_from_crash_pct": 11.4,
   "supports": [
     {
       "level": 108.0,
       "label": "S1 KEY",
-      "touches": 11,
-      "evidence": "tested 11x in base period; 5.0% below current"
+      "touches": 10,
+      "evidence": "tested 10x in base period; 3.1% below current"
     },
     {
       "level": 104.0,
@@ -58,29 +58,34 @@
   ],
   "resistances": [
     {
-      "level": 115.7,
+      "level": 114.26,
       "label": "R1 today high",
-      "evidence": "today's high 115.7"
+      "evidence": "today's high 114.26000213623047"
+    },
+    {
+      "level": 115.7,
+      "label": "R3 Dec high",
+      "evidence": "box top 115.7, base period high"
     }
   ],
   "position": {
-    "current": 113.69,
-    "in_box_pct": 87.2,
+    "current": 111.46,
+    "in_box_pct": 73.0,
     "nearest_support": "S1 KEY (108.0)",
-    "nearest_resistance": "R1 today high (115.7)"
+    "nearest_resistance": "R1 today high (114.26)"
   },
   "kline_today": {
     "type": "bearish_pullback",
     "touched_R1": true,
     "touched_S1": false,
     "close_position": "lower_half",
-    "O": 115.43,
-    "H": 115.7,
-    "L": 113.6,
-    "C": 113.69,
-    "body_pct": 82.9,
-    "upper_wick_pct": 12.9,
-    "lower_wick_pct": 4.3
+    "O": 113.69,
+    "H": 114.26,
+    "L": 111.37,
+    "C": 111.46,
+    "body_pct": 77.2,
+    "upper_wick_pct": 19.7,
+    "lower_wick_pct": 3.1
   },
   "bias": {
     "short": {
@@ -99,7 +104,7 @@
   "scenarios": [
     {
       "if": "hold 108.0 (KEY support)",
-      "then": "still range; watch 115.7 for next test"
+      "then": "still range; watch 114.26 for next test"
     },
     {
       "if": "break 108.0 on close",
@@ -110,8 +115,12 @@
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 115.7 on close",
-      "then": "short-term bullish; next test next R"
+      "if": "reclaim 114.26 on close",
+      "then": "short-term bullish; next test 115.7"
+    },
+    {
+      "if": "break 115.7 (box top)",
+      "then": "leave consolidation; mid-term recovery, watch next R"
     }
   ],
   "common_misjudgments": [
@@ -137,53 +146,53 @@
     "strategy": "SELL_R1",
     "trigger_price": 115.7,
     "target_price": 108.37,
-    "stop_price": 120.94,
-    "risk_pct": 4.53,
+    "stop_price": 121.12,
+    "risk_pct": 4.69,
     "reward_pct": 6.34,
-    "rr_ratio": 1.4,
+    "rr_ratio": 1.35,
     "phase_match": true,
     "r1": 115.7,
     "s1": 101.04,
     "s2": 100.07,
-    "r2": 124.58,
+    "r2": 123.56,
     "r3": 139.24,
     "s3": 116.32,
     "s4": 106.77,
-    "current_position_pct": 86.3,
-    "notes": "SELL_R1: in box (101-116), entry at R1 116, target mid 108, stop 121 ｜ 52.2 條規則（SELL plan，resistance 115.70）：① 跌到 115.70、收市守住喺 115.70 上面 → 照 BUY 條 plan 做（入場 115.70，止蝕 120.94，目標 108.37）。② 收市跌穿 115.70 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 115.70 上面』。"
+    "current_position_pct": 71.1,
+    "notes": "SELL_R1: in box (101-116), entry at R1 116, target mid 108, stop 121 ｜ 52.2 條規則（SELL plan，resistance 115.70）：① 跌到 115.70、收市守住喺 115.70 上面 → 照 BUY 條 plan 做（入場 115.70，止蝕 121.12，目標 108.37）。② 收市跌穿 115.70 → 支持失效，本 BUY 單作廢，唔好接；呢個先係下面『SHORT』情境成立嘅時刻，但 SHORT 係另一套 plan，唔係自動開倉。③ 一句講晒：唔係睇『有冇觸及』，係睇『收市喺唔喺 115.70 上面』。"
   },
   "patterns": [
     {
       "name": "烏雲蓋頂",
       "bias": "bearish",
       "date": "2026-12-04",
-      "low": 113.6,
-      "high": 115.7,
-      "i": 199
+      "low": 113.58999633789062,
+      "high": 115.69999694824219,
+      "i": 198
     },
     {
       "name": "刺穿線",
       "bias": "bullish",
       "date": "2026-10-08",
-      "low": 105.44,
-      "high": 109.69,
-      "i": 159
+      "low": 105.44000244140625,
+      "high": 109.69000244140625,
+      "i": 158
     },
     {
       "name": "烏雲蓋頂",
       "bias": "bearish",
       "date": "2026-08-12",
-      "low": 129.7,
-      "high": 133.71,
-      "i": 119
+      "low": 129.6999969482422,
+      "high": 133.7100067138672,
+      "i": 118
     },
     {
       "name": "上升三法",
       "bias": "bullish",
       "date": "2026-08-04",
-      "low": 129.78,
-      "high": 136.61,
-      "i": 113
+      "low": 129.77999877929688,
+      "high": 136.61000061035156,
+      "i": 112
     }
   ]
 }

@@ -2,24 +2,24 @@
   "ticker": "US.ETSY",
   "ticker_user": "ETSY",
   "name": "Etsy, Inc.",
-  "data_source": "yfinance+futu",
-  "data_range": "2026-02-20 → 2026-12-04 (200 daily bars)",
+  "data_source": "yfinance",
+  "data_range": "2026-02-23 → 2026-12-07 (200 daily bars)",
   "last_bar": {
-    "date": "2026-12-04",
-    "O": 82.37,
-    "H": 82.51,
-    "L": 78.68,
-    "C": 80.78,
-    "prev_close": 82.12,
-    "chg_pct": -1.63
+    "date": "2026-12-07",
+    "O": 81.21,
+    "H": 83.85,
+    "L": 80.6,
+    "C": 82.45,
+    "prev_close": 80.78,
+    "chg_pct": 2.07
   },
   "phase": "downtrend_active",
-  "adx": 23.93,
-  "plus_di": 16.53,
-  "minus_di": 25.36,
+  "adx": 23.21,
+  "plus_di": 18.02,
+  "minus_di": 23.82,
   "regime": "dead",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
-  "phase_evidence": "Peak 97.85 (2026-11-04), trough 76.04 (2026-11-23), box top 83.59 (2026-12-03)",
+  "phase_evidence": "Peak 97.85 (2026-11-04), trough 76.04 (2026-11-23), box top 83.85 (2026-12-07)",
   "peak": {
     "date": "2026-11-04",
     "price": 97.85
@@ -29,43 +29,32 @@
     "price": 76.04
   },
   "box": {
-    "top": 83.59,
-    "top_date": "2026-12-03",
+    "top": 83.85,
+    "top_date": "2026-12-07",
     "bottom": 76.04,
-    "period": "2026-11-23 to 2026-12-04"
+    "period": "2026-11-23 to 2026-12-07"
   },
-  "drop_from_peak_pct": 17.4,
-  "recovery_from_crash_pct": 6.2,
+  "drop_from_peak_pct": 15.7,
+  "recovery_from_crash_pct": 8.4,
   "supports": [
     {
       "level": 80.0,
       "label": "S1 KEY",
-      "touches": 9,
-      "evidence": "tested 9x in base period; 1.0% below current"
+      "touches": 11,
+      "evidence": "tested 11x in base period; 3.0% below current"
     },
     {
       "level": 76.0,
-      "label": "S2",
-      "touches": 12,
-      "evidence": "mid-base support, tested 12x"
-    },
-    {
-      "level": 72.0,
-      "label": "S3 bottom",
-      "touches": 16,
+      "label": "S2 bottom",
+      "touches": 9,
       "evidence": "structural bottom, near crash low 76.04"
     }
   ],
   "resistances": [
     {
-      "level": 82.51,
+      "level": 83.85,
       "label": "R1 today high",
-      "evidence": "today's high 82.51"
-    },
-    {
-      "level": 83.59,
-      "label": "R3 Dec high",
-      "evidence": "box top 83.59, base period high"
+      "evidence": "today's high 83.8499984741211"
     },
     {
       "level": 100.0,
@@ -74,28 +63,28 @@
     }
   ],
   "position": {
-    "current": 80.78,
-    "in_box_pct": 75.8,
+    "current": 82.45,
+    "in_box_pct": 26.9,
     "nearest_support": "S1 KEY (80.0)",
-    "nearest_resistance": "R1 today high (82.51)"
+    "nearest_resistance": "R1 today high (83.85)"
   },
   "kline_today": {
     "type": "neutral",
     "touched_R1": true,
-    "touched_S1": true,
+    "touched_S1": false,
     "close_position": "upper_half",
-    "O": 82.37,
-    "H": 82.51,
-    "L": 78.68,
-    "C": 80.78,
-    "body_pct": 41.5,
-    "upper_wick_pct": 3.7,
-    "lower_wick_pct": 54.8
+    "O": 81.21,
+    "H": 83.85,
+    "L": 80.6,
+    "C": 82.45,
+    "body_pct": 38.1,
+    "upper_wick_pct": 43.0,
+    "lower_wick_pct": 18.9
   },
   "bias": {
     "short": {
-      "bias": "neutral",
-      "reason": "mid-box, no clear signal"
+      "bias": "defensive",
+      "reason": "near box bottom (27% of box)"
     },
     "mid": {
       "bias": "bearish_continuation",
@@ -109,23 +98,19 @@
   "scenarios": [
     {
       "if": "hold 80.0 (KEY support)",
-      "then": "still range; watch 82.51 for next test"
+      "then": "still range; watch 83.85 for next test"
     },
     {
       "if": "break 80.0 on close",
-      "then": "target 76.0 → 72.0 (short-term bearish)"
+      "then": "target 76.0 → lower (short-term bearish)"
     },
     {
-      "if": "break 72.0 (crash low)",
+      "if": "break 76.0 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 82.51 on close",
-      "then": "short-term bullish; next test 83.59"
-    },
-    {
-      "if": "break 83.59 (box top)",
-      "then": "leave consolidation; mid-term recovery, watch next R"
+      "if": "reclaim 83.85 on close",
+      "then": "short-term bullish; next test 100.0"
     }
   ],
   "common_misjudgments": [
@@ -156,48 +141,56 @@
     "reward_pct": 0.0,
     "rr_ratio": 0.0,
     "phase_match": false,
-    "r1": 92.25,
+    "r1": 91.65,
     "s1": 76.04,
     "s2": 66.21,
     "r2": 97.85,
     "r3": 87.97,
     "s3": 69.99,
-    "s4": 46.91,
-    "current_position_pct": 29.2,
-    "notes": "WAIT_RANGE: in box (76-92), pos 29%, no clear setup"
+    "s4": 46.9,
+    "current_position_pct": 41.1,
+    "notes": "WAIT_RANGE: in box (76-92), pos 41%, no clear setup"
   },
   "patterns": [
+    {
+      "name": "刺穿線",
+      "bias": "bullish",
+      "date": "2026-12-07",
+      "low": 80.59500122070312,
+      "high": 83.8499984741211,
+      "i": 199
+    },
     {
       "name": "平頭頂",
       "bias": "bearish",
       "date": "2026-11-16",
-      "low": 84.9,
-      "high": 88.98,
-      "i": 186
+      "low": 84.9000015258789,
+      "high": 88.9800033569336,
+      "i": 185
     },
     {
       "name": "烏雲蓋頂",
       "bias": "bearish",
       "date": "2026-11-05",
-      "low": 91.01,
-      "high": 97.288,
-      "i": 179
+      "low": 91.01000213623047,
+      "high": 97.28800201416016,
+      "i": 178
     },
     {
       "name": "利好反擊線",
       "bias": "bullish",
       "date": "2026-08-13",
-      "low": 78.131,
-      "high": 81.07,
-      "i": 120
+      "low": 78.13099670410156,
+      "high": 81.06999969482422,
+      "i": 119
     },
     {
       "name": "黃昏之星",
       "bias": "bearish",
       "date": "2026-07-31",
-      "low": 81.61,
-      "high": 83.7,
-      "i": 111
+      "low": 81.61000061035156,
+      "high": 83.69999694824219,
+      "i": 110
     }
   ]
 }

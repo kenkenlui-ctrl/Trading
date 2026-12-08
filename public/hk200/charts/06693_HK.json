@@ -2,24 +2,24 @@
   "ticker": "HK.06693",
   "ticker_user": "06693.HK",
   "name": "CHIFENG GOLD",
-  "data_source": "yfinance+futu",
-  "data_range": "2026-02-12 → 2026-12-04 (200 daily bars)",
+  "data_source": "yfinance",
+  "data_range": "2026-02-16 → 2026-12-08 (200 daily bars)",
   "last_bar": {
-    "date": "2026-12-04",
-    "O": 32.76,
-    "H": 33.0,
-    "L": 29.96,
-    "C": 30.06,
-    "prev_close": 31.56,
-    "chg_pct": -4.75
+    "date": "2026-12-08",
+    "O": 32.36,
+    "H": 34.2,
+    "L": 31.96,
+    "C": 34.06,
+    "prev_close": 32.18,
+    "chg_pct": 5.84
   },
   "phase": "downtrend_active",
-  "adx": 15.94,
-  "plus_di": 21.5,
-  "minus_di": 21.22,
+  "adx": 14.58,
+  "plus_di": 22.18,
+  "minus_di": 17.74,
   "regime": "range",
   "adx_threshold_note": "ADX<20=range, 20-25=dead, >25=trend (Wilder 14)",
-  "phase_evidence": "Peak 46.88 (2026-08-24), trough 25.8 (2026-11-20), box top 33.0 (2026-12-04)",
+  "phase_evidence": "Peak 46.88 (2026-08-24), trough 25.8 (2026-11-20), box top 34.2 (2026-12-08)",
   "peak": {
     "date": "2026-08-24",
     "price": 46.88
@@ -29,19 +29,25 @@
     "price": 25.8
   },
   "box": {
-    "top": 33.0,
-    "top_date": "2026-12-04",
+    "top": 34.2,
+    "top_date": "2026-12-08",
     "bottom": 25.8,
-    "period": "2026-11-20 to 2026-12-04"
+    "period": "2026-11-20 to 2026-12-08"
   },
-  "drop_from_peak_pct": 35.9,
-  "recovery_from_crash_pct": 16.5,
+  "drop_from_peak_pct": 27.3,
+  "recovery_from_crash_pct": 32.0,
   "supports": [
     {
-      "level": 28.0,
+      "level": 32.0,
       "label": "S1 KEY",
       "touches": 19,
-      "evidence": "tested 19x in base period; 6.9% below current"
+      "evidence": "tested 19x in base period; 6.0% below current"
+    },
+    {
+      "level": 28.0,
+      "label": "S2",
+      "touches": 22,
+      "evidence": "mid-base support, tested 22x"
     },
     {
       "level": 25.8,
@@ -52,65 +58,60 @@
   ],
   "resistances": [
     {
-      "level": 33.0,
+      "level": 34.2,
       "label": "R1 today high",
-      "evidence": "today's high 33.0"
-    },
-    {
-      "level": 35.0,
-      "label": "R5",
-      "evidence": "pre-crash supply, top before breakdown"
+      "evidence": "today's high 34.20000076293945"
     }
   ],
   "position": {
-    "current": 30.06,
-    "in_box_pct": 46.3,
-    "nearest_support": "S1 KEY (28.0)",
-    "nearest_resistance": "R1 today high (33.0)"
+    "current": 34.06,
+    "in_box_pct": 98.3,
+    "nearest_support": "S1 KEY (32.0)",
+    "nearest_resistance": "R1 today high (34.2)"
   },
   "kline_today": {
-    "type": "bearish_pullback",
+    "type": "neutral",
     "touched_R1": true,
-    "touched_S1": false,
-    "close_position": "lower_half",
-    "O": 32.76,
-    "H": 33.0,
-    "L": 29.96,
-    "C": 30.06,
-    "body_pct": 88.8,
-    "upper_wick_pct": 7.9,
-    "lower_wick_pct": 3.3
+    "touched_S1": true,
+    "close_position": "upper_half",
+    "O": 32.36,
+    "H": 34.2,
+    "L": 31.96,
+    "C": 34.06,
+    "body_pct": 75.9,
+    "upper_wick_pct": 6.2,
+    "lower_wick_pct": 17.9
   },
   "bias": {
     "short": {
-      "bias": "bearish_cautious",
-      "reason": "rejection at R1 + near support (46% of box)"
+      "bias": "neutral",
+      "reason": "mid-box, no clear signal"
     },
     "mid": {
       "bias": "bearish_continuation",
       "reason": "making new lows"
     },
     "long": {
-      "bias": "below_peak_recovery",
-      "reason": "still well below all-time peak"
+      "bias": "near_peak",
+      "reason": "near all-time peak"
     }
   },
   "scenarios": [
     {
-      "if": "hold 28.0 (KEY support)",
-      "then": "still range; watch 33.0 for next test"
+      "if": "hold 32.0 (KEY support)",
+      "then": "still range; watch 34.2 for next test"
     },
     {
-      "if": "break 28.0 on close",
-      "then": "target 25.8 → lower (short-term bearish)"
+      "if": "break 32.0 on close",
+      "then": "target 28.0 → 25.8 (short-term bearish)"
     },
     {
       "if": "break 25.8 (crash low)",
       "then": "base invalidation; mid-term bearish"
     },
     {
-      "if": "reclaim 33.0 on close",
-      "then": "short-term bullish; next test 35.0"
+      "if": "reclaim 34.2 on close",
+      "then": "short-term bullish; next test next R"
     }
   ],
   "common_misjudgments": [
@@ -133,7 +134,7 @@
   ],
   "action_plan": {
     "verdict": "WAIT",
-    "strategy": "WAIT_RANGE",
+    "strategy": "WAIT_VOLATILE",
     "trigger_price": null,
     "target_price": null,
     "stop_price": null,
@@ -148,49 +149,49 @@
     "r3": 46.88,
     "s3": 22.28,
     "s4": 24.14,
-    "current_position_pct": 50.6,
-    "notes": "WAIT_RANGE: in box (26-34), pos 51%, no clear setup"
+    "current_position_pct": 98.1,
+    "notes": "WAIT_VOLATILE: ATR14 6.5% / box width 25% — 波動太大（thresholds: ATR≥6% 或 box≥35%），range mean-reversion 暫停，等波動收窄先再睇。"
   },
   "patterns": [
     {
       "name": "利淡反擊線",
       "bias": "bearish",
       "date": "2026-12-04",
-      "low": 29.96,
+      "low": 29.959999084472656,
       "high": 33.0,
-      "i": 199
+      "i": 197
     },
     {
       "name": "刺穿線",
       "bias": "bullish",
       "date": "2026-11-25",
-      "low": 26.8,
-      "high": 28.9,
-      "i": 192
+      "low": 26.799999237060547,
+      "high": 28.899999618530273,
+      "i": 190
     },
     {
       "name": "利好吞噬",
       "bias": "bullish",
       "date": "2026-10-27",
-      "low": 29.18,
-      "high": 30.42,
-      "i": 171
+      "low": 29.18000030517578,
+      "high": 30.420000076293945,
+      "i": 169
     },
     {
       "name": "三個白武士",
       "bias": "bullish",
       "date": "2026-10-16",
-      "low": 32.9,
-      "high": 35.38,
-      "i": 165
+      "low": 32.900001525878906,
+      "high": 35.380001068115234,
+      "i": 163
     },
     {
       "name": "倒錘頭",
       "bias": "bullish",
       "date": "2026-09-16",
-      "low": 36.42,
-      "high": 39.62,
-      "i": 144
+      "low": 36.41999816894531,
+      "high": 39.619998931884766,
+      "i": 142
     }
   ]
 }

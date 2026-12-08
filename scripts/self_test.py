@@ -8709,6 +8709,39 @@ def t_the_front_page_is_signals_first() -> None:
            "the coverage line still counts warnings it did not print")
 
 
+def t_the_build_unpacks_every_field_the_index_reading_carries() -> None:
+    """2026-12-08: a NamedTuple grew a field and the build did not follow.
+
+    index_up() returns an IndexReading. On 2026-12-08 that reading gained
+    two fields - `read` and `fallback`, the symbol whose series actually
+    answered - and the build's own unpacking of it was left at the old five
+    names. The build died with "too many values to unpack (expected 5)"
+    four hours into a full refresh, and the test suite was green throughout:
+    nothing in the suite ran the build's unpacking, so the guard had nothing
+    to say about it.
+
+    So the guard says it now: the names the build unpacks must be exactly the
+    fields the reading carries. A field added to IndexReading without the
+    build following it fails here, in a test, instead of in a build four
+    hours later.
+    """
+    import re
+    sys.path.insert(0, str(REPO / "scripts"))
+    import build_v2_signals as BVS
+    src = (REPO / "scripts" / "build_v2_signals.py").read_text(encoding="utf-8")
+    m = re.search(r"^[ \t]*([A-Za-z_][\w ]*(?:,[ \t]*[A-Za-z_][\w ]*)*)[ \t]*=[ \t]*reading[ \t]*$",
+                  src, re.M)
+    record("the build unpacks the index reading", m is not None,
+           "no unpacking of a `reading` found in build_v2_signals.py")
+    if not m:
+        return
+    names = [x.strip() for x in m.group(1).split(",") if x.strip()]
+    fields = list(BVS.IndexReading._fields)
+    record("the build unpacks every field the index reading carries",
+           len(names) == len(fields),
+           "%d name(s) unpacked (%s) against %d field(s) (%s)"
+           % (len(names), ", ".join(names), len(fields), ", ".join(fields)))
+
 def t_the_companion_index_publishes_only_settled_closes() -> None:
     """2026-12-08: the companion index must not publish an intraday price
     as a close.
@@ -8967,7 +9000,8 @@ def main() -> int:
                t_the_site_states_its_own_directional_coverage,
                t_the_settled_close_is_verified_against_a_second_vendor,
                t_the_front_page_is_signals_first,
-               t_the_companion_index_publishes_only_settled_closes):
+               t_the_companion_index_publishes_only_settled_closes,
+               t_the_build_unpacks_every_field_the_index_reading_carries):
         print(f"\n{fn.__doc__.splitlines()[0] if fn.__doc__ else fn.__name__}")
         try:
             fn()
