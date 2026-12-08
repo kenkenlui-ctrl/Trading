@@ -66,6 +66,23 @@ the site published; rewriting it would change the subject of the forward
 record. The figure itself is a legitimate reading of ^GSPC: the fault was the
 name, not the number.
 
+## What blocks, and what only gets recorded
+
+The check has two kinds of finding, and the split matters more than the numbers:
+
+| | what | why |
+|---|---|---|
+| **blocking** | the frozen 2026-12-04 record is still frozen (it still names SPY at 2026-12-04) | rewriting it would change the subject of the forward record |
+| **blocking** | every market carries its attribution (`index_read` / `index_fallback` / `index_asof`) | without it, no reader can check which series produced a number |
+| **blocking** | each market's rows carry exactly ONE index value | the payload must be internally consistent |
+| recorded | how far the current reading has drifted from the snapshot below | the next refresh is SUPPOSED to move it — this is not a failure |
+| recorded | what the index reads now, re-measured | same reason, plus a vendor that throttled us is a data failure, never a reason to block a publish |
+
+The first version of this check made the drift blocking, which would have blocked
+every publish from the next refresh onwards until somebody remembered to update
+the pin. A guard that fires exactly when the site is doing its job is a guard
+that gets disabled.
+
 ## How to check it
 
 ```bash

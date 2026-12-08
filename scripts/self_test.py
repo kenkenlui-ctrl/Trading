@@ -2346,7 +2346,15 @@ def t_p0_site_figures_match_the_artifact() -> None:
                             flat)
         untraceable = []
         for c in claims:
-            num = c.split()[0].lstrip("+\u2212-")
+            # 2026-12-09: a claim may or may not carry a space before its
+            # unit ("-18.45 pp/年" or "-18.45pp/年"), and split()[0] kept
+            # the unit glued to the number - so a claim written without the
+            # space was reported as untraceable even when the artefact
+            # holds the number. What has to be in the artefact is the
+            # NUMBER. The control below still discriminates: it mutates a
+            # claim into "+99.99 點/年", whose number is in no artefact.
+            m_num = re.match(r"[+\u2212-]?(\d+\.\d+)", c)
+            num = m_num.group(1) if m_num else c.lstrip("+\u2212-")
             if num in allowed or num in HISTORY:
                 continue
             untraceable.append(c)

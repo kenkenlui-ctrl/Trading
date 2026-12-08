@@ -1054,6 +1054,44 @@ function toggleTheme(){
     </p>
   </div>
 
+  <div class="callout" id="portfolio-vs-pertrade" style="margin: var(--sp-4) 0; padding: var(--sp-4); border-left: 4px solid var(--amber); background: var(--amber-dim); border-radius: 4px;">
+    <h3 style="margin-top: 0; font-size: var(--text-md);">⚠ 「11 個變體全部 FAIL」呢個裁決，係喺<b>組合層面</b>做嘅</h3>
+    <p style="margin: var(--sp-2) 0; font-size: var(--text-sm);">
+      Signal Search Sprint 1 嘅結果好容易畀人讀錯，所以喺呢度講清楚佢<b>量緊咩</b>。
+      嗰個實驗（<code>scripts/signal_search_s1.py</code>）係<b>組合層面</b>嘅測試：同一本 10 倉
+      組合、同一批 179 隻美股、同一組成本，每個變體只改一個維度，每個都配一個 placebo
+      （入場日隨機換到另一個交易日，30 次；正式重跑 300 次），門檻係「跑贏等權持有
+      +2pp/年、扣埋 placebo null 之後，兩個時段都要 z ≥ 1.96」。
+      11 個變體 × 3 個成本情境 = 33 個設定，<b>0 個過到修正後嘅門檻</b> ——
+      11 個入面 10 個喺兩個時段都係負 z，最好嗰個（取消市況過濾）worst z 只有
+      +0.14（30 trials）／+0.45（300 trials）。
+    </p>
+    <p style="margin: var(--sp-2) 0; font-size: var(--text-sm);">
+      <b>呢個裁決否定嘅係「用 S1 限價 + 收市確認去揀時段，喺組合層面冇帶來可量度嘅選股價值」</b>
+      （見上面 2026-10-16 嗰段）。嗰個實驗<b>從來冇量過每單</b>，所以佢唔可以攞嚟講
+      「每單冇 edge」。每單層面嘅測量係另一件事，同另一批數字：§4.6 嘅對照組測試
+      （同一批股票、同一個篩選、同一個大市過濾，唯一分別係入場方式，v2 每單收益喺四個窗口
+      全部高過對照組 2.6 至 6.6 倍），同埋 2026-11-23 嘅拆解研究 ——
+      拆解入面格 1（A/B 研究嘅資金規則）同格 2（本站資金規則）用嘅係<b>同一批交易</b>，
+      逐單經濟一模一樣（美股 6,675 單、勝率 61.33%、每單淨 +1.655%）；
+      格 1 → 格 2 跌落嚟嘅 <b>−18.45 pp/年</b>，純粹係資金建構（曝險差），
+      加埋入場價嘅 <b>−30.63 pp/年</b>（兩者 −38.07 pp/年），唔係選股本身失效。
+    </p>
+    <p style="margin: var(--sp-2) 0; font-size: var(--text-sm);">
+      Sprint 1 自己亦都記低咗呢個混淆：策略結構性低投資（10 倉、每單 1% 風險、單名 10%），
+      對住一個 100% 投資嘅等權基準，所以任何差距都會混入曝險差。
+      2026-11-23 嘅拆解就係拆呢一樣嘢。
+    </p>
+    <p style="margin: var(--sp-2) 0; font-size: var(--text-sm);">
+      原始記錄（全部可重跑）：<code>docs/signal-search-sprint-1-spec.md</code>
+      （2026-10-16 門檻修正案：兩個變體本來過咗原訂門檻，俾安慰劑測試否決）、
+      <code>docs/sprint-1-placebo-rerun-prereg-2026-10-19.md</code>（300 trials 重跑）、
+      <code>reports/signal_search_s1_summary.json</code>
+      （<code>n_variations_tested = 11</code>）、
+      <code>research/2026-11-23-construction-decomposition/</code>（四格拆解）。
+    </p>
+  </div>
+
   <h3>4.8 全期差額拆開睇：會唔會淨係係單一個市況造成？</h3>
   <p style="margin: 0 0 var(--sp-3); font-size: var(--text-sm)">
     <!-- 2026-10-18: the heading asserted a conclusion ("佢來自單一個市況")
