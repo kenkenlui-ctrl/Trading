@@ -731,16 +731,21 @@ def test_a2_flag_posture_and_production_wiring():
     deploy_at = _deploy_invocations(rs_lines)
     record("refresh.sh calls the A2 deploy gate", bool(gate_at),
            f"lines={[i + 1 for i in gate_at]}")
-    # The read-back call is a DIFFERENT job and it is supposed to sit after
-    # the deploy. Asserting that here means the exclusion above cannot
-    # quietly become "the read-back call disappeared" later.
+    # The read-back moved INTO the publish path on 2026-12-09: the
+    # chain's post phase owns it, and it checks the tree that was actually
+    # published. refresh.sh no longer calls it, and the assertion about
+    # where it sits now lives where it now lives - in
+    # deploy_site_tree.sh, after the deploy (test_publish_chain_is_wired).
     readback_at = [i for i, l in enumerate(rs_lines)
                    if "scripts/deploy_gate.py" in l and "--readback" in l]
-    record("refresh.sh runs the post-deploy read-back gate AFTER the deploy",
-           bool(readback_at) and bool(deploy_at)
-           and max(readback_at) > min(deploy_at),
-           f"read-back at line {[i + 1 for i in readback_at]}, "
-           f"deploy at line {[i + 1 for i in deploy_at]}")
+    publish_at = [i for i, l in enumerate(rs_lines)
+                  if "deploy_site_tree.sh" in l and not l.strip().startswith("#")]
+    record("refresh.sh publishes through the publish script",
+           bool(publish_at), f"lines={[i + 1 for i in publish_at]}")
+    record("refresh.sh leaves the read-back to the publish chain",
+           not readback_at,
+           f"read-back calls at line {[i + 1 for i in readback_at]} - the "
+           f"chain owns it, and the chain compares the published tree")
     must_fail("the A2 gate runs BEFORE the wrangler deploy",
               _gate_before_deploy(rs_lines),
               f"gate at line {[i + 1 for i in gate_at]}, "
@@ -1197,54 +1202,81 @@ def test_a2_receipt_inputs_complete():
                                      receipt.get("git_commit")))
 
 
-def _publish_gate_lines(lines: list[str]) -> list[int]:
-    """The lines that run the A2 PRE-publish gate inside the publish script.
+def _publish_chain_lines(lines: list[str], phase: str) -> list[int]:
+    """The lines that run the publish chain in a given phase.
 
-    2026-12-09. refresh.sh ran the gate, so the gate was enforced only on the
-    nightly refresh; publishing with deploy_site_tree.sh on its own skipped it
-    entirely. The gate now lives in the publish path, and this locator is
-    what proves it is still there and still BEFORE the deploy. The read-back
-    call is excluded: it runs after the deploy, by design.
+    2026-12-09. The chain (receipt audit + index pin + gate + read-back) is
+    what the publish path runs now, so the locator looks for the CHAIN, not
+    for a gate call that used to be there. The pre phase must be before the
+    deploy; the post phase must be after it, because a read-back that ran
+    before would be checking the previous build by definition.
     """
     out = []
     for i, l in enumerate(lines):
         s = l.strip()
         if s.startswith("#"):
             continue
-        if "deploy_gate.py" in l and "--readback" not in l:
+        if "verify_publish_chain.py" in l and ("--phase " + phase) in l:
             out.append(i)
     return out
 
 
-def test_publish_runs_the_gate():
-    print("\nGuardrail - the publish path runs the A2 gate itself")
+def test_publish_chain_is_wired():
+    print("\nGuardrail - the publish path runs the WHOLE chain, once")
     ds_lines = (HERE / "deploy_site_tree.sh").read_text(
         encoding="utf-8", errors="replace").splitlines()
-    gate_at = _publish_gate_lines(ds_lines)
+    pre_at = _publish_chain_lines(ds_lines, "pre")
+    post_at = _publish_chain_lines(ds_lines, "post")
     deploy_at = _publish_deploy_lines(ds_lines)
-    record("deploy_site_tree.sh runs the A2 gate before it publishes",
-           bool(gate_at) and bool(deploy_at) and max(gate_at) < min(deploy_at),
-           "gate at line %s, deploy at line %s"
-           % ([i + 1 for i in gate_at], [i + 1 for i in deploy_at]))
+    record("deploy_site_tree.sh runs the chain BEFORE it publishes",
+           bool(pre_at) and bool(deploy_at) and max(pre_at) < min(deploy_at),
+           "pre at line %s, deploy at line %s"
+           % ([i + 1 for i in pre_at], [i + 1 for i in deploy_at]))
+    record("deploy_site_tree.sh runs the chain AFTER it publishes",
+           bool(post_at) and bool(deploy_at) and max(deploy_at) < min(post_at),
+           "deploy at line %s, post at line %s"
+           % ([i + 1 for i in deploy_at], [i + 1 for i in post_at]))
 
-    if gate_at and deploy_at:
+    # MUST-FAIL: the ordering check has to have teeth.
+    if pre_at and deploy_at:
         moved = list(ds_lines)
-        call = moved.pop(max(gate_at))
+        call = moved.pop(max(pre_at))
         moved_deploy = _publish_deploy_lines(moved)
         moved.insert(max(moved_deploy) + 1, call)
-        moved_gate = _publish_gate_lines(moved)
-        must_fail("the ordering check rejects a gate that runs AFTER the deploy",
-                  not (bool(moved_gate) and bool(moved_deploy)
-                       and max(moved_gate) < min(moved_deploy)),
-                  "moving the gate after the deploy did not change the verdict, "
+        moved_pre = _publish_chain_lines(moved, "pre")
+        must_fail("the ordering check rejects a chain that runs AFTER the deploy",
+                  not (bool(moved_pre) and bool(moved_deploy)
+                       and max(moved_pre) < min(moved_deploy)),
+                  "moving the chain after the deploy did not change the verdict, "
                   "so the check cannot see the difference")
 
-    # The gate must fail the publish, not merely be called.
-    record("a failing gate stops the publish",
-           any("deploy_gate.py" in l
-               and "exit 6" in "\n".join(ds_lines[i + 1: i + 4])
-               for i, l in enumerate(ds_lines)),
-           "the gate's failure does not stop the publish")
+    chain_src = (HERE / "verify_publish_chain.py").read_text(
+        encoding="utf-8", errors="replace")
+    for needle, label in (("audit_a2_receipt.py", "the receipt audit"),
+                          ("check_index_pin.py", "the index pin"),
+                          ("deploy_gate.py", "the deploy gate"),
+                          ("--readback", "the read-back")):
+        record("the chain runs %s" % label, needle in chain_src, needle)
+
+    import verify_publish_chain as VPC
+    must_fail("a read-back that is NOT in force (exit 4) is not a pass",
+              not VPC.blocking_ok(4),
+              "exit 4 was read as a pass, so a publish that could not prove "
+              "the live page would have looked green")
+    record("exit 0 is the only pass", VPC.blocking_ok(0), "blocking_ok(0)")
+
+    # A retired tree must not be publishable, and the refusal has to live in
+    # the publish path rather than in a comment.
+    retired_at = [i for i, l in enumerate(ds_lines)
+                  if "RETIRED" in l and not l.strip().startswith("#")]
+    record("the publish path refuses a RETIRED tree", bool(retired_at),
+           "no RETIRED check in the publish path")
+    record("the refusal happens BEFORE the deploy",
+           bool(retired_at) and bool(deploy_at) and max(retired_at) < min(deploy_at),
+           "retired check at line %s" % [i + 1 for i in retired_at])
+    marker = REPO / "deploy_candidates" / "data-only" / "RETIRED"
+    record("the data-only candidate is marked retired", marker.is_file(),
+           str(marker))
 
 
 def main() -> int:
@@ -1268,7 +1300,7 @@ def main() -> int:
         test_readback_is_in_force()
         test_card_constraint_guard()
         test_a2_receipt_inputs_complete()
-        test_publish_runs_the_gate()
+        test_publish_chain_is_wired()
 
     n = len(RESULTS)
     npass = sum(1 for r in RESULTS if r["ok"])
