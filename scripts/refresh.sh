@@ -56,10 +56,20 @@ _w9_on_exit() {
 }
 trap _w9_on_exit EXIT
 
-# Load credentials from .env if present. A real environment variable wins, so
-# CI or a one-off `CLOUDFLARE_API_TOKEN=... ./scripts/refresh.sh` still works.
+# Load credentials from .env if present. 2026-12-08: the comment here used to
+# claim "a real environment variable wins", which was never true - sourcing
+# .env OVERRIDES an inherited CLOUDFLARE_API_TOKEN. The code was right and the
+# comment was wrong, but scripts/deploy_site_tree.sh did it the other way
+# round, so the two scripts disagreed about which token was the credential of
+# record, and the publish died on the one from the shell profile.
+# The repository .env wins in both now. A deliberate one-off token is passed
+# as W9_CLOUDFLARE_API_TOKEN - a name no shell profile exports by accident.
 if [ -f .env ]; then
   set -a; . ./.env; set +a
+fi
+if [ -n "${W9_CLOUDFLARE_API_TOKEN:-}" ]; then
+  export W9_CLOUDFLARE_API_TOKEN
+  export CLOUDFLARE_API_TOKEN="${W9_CLOUDFLARE_API_TOKEN}"
 fi
 
 : "${CLOUDFLARE_API_TOKEN:?set CLOUDFLARE_API_TOKEN in .env or the environment}"

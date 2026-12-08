@@ -74,16 +74,51 @@ if [ "$(find "$SRC" -type f | wc -l | tr -d ' ')" -eq 0 ]; then
 fi
 
 # --- Credentials ------------------------------------------------------------
-# The token is read from the repository's .env, exactly as refresh.sh does it:
-# sourced, never printed. An environment variable that is already set wins,
-# so CI and one-off runs keep working. refresh.sh exports the token before it
-# calls this script, so the .env is only read when this script is run alone.
-# A dry run needs no credential, so it asks for none.
+# 2026-12-08: the token used to publish was whatever CLOUDFLARE_API_TOKEN
+# happened to be in the shell environment, and this machine's shell exports
+# an OLD one from ~/.zshrc. That token cannot read the Pages project, so
+# wrangler failed with "Authentication error [code: 10000]" AFTER the whole
+# tree had been staged and uploaded. refresh.sh never hit this, because it
+# sources the repository's .env unconditionally - and sourcing an assignment
+# overrides an inherited value - so the two scripts disagreed about which
+# token was the credential of record.
+#
+# The order is now explicit, and it is the same everywhere:
+#   1. W9_CLOUDFLARE_API_TOKEN - a deliberate one-off override. It is named
+#      differently on purpose: no shell profile exports it by accident, so
+#      an inherited variable can never silently take over.
+#   2. the repository's .env - the credential of record (mode 600,
+#      gitignored). It wins over an inherited CLOUDFLARE_API_TOKEN.
+#   3. CLOUDFLARE_API_TOKEN from the environment - for CI, where there is no
+#      .env to read.
+#
+# The token is never printed, echoed or written to a log.
 if [ "${W9_DEPLOY_DRYRUN:-0}" != "1" ]; then
-  if [ -z "${CLOUDFLARE_API_TOKEN:-}" ] && [ -f "$REPO_ROOT/.env" ]; then
+  # The API token can upload but cannot list accounts, so wrangler's account
+  # discovery fails unless the account id is supplied explicitly. It is
+  # exported here because the credential check below needs it too.
+  export CLOUDFLARE_ACCOUNT_ID="${CLOUDFLARE_ACCOUNT_ID:-569063f557ea8d8f2c3f7d214c9ead8c}"
+  if [ -f "$REPO_ROOT/.env" ]; then
     set -a; . "$REPO_ROOT/.env"; set +a
   fi
-  : "${CLOUDFLARE_API_TOKEN:?set CLOUDFLARE_API_TOKEN in .env or the environment}"
+  if [ -n "${W9_CLOUDFLARE_API_TOKEN:-}" ]; then
+    CLOUDFLARE_API_TOKEN="${W9_CLOUDFLARE_API_TOKEN}"
+    export CLOUDFLARE_API_TOKEN
+  fi
+  : "${CLOUDFLARE_API_TOKEN:?set CLOUDFLARE_API_TOKEN in .env, or pass W9_CLOUDFLARE_API_TOKEN for a one-off}"
+fi
+
+# --- Prove the credential before staging anything --------------------------
+# Staging copies thousands of files; there is no point paying for that if the
+# token is going to be refused. The check asks Cloudflare the one question
+# that matters - may this token read the project it is about to overwrite -
+# and reports the HTTP status and the error code, which is far more use than
+# wrangler's generic "Authentication error".
+if [ "${W9_DEPLOY_DRYRUN:-0}" != "1" ]; then
+  if ! python3 "$REPO_ROOT/scripts/check_deploy_credential.py"; then
+    echo "  x the publish credential was refused - nothing was staged, nothing was deployed" >&2
+    exit 3
+  fi
 fi
 
 # --- Stage the tree to local disk -------------------------------------------
@@ -196,9 +231,7 @@ if [ "${W9_DEPLOY_DRYRUN:-0}" = "1" ]; then
   exit 0
 fi
 
-# The API token can upload but cannot list accounts, so wrangler's account
-# discovery fails unless the account id is supplied explicitly.
-export CLOUDFLARE_ACCOUNT_ID="${CLOUDFLARE_ACCOUNT_ID:-569063f557ea8d8f2c3f7d214c9ead8c}"
+# The account id was exported with the credentials above.
 
 # The deploy runs from OUTSIDE the git work tree (cd /tmp first) so wrangler
 # skips its git checks, and it names the stage by its basename because that

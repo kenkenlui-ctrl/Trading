@@ -868,6 +868,111 @@ def test_a2_production_gate_blocks():
            "the probe left the file it corrupted in a different state")
 
 
+# ---------------------------------------------------------------- publish path
+def _publish_credential_proof_lines(lines: list[str]) -> list[int]:
+    """The lines that PROVE the publish credential before anything is uploaded.
+
+    2026-12-08. The publish failed with wrangler's "Authentication error
+    [code: 10000]" after the whole tree had been staged and uploaded, because
+    the token in the shell environment was an old one that could not read the
+    Pages project. A proof step belongs BEFORE the upload, not after it.
+    """
+    out = []
+    for i, l in enumerate(lines):
+        s = l.strip()
+        if s.startswith("#"):
+            continue
+        if "check_deploy_credential.py" in l:
+            out.append(i)
+    return out
+
+
+def _publish_deploy_lines(lines: list[str]) -> list[int]:
+    """The lines that actually PUBLISH to Cloudflare Pages.
+
+    2026-12-08. A line that merely SAYS "pages deploy" is not an invocation:
+    the failure message ("wrangler pages deploy failed") carries the same
+    words and is not a publish. An echo is not an invocation.
+    """
+    out = []
+    for i, l in enumerate(lines):
+        s = l.strip()
+        if s.startswith("#") or s.startswith("echo"):
+            continue
+        if "pages deploy" in s:
+            out.append(i)
+    return out
+
+
+def _env_wins_over_ambient(lines: list[str]) -> bool:
+    """True when the repository .env is read even if the environment already
+    has a CLOUDFLARE_API_TOKEN.
+
+    2026-12-08. The broken shape was a guard that sourced .env only when the
+    ambient variable was EMPTY, so an old token exported from a shell profile
+    silently won and the publish died on it. The .env is the credential of
+    record; an inherited variable must not be able to take over.
+    """
+    for l in lines:
+        s = l.strip()
+        if s.startswith("#"):
+            continue
+        if "CLOUDFLARE_API_TOKEN:-" in s and "-z" in s:
+            return False
+    return True
+
+
+def test_publish_credential_guard():
+    print("\nGuardrail - the publish path proves its credential first")
+    ds_lines = (HERE / "deploy_site_tree.sh").read_text(encoding="utf-8",
+                                                       errors="replace").splitlines()
+    proof_at = _publish_credential_proof_lines(ds_lines)
+    deploy_at = _publish_deploy_lines(ds_lines)
+    record("deploy_site_tree.sh proves the credential before it publishes",
+           bool(proof_at) and bool(deploy_at) and max(proof_at) < min(deploy_at),
+           f"proof at line {[i + 1 for i in proof_at]}, "
+           f"deploy at line {[i + 1 for i in deploy_at]}")
+
+    # MUST-FAIL: the ordering check has to have teeth. Move the credential
+    # proof AFTER the deploy in a COPY of the script and the same expression
+    # must say no - otherwise the check is a comment that says "proof".
+    if proof_at and deploy_at:
+        moved = list(ds_lines)
+        call = moved.pop(max(proof_at))
+        moved_deploy = _publish_deploy_lines(moved)
+        moved.insert(max(moved_deploy) + 1, call)
+        moved_proof = _publish_credential_proof_lines(moved)
+        must_fail("the ordering check rejects a credential proof that runs AFTER the deploy",
+                  not (bool(moved_proof) and bool(moved_deploy)
+                       and max(moved_proof) < min(moved_deploy)),
+                  "moving the proof after the deploy did not change the verdict, "
+                  "so the check cannot see the difference")
+
+    # The repository .env is the credential of record: an inherited
+    # CLOUDFLARE_API_TOKEN must not be able to take over silently.
+    record("deploy_site_tree.sh reads the repository .env even when the environment already has a token",
+           _env_wins_over_ambient(ds_lines),
+           "the script still lets an inherited token decide")
+
+    broken = list(ds_lines)
+    broken.insert(0, 'if [ -z "$" + "{CLOUDFLARE_API_TOKEN:-}" ]; then :; fi')
+    must_fail("the .env-precedence check rejects a script that only reads .env when the ambient token is empty",
+              not _env_wins_over_ambient(broken),
+              "re-inserting the old guard did not change the verdict, so the "
+              "check cannot see the difference")
+
+    # A deliberate one-off token has to be available, because the whole
+    # point of a credential of record is that it can be overridden on purpose.
+    record("deploy_site_tree.sh accepts an explicit one-off token as W9_CLOUDFLARE_API_TOKEN",
+           any("W9_CLOUDFLARE_API_TOKEN" in l for l in ds_lines),
+           "no W9_CLOUDFLARE_API_TOKEN in the script")
+    rs_lines = (HERE / "refresh.sh").read_text(encoding="utf-8",
+                                                errors="replace").splitlines()
+    record("refresh.sh accepts the same one-off token as W9_CLOUDFLARE_API_TOKEN",
+           any("W9_CLOUDFLARE_API_TOKEN" in l for l in rs_lines),
+           "no W9_CLOUDFLARE_API_TOKEN in refresh.sh")
+
+
 def main() -> int:
     global TMP
     print("=" * 78)
@@ -885,6 +990,7 @@ def main() -> int:
         test_b2_restatement()
         test_b3_gap_receipts()
         test_a2_flag_posture_and_production_wiring()
+        test_publish_credential_guard()
 
     n = len(RESULTS)
     npass = sum(1 for r in RESULTS if r["ok"])
