@@ -18,8 +18,17 @@ import sqlite3
 from pathlib import Path
 from typing import Optional
 
+from .config import Config, PROJECT_ROOT, get_config
 
-DB_PATH = "/Users/kenken/dev/dsa-hk/data/dsa_hk.db"
+
+# 2026-12-08: the database path was hard-coded to one machine's absolute path,
+# so any other checkout opened the wrong file (or none). The default location
+# is config's declared default resolved against the project root, so every
+# clone finds its own data/dsa_hk.db. Kept as a module attribute because
+# existing callers read features.DB_PATH; the connect in
+# compute_all_features resolves through get_config() instead, so a
+# DATABASE_PATH override in .env still wins at runtime.
+DB_PATH = str((PROJECT_ROOT / Config().database_path).resolve())
 
 
 # =============== Sub-score Algorithm (Phase 9 Step 4) ===============
@@ -404,7 +413,10 @@ def compute_all_features(code: str, report_date: str, snap: dict,
     Returns dict with v/q/m/of/news sub-scores, 5d rolling, sector cross-section,
     distance to 52w. All fields are deterministic from raw data.
     """
-    con = sqlite3.connect(DB_PATH)
+    # Resolve through config rather than the DB_PATH default, so a
+    # DATABASE_PATH override points this read at the right file.
+    cfg = get_config()
+    con = sqlite3.connect(str(Path(cfg.database_path)))
     try:
         dist_52w = compute_dist_52w(snap)
         rolling = compute_5d_rolling(code, report_date, con)
