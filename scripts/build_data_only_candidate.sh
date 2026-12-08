@@ -275,6 +275,15 @@ python3 "$REPO/scripts/build_candidate_manifest.py"   --tree "$OUT/public"   --o
 echo "  candidate at $OUT/public"
 if [ "$GATE_OK" -eq 1 ]; then
   echo "=== CANDIDATE BUILT, GATES GREEN ==="
+  # 2026-12-08: the candidate is published by ONE command. Before this, the
+  # staging + deploy block had to be lifted out of refresh.sh by hand (and the
+  # first hand attempt staged zero files because STAGE had not been exported).
+  # scripts/deploy_site_tree.sh takes the tree to publish as its argument and
+  # applies exactly the same staging rules refresh.sh uses.
+  echo
+  echo "  publish it with:"
+  echo "    bash scripts/deploy_site_tree.sh deploy_candidates/$LABEL/public"
+  echo "  (prefix W9_DEPLOY_DRYRUN=1 to stage it and see the counts, without publishing)"
 else
   echo "=== CANDIDATE BUILT, GATES FAILED - SEE $OUT/gates ==="
   exit 1
