@@ -281,9 +281,22 @@ if [ "$GATE_OK" -eq 1 ]; then
   # scripts/deploy_site_tree.sh takes the tree to publish as its argument and
   # applies exactly the same staging rules refresh.sh uses.
   echo
-  echo "  publish it with:"
-  echo "    bash scripts/deploy_site_tree.sh deploy_candidates/$LABEL/public"
-  echo "  (prefix W9_DEPLOY_DRYRUN=1 to stage it and see the counts, without publishing)"
+  # 2026-12-09: a retired candidate is a record, not a publish candidate. The
+  # live site is published from public/ at a newer commit, and publishing
+  # this tree would replace it with the base commit's structure - a rollback.
+  # The publish path refuses a tree whose directory carries a RETIRED marker,
+  # so the hint below cannot be followed by accident either.
+  if [ -f "$OUT/RETIRED" ]; then
+    echo "  RETIRED - this candidate is a record, not a publish candidate."
+    echo "  (the live site is published from public/; publishing this tree would"
+    echo "   replace it with the structure of the base commit above)"
+  else
+    echo "  publish it with:"
+    echo "    bash scripts/deploy_site_tree.sh deploy_candidates/$LABEL/public"
+    echo "  (prefix W9_DEPLOY_DRYRUN=1 to stage it and see the counts, without publishing)"
+    echo "  NOTE: the live site is published from public/ at a newer commit."
+    echo "        Publishing this tree replaces it with the base commit's structure."
+  fi
 else
   echo "=== CANDIDATE BUILT, GATES FAILED - SEE $OUT/gates ==="
   exit 1

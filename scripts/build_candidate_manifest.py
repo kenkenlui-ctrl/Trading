@@ -108,7 +108,7 @@ def tree_build_time(tree: Path) -> str:
         return ""
 
 
-def readme(doc: dict) -> str:
+def readme(doc: dict, retired: bool = False) -> str:
     g = doc.get("gates") or {}
     st = g.get("self_test") or {}
     sp = g.get("sprint2") or {}
@@ -131,10 +131,15 @@ def readme(doc: dict) -> str:
         "",
         "## What this is",
         "",
-        "The site's LAST DEPLOYED structure, rebuilt against the current data.",
-        "The redesign that is still waiting for review is NOT in here: the",
-        "generators come from the base commit, so the pages are the ones the",
-        "live site already serves, carrying the newer numbers.",
+        "A snapshot of the site as it stood at the base commit above, rebuilt",
+        "against the data of the day it was built. It is NOT what the live",
+        "site serves any more: the live site is published from public/ at a",
+        "newer commit.",
+        "",
+        "**PUBLISHING THIS TREE IS A ROLLBACK.** It replaces the live site",
+        "with the structure of the base commit, so everything the site gained",
+        "after that commit disappears from it. Check what the base commit is",
+        "missing before you publish a tree built this way.",
         "",
         "## How to check it",
         "",
@@ -222,7 +227,9 @@ def main() -> int:
     outp.parent.mkdir(parents=True, exist_ok=True)
     outp.write_text(json.dumps(doc, indent=1, ensure_ascii=False) + NL,
                     encoding="utf-8")
-    outp.with_name("README.md").write_text(readme(doc), encoding="utf-8")
+    outp.with_name("README.md").write_text(
+        readme(doc, retired=(outp.parent / "RETIRED").exists()),
+        encoding="utf-8")
     print("  manifest: %d files, %d bytes, gates_ok=%s"
           % (len(files), total, doc["gates_ok"]))
     return 0
