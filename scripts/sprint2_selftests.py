@@ -19,6 +19,7 @@ import json
 import os
 import sys
 import re
+import subprocess
 import tempfile
 from pathlib import Path
 
@@ -973,6 +974,229 @@ def test_publish_credential_guard():
            "no W9_CLOUDFLARE_API_TOKEN in refresh.sh")
 
 
+# --------------------------------------------------------------------------
+# 2026-12-09 — the read-back must be the PRODUCTION deploy gate.
+#
+# It used to ask the RESEARCH registry ("gate" -> gate_independence_flag,
+# which is OFF), so it printed "not in force" and returned 0: a fail-open
+# that let a publish report success while nothing had checked the live
+# page. The question it has to answer is "is the live page right?", and the
+# answer belongs to the deploy gate.
+# --------------------------------------------------------------------------
+def test_readback_is_in_force():
+    print("\nA2 - the read-back is the production deploy gate")
+    import feature_gate as FG
+    record("the deploy gate has its own feature key",
+           "deploy_gate" in FG.ALL_FEATURES, str(FG.ALL_FEATURES))
+    record("the read-back is IN FORCE (the deploy gate flag is on)",
+           bool(FG.on("deploy_gate")),
+           "the deploy gate is on, so the read-back runs")
+    record("the research gate flag is OFF, and the read-back no longer asks it",
+           FG.on("gate") is False,
+           "the read-back used to ask this key, which is why it never ran")
+    src = (HERE / "deploy_gate.py").read_text(encoding="utf-8", errors="replace")
+    record("deploy_gate.py asks for the deploy gate feature",
+           'FG.on("deploy_gate")' in src,
+           "the read-back must not borrow the research key")
+    # MUST-FAIL: the source check has to have teeth.
+    old_wiring = src.replace('FG.on("deploy_gate")', 'FG.on("gate")')
+    must_fail("the old wiring would have left the read-back OFF",
+              ('FG.on("deploy_gate")' not in old_wiring) and (not FG.on("gate")),
+              "rewiring the read-back to the research key did not change the "
+              "verdict, so the check cannot see the difference")
+
+
+# --------------------------------------------------------------------------
+# 2026-12-09 — a card that says "do not commit" is obeyed by the machine.
+#
+# On 2026-12-08 a card said exactly that and the commit went in anyway.
+# The constraint now lives in config/card_constraints.json, the git hooks
+# read it, and the publish path reads it. These tests are what stops the
+# constraint from decaying back into a sentence.
+# --------------------------------------------------------------------------
+def _card_repo(tmp: Path, cards: list) -> Path:
+    root = tmp / "repo"
+    (root / "config").mkdir(parents=True, exist_ok=True)
+    (root / "config" / "card_constraints.json").write_text(
+        json.dumps({"schema": "w9.card_constraints/1", "cards": cards}),
+        encoding="utf-8")
+    return root
+
+
+def test_card_constraint_guard():
+    print("\nGuardrail - a card that says no, is obeyed by the machine")
+    import card_constraints as CC
+
+    data = CC.load_registry(REPO)
+    record("the card constraint registry is readable and well-formed",
+           isinstance(data.get("cards"), list) and len(data["cards"]) >= 1,
+           "%d cards" % len(data.get("cards") or []))
+
+    try:
+        hooks_path = subprocess.run(
+            ["git", "-C", str(REPO), "config", "core.hooksPath"],
+            capture_output=True, text=True).stdout.strip()
+    except Exception:  # noqa: BLE001
+        hooks_path = ""
+    record("git core.hooksPath points at the repository hooks",
+           hooks_path == "scripts/hooks", "core.hooksPath=%r" % hooks_path)
+    for hook in ("pre-commit", "pre-push"):
+        p = HERE / "hooks" / hook
+        record("the %s hook exists and is executable" % hook,
+               p.is_file() and os.access(p, os.X_OK), str(p))
+        if p.is_file():
+            record("the %s hook calls the card constraint guard" % hook,
+                   "card_constraints.py" in p.read_text(encoding="utf-8",
+                                                        errors="replace"),
+                   str(p))
+
+    ds_lines = (HERE / "deploy_site_tree.sh").read_text(
+        encoding="utf-8", errors="replace").splitlines()
+    guard_at = [i for i, l in enumerate(ds_lines)
+                if "card_constraints.py" in l and not l.strip().startswith("#")]
+    deploy_at = _publish_deploy_lines(ds_lines)
+    record("the publish path asks the card guard BEFORE it publishes",
+           bool(guard_at) and bool(deploy_at) and max(guard_at) < min(deploy_at),
+           "guard at line %s, deploy at line %s"
+           % ([i + 1 for i in guard_at], [i + 1 for i in deploy_at]))
+
+    active = CC.active_cards(REPO)
+    record("at least one card constraint is in force", len(active) >= 1,
+           "%d active" % len(active))
+    scope0 = None
+    for card in active:
+        sc = card.get("scope") or []
+        if sc:
+            scope0 = sc[0]
+            break
+    record("an active card names the paths it covers", bool(scope0),
+           "scope=%s" % scope0)
+
+    if scope0:
+        rc = CC.check("commit", [scope0])
+        must_fail("a card that forbids the commit refuses a change to %s"
+                  % scope0, rc != 0,
+                  "the guard allowed it (rc=%s)" % rc)
+
+    with tempfile.TemporaryDirectory(prefix="w9_cardguard_") as td:
+        tmp = Path(td)
+        # 1. a released card must NOT block the same path
+        released = _card_repo(tmp, [
+            {"id": "t1", "state": "released", "forbid": ["commit"],
+             "scope": ["scripts/build_v2_signals.py"]}])
+        rc = CC.check("commit", ["scripts/build_v2_signals.py"], repo=released)
+        must_fail("releasing a card lets the same change through",
+                  rc == 0,
+                  "a released card still blocked the change (rc=%s)" % rc)
+
+        # 2. a missing registry must refuse the operation (fail-closed)
+        empty = tmp / "empty"
+        (empty / "config").mkdir(parents=True, exist_ok=True)
+        rc = CC.check("commit", ["scripts/build_home.py"], repo=empty)
+        must_fail("a missing registry refuses the operation",
+                  rc != 0,
+                  "an unreadable registry let the change through (rc=%s)" % rc)
+
+        # 3. an explicit override works, and is logged
+        active_repo = _card_repo(tmp / "a", [
+            {"id": "t2", "state": "active", "forbid": ["commit"],
+             "scope": ["scripts/build_v2_signals.py"]}])
+        os.environ["W9_CARD_OVERRIDE"] = "t2:self-test override"
+        try:
+            rc = CC.check("commit", ["scripts/build_v2_signals.py"],
+                          repo=active_repo)
+        finally:
+            os.environ.pop("W9_CARD_OVERRIDE", None)
+        record("an explicit, named override lets the operation through",
+               rc == 0, "rc=%s" % rc)
+        log = active_repo / "logs" / "card_overrides.log"
+        record("the override was written to the audit log",
+               log.is_file() and "t2" in log.read_text(encoding="utf-8"),
+               str(log))
+
+
+# --------------------------------------------------------------------------
+# 2026-12-09 — the A2 receipt must name EVERY input, and every input must
+# still hash to what the receipt recorded.
+#
+# A receipt that hashed only the data would still pass the gate after
+# somebody edited the engine. A receipt whose inputs have drifted is
+# speaking about a build that no longer exists on disk.
+# --------------------------------------------------------------------------
+def _receipt_gaps(recorded: dict, computed: dict, hasher) -> tuple:
+    missing = sorted(set(computed) - set(recorded))
+    extra = sorted(set(recorded) - set(computed))
+    drifted = []
+    for k, p in computed.items():
+        rec = recorded.get(k)
+        if rec is None:
+            continue
+        try:
+            now = hasher(p)
+        except Exception:  # noqa: BLE001
+            now = "MISSING"
+        if rec != now:
+            drifted.append(k)
+    return missing, extra, drifted
+
+
+def test_a2_receipt_inputs_complete():
+    print("\nA2 - the receipt names every input, and every input still matches")
+    from integrity.hashing import file_sha256
+    import build_v2_signals as BVS
+
+    payload = json.loads(
+        (REPO / "public" / "v2-signals.json").read_text(encoding="utf-8"))
+    receipt = payload.get("__receipt__") or {}
+    recorded = dict(receipt.get("input_hashes") or {})
+    markets = list((payload.get("rules") or {}).get("markets") or [])
+    computed = {}
+    for p in BVS.integrity_inputs(markets):
+        try:
+            computed[str(p.relative_to(REPO))] = p
+        except ValueError:
+            computed[str(p)] = p
+
+    missing, extra, drifted = _receipt_gaps(recorded, computed, file_sha256)
+    record("the receipt names every input the payload was computed from",
+           not missing, "missing=%s" % missing[:5])
+    record("the receipt names nothing that is not an input",
+           not extra, "extra=%s" % extra[:5])
+    record("every input still hashes to what the receipt recorded",
+           not drifted, "drifted=%s" % drifted[:5])
+    code_inputs = [k for k in computed if "/ohlc/" not in k]
+    record("the receipt hashes the engine and the config, not only the data",
+           len(code_inputs) >= 13,
+           "%d code/config inputs, %d data inputs"
+           % (len(code_inputs), len(computed) - len(code_inputs)))
+
+    # MUST-FAIL: the completeness check has to have teeth.
+    shrunk = dict(recorded)
+    shrunk.pop(sorted(computed)[0], None)
+    m2, _e2, _d2 = _receipt_gaps(shrunk, computed, file_sha256)
+    must_fail("dropping an input from the receipt is detected",
+              bool(m2), "a receipt with a hole looked complete")
+
+    tampered = dict(recorded)
+    k0 = sorted(computed)[0]
+    tampered[k0] = "0" * 64
+    _m3, _e3, d3 = _receipt_gaps(tampered, computed, file_sha256)
+    must_fail("an input that no longer hashes to the receipt is detected",
+              bool(d3), "a drifted input looked unchanged")
+
+    # The audit artefact must agree with the live receipt.
+    audit_path = REPO / "research" / "2026-12-09-a2-receipt-audit" / "receipt.json"
+    record("the receipt audit artefact exists", audit_path.is_file(),
+           str(audit_path))
+    if audit_path.is_file():
+        audit = json.loads(audit_path.read_text(encoding="utf-8"))
+        record("the audit artefact agrees with the live receipt",
+               (audit.get("receipt") or {}).get("git_commit")
+               == receipt.get("git_commit"),
+               "audit=%s live=%s" % ((audit.get("receipt") or {}).get("git_commit"),
+                                     receipt.get("git_commit")))
+
+
 def main() -> int:
     global TMP
     print("=" * 78)
@@ -991,6 +1215,9 @@ def main() -> int:
         test_b3_gap_receipts()
         test_a2_flag_posture_and_production_wiring()
         test_publish_credential_guard()
+        test_readback_is_in_force()
+        test_card_constraint_guard()
+        test_a2_receipt_inputs_complete()
 
     n = len(RESULTS)
     npass = sum(1 for r in RESULTS if r["ok"])
