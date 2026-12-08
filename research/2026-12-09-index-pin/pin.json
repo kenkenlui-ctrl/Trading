@@ -1,0 +1,78 @@
+{
+  "schema": "w9.index_pin/1",
+  "written": "2026-12-09",
+  "why": "The 2026-12-04 plan published a 6.2% index reference and named SPY; the number was ^GSPC's, because SPY's fetch failed that night. The number was right and the label was wrong, which is the worst kind of wrong: nobody could check it afterwards. This file pins symbol + asof + window for both readings so the next refresh can compare mechanically instead of by memory.",
+  "measurement_method": {
+    "source": "Yahoo Finance, read through the site's own _read_index() - the same code path the build uses",
+    "auto_adjust": true,
+    "history": "2y daily",
+    "clip": "clipped to the session the reading belongs to",
+    "metric": "250-day return of the symbol whose series answered",
+    "measured_on": "2026-12-08"
+  },
+  "reconciliation": {
+    "session": "2026-12-04",
+    "plan": "research/2026-11-23-forward-record/plans/2026-12-04.json",
+    "published_reference_pct": 6.2,
+    "published_reference_symbol": "^GSPC",
+    "published_reference_role": "fallback - SPY's fetch failed that night",
+    "primary_symbol": "SPY",
+    "primary_reference_pct": 7.3,
+    "asof": "2026-12-04",
+    "window": "Yahoo auto_adjust=True, 2y history clipped to 2026-12-04, 250-day return, measured 2026-12-08",
+    "other_candidates_measured": {
+      "^NDX": 4.7,
+      "VOO": 7.4
+    },
+    "jp200": {
+      "symbol": "1306.T",
+      "role": "primary - it answered",
+      "pct": 21.2
+    },
+    "label_defect": "the plan and the site named SPY; the published number came from ^GSPC",
+    "row_flips": [
+      {
+        "symbol": "BLK",
+        "stock_roc250_pct": 6.8,
+        "flagged_against_published_6_2": true,
+        "flagged_against_primary_7_3": false
+      },
+      {
+        "symbol": "KMB",
+        "stock_roc250_pct": 6.6,
+        "flagged_against_published_6_2": true,
+        "flagged_against_primary_7_3": false
+      }
+    ],
+    "why_the_cache_could_not_say": "data/index_state.json kept SPY's 2026-12-01 reading (9.6%) and _cache_prune() dropped the fallback entry, so the cache held a stale primary reading and no trace of the symbol that actually answered",
+    "frozen": "the 12-04 payload and plan were NOT rewritten - a published plan is the record of what was published"
+  },
+  "current_published": {
+    "built_at": "2026-12-08T11:15:40+00:00",
+    "receipt_git_commit": "23640ee6a1079a4461c233a5347246539bec48f7",
+    "note": "the live payload at the time of writing; the attribution fields index_read / index_fallback exist here, which is the fix from 2026-12-08",
+    "us200": {
+      "index_read": "SPY",
+      "index_fallback": false,
+      "index_asof": "2026-12-07",
+      "index_roc250_pct": 6.6,
+      "up": false,
+      "n_signals": 85,
+      "rs_above_index_true": 72
+    },
+    "jp200": {
+      "index_read": "1306.T",
+      "index_fallback": false,
+      "index_asof": "2026-12-08",
+      "index_roc250_pct": 18.6,
+      "up": true,
+      "n_signals": 71,
+      "rs_above_index_true": 39
+    }
+  },
+  "card": {
+    "id": "7616e02f",
+    "state": "active",
+    "note": "the card stays OPEN on purpose. It is closed only after a refresh re-measures these symbols and re-pins the numbers here; the constraint registry (config/card_constraints.json) keeps the card's forbid list in force until then"
+  }
+}

@@ -463,7 +463,7 @@ function toggleTheme(){
     <tbody>
       <tr><td><b>方向</b></td><td><b>只做多</b>，冇做空訊號（no short）</td></tr>
       <tr><td><b>個股篩選</b></td><td>股價喺自己嘅 200 天線之上兼且 200 天線向上（T-1 收市價；200 天線喺 20 個交易日內向上）</td></tr>
-      <!--w9:market-filter-bypass:on--><tr><td><b>大市過濾</b></td><td>大市過濾已經測試過、判定唔及格，已經剔走（2026-11-23 起）；指數 T-1 收市價對其 200 天線（美股 SPY／日股 1306.T）</td></tr>
+      <!--w9:market-filter-bypass:on--><tr><td><b>大市過濾</b></td><td>大市過濾已經測試過、判定唔及格，已經剔走（2026-11-23 起）；指數 T-1 收市價對其 200 天線（美股 SPY／日股 1306.T）。<br><span style="font-size:0.86em;opacity:0.8">由 2026-12-08 起，每個市場嘅讀數會同時公布<b>實際答到嘅代號</b>（<code>index_read</code>）、<b>係咪用咗 fallback</b>（<code>index_fallback</code>）同<b>讀數屬於邊個交易日</b>（<code>index_asof</code>）。⚠ 補記：2026-12-04 嗰個 session 嘅美國參考 6.2%，實際係 <code>^GSPC</code> 答到（<code>SPY</code> 嗰晚取數失敗），但當時頁面寫住 SPY —— <b>數字啱、名錯</b>，而家已經連 symbol、日期、視窗一齊 pin 低（<code>research/2026-12-09-index-pin/</code>），之後每個 session 都會報出實際代號。</span></td></tr>
       <tr><td><b>入場</b></td><td>跌到 20 日低位 S1 掛限價單，<b>而且收市要企穩 S1 先算成交</b>；下一個交易日掛單，開市價低過或等於 S1 就跳過（唔追）</td></tr>
       <tr><td><b>止損</b></td><td>止損 S1 下方 3 倍 ATR（S1 × (1 − 3 × ATR%)）</td></tr>
       <tr><td><b>目標價</b></td><td>無</td></tr>
@@ -1011,6 +1011,48 @@ function toggleTheme(){
     <b>2016–20 落後 +9.0 點/年、2021–26 領先 +5.1 點/年</b>。
     兩個時段嘅正負號相反，所以全期差距唔係一個跨市況都成立嘅優勢 —— 我哋唔當佢係 alpha。
   </p>
+
+  <div class="callout" id="portfolio-vs-pertrade" style="margin: var(--sp-4) 0; padding: var(--sp-4); border-left: 4px solid var(--amber); background: var(--amber-dim); border-radius: 4px;">
+    <h3 style="margin-top: 0; font-size: var(--text-md);">⚠ 「所有 variant 都唔及格」呢個裁決，係喺<b>組合層面</b>做嘅</h3>
+    <p>
+      本頁同一啲研究記錄入面，好多個研究嘅最後裁決都係「全部 variant FAIL」。
+      呢啲 FAIL <b>全部都係喺組合層面判</b>：用同一套資金規則（每單 1% 權益風險、
+      最多 10 倉、單一名字名義上限 10%、總曝險 ≤100%、閒置現金賺 0%）跑完整條資金曲線，
+      再同基準比 CAGR 同回撤。
+    </p>
+    <p>
+      <b>每單層面嘅優勢一直冇變。</b> 2026-11-23 嘅拆解研究用同一批交易砌咗四個格：
+      每次只換一樣嘢 —— 資金建構、入場價、或者兩者一齊換。每一格嘅<b>逐單</b>數字
+      一模一樣（美股：6,675 單、勝率 61.33%、每單淨 +1.655%）；變嘅只係組合層面嘅年化同回撤。
+    </p>
+    <table class="data-table method-prose">
+      <thead>
+        <tr><th>美股 2016–26（filter_off）</th><th>資金規則</th><th>入場</th><th>年化</th><th>最大回撤</th><th>對靜態等權持有</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>格 1 — A/B 研究自己嗰個數</td><td>100% 資金、逐個倉等權、逐日再平衡</td><td>S1 限價</td><td class="mono">+39.81%</td><td class="mono">−25.27%</td><td class="mono"><b>+15.32 pp/年</b></td></tr>
+        <tr><td>格 2 — 本站資金規則</td><td>10 倉上限、1% 風險、單名 10%</td><td>S1 限價</td><td class="mono">+21.35%</td><td class="mono">−21.59%</td><td class="mono">−3.13 pp/年</td></tr>
+        <tr><td>格 3 — 收市價入場</td><td>100% 資金</td><td>收市價</td><td class="mono">+9.18%</td><td class="mono">−26.02%</td><td class="mono">−15.30 pp/年</td></tr>
+        <tr><td>格 4 — 兩者一齊</td><td>本站資金規則</td><td>收市價</td><td class="mono">+1.74%</td><td class="mono">−27.28%</td><td class="mono">−22.74 pp/年</td></tr>
+      </tbody>
+    </table>
+    <p>
+      拆解得好乾淨：格 1 → 格 2 <b>純粹係資金建構</b> 拎走 <b>−18.45 pp/年</b>；
+      格 1 → 格 3 <b>純粹係入場價</b> 拎走 <b>−30.63 pp/年</b>；兩者一齊 <b>−38.07 pp/年</b>
+      （日股：資金 −16.48、入場 −27.14、兩者 −32.78 pp/年）。
+    </p>
+    <p>
+      即係話：<b>揀股（每單）嗰層嘅優勢係真嘅</b>；跌落嚟嘅係資金建構同入場價，
+      <b>唔係選股本身失效</b>。所以組合層面 FAIL 唔可以攞嚟講「每單冇 edge」，
+      反過嚟講，組合層面 FAIL 亦都唔等於個策略冇價值 —— 佢只係講明
+      「用呢套資金規則入場」呢一步仲未過到關。
+    </p>
+    <p>
+      原始記錄（可逐格重跑）：<code>research/2026-11-23-construction-decomposition/</code>（四格拆解）、
+      <code>research/2026-11-22-market-filter-ab/</code>（A/B 嘅裁決 FAIL 喺拆解之後<b>唔變</b>，
+      因為佢本來就係喺組合層面判）、<code>research/2026-11-15-short-side/</code>（做空鏡像，5 個 variant）。
+    </p>
+  </div>
 
   <h3>4.8 全期差額拆開睇：會唔會淨係係單一個市況造成？</h3>
   <p style="margin: 0 0 var(--sp-3); font-size: var(--text-sm)">
