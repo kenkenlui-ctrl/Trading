@@ -252,9 +252,28 @@ python3 scripts/sanitize_ohlc_bars.py --markets hk,us,jp 2>&1 | tail -8
 # session through.
 echo
 echo "[1b4/7] Checking every published close against Futu's settled close..."
+# 2026-12-08. The step used to pipe the gate through `tail -14`, which
+# shows the LAST fourteen lines - and the reason a market was refused is
+# not always in the last fourteen lines. A market refused because the
+# vendor throttled us, and a market refused because the closes disagree
+# with Futu, are two different facts and the operator has to be able to
+# read which one happened.
+#
+# So the whole output goes to a log (logs/ is gitignored, and a failure
+# has to be readable after the fact), and the lines that carry the reason
+# are printed whatever their position. The exit code is still the gate's
+# own: pipefail made this step fail closed, and that rule does not move.
+mkdir -p logs
+_SETTLE_LOG="logs/settled_closes.log"
+_settle_rc=0
 python3 scripts/verify_settled_closes.py \
   --asof "$DATA_DATE" --asof-hk "$ASOF_HK" --asof-us "$ASOF_US" --asof-jp "$ASOF_JP" \
-  --markets hk,us,jp 2>&1 | tail -14
+  --markets hk,us,jp >"$_SETTLE_LOG" 2>&1 || _settle_rc=$?
+grep -E 'checking|checked,|round [0-9]+|^X ' "$_SETTLE_LOG" || true
+if [ "$_settle_rc" -ne 0 ]; then
+  echo "settled-close gate refused the session (exit $_settle_rc); full output: $_SETTLE_LOG"
+  exit "$_settle_rc"
+fi
 
 # --- Step 1c: record what each market has most recently closed ---------------
 # 2026-10-25. The site's staleness banner (Sprint 2 A1) needs to know the

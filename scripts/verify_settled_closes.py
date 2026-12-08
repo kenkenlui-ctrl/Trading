@@ -94,6 +94,22 @@ RATE_LIMIT = 50
 RATE_WINDOW = 30.0
 RETRIES = 2
 
+# 2026-12-08: the vendor's rate limiter refused 26 of the 257 HK closes
+# (it answers with a frequency error: every 30 seconds, at most 60 calls),
+# three rounds of retrying were not enough to clear them, and the gate then
+# reported the session as NOT settled - a different fact, and a wrong one.
+# Those closes were not known to be unsettled; they were unverified because
+# the vendor would not answer.
+#
+# So the two facts are told apart. The vendor says which one it was, and
+# when it was the rate the pace is halved for the next round: the vendor is
+# saying we are asking too fast, and asking more slowly is the answer to
+# that. A name the vendor simply does not carry is asked again too, but it
+# is not the same refusal and it does not get the throttle's extra rounds.
+THROTTLE_MARKERS = ("頻率太高", "too many requests", "rate limit",
+                    "request frequency")
+THROTTLE_RETRIES = 5
+
 
 class FutuPacer:
     """Keeps the run inside the vendor's request limit.
@@ -210,8 +226,98 @@ def universe_for(mkt: str, series_dir: Path | None) -> list[tuple[str, str]]:
     return [(tk, safe) for tk, safe in update_ohlc.universe(upath, out_dir)]
 
 
+def is_throttled(message: str) -> bool:
+    """Did the vendor refuse us for asking too fast?
+
+    The vendor says so in the refusal itself, and that is the only evidence
+    that separates a throttle from a name it does not carry. Pure, so the
+    rule is testable without a vendor.
+    """
+    m = (message or "").lower()
+    return any(k in m for k in THROTTLE_MARKERS)
+
+
+def fetch_closes(ctx, todo, session, pacer,
+                 sleep_fn=time.sleep, fetch=None):
+    """Ask the vendor for every name's settled close.
+
+    A name the vendor did not answer for is asked again: a refusal by
+    the rate limiter is not the same fact as a name the vendor does not
+    carry.
+
+    When the refusal is the rate, the pace is halved for the next round
+    and the next round waits out the vendor's window before it asks
+    again. The vendor is saying we are asking too fast - and an earlier
+    step of the same refresh may have been asking it too, so waiting the
+    window out is the answer to that, not another immediate ask.
+
+    A name that ANSWERS in a later round is a name that was verified:
+    the refusal that put it in the retry list is cleared, because a
+    failure that was overcome is not a failure any more. Leaving it
+    behind would make the retry pointless - the market would be
+    refused for a name the vendor did in fact answer for.
+
+    Returns (closes, failures, throttled, rounds_tried).
+    """
+    fetch = fetch or futu_close_at
+    futu_closes: dict[str, float] = {}
+    failures: dict[str, str] = {}
+    throttled: set[str] = set()
+    attempts: dict[str, int] = {}
+    pending = list(todo)
+    rounds_tried = 0
+    for attempt in range(THROTTLE_RETRIES + 1):
+        if not pending:
+            break
+        rounds_tried = attempt + 1
+        if attempt:
+            sleep_fn(RATE_WINDOW)
+        retry: list[tuple[str, str]] = []
+        for tk, code in pending:
+            pacer.wait()
+            try:
+                futu = fetch(ctx, code, session)
+            except Exception as e:
+                failures[tk] = f"{type(e).__name__}: {str(e)[:120]}"
+                if is_throttled(str(e)):
+                    throttled.add(tk)
+                else:
+                    # a name that is merely absent is not throttled
+                    throttled.discard(tk)
+                attempts[tk] = attempts.get(tk, 0) + 1
+                budget = (THROTTLE_RETRIES if tk in throttled
+                          else RETRIES + 1)
+                if attempts[tk] < budget:
+                    retry.append((tk, code))
+                continue
+            if futu is None:
+                failures[tk] = "Futu has no bar for this session"
+                throttled.discard(tk)
+                attempts[tk] = attempts.get(tk, 0) + 1
+                if attempts[tk] < RETRIES + 1:
+                    retry.append((tk, code))
+                continue
+            # the vendor answered this time: the earlier refusal is
+            # history, not a failure
+            futu_closes[tk] = futu
+            failures.pop(tk, None)
+            throttled.discard(tk)
+        pending = retry
+        if pending:
+            refused_for_rate = sum(1 for t, _ in pending if t in throttled)
+            print(f"    round {rounds_tried}: {len(pending)} name(s) still "
+                  f"unanswered ({refused_for_rate} refused for rate) - "
+                  f"waiting {int(RATE_WINDOW)}s for the vendor's window",
+                  flush=True)
+            if refused_for_rate:
+                # ask the vendor more slowly from here
+                pacer.limit = max(10, int(pacer.limit) // 2)
+    return futu_closes, failures, throttled, rounds_tried
+
+
 def market_verdict(published: int, checked: int, agree: int,
-                   mismatches: int, no_futu: int, no_site: int):
+                   mismatches: int, no_futu: int, no_site: int,
+                   throttled: int = 0, rounds: int = 0):
     """Is this market's session settled enough to publish?
 
     Pure, so the rule is testable without a vendor.
@@ -231,6 +337,15 @@ def market_verdict(published: int, checked: int, agree: int,
     if checked <= 0:
         return False, "no close could be checked at all"
     if no_futu:
+        if throttled:
+            # 2026-12-08: a vendor that will not answer is not a market that
+            # has not settled. Say which one it was, so the refusal is not
+            # read as a verdict on the session.
+            return False, (f"{no_futu} close(s) could not be verified - the "
+                           f"vendor throttled us ({rounds} round(s) tried, "
+                           f"{throttled} of them refused for rate); these "
+                           f"closes are UNVERIFIED, not known to be "
+                           f"unsettled")
         return False, (f"{no_futu} close(s) could not be verified - Futu did "
                        f"not answer for them")
     if mismatches:
@@ -281,29 +396,8 @@ def check_market(ctx, mkt: str, session: str, series_dir: Path | None,
     # vendor did not answer for. A refusal by a rate limiter is not the same
     # fact as a name the vendor does not carry, so a name gets more than one
     # chance.
-    futu_closes: dict[str, float] = {}
-    failures: dict[str, str] = {}
-    todo = [(tk, codes[tk]) for tk in site_closes]
-    for attempt in range(RETRIES + 1):
-        if not todo:
-            break
-        if attempt:
-            time.sleep(RATE_WINDOW)
-        retry: list[tuple[str, str]] = []
-        for tk, code in todo:
-            pacer.wait()
-            try:
-                futu = futu_close_at(ctx, code, session)
-            except Exception as e:
-                failures[tk] = f"{type(e).__name__}: {str(e)[:120]}"
-                retry.append((tk, code))
-                continue
-            if futu is None:
-                failures[tk] = "Futu has no bar for this session"
-                retry.append((tk, code))
-                continue
-            futu_closes[tk] = futu
-        todo = retry
+    futu_closes, failures, throttled, rounds = fetch_closes(
+        ctx, [(tk, codes[tk]) for tk in site_closes], session, pacer)
 
     checked = agree = 0
     mismatches: list[dict] = []
@@ -326,7 +420,8 @@ def check_market(ctx, mkt: str, session: str, series_dir: Path | None,
     n = len(names)
     no_futu = sorted(failures)
     verified, why = market_verdict(n, checked, agree, len(mismatches),
-                                   len(no_futu), len(no_site))
+                                   len(no_futu), len(no_site),
+                                   throttled=len(throttled), rounds=rounds)
     return {
         "market": mkt,
         "session": session,
@@ -336,6 +431,10 @@ def check_market(ctx, mkt: str, session: str, series_dir: Path | None,
         "mismatched": len(mismatches),
         "no_site_bar": len(no_site),
         "no_futu_bar": len(no_futu),
+        # 2026-12-08: how many of the unverifiable names the vendor refused
+        # for RATE (not for not carrying them), and how many rounds it took.
+        "throttled": len(throttled),
+        "rounds": rounds,
         "status": "ok" if verified else "refused",
         "why": why,
         "worst_diffs": [{"ticker": t, "site_close": s, "futu_close": f,
@@ -404,7 +503,9 @@ def main() -> int:
             results.append(res)
             print(f"  {res['checked']}/{res['published_names']} checked, "
                   f"{res['agree']} agree, {res['mismatched']} disagree, "
-                  f"{res['no_futu_bar']} unverifiable -> {res['status'].upper()}")
+                  f"{res['no_futu_bar']} unverifiable "
+                  f"({res['throttled']} throttled, {res['rounds']} round(s)) "
+                  f"-> {res['status'].upper()}")
             for m in res["mismatches"][:8]:
                 print(f"    X {m['ticker']}: site {m['site_close']} vs futu "
                       f"{m['futu_close']} ({m['diff_pct']:+.4f}%)")
@@ -436,9 +537,11 @@ def main() -> int:
 
     if refused:
         for r in refused:
-            print(f"X {r['market']}: {r['mismatched']} close(s) disagree with "
-                  f"Futu and {r['no_futu_bar']} could not be verified - the "
-                  f"{r['session']} session is NOT settled. Refusing to publish.")
+            # The reason is the market's own verdict, not one wording for
+            # every kind of refusal: a disagreement says the session is not
+            # settled, a vendor that will not answer says the closes are
+            # unverified.
+            print(f"X {r['market']}: {r['why']}. Refusing to publish.")
         if not args.report_only:
             return 1
         print("settle check: REFUSED (report-only: the exit code is unchanged)")

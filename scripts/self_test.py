@@ -8839,6 +8839,147 @@ def t_the_homepage_names_the_symbol_that_answered() -> None:
                f"fallback={_st.get('index_fallback')}")
 
 
+def t_a_vendor_rate_limit_does_not_kill_the_refresh() -> None:
+    """A vendor that will not answer must not be read as an unsettled market.
+
+    2026-12-08. The 1b4 step compares every published close with Futu's
+    settled close. Futu answers at most 60 history requests per 30 seconds,
+    and on 2026-12-08 it refused 26 of the 257 HK closes for rate. The gate
+    then reported the session as NOT settled - a different fact, and a wrong
+    one: those closes were not known to be unsettled, they were UNVERIFIED
+    because the vendor would not answer. The whole refresh died on a refusal
+    that had nothing to do with the market.
+
+    What has to hold:
+      1. a throttled name is asked again after the vendor's window, and a
+         name that answers later counts as VERIFIED - the failure it
+         carried is cleared, not left behind;
+      2. the retry is bounded, and every round says how many names are
+         still unanswered;
+      3. when the retries run out, the refusal says the vendor throttled
+         us - not that the session has not settled;
+      4. a name the vendor simply does not carry is NOT a throttle;
+      5. a close that really disagrees with Futu still fails closed.
+    """
+    import verify_settled_closes as VSC
+
+    class _Pacer:
+        """A pacer that never waits. This test is about the retry, not about
+        the vendor's sliding window - the window is asserted through the
+        sleep function instead."""
+
+        def __init__(self):
+            self.limit = 50
+
+        def wait(self):
+            pass
+
+    # ---- 1. a throttle that clears ---------------------------------------
+    calls = []
+
+    def throttled_once(ctx, code, session):
+        calls.append(code)
+        if len(calls) <= 2:
+            raise RuntimeError("獲取歷史K線頻率太高")
+        return 100.0
+
+    slept = []
+    closes, failures, throttled, rounds = VSC.fetch_closes(
+        None, [("00700.HK", "HK.00700"), ("00005.HK", "HK.00005")],
+        "2026-12-08", _Pacer(),
+        sleep_fn=lambda s: slept.append(s), fetch=throttled_once)
+
+    record("a name the vendor answers after a throttle counts as verified",
+           len(closes) == 2 and not failures,
+           f"closes={closes} failures={failures}")
+    record("a throttle that clears leaves no name behind",
+           not throttled, f"still marked as throttled: {throttled}")
+    record("the retry waits the vendor's window",
+           slept == [VSC.RATE_WINDOW], f"slept: {slept}")
+    record("the retry is counted as a round", rounds == 2, f"rounds={rounds}")
+
+    ok, why = VSC.market_verdict(2, 2, 2, 0, 0, 0,
+                                  throttled=len(throttled), rounds=rounds)
+    record("a market whose throttled names answered later is accepted",
+           ok, why)
+
+    # ---- 2. a throttle that does not clear -------------------------------
+    def always_throttled(ctx, code, session):
+        raise RuntimeError("獲取歷史K線頻率太高")
+
+    def answered(ctx, code, session):
+        return 100.0
+
+    def one_always_throttled(ctx, code, session):
+        if code == "HK.00005":
+            return always_throttled(ctx, code, session)
+        return answered(ctx, code, session)
+
+    slept2 = []
+    closes2, failures2, throttled2, rounds2 = VSC.fetch_closes(
+        None, [("00700.HK", "HK.00700"), ("00005.HK", "HK.00005")],
+        "2026-12-08", _Pacer(),
+        sleep_fn=lambda s: slept2.append(s), fetch=one_always_throttled)
+
+    record("a name the vendor never answers stays unverified",
+           len(closes2) == 1 and len(failures2) == 1,
+           f"closes={closes2} failures={failures2}")
+    record("the retry is bounded",
+           rounds2 <= VSC.THROTTLE_RETRIES and len(slept2) == rounds2 - 1,
+           f"rounds={rounds2} sleeps={len(slept2)}")
+
+    ok2, why2 = VSC.market_verdict(2, 1, 1, 0, 1, 0,
+                                   throttled=len(throttled2), rounds=rounds2)
+    record("a market the vendor refused to answer is refused", not ok2, why2)
+    record("the refusal says the vendor throttled us",
+           "throttled" in why2.lower(), why2)
+    record("the refusal does not claim the session is not settled",
+           "not settled" not in why2.lower(), why2)
+    record("the refusal says the closes are unverified",
+           "unverified" in why2.lower(), why2)
+
+    # ---- 3. a name the vendor simply does not carry ----------------------
+    def one_absent(ctx, code, session):
+        if code == "HK.00005":
+            return None
+        return 100.0
+
+    closes3, failures3, throttled3, rounds3 = VSC.fetch_closes(
+        None, [("00700.HK", "HK.00700"), ("00005.HK", "HK.00005")],
+        "2026-12-08", _Pacer(),
+        sleep_fn=lambda s: None, fetch=one_absent)
+    record("a name the vendor does not carry is not called throttled",
+           not throttled3, f"throttled={throttled3}")
+    ok3, why3 = VSC.market_verdict(2, 1, 1, 0, 1, 0,
+                                   throttled=len(throttled3), rounds=rounds3)
+    record("a name the vendor does not carry refuses the market too",
+           not ok3, why3)
+    record("a name the vendor does not carry is not reported as a throttle",
+           "throttled" not in why3.lower(), why3)
+
+    # ---- 4. a real disagreement still fails closed -----------------------
+    ok4, why4 = VSC.market_verdict(244, 244, 5, 237, 0, 0)
+    record("a close that disagrees with Futu still fails closed",
+           not ok4, why4)
+    record("a disagreement is reported as a disagreement",
+           "disagree" in why4.lower(), why4)
+
+    # MUST-FAIL: the two refusals must not be the same refusal.
+    record("MUST-FAIL a throttle and a disagreement are told apart",
+           why2.lower() != why4.lower()
+           and "disagree" not in why2.lower()
+           and "throttled" not in why4.lower(),
+           f"throttle={why2!r} disagreement={why4!r}")
+
+    # ---- 5. the gate is wired into the refresh --------------------------
+    rs = (REPO / "scripts" / "refresh.sh").read_text(encoding="utf-8")
+    record("the refresh runs the settled-close gate",
+           "verify_settled_closes.py" in rs, "the gate is not wired in")
+    record("the refresh carries the gate's own exit code",
+           "_settle_rc" in rs,
+           "the refresh does not carry the gate's exit code")
+
+
 def t_the_companion_index_publishes_only_settled_closes() -> None:
     """2026-12-08: the companion index must not publish an intraday price
     as a close.
@@ -9099,7 +9240,8 @@ def main() -> int:
                t_the_front_page_is_signals_first,
                t_the_companion_index_publishes_only_settled_closes,
                t_the_build_unpacks_every_field_the_index_reading_carries,
-               t_the_homepage_names_the_symbol_that_answered):
+               t_the_homepage_names_the_symbol_that_answered,
+               t_a_vendor_rate_limit_does_not_kill_the_refresh):
         print(f"\n{fn.__doc__.splitlines()[0] if fn.__doc__ else fn.__name__}")
         try:
             fn()
