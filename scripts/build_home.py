@@ -10,7 +10,7 @@ Output: /Users/kenken/dev/dsa-hk/public/index.html
 from __future__ import annotations
 import json
 import shutil
-from datetime import datetime, date, timedelta
+from datetime import datetime, date, timedelta, timezone
 from pathlib import Path
 import perf_figures
 from mobile_nav import mobile_bottom_nav
@@ -820,16 +820,58 @@ def render_v2_card(sig: dict) -> str:
 # last cached reading and LABEL its date; if there is no cache either, the
 # footnote degrades to the structural sentence with no number at all. A
 # missing number must never become a wrong number.
+#
+# 2026-12-08 - settled closes only, and every reading says what it is.
+#
+# The vendor publishes a bar for the session IN PROGRESS: during US market
+# hours the newest bar is an intraday price. The reader used to take that
+# newest bar, write it into the cache as "close", and the footnote then
+# printed "標普 500 現貨指數收 X" for it. The number was right; the claim
+# about it was not - and the cache recorded neither WHEN the price was
+# taken nor WHERE it came from, so nothing downstream could tell a close
+# from a price that had not settled.
+#
+# So the reader now asks the one question this repo already answers:
+# scripts/market_sessions.py's session_from_rows returns the newest session
+# that CAN have closed (a bar dated today, before the market's own close
+# hour, is a session still in progress). The cache holds THAT close. One
+# implementation of "has it closed yet" - the build does not keep a second
+# copy of the rule that could disagree with the rest of the site.
+#
+# Every entry the cache carries now says what it is:
+#   fetched_at  when the reading was taken (UTC, ISO8601)
+#   source      where it came from ("yfinance")
+#   settled     whether it is a settled close
+#
+# And the failure policy above is now enforced per entry: if there is no
+# settled bar at all, nothing is written and no number is filled in.
 # --------------------------------------------------------------------------
 _COMPANION_CACHE = Path(__file__).resolve().parent.parent / "data" / "companion_index_state.json"
 
 
 def _cash_index_state(live: bool = True) -> dict | None:
-    """SPX cash index and RSP (equal weight) against their own 200d MA."""
+    """SPX cash index and RSP (equal weight) against their own 200d MA.
+
+    2026-12-08: only SETTLED closes are published. The vendor publishes a
+    bar for the session in progress, so during market hours the newest
+    bar is an intraday price - not a close, and never written into the
+    cache as one. Which session has closed is asked of the repo's own
+    oracle (scripts/market_sessions.py), so there is one rule and not two.
+    """
     if live:
         try:
             import yfinance as yf
             import pandas as pd
+            import market_sessions as MS
+            _tzname = MS.MARKETS["us200"][3]
+            _close_hour = MS.MARKETS["us200"][4]
+            try:
+                from zoneinfo import ZoneInfo
+                now_local = datetime.now(ZoneInfo(_tzname))
+            except Exception:
+                now_local = datetime.now()
+            today_local = now_local.date().isoformat()
+            fetched_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
             out = {}
             for key, sym in (("spx", "^GSPC"), ("rsp", "RSP")):
                 try:
@@ -837,18 +879,44 @@ def _cash_index_state(live: bool = True) -> dict | None:
                     if d is None or d.empty:
                         continue
                     c = d["Close"].astype(float)
-                    ma = c.rolling(200).mean()
-                    lc, lm = c.iloc[-1], ma.iloc[-1]
-                    if pd.isna(lc) or pd.isna(lm):
+                    # (session date, close) for every bar the vendor has.
+                    rows = []
+                    for idx, v in c.items():
+                        if pd.isna(v):
+                            continue
+                        rows.append((str(idx.date()), float(v)))
+                    if not rows:
                         continue
+                    rows.sort(key=lambda r: r[0])
+                    # The oracle the rest of the site already uses: the
+                    # newest session that CAN have closed. A bar dated
+                    # today, before the market's own close hour, is the
+                    # session in progress, and is not published.
+                    sess, close = MS.session_from_rows(
+                        rows, today_local, _close_hour, now_local.hour)
+                    if close is None:
+                        continue
+                    # The 200d MA belongs to the session we publish, so it
+                    # is computed on the settled series only.
+                    settled = pd.Series(
+                        [v for ds, v in rows if ds <= sess], dtype=float)
+                    lm = settled.rolling(200).mean().iloc[-1]
+                    if pd.isna(lm):
+                        continue
+                    lc, lm = float(close), float(lm)
                     out[key] = {
                         "symbol": sym,
-                        "close": float(lc),
-                        "ma200": float(lm),
+                        "close": lc,
+                        "ma200": lm,
                         "gap_pts": float(lc - lm),
                         "gap_pct": float(lc / lm - 1) * 100,
                         "up": bool(lc > lm),
-                        "asof": str(d.index[-1].date()),
+                        "asof": str(sess),
+                        # provenance: when the reading was taken, where it
+                        # came from, and whether it is a settled close.
+                        "fetched_at": fetched_at,
+                        "source": "yfinance",
+                        "settled": True,
                     }
                 except Exception:
                     continue
@@ -863,9 +931,10 @@ def _cash_index_state(live: bool = True) -> dict | None:
         except Exception:
             pass
     try:
-        return json.loads(_COMPANION_CACHE.read_text(encoding="utf-8"))
+        cached = json.loads(_COMPANION_CACHE.read_text(encoding="utf-8"))
     except Exception:
         return None
+    return cached if isinstance(cached, dict) else None
 
 
 def _cash_index_footnote() -> str:
@@ -882,25 +951,48 @@ def _cash_index_footnote() -> str:
                 '（本次取數失敗，冇填數字。）'
                 '呢張卡只係記錄，唔攔截任何訊號。</p>')
     gap = float(spx["gap_pts"])
+    # 2026-12-08 - a settled close and a reading still in progress are two
+    # different facts, and the sentence has to say which one this is. The
+    # cache entry carries "settled"; an entry WITHOUT it (written by an
+    # older build, which could have been an intraday price) is treated as
+    # unsettled, because a price we cannot vouch for must never be called
+    # a close.
+    settled = bool(spx.get("settled"))
+    if settled:
+        head = '截至 ' + str(spx.get("asof", "?")) + '：'
+        verb = '收'
+        tail_note = ''
+    else:
+        head = '暫定讀數（' + str(spx.get("asof", "?")) + ' 交易中，未完成）：'
+        verb = '現報'
+        tail_note = '美股仲喺交易當中，呢個讀數只屬暫定，唔係已定案嘅價格'
     # The sign decides the wording. A fixed "still X points short" sentence
     # would have said the opposite of the truth on 2026-12-02, when the cash
     # index had just closed 47 points ABOVE its 200d MA.
     if gap >= 0:
-        spx_txt = (f'標普 500 現貨指數收 {spx["close"]:,.2f}，'
-                   f'已經<b>高過</b>自己嘅 200 天線 {spx["ma200"]:,.2f}'
+        above = '已經' if settled else '暫時'
+        spx_txt = (f'標普 500 現貨指數{verb} {spx["close"]:,.2f}，'
+                   f'{above}<b>高過</b>自己嘅 200 天線 {spx["ma200"]:,.2f}'
                    f'（{gap:+,.2f} 點／{spx["gap_pct"]:+.2f}%）')
     else:
-        spx_txt = (f'標普 500 現貨指數收 {spx["close"]:,.2f}，'
-                   f'仲差 <b>{abs(gap):,.2f} 點（{spx["gap_pct"]:+.2f}%）</b>'
+        short = '仲差' if settled else '暫時仲差'
+        spx_txt = (f'標普 500 現貨指數{verb} {spx["close"]:,.2f}，'
+                   f'{short} <b>{abs(gap):,.2f} 點（{spx["gap_pct"]:+.2f}%）</b>'
                    f'先掂佢自己嘅 200 天線 {spx["ma200"]:,.2f}')
     bits = [spx_txt]
     if rsp:
         rg = float(rsp["gap_pct"])
+        rsp_settled = bool(rsp.get("settled"))
         side = '高過' if rg >= 0 else '低過'
+        if not rsp_settled:
+            side = '暫時' + side
         verdict = '廣度本身仍然健康' if rg >= 0 else '廣度轉弱'
-        bits.append(f'等權 RSP 收 {rsp["close"]:,.2f}，{side}自己嘅 200 天線 '
-                    f'{abs(rg):.2f}%（同一股息調整價口徑）—— {verdict}')
-    return (base + '截至 ' + spx.get("asof", "?") + '：' + '；'.join(bits) +
+        r_verb = '收' if rsp_settled else '現報'
+        r_note = '' if rsp_settled else '（暫定讀數）'
+        bits.append(f'等權 RSP {r_verb} {rsp["close"]:,.2f}，{side}自己嘅 200 天線 '
+                    f'{abs(rg):.2f}%（同一股息調整價口徑）—— {verdict}{r_note}')
+    return (base + head + '；'.join(bits) +
+            (('，' + tail_note) if tail_note else '') +
             '。呢張卡只係記錄，唔攔截任何訊號。</p>')
 
 

@@ -8709,6 +8709,183 @@ def t_the_front_page_is_signals_first() -> None:
            "the coverage line still counts warnings it did not print")
 
 
+def t_the_companion_index_publishes_only_settled_closes() -> None:
+    """2026-12-08: the companion index must not publish an intraday price
+    as a close.
+
+    The cache at data/companion_index_state.json was written from the
+    vendor's NEWEST bar. During US market hours that bar is the session
+    still in progress, so the cache held an intraday price under the key
+    "close" and the footnote printed "標普 500 現貨指數收 X" for it. The
+    number was right; the claim about it was not - and nothing in the
+    cache said WHEN the price was taken or WHERE it came from.
+
+    What has to hold:
+      1. the newest bar is a session in progress -> the cache holds the
+         last SETTLED bar, and the entry says so (settled / fetched_at /
+         source);
+      2. no settled bar at all -> nothing is written and no number is
+         filled in;
+      3. an unsettled reading is never worded as a close.
+
+    The vendor is stubbed and the clock is fixed, so this test says the
+    same thing on a weekend as on a trading day, and it cannot pass by
+    accident on a quiet afternoon. The cache file is restored at the end:
+    data/ is gitignored, so nothing else in the suite would restore it.
+    """
+    import types
+    import pandas as pd
+    from datetime import datetime as _dt, timedelta as _td, timezone as _tz
+    from zoneinfo import ZoneInfo
+
+    sys.path.insert(0, str(REPO / "scripts"))
+    import build_home as BH
+    import market_sessions as MS
+
+    cache_p = REPO / "data" / "companion_index_state.json"
+    orig_bytes = cache_p.read_bytes() if cache_p.exists() else None
+
+    # A fixed clock inside US market hours: 2026-12-07 13:30 New York. The
+    # vendor's newest bar is then the session in progress, and the reader
+    # has to fall back to the bar before it.
+    _ny = ZoneInfo(MS.MARKETS["us200"][3])
+    _fixed_utc = _dt(2026, 12, 7, 13, 30, tzinfo=_ny).astimezone(_tz.utc)
+
+    class _FixedDatetime(_dt):
+        @classmethod
+        def now(cls, tz=None):
+            return _fixed_utc.astimezone(tz) if tz is not None else _fixed_utc
+
+    # 201 closed sessions (so a 200d MA exists) plus the bar of the session
+    # in progress, whose value no close could have.
+    _closed = [(_dt(2026, 12, 7).date() - _td(days=_k), 1000.0 + (201 - _k))
+               for _k in range(201, 0, -1)]
+    _closed_close = _closed[-1][1]
+    _in_progress = _dt(2026, 12, 7).date()
+    _in_progress_close = 9999.0
+
+    def _frame(rows):
+        _idx = pd.DatetimeIndex([pd.Timestamp(_d) for _d, _v in rows])
+        return pd.DataFrame({"Close": [_v for _d, _v in rows]}, index=_idx)
+
+    def _fake_yf(rows_by_symbol):
+        class _Ticker:
+            def __init__(self, sym):
+                self._sym = sym
+
+            def history(self, period=None, auto_adjust=True):
+                _rows = rows_by_symbol.get(self._sym)
+                return _frame(_rows) if _rows else pd.DataFrame()
+
+        _mod = types.ModuleType("yfinance")
+        _mod.Ticker = _Ticker
+        return _mod
+
+    def _floats(payload):
+        return [v for v in (payload or {}).values() if isinstance(v, float)]
+
+    _orig_yf = sys.modules.get("yfinance")
+    _orig_datetime = BH.datetime
+    try:
+        # ---- 1. the newest bar is a session in progress ------------------
+        BH.datetime = _FixedDatetime
+        sys.modules["yfinance"] = _fake_yf({
+            "^GSPC": _closed + [(_in_progress, _in_progress_close)],
+            "RSP": _closed + [(_in_progress, _in_progress_close)],
+        })
+        st = BH._cash_index_state(live=True)
+        _spx = (st or {}).get("spx") or {}
+        record("the companion index publishes the last settled close, not the bar in progress",
+               float(_spx.get("close", 0)) == _closed_close
+               and float(_spx.get("close", 0)) != _in_progress_close,
+               f"got {_spx.get('close')}")
+        record("the companion index labels the session it published",
+               _spx.get("asof") == "2026-12-06",
+               f"got {_spx.get('asof')}")
+        record("the companion index records when it fetched the reading and where from",
+               _spx.get("source") == "yfinance"
+               and str(_spx.get("fetched_at") or "").endswith("+00:00"),
+               f"got {_spx.get('source')} / {_spx.get('fetched_at')}")
+        record("the companion index says the reading is a settled close",
+               _spx.get("settled") is True,
+               f"got {_spx.get('settled')}")
+        _expect_ma = sum(_v for _d, _v in _closed[-200:]) / 200
+        record("the companion index 200d line belongs to the session it published",
+               abs(float(_spx.get("ma200", 0)) - _expect_ma) < 1e-6,
+               f"got {_spx.get('ma200')}, expected {_expect_ma}")
+        _on_disk = json.loads(cache_p.read_text(encoding="utf-8"))
+        record("the companion index cache file carries the provenance fields",
+               all(_k in (_on_disk.get("spx") or {})
+                   for _k in ("fetched_at", "source", "settled")),
+               f"got {sorted((_on_disk.get('spx') or {}).keys())}")
+        record("no price of the session in progress is left in the cache",
+               _in_progress_close not in _floats(_on_disk.get("spx") or {}),
+               "the cache still holds the price of the session in progress")
+
+        # ---- 2. no settled bar at all -> nothing is written --------------
+        _before = cache_p.read_bytes() if cache_p.exists() else None
+        sys.modules["yfinance"] = _fake_yf({
+            "^GSPC": [(_in_progress, _in_progress_close)],
+            "RSP": [(_in_progress, _in_progress_close)],
+        })
+        st2 = BH._cash_index_state(live=True)
+        _after = cache_p.read_bytes() if cache_p.exists() else None
+        record("with no settled bar the companion index cache is left alone",
+               _before == _after,
+               "the cache was rewritten without a settled close")
+        record("with no settled bar no price is published",
+               _in_progress_close not in _floats((st2 or {}).get("spx") or {}),
+               f"got {st2}")
+
+        # ---- 3. an unsettled reading is not worded as a close ------------
+        BH.datetime = _orig_datetime
+        _unsettled = {
+            "spx": {"symbol": "^GSPC", "close": 7213.42, "ma200": 7368.78,
+                    "gap_pts": -155.36, "gap_pct": -2.108, "up": False,
+                    "asof": "2026-12-07",
+                    "fetched_at": "2026-12-07T18:30:00+00:00",
+                    "source": "yfinance", "settled": False},
+            "rsp": {"symbol": "RSP", "close": 217.95, "ma200": 208.99,
+                    "gap_pts": 8.96, "gap_pct": 4.284, "up": True,
+                    "asof": "2026-12-07",
+                    "fetched_at": "2026-12-07T18:30:00+00:00",
+                    "source": "yfinance", "settled": False},
+        }
+        _orig_state = BH._cash_index_state
+        BH._cash_index_state = lambda live=True: _unsettled
+        try:
+            _foot = BH._cash_index_footnote()
+            _home = _home_with_feature("regime_card", True)
+        finally:
+            BH._cash_index_state = _orig_state
+        record("an unsettled reading is never worded as a close",
+               "收" not in _foot,
+               f"the footnote still calls it a close: {_foot[:160]}")
+        record("an unsettled reading says it is provisional",
+               "暫定讀數" in _foot and "現報" in _foot,
+               f"got {_foot[:160]}")
+        record("the home page does not print the close wording for an unsettled reading",
+               "現貨指數收" not in _home and "RSP 收" not in _home,
+               "the page still calls the unsettled reading a close")
+    finally:
+        BH.datetime = _orig_datetime
+        if _orig_yf is None:
+            sys.modules.pop("yfinance", None)
+        else:
+            sys.modules["yfinance"] = _orig_yf
+        if orig_bytes is None:
+            if cache_p.exists():
+                cache_p.unlink()
+        else:
+            cache_p.parent.mkdir(parents=True, exist_ok=True)
+            cache_p.write_bytes(orig_bytes)
+
+    _restored = cache_p.read_bytes() if cache_p.exists() else None
+    record("the companion index cache is restored after the control",
+           _restored == orig_bytes,
+           "the cache was left holding a price this test made up")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--json", action="store_true")
@@ -8789,7 +8966,8 @@ def main() -> int:
                t_the_cautionary_side_reaches_the_reader,
                t_the_site_states_its_own_directional_coverage,
                t_the_settled_close_is_verified_against_a_second_vendor,
-               t_the_front_page_is_signals_first):
+               t_the_front_page_is_signals_first,
+               t_the_companion_index_publishes_only_settled_closes):
         print(f"\n{fn.__doc__.splitlines()[0] if fn.__doc__ else fn.__name__}")
         try:
             fn()
