@@ -43,6 +43,9 @@ python3 scripts/build_state.py --started
 _w9_fail_recorded=0
 _w9_on_exit() {
   rc=$?
+  # 2026-12-08: the deploy log is a temp file; if the pipeline failed, the
+  # rm below never ran, so it is removed here instead of leaking.
+  if [ -n "${_deploy_log:-}" ]; then rm -f "$_deploy_log"; fi
   if [ $rc -ne 0 ] && [ "$_w9_fail_recorded" = "0" ]; then
     _w9_fail_recorded=1
     echo
@@ -613,112 +616,27 @@ else
   echo "  git push skipped (the deploy does not need it; set W9_PUSH=1 to push $(git rev-parse --abbrev-ref HEAD))"
 fi
 
-# 2026-10-01: this repo lives under ~/Documents, which is iCloud-Drive-backed.
-# Uploading straight from ./public made wrangler crawl 6,752 files at ~0.8 files/s
-# (each file is an on-demand iCloud download) — 25 min with zero upload progress,
-# plus wrangler's own `git status` dirty check hung for the same reason.
-# Fix: mirror public/ to local disk with a 24-way parallel copy first, then deploy
-# the mirror from OUTSIDE the git work tree (no repo => wrangler skips the git check).
-# Measured: 25+ min -> 13.3 s upload.
-# 2026-10-31: this was `rm -rf "$STAGE"; mkdir -p "$STAGE"`. Two problems:
-# a destructive delete of a variable path is blocked by the safety policy
-# (and a typo would delete something else), and a fixed path means two runs
-# cannot overlap. A timestamped directory fixes both — and /tmp is a RAM disk
-# on macOS, so the stages are reclaimed on reboot without any cleanup code.
-STAGE="/tmp/w9pub-$(date +%Y%m%d-%H%M%S)"
 echo
 echo "[6b/7] Staging public/ to local disk (parallel iCloud materialisation)..."
-mkdir -p "$STAGE"
-# Excluded here because they are regenerated-then-never-linked build debris
-# (2026-10-01: dashboard/ alone was 2,304 files / 28 MB and nothing links to
-# it — the only reference, live-monitor.html -> /dashboard/2026-07-16/, was
-# already a 404 before this change. /dashboard/ itself 301s to /hk200/ in
-# _redirects, so deleting the tree breaks no URL. build_static.py still writes
-# it locally; we just never ship it.)
-# 2026-11-14. This used to be a find | xargs -0 -P 24 -I{} pipeline. It
-# fails on this repo: "xargs: command line cannot be assembled, too long" —
-# the argument list is assembled from every path at once, so the staging step
-# dies BEFORE the deploy, and the refresh ends in a failure that has nothing
-# to do with the data. The Python walk below does the same job (same
-# exclusions, same copy) and cannot fail that way. Verified on the
-# 2026-11-14 refresh: 3,208 files copied, 470 duplicate top-level ohlc json
-# pruned, deploy uploaded in 2.84s.
-python3 - public "$STAGE" <<'PY'
-import os, shutil, sys
-src, dst = sys.argv[1], sys.argv[2]
-EXCLUDE_DIRS = {"dashboard"}
-EXCLUDE_NAMES = {".DS_Store", "_redirects.bak", "ba-chart-fixed.png"}
-def skip_file(name):
-    if name in EXCLUDE_NAMES: return True
-    if name.startswith("compare-") and name.endswith(".png"): return True
-    if name.endswith(" 2.html"): return True
-    return False
-n = 0
-for root, dirs, files in os.walk(src):
-    rel = os.path.relpath(root, src)
-    if rel == ".":
-        dirs[:] = [d for d in dirs if d not in EXCLUDE_DIRS]
-    out = dst if rel == "." else os.path.join(dst, rel)
-    for f in files:
-        if skip_file(f):
-            continue
-        os.makedirs(out, exist_ok=True)
-        shutil.copy2(os.path.join(root, f), os.path.join(out, f))
-        n += 1
-print(f"  copied {n} files")
-PY
-
-# Prune orphan ohlc json. static/canvas-chart.js derives the interactive-chart
-# URL from the chart URL, so ONLY <market>/ohlc/<ticker-page-name>_ohlc.json is
-# ever fetched. Anything else (HK_01044_ohlc.json, US_ORLY_ohlc.json, ...) is
-# dead weight — 702 files / ~21 MB. Done here because the naming mismatch can't
-# be expressed as a find -name pattern.
-python3 - "$STAGE" <<'PY'
-import glob, os, sys
-stage = sys.argv[1]
-n = 0
-for m in ("hk200", "jp200", "us200"):
-    pages = {os.path.basename(p)[:-5] for p in glob.glob(f"{stage}/{m}/ticker/*.html")}
-    for p in glob.glob(f"{stage}/{m}/ohlc/*.json"):
-        if os.path.basename(p)[:-len("_ohlc.json")] not in pages:
-            os.remove(p); n += 1
-print(f"  pruned {n} orphan ohlc json")
-PY
-
-# 2026-10-20: drop the DUPLICATE ohlc series that sit at the top level of each
-# market directory (public/<mkt>/<SYMBOL>_ohlc.json) as well as the canonical
-# mirror in public/<mkt>/ohlc/. The site fetches only the /ohlc/ form — the URL
-# is derived by canvas-chart.js from the chart URL, so nothing can ever request
-# the top-level path — but the files are still uploaded: 470 files / 29.3 MB of
-# the 80 MB deploy, for no reader.
+# 2026-12-08: the staging + deploy block that used to live here now lives in
+# scripts/deploy_site_tree.sh, which takes the tree to publish as its first
+# argument. The rules are UNCHANGED — the same exclusions, the same two prune
+# passes, the same wrangler invocation, the same project name, the same
+# account id — they were only MOVED, so that a tree other than public/ (the
+# data-only candidate, say) can be published with one command instead of by
+# hand. refresh.sh passes "public", exactly as it did before, so what this
+# pipeline publishes does not change.
 #
-# The files stay in the repo on purpose. patch_hk_jp_ohlc.py writes the
-# top-level form and mirrors it back to the source directory, and
-# test_patterns_on_real_signals.py reads public/hk200/<code>_HK_ohlc.json. This
-# is a DEPLOY exclusion, not a delete: the repo copy is a working file.
-python3 - "$STAGE" <<'PY'
-import glob, os, sys
-stage = sys.argv[1]
-n = 0
-freed = 0
-for m in ("hk200", "jp200", "us200"):
-    for p in glob.glob(f"{stage}/{m}/*_ohlc.json"):
-        freed += os.path.getsize(p)
-        os.remove(p); n += 1
-print(f"  pruned {n} duplicate top-level ohlc json ({freed/1e6:.1f} MB)")
-PY
-
-echo "  staged $(find "$STAGE" -type f | wc -l | tr -d ' ') files"
-
+# The deploy output is teed to a file so the read-back gate below can still
+# name the deployment it is checking. The file is removed afterwards.
 # The API token can upload but cannot list accounts, so wrangler's account
 # discovery fails unless the account id is supplied explicitly.
 export CLOUDFLARE_ACCOUNT_ID="${CLOUDFLARE_ACCOUNT_ID:-569063f557ea8d8f2c3f7d214c9ead8c}"
 
-_deploy_out=$( ( cd /tmp && npx -y wrangler@4.105.0 pages deploy "$(basename "$STAGE")" \
-  --project-name=leeks-terminal \
-  --commit-dirty=true ) 2>&1 | tail -5 )
-printf '%s' "$_deploy_out"
-_deploy_id=$(printf '%s' "$_deploy_out" | grep -oE 'https://[a-z0-9]+[.]leeks-terminal[.]pages[.]dev' | head -1)
+_deploy_log="$(mktemp "${TMPDIR:-/tmp}/w9deploy.XXXXXX")"
+bash scripts/deploy_site_tree.sh public | tee "$_deploy_log"
+_deploy_id=$(grep -oE 'https://[a-z0-9]+[.]leeks-terminal[.]pages[.]dev' "$_deploy_log" | head -1)
+rm -f "$_deploy_log"
 
 # 2026-11-22 — Item 4, layer (c): read the LIVE page back and check it
 # shows this build. It runs AFTER the deploy, because before the deploy

@@ -574,12 +574,37 @@ def _gate_invocations(lines: list[str]) -> list[int]:
             and "--readback" not in l]
 
 
+def _deploy_invocations(lines: list[str]) -> list[int]:
+    """The lines that actually PUBLISH the site.
+
+    2026-12-08. The wrangler call moved out of refresh.sh into
+    scripts/deploy_site_tree.sh, so refresh.sh no longer contains the
+    string "pages deploy" - it CALLS the script that publishes. A check
+    that kept looking for the old string would report "no deploy found"
+    and pass a pipeline with no deploy in it at all, which is worse than
+    failing.
+
+    So the deploy is located wherever it now lives: the line that invokes
+    the publishing script, or a direct "pages deploy" line if the script
+    is ever inlined again. Both are INVOCATIONS, not mentions - a comment
+    that talks about the deploy does not count.
+    """
+    out = []
+    for i, l in enumerate(lines):
+        s = l.strip()
+        if s.startswith("#"):
+            continue
+        if "deploy_site_tree.sh" in l or "pages deploy" in l:
+            out.append(i)
+    return out
+
+
 def _gate_before_deploy(lines: list[str]) -> bool:
-    """True when the A2 gate is invoked before the wrangler deploy, judged on
+    """True when the A2 gate is invoked before the deploy, judged on
     the lines that actually INVOKE them rather than the first textual mention.
     """
     gate_at = _gate_invocations(lines)
-    deploy_at = [i for i, l in enumerate(lines) if "pages deploy" in l]
+    deploy_at = _deploy_invocations(lines)
     return bool(gate_at) and bool(deploy_at) and max(gate_at) < min(deploy_at)
 
 
@@ -702,7 +727,7 @@ def test_a2_flag_posture_and_production_wiring():
     rs_lines = (HERE / "refresh.sh").read_text(encoding="utf-8",
                                                 errors="replace").splitlines()
     gate_at = _gate_invocations(rs_lines)
-    deploy_at = [i for i, l in enumerate(rs_lines) if "pages deploy" in l]
+    deploy_at = _deploy_invocations(rs_lines)
     record("refresh.sh calls the A2 deploy gate", bool(gate_at),
            f"lines={[i + 1 for i in gate_at]}")
     # The read-back call is a DIFFERENT job and it is supposed to sit after
@@ -729,7 +754,7 @@ def test_a2_flag_posture_and_production_wiring():
         # Re-find the deploy line in the MOVED list: popping a line above it
         # shifts its index, and inserting at a stale index would put the
         # gate somewhere other than "right after the deploy".
-        moved_deploy = [i for i, l in enumerate(moved) if "pages deploy" in l]
+        moved_deploy = _deploy_invocations(moved)
         moved.insert(min(moved_deploy) + 1, call)
         # The control has to move the PRE-DEPLOY gate, not the read-back
         # call — otherwise it would pass for the wrong reason, which is how
