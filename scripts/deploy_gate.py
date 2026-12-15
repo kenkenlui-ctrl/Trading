@@ -321,7 +321,7 @@ def readback_main(deploy_id: str = "", tree: str = "") -> int:
     checking the wrong thing and would fail every time.
 
     2026-12-09. This used to ask the RESEARCH registry whether it was in
-    force (FG.on("gate") -> gate_independence_flag, which is OFF), so it
+    force (FG.on("gate") -> that registry's own gate flag, which is OFF), so it
     printed "not in force" and returned 0 — a fail-open that let a publish
     claim success while nothing had checked the live page. It now asks the
     PRODUCTION deploy gate, and "not in force" is its own exit code (4),

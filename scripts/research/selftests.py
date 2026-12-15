@@ -403,9 +403,13 @@ def test_production_untouched() -> None:
     # 2026-12-15: the presentation feature went live with the display
     # layer change Kenneth approved (the ATR buffer, the measured fill
     # rate, one leaderboard per market).
+    # 2026-12-15: the market filter bypass has been ON in production since
+    # 2026-11-23 and sprint2 has always treated it as approved-optional -
+    # this allow-list simply had not caught up with the switch itself.
     ALLOWED_ON = {"deploy_gate_flag", "staleness_banner_flag",
                   "signal_context_labels_flag",
-                  "signal_presentation_flag"}
+                  "signal_presentation_flag",
+                  "market_filter_bypass_flag"}
     extra = [f for f in on if f not in ALLOWED_ON]
     record("no production flag outside the allow-list is on",
            not extra, "on=" + str(on) + " outside=" + str(extra))

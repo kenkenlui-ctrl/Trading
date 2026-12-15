@@ -75,7 +75,7 @@ LAYERS = (LAYER_BUILD, LAYER_PUBLISHED, LAYER_READBACK)
 
 LIVE_URL = "https://www.win9you.com/"
 
-STAMP_RE = re.compile(r'data-w9-fresh="數據截至\s*([0-9]{4}-[0-9]{2}-[0-9]{2})"')
+STAMP_RE = re.compile(r'data-w9-fresh="數據截至\s*([0-9]{4}-[0-9]{2}-[0-9]{2})[^"]*"')
 COUNT_RE = re.compile(r"([0-9]+)\s*個\s*v2\s*訊號")
 UNIVERSE_RE = re.compile(r"([0-9]+)\s*US\s*\+\s*([0-9]+)\s*JP")
 
