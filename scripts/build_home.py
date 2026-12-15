@@ -746,9 +746,86 @@ def _caution_labels(sig: dict, shown=None) -> list[str]:
     return [x for x in labels if x not in already]
 
 
-def render_v2_card(sig: dict) -> str:
+SPOTLIGHT_PER_MARKET = 3
+SPOTLIGHT_MARKET_ORDER = ("us200", "jp200")
+
+
+def spotlight_groups(ranked: list[dict],
+                     per_market: int = SPOTLIGHT_PER_MARKET
+                     ) -> list[tuple[str, list[dict]]]:
+    """The homepage spotlight: one leaderboard per market (2026-12-15).
+
+    The homepage used to take the six closest signals across BOTH markets, so
+    one market could take five of the six slots and the other market vanished
+    from the front page - a reader asking for "the closest six plans" got
+    one market's list and called it both.
+
+    The rule has NOT changed: still closest to the S1 trigger, still ranked by
+    distance, and inside a market nothing is added, dropped or re-ranked. What
+    changed is that each market now shows its own closest three. Nothing is
+    filtered out of the published set either - every signal is still on
+    /us200/ and /jp200/.
+    """
+    by_mkt: dict[str, list[dict]] = {}
+    for s in ranked:
+        by_mkt.setdefault(str(s.get("market") or "?"), []).append(s)
+    out: list[tuple[str, list[dict]]] = []
+    others = [m for m in sorted(by_mkt) if m not in SPOTLIGHT_MARKET_ORDER]
+    for mkt in list(SPOTLIGHT_MARKET_ORDER) + others:
+        sel = by_mkt.get(mkt)
+        if sel:
+            out.append((mkt, sel[:per_market]))
+    return out
+
+
+def spotlight_footer_text(n_total: int, groups: list[tuple[str, list[dict]]],
+                          show_presentation: bool = True) -> str:
+    """The line under the spotlight cards (2026-12-15).
+
+    It used to be a literal "以上 6 個" - a number that goes stale the moment
+    the card count or the market split changes. It is built from the cards
+    that are actually shown.
+    """
+    n_shown = sum(len(sel) for _m, sel in groups)
+    parts = " + ".join(f"{m.upper()} {len(sel)}" for m, sel in groups) or "—"
+    buf = ("；緩衝 = 距入場距離 ÷ 收市價嘅 14 日 ATR（數字細 = 個股平靜）"
+           if show_presentation else "")
+    return (f"以上 {n_shown} 個係 {n_total} 個訊號中最接近觸發入場位嘅"
+            f"（每個市場分開排：{parts}），按距 S1 距離排序{buf}。")
+
+
+def _atr_buffer(sig: dict) -> float | None:
+    """How many ATRs the entry is away from the close (2026-12-15).
+
+    The same 1% distance means very different things for a quiet stock and for
+    a wild one: 1% of a 1.5%-ATR stock is two thirds of an ATR away, 1% of a
+    4.8%-ATR stock is a fifth of one. Both numbers are already published
+    (dist_to_entry_pct and atr_pct), so this is arithmetic on published
+    fields - it introduces no number the site has not already published.
+    """
+    dist = sig.get("dist_to_entry_pct")
+    atr = sig.get("atr_pct")
+    if dist is None or atr is None:
+        return None
+    try:
+        d = abs(float(dist))
+        a = float(atr)
+    except (TypeError, ValueError):
+        return None
+    if a <= 0 or d < 0.05:
+        # d < 0.05 is the threshold the card uses for 已到入場位; a buffer of
+        # 0.00 ATR next to that wording is noise, not context.
+        return None
+    return d / a
+
+
+def render_v2_card(sig: dict, show_presentation: bool = True) -> str:
     """One v2 signal row. No win-rate badge: that number belongs to the retired
-    v1 backtests and our own study found the metric carries no predictive power."""
+    v1 backtests and our own study found the metric carries no predictive power.
+
+    show_presentation comes from the page: the card never asks whether a
+    on, it renders what the page hands it.
+    """
     sym = sig["symbol"]
     mkt = sig.get("market", "")
     safe = sym.replace(".", "_")
@@ -763,6 +840,17 @@ def render_v2_card(sig: dict) -> str:
     else:
         d = abs(dist)
         dist_txt = "已到入場位" if d < 0.05 else f"距入場 <b>{d:.2f}%</b>"
+
+    # 2026-12-15 - the distance in ATR units, so a reader can compare a
+    # quiet stock with a wild one. The page decides whether to show it (one
+    # switch for the whole display change); the card renders what it is given.
+    buf_html = ""
+    if show_presentation:
+        _buf = _atr_buffer(sig)
+        if _buf is not None:
+            buf_html = (
+                f' <span class="text-dim" title="緩衝 = 距入場距離 ÷ 收市價嘅 14 日 ATR（atr_pct）。'
+                f'數字細代表個股平靜，同樣 1% 嘅距離離入場位更遠。">（{_buf:.2f} 個 ATR）</span>')
 
     detail = f"收 {close} · 入場 <b>{entry}</b>" if close is not None else f"入場 <b>{entry}</b>"
     if stop is not None:
@@ -794,12 +882,12 @@ def render_v2_card(sig: dict) -> str:
     # 2026-11-22 — this row's own historical fill rate (for the distance
     # bucket it sits in) and the session its entry belongs to. Both are read
     # from the payload: this file never asks whether a feature is enabled.
-    _rate = sig.get("dist_bucket_fill_rate_pct")
+    _rate = (sig.get("dist_bucket_fill_rate_pct") if show_presentation else None)
     extra_html = ""
     if _rate is not None:
         extra_html = (f' · 該距離歷史成交率 <b>{_rate:.2f}%</b>'
                       f'（{sig.get("dist_bucket_desc", "")}）')
-    _es = sig.get("entry_session")
+    _es = (sig.get("entry_session") if show_presentation else None)
     if _es:
         extra_html += f' · 入場日 <b>{_es}</b>'
     # 2026-11-22 — the executability tier (Item 1). It says UNJUDGED for a
@@ -821,7 +909,7 @@ def render_v2_card(sig: dict) -> str:
         f'        <div>\n'
         f'          <div class="signal-ticker">{sym} <span class="text-dim" '
         f'style="font-size:0.7em;">{mkt.upper()}</span></div>\n'
-        f'          <div class="signal-name">{dist_txt} · v2 只做多 · 入場要企穩 S1{extra_html}{ctx_html}</div>\n'
+        f'          <div class="signal-name">{dist_txt}{buf_html} · v2 只做多 · 入場要企穩 S1{extra_html}{ctx_html}</div>\n'
         f'        </div>\n'
         f'        <span class="signal-action-large buy">BUY</span>\n'
         f'        <div class="signal-detail">{detail}</div>\n'
@@ -1050,7 +1138,12 @@ def build_home_page():
     # "Actionable" for a stop-entry system means "closest to firing", and the
     # old ranking silently promoted the largest historical sample instead.
     ranked = sorted(v2_sigs, key=lambda s: abs(s.get("dist_to_entry_pct") or 0))
-    top = ranked[:6]
+    # 2026-12-15 - one leaderboard per market. The ranking rule is unchanged
+    # (still closest to the S1 trigger) but the page no longer lets one market
+    # take all six slots: the closest three of EACH market are shown. Nothing
+    # is dropped from the published set, only from the spotlight.
+    groups = spotlight_groups(ranked)
+    top = [s for _m, _sel in groups for s in _sel]
     n_v2 = len(v2_sigs)
     by_mkt: dict[str, int] = {}
     for s in v2_sigs:
@@ -1077,7 +1170,23 @@ def build_home_page():
     hk_in_v2 = by_mkt.get("hk200", 0)
     mkt_bits = " + ".join(f"{v} {k.upper()}" for k, v in sorted(by_mkt.items())) or "—"
 
-    cards = "\n".join(render_v2_card(s) for s in top)
+    # 2026-12-15 - the spotlight is rendered as one labelled block per market,
+    # so a reader can see these are the closest three of EACH market and not
+    # one market's six. The ATR buffer rides the same switch as the rest of
+    # this display change.
+    _show_presentation = _feature_on("presentation")
+    _blocks = []
+    for _mkt, _sel in groups:
+        _blocks.append(
+            '<div class="spotlight-group">'
+            '<div class="text-dim" style="font-size: var(--text-xs);'
+            ' margin: var(--sp-3) 0 var(--sp-2);">'
+            f'{_mkt.upper()} · 最接近觸發入場位（{len(_sel)} 個）</div>'
+            + "\n".join(render_v2_card(s, show_presentation=_show_presentation)
+                        for s in _sel)
+            + "</div>")
+    cards = "\n".join(_blocks)
+    _foot_txt = spotlight_footer_text(n_v2, groups, show_presentation=_show_presentation)
 
     # 2026-08-30: i18n strings for hero (built once, used in template below)
     subtitle = T("home_subtitle_zh")
@@ -1430,7 +1539,7 @@ function toggleTheme(){{
     <div class="card-grid" style="grid-template-columns: 1fr;">
       {cards if cards else ('<div class="card text-dim">' + _empty_txt + '</div>')}
     </div>
-    {f'<p class="text-dim" style="margin-top: var(--sp-3); font-size: var(--text-sm);">以上 6 個係 {n_v2} 個訊號中最接近觸發入場位嘅，按距 S1 距離排序。完整名單 → <a href="/us200/">US</a> · <a href="/jp200/">JP</a></p>' if cards else ''}
+    {f'<p class="text-dim" style="margin-top: var(--sp-3); font-size: var(--text-sm);">{_foot_txt} 完整名單 → <a href="/us200/">US</a> · <a href="/jp200/">JP</a></p>' if cards else ''}
 {_notes_section}
   </div>
 </section>

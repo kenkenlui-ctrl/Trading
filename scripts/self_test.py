@@ -3951,9 +3951,29 @@ def t_the_forward_record_scores_both_arms() -> None:
     record("the forward record's plan and the published plan are present", True)
     plan = json.loads(plan_p.read_text(encoding="utf-8"))
     if c0.get("plan_session") == pub_asof:
-        record("the registered plan is the published plan, signal for signal",
-               plan.get("signals") == pub.get("signals"),
-               "the registered plan is not the plan the site published")
+        # 2026-12-15: the published plan now carries the presentation
+        # annotations. They are not plan content, so the promise this test
+        # protects is checked in the form that matters: every field the
+        # registered plan had is still in the published plan with the same
+        # value, and the ONLY differences are annotations.
+        plan_sigs = plan.get("signals") or []
+        pub_sigs = pub.get("signals") or []
+        plan_by_key = {(s.get("market"), s.get("symbol")): s for s in plan_sigs}
+        pub_by_key = {(s.get("market"), s.get("symbol")): s for s in pub_sigs}
+        content_same = set(plan_by_key) == set(pub_by_key) and all(
+            all(pub_by_key[k].get(f) == v for f, v in s.items())
+            for k, s in plan_by_key.items())
+        extra = set()
+        for k, s in pub_by_key.items():
+            extra |= {f for f in s if f not in plan_by_key.get(k, {})}
+        record("the registered plan is the published plan, field for field",
+               content_same,
+               f"plan={len(plan_sigs)} published={len(pub_sigs)}")
+        record("the published plan differs from the registered plan only by "
+               "annotations",
+               extra <= PRESENTATION_ANNOTATION_FIELDS,
+               f"differences that are not annotations: "
+               f"{sorted(extra - PRESENTATION_ANNOTATION_FIELDS)}")
     else:
         record_skip("the registered plan is the published plan, signal for signal",
                     "the site has published a newer plan since this cohort was "
@@ -4040,8 +4060,17 @@ def t_a_published_session_cannot_be_rebuilt_differently() -> None:
         return
 
     # ---- the guard accepts a rebuild that matches the published plan ----
+    # 2026-12-15: the producer compares the rebuild BEFORE it attaches the
+    # presentation annotations - the guard runs first, the annotations are
+    # attached after - so the rebuild the guard sees carries no annotation
+    # fields. The published payload now carries them, so this test feeds
+    # the guard the rebuild the way the producer builds it. The MUST-FAIL
+    # controls below use the same shape, so they still fail for the reason
+    # they are there to fail for.
+    rebuild = [{k: v for k, v in s.items()
+                if k not in PRESENTATION_ANNOTATION_FIELDS} for s in sigs]
     try:
-        BVS.guard_published_plan(session, sigs)
+        BVS.guard_published_plan(session, rebuild)
         accepted, why = True, ""
     except SystemExit as e:
         accepted, why = False, str(e)
@@ -4049,7 +4078,7 @@ def t_a_published_session_cannot_be_rebuilt_differently() -> None:
            accepted, why)
 
     # ---- MUST-FAIL: a changed signal must be rejected -------------------
-    changed = json.loads(json.dumps(sigs))
+    changed = json.loads(json.dumps(rebuild))
     changed[0] = dict(changed[0])
     changed[0]["entry_s1"] = (changed[0].get("entry_s1") or 0) + 1.0
     try:
@@ -4065,7 +4094,7 @@ def t_a_published_session_cannot_be_rebuilt_differently() -> None:
            and "1 signal" in why, why)
 
     # ---- MUST-FAIL: a plan that lost a signal is rejected --------------
-    dropped = json.loads(json.dumps(sigs[:-1]))
+    dropped = json.loads(json.dumps(rebuild[:-1]))
     try:
         BVS.guard_published_plan(session, dropped)
         rejected2, why2 = False, "the guard accepted a plan missing a signal"
@@ -4076,7 +4105,7 @@ def t_a_published_session_cannot_be_rebuilt_differently() -> None:
 
     # ---- a session that was never published is not blocked --------------
     try:
-        BVS.guard_published_plan("1970-01-01", sigs)
+        BVS.guard_published_plan("1970-01-01", rebuild)
         fresh, why3 = True, ""
     except SystemExit as e:
         fresh, why3 = False, str(e)
@@ -7133,12 +7162,22 @@ def t_presentation_shows_the_historical_fill_rate() -> None:
     repo = Path(__file__).resolve().parent.parent
 
     # --- 1. the flag, and what OFF means ---------------------------------
-    record("the presentation feature is off by default",
-           FG.on("presentation") is False, str(FG.enabled()))
+    # 2026-12-15: Kenneth approved the display layer (the ATR buffer, the
+    # measured fill rate, one leaderboard per market), so the presentation
+    # feature is ON from now on. The OFF branch is still proved here - the
+    # gate is switched off for the call - because "off" has to mean
+    # "inert" whether or not the default happens to be on.
+    record("the presentation feature is on by default",
+           FG.on("presentation") is True, str(FG.enabled()))
 
     payload: dict = {}
     probe = [{"market": "us200", "symbol": "AAA", "dist_to_entry_pct": -3.0}]
-    attached = BVS.attach_presentation_if_enabled(payload, probe, {})
+    orig_off = FG.on
+    FG.on = lambda feature: False
+    try:
+        attached = BVS.attach_presentation_if_enabled(payload, probe, {})
+    finally:
+        FG.on = orig_off
     record("the feature off attaches no presentation block",
            attached is False and "presentation" not in payload,
            f"attached={attached} keys={sorted(payload)}")
@@ -7259,6 +7298,13 @@ def t_presentation_shows_the_historical_fill_rate() -> None:
     record("a row with the payload fields shows the rate and the entry session",
            "3.17" in rich and "2026-11-23" in rich,
            f"rate={'3.17' in rich} entry={'2026-11-23' in rich}")
+    off_rich = BH.render_v2_card(
+        dict(sig, dist_bucket="[-5.0,-2.0)", dist_bucket_desc="距入場 2-5%",
+             dist_bucket_fill_rate_pct=3.17, entry_session="2026-11-23",
+             atr_pct=4.0), show_presentation=False)
+    record("the same row renders nothing new when the switch is off",
+           "歷史成交率" not in off_rich and "入場日" not in off_rich
+           and "個 ATR" not in off_rich, off_rich[:200])
 
     # --- 9. the plan-count card ------------------------------------------
     off = MN._plan_count_card("2026-11-20", {}, "us200")
@@ -7269,6 +7315,78 @@ def t_presentation_shows_the_historical_fill_rate() -> None:
     record("the feature on names the session and the historical rate",
            "2026-11-20" in on[0] and "歷史成交率" in on[2] and "入場日" in on[1],
            f"on={on}")
+
+
+
+def t_the_homepage_spotlights_each_market() -> None:
+    '''2026-12-15: the homepage shows the closest three of EACH market.
+
+    The old page took the six closest across both markets, so one market
+    could take five of the six slots and the other disappeared from the
+    front page. The ranking inside a market did not change, nothing was
+    dropped from the published set, and no signal was added - only which
+    six the homepage spotlights.
+    '''
+    import json as _json
+
+    import build_home as BH
+
+    us = [{'market': 'us200', 'symbol': 'U%d' % i, 'dist_to_entry_pct': -1.0 - i}
+          for i in range(5)]
+    jp = [{'market': 'jp200', 'symbol': 'J%d' % i, 'dist_to_entry_pct': -0.5 - i}
+          for i in range(5)]
+    ranked = sorted(us + jp,
+                    key=lambda s: abs(s.get('dist_to_entry_pct') or 0))
+    groups = BH.spotlight_groups(ranked)
+    got = {m: [s['symbol'] for s in sel] for m, sel in groups}
+    record('each market gets its own leaderboard',
+           got.get('us200') == ['U0', 'U1', 'U2']
+           and got.get('jp200') == ['J0', 'J1', 'J2'],
+           str(got))
+    record('the order inside a market is still closest first',
+           all(abs(a['dist_to_entry_pct']) <= abs(b['dist_to_entry_pct'])
+               for a, b in zip(groups[0][1], groups[0][1][1:])),
+           str(got))
+
+    foot = BH.spotlight_footer_text(156, groups, show_presentation=True)
+    record('the footer counts the cards that are actually shown',
+           '以上 6 個' in foot and 'US200 3 + JP200 3' in foot and '156' in foot,
+           foot)
+    foot_off = BH.spotlight_footer_text(156, groups, show_presentation=False)
+    record('the footer drops the buffer sentence when the switch is off',
+           '緩衝' not in foot_off and '以上 6 個' in foot_off, foot_off)
+
+    sig = {'symbol': 'AAA', 'market': 'us200', 'last_close': 10.0,
+           'entry_s1': 9.0, 'stop': 8.5, 'stop_dist_pct': 5.0,
+           'dist_to_entry_pct': -1.2, 'atr_pct': 3.36}
+    on = BH.render_v2_card(dict(sig), show_presentation=True)
+    record('the card shows the distance in ATR units',
+           '0.36 個 ATR' in on, on[:300])
+    off = BH.render_v2_card(dict(sig), show_presentation=False)
+    record('the card shows no buffer when the switch is off',
+           '個 ATR' not in off, off[:300])
+
+    pub = BH.REPO / 'public' / 'v2-signals.json'
+    payload = _json.loads(pub.read_text(encoding='utf-8'))
+    blk = payload.get('presentation') or {}
+    record('the published payload carries the presentation block',
+           bool(blk.get('headline')), str(sorted(blk.keys())))
+    rows = payload.get('signals') or []
+    with_rate = [r for r in rows if r.get('dist_bucket_fill_rate_pct') is not None]
+    record('every published row carries its own bucket rate',
+           len(rows) > 0 and len(with_rate) == len(rows),
+           'rows=%d with_rate=%d' % (len(rows), len(with_rate)))
+
+
+# 2026-12-15: the fields the producer attaches to a plan AFTER the
+# published-plan guard has run - the measured fill rate and the entry
+# session. They are annotations, not plan content: they change no entry,
+# stop, size or exit, and the guard has always compared the plan's
+# content rather than its annotations.
+PRESENTATION_ANNOTATION_FIELDS = {
+    "dist_bucket", "dist_bucket_desc", "dist_bucket_n_plans",
+    "dist_bucket_fill_rate_pct", "entry_session",
+}
 
 
 def t_the_site_publishes_its_own_forward_record() -> None:
@@ -9463,6 +9581,7 @@ def main() -> int:
                t_edge_to_alpha_c_is_recorded_and_artifact_derived,
                t_a2_receipt_is_present_and_pinned,
                t_presentation_shows_the_historical_fill_rate,
+               t_the_homepage_spotlights_each_market,
                t_the_site_publishes_its_own_forward_record,
                t_every_signal_carries_an_executability_tier,
                t_the_deploy_gate_reads_the_live_page_back,

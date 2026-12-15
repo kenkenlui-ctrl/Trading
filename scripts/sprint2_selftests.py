@@ -623,8 +623,13 @@ def test_a2_flag_posture_and_production_wiring():
     # "exactly the flags Kenneth has approved, and no others" — the property
     # that was actually protecting production.
     # Flags Kenneth has approved to be ON, and that must be ON.
+    # 2026-12-15: Kenneth approved the display layer (the ATR buffer, the
+    # measured fill rate, one leaderboard per market), so the presentation
+    # feature is approved to be ON as well - the same shape as the context
+    # labels above: approved to be on, and it is on.
     APPROVED_ON = sorted(["deploy_gate_flag", "staleness_banner_flag",
-                          "signal_context_labels_flag"])
+                          "signal_context_labels_flag",
+                          "signal_presentation_flag"])
     # Flags Kenneth has approved the EXISTENCE of, but whose on/off state is
     # an operator decision. 2026-11-23: the market filter bypass is one. The
     # 2026-11-22 study measured the hard switch at 5.60 pp/year of CAGR on

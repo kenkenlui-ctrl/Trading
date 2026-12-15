@@ -400,8 +400,12 @@ def test_production_untouched() -> None:
     # (3) the production flag registry: the ON set is unchanged
     prod_cfg = json.loads((REPO / "config" / "integrity_flags.json").read_text())
     on = sorted(k for k, v in prod_cfg.items() if v)
+    # 2026-12-15: the presentation feature went live with the display
+    # layer change Kenneth approved (the ATR buffer, the measured fill
+    # rate, one leaderboard per market).
     ALLOWED_ON = {"deploy_gate_flag", "staleness_banner_flag",
-                  "signal_context_labels_flag"}
+                  "signal_context_labels_flag",
+                  "signal_presentation_flag"}
     extra = [f for f in on if f not in ALLOWED_ON]
     record("no production flag outside the allow-list is on",
            not extra, "on=" + str(on) + " outside=" + str(extra))
@@ -417,17 +421,31 @@ def test_production_untouched() -> None:
            f"committed_on={committed_on} now={on}")
 
     # (4) the published artefacts carry nothing from an off feature
+    # 2026-12-15: the leak check follows the flag. A field that belongs to a
+    # feature that is ON is not a leak - it is that feature working. A field
+    # that belongs to a feature that is OFF still is a leak, and that half
+    # of the check is unchanged.
+    LEAK_FLAG = {
+        "presentation": "signal_presentation_flag",
+        "dist_bucket": "signal_presentation_flag",
+        "dist_bucket_fill_rate_pct": "signal_presentation_flag",
+        "entry_session": "signal_presentation_flag",
+        "executability": "executability_tiers_flag",
+        "execution_tier": "executability_tiers_flag",
+        "caution": "directional_coverage_flag",
+        "forward_record": "forward_record_flag",
+    }
     leaked = []
     pub_v2 = REPO / "public" / "v2-signals.json"
     if pub_v2.exists():
         payload = json.loads(pub_v2.read_text(encoding="utf-8"))
         for key in ("presentation", "executability", "forward_record"):
-            if key in payload:
+            if key in payload and not prod_cfg.get(LEAK_FLAG[key], False):
                 leaked.append(f"v2-signals.json:{key}")
         for r in payload.get("signals", [])[:50]:
             for key in ("caution", "execution_tier",
                         "dist_bucket_fill_rate_pct", "entry_session"):
-                if key in r:
+                if key in r and not prod_cfg.get(LEAK_FLAG[key], False):
                     leaked.append(f"signal:{key}")
                     break
     meth = REPO / "public" / "methodology.html"
